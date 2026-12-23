@@ -1,0 +1,92 @@
+package com.personalos;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@DisplayName("OpenAPI contract verification and export")
+class OpenApiExportTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JsonMapper jsonMapper;
+
+    @Test
+    @DisplayName("Should expose valid OpenAPI spec with required fields, named enums, and unique operationIds")
+    void shouldExportAndVerifyOpenApiContract() throws Exception {
+        MvcResult result = mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String rawJson = result.getResponse().getContentAsString(StandardCharsets.UTF_8);
+        JsonNode root = jsonMapper.readTree(rawJson);
+
+        JsonNode paths = root.path("paths");
+        assertThat(paths.has("/api/v1/auth/csrf")).isTrue();
+        assertThat(paths.has("/api/v1/auth/register")).isTrue();
+        assertThat(paths.has("/api/v1/auth/login")).isTrue();
+        assertThat(paths.has("/api/v1/auth/logout")).isTrue();
+        assertThat(paths.has("/api/v1/auth/password-reset")).isTrue();
+        assertThat(paths.has("/api/v1/auth/password-reset/confirm")).isTrue();
+        assertThat(paths.has("/api/v1/me")).isTrue();
+        assertThat(paths.has("/api/v1/me/settings")).isTrue();
+        assertThat(paths.has("/api/v1/me/password")).isTrue();
+
+        Set<String> operationIds = new HashSet<>();
+        paths.properties().forEach(pathEntry ->
+                pathEntry.getValue().properties().forEach(methodEntry -> {
+                    String opId = methodEntry.getValue().path("operationId").asString();
+                    assertThat(opId).as("operationId for %s %s", methodEntry.getKey(), pathEntry.getKey()).isNotBlank();
+                    assertThat(operationIds.add(opId)).as("Duplicate operationId: %s", opId).isTrue();
+                })
+        );
+
+        JsonNode schemas = root.path("components").path("schemas");
+        assertThat(schemas.has("CsrfToken")).isFalse();
+        assertThat(schemas.has("ThemeMode")).isTrue();
+        assertThat(schemas.has("AppModule")).isTrue();
+        assertThat(schemas.has("WeekStartDay")).isTrue();
+        assertThat(schemas.path("ThemeMode").path("nullable").asBoolean(false)).isFalse();
+        assertThat(schemas.path("AppModule").path("nullable").asBoolean(false)).isFalse();
+        assertThat(schemas.path("WeekStartDay").path("nullable").asBoolean(false)).isFalse();
+        assertThat(schemas.path("ValidationFieldError").path("nullable").asBoolean(false)).isFalse();
+        assertThat(schemas.has("UserProfileResponse")).isTrue();
+        assertThat(schemas.has("UserSettingsResponse")).isTrue();
+        assertThat(schemas.has("ApiProblemDetail")).isTrue();
+        assertThat(schemas.path("UserProfileResponse").path("required").size()).isEqualTo(5);
+        assertThat(schemas.path("UserSettingsResponse").path("required").size()).isEqualTo(8);
+
+        String formatted = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root) + "\n";
+        Path outputPath = Path.of("openapi.json");
+        if (Boolean.getBoolean("openapi.export") || !Files.exists(outputPath)) {
+            Files.writeString(outputPath, formatted, StandardCharsets.UTF_8);
+        } else {
+            String committed = Files.readString(outputPath, StandardCharsets.UTF_8);
+            assertThat(committed)
+                    .as("Committed JAVA_BACKEND/openapi.json is out of date; run mvn test -Dopenapi.export=true")
+                    .isEqualTo(formatted);
+        }
+    }
+}

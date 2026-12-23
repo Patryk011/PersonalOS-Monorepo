@@ -30,7 +30,7 @@ public record ApiProblemDetail(
         @Schema(description = "Stable machine-readable error code", example = "VALIDATION_ERROR", requiredMode = Schema.RequiredMode.REQUIRED)
         String code,
 
-        @Schema(description = "Optional list of field-level validation errors", nullable = true)
+        @Schema(description = "Optional list of field-level validation errors")
         List<ValidationFieldError> errors
 ) {
 
