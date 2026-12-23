@@ -10,7 +10,7 @@ import type { IAuthFormProps } from './AuthForm.types'
 
 import styles from './AuthForm.module.scss'
 
-export const AuthForm = ({ children, footer, intro, onSubmit, submitLabel, title }: IAuthFormProps) => {
+export const AuthForm = ({ children, footer, intro, onSubmit, submitLabel, submitVariant, title }: IAuthFormProps) => {
   const { errors, handleSubmit, isPending } = useFormSubmit(onSubmit)
 
   return (
@@ -19,7 +19,7 @@ export const AuthForm = ({ children, footer, intro, onSubmit, submitLabel, title
         {title}
       </Typography>
       {intro && (
-        <Typography as="p" tone="secondary" variant="bodyMd">
+        <Typography aria-live="polite" as="p" className={styles.intro} tone="secondary" variant="bodyMd">
           {intro}
         </Typography>
       )}
@@ -34,7 +34,12 @@ export const AuthForm = ({ children, footer, intro, onSubmit, submitLabel, title
             </Typography>
           )}
         </div>
-        <Button aria-busy={isPending} icon={isPending ? 'loader-circle' : undefined} type="submit">
+        <Button
+          aria-busy={isPending}
+          icon={isPending ? 'loader-circle' : undefined}
+          type="submit"
+          variant={submitVariant}
+        >
           {submitLabel}
         </Button>
       </form>

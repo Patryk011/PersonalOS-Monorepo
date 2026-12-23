@@ -29,9 +29,12 @@ export const SignInView = () => {
   return (
     <AuthForm
       footer={
-        <Typography as="p" tone="secondary" variant="bodyMd">
-          New here? <TextLink href="/register">Create an account</TextLink>
-        </Typography>
+        <>
+          <TextLink href="/reset-password">Forgot your password?</TextLink>
+          <Typography as="p" tone="secondary" variant="bodyMd">
+            New here? <TextLink href="/register">Create an account</TextLink>
+          </Typography>
+        </>
       }
       onSubmit={signIn}
       submitLabel="Sign in"
