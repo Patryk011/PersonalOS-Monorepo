@@ -1,0 +1,40 @@
+@use '@theme/mixins' as *;
+
+$variants: (
+  bodyMd: 'body-md',
+  bodySm: 'body-sm',
+  headingLg: 'heading-lg',
+  headingMd: 'heading-md',
+  headingSm: 'heading-sm',
+  headingXl: 'heading-xl',
+  labelMd: 'label-md',
+  labelSm: 'label-sm',
+  timerLg: 'timer-lg',
+  timerMd: 'timer-md',
+  timerSm: 'timer-sm',
+);
+
+.typography {
+  &[data-tone='secondary'] {
+    color: var(--colors-text-secondary);
+  }
+
+  &[data-tabular] {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@each $name, $token in $variants {
+  .#{$name} {
+    @include responsive-property('font-size', '--typography-variants-#{$token}-font-size');
+    @include responsive-property('line-height', '--typography-variants-#{$token}-line-height');
+    font-weight: var(--typography-variants-#{$token}-font-weight);
+    letter-spacing: var(--typography-variants-#{$token}-letter-spacing);
+  }
+}
+
+.timerLg,
+.timerMd,
+.timerSm {
+  font-variant-numeric: tabular-nums;
+}

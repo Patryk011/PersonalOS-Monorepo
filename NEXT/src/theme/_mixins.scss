@@ -36,3 +36,12 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+@mixin planned {
+  border: 1px solid var(--accent);
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 50%, transparent) 0 1px,
+    transparent 1px 5px
+  );
+}
