@@ -1,0 +1,20 @@
+@use '@theme/mixins' as *;
+
+.auth {
+  padding: 1.25rem var(--spacing-16);
+
+  @include from('md') {
+    padding: var(--spacing-32);
+  }
+}
+
+.content {
+  display: grid;
+  gap: var(--spacing-16);
+  max-width: 25rem;
+  margin: 4rem auto 0;
+
+  @include from('md') {
+    margin-top: 10rem;
+  }
+}
