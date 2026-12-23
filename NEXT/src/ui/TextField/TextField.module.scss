@@ -1,0 +1,58 @@
+@use '@theme/mixins' as *;
+
+.label {
+  display: block;
+  margin-bottom: var(--spacing-4);
+}
+
+.control {
+  position: relative;
+}
+
+.input {
+  @include responsive-property('height', '--sizes-control');
+  @include transition(border-color);
+  width: 100%;
+  padding: 0 var(--spacing-12);
+  border: 1px solid var(--colors-border-strong);
+  border-radius: var(--radii-control);
+  background: var(--colors-surface);
+
+  &[data-has-action] {
+    padding-right: 3rem;
+  }
+
+  &[aria-invalid] {
+    border-color: var(--colors-danger);
+    box-shadow: inset 0 0 0 1px var(--colors-danger);
+  }
+
+  @media (hover: hover) {
+    &:hover:not([aria-invalid]) {
+      border-color: var(--colors-text);
+    }
+  }
+}
+
+.reveal {
+  @include responsive-property('width', '--sizes-control');
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radii-control);
+  cursor: pointer;
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-4);
+  color: var(--colors-text-secondary);
+
+  &[data-error] {
+    color: var(--colors-danger);
+  }
+}

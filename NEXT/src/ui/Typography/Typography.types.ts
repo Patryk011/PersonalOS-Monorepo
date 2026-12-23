@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from 'react'
 
-export type TTypographyElement = 'dd' | 'div' | 'dt' | 'h1' | 'h2' | 'h3' | 'p' | 'span' | 'time'
+export type TTypographyElement = 'dd' | 'div' | 'dt' | 'h1' | 'h2' | 'h3' | 'label' | 'p' | 'span' | 'time'
 
 export type TTypographyVariant =
   | 'bodyMd'
@@ -18,6 +18,7 @@ export type TTypographyVariant =
 export interface ITypographyProps extends HTMLAttributes<HTMLElement> {
   as?: TTypographyElement
   hasTabularNumbers?: boolean
+  htmlFor?: string
   tone?: 'secondary'
   variant: TTypographyVariant
 }
