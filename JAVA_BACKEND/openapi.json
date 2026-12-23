@@ -16,6 +16,9 @@
     "description" : "Session-based authentication, CSRF bootstrapping, and password reset",
     "name" : "Auth"
   }, {
+    "description" : "Tasks, daily priorities, daily timeline blocks, day templates, and calendar",
+    "name" : "Planner"
+  }, {
     "description" : "Single-request Life Dashboard aggregate for a day",
     "name" : "Dashboard"
   } ],
@@ -663,6 +666,551 @@
         "summary" : "Update current user settings",
         "tags" : [ "Account" ]
       }
+    },
+    "/api/v1/plan-items" : {
+      "get" : {
+        "description" : "Returns chronological plan items and any informational time overlaps for the given date (defaults to today in the user's time zone).",
+        "operationId" : "getDailyPlan",
+        "parameters" : [ {
+          "description" : "Local date (YYYY-MM-DD); defaults to today in the user's time zone",
+          "example" : "2027-01-13",
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DailyPlanResponse"
+                }
+              }
+            },
+            "description" : "Daily plan returned"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid date parameter"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Get daily timeline blocks and overlaps",
+        "tags" : [ "Planner" ]
+      },
+      "post" : {
+        "operationId" : "createPlanItem",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreatePlanItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanItemResponse"
+                }
+              }
+            },
+            "description" : "Plan item created"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Linked task not found"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Create timeline block",
+        "tags" : [ "Planner" ]
+      }
+    },
+    "/api/v1/plan-items/{id}" : {
+      "delete" : {
+        "operationId" : "deletePlanItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Plan item deleted"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Plan item not found"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Delete timeline block",
+        "tags" : [ "Planner" ]
+      },
+      "patch" : {
+        "operationId" : "updatePlanItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePlanItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanItemResponse"
+                }
+              }
+            },
+            "description" : "Plan item updated"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Plan item or linked task not found"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Update, move, resize, complete, or skip a timeline block",
+        "tags" : [ "Planner" ]
+      }
+    },
+    "/api/v1/tasks" : {
+      "get" : {
+        "description" : "Returns the authenticated user's tasks. Can filter by status, priorityDate, or unscheduledOnly.",
+        "operationId" : "listTasks",
+        "parameters" : [ {
+          "description" : "Optional task status filter",
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "$ref" : "#/components/schemas/TaskStatus"
+          }
+        }, {
+          "description" : "Optional date (YYYY-MM-DD) to return only top priorities for that day",
+          "in" : "query",
+          "name" : "priorityDate",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "description" : "If true, returns only open or in-progress tasks not scheduled on any non-skipped plan item",
+          "in" : "query",
+          "name" : "unscheduledOnly",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TaskResponse"
+                  }
+                }
+              }
+            },
+            "description" : "Tasks returned"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "List tasks",
+        "tags" : [ "Planner" ]
+      },
+      "post" : {
+        "operationId" : "createTask",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateTaskRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaskResponse"
+                }
+              }
+            },
+            "description" : "Task created"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Daily priority limit reached"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Create task",
+        "tags" : [ "Planner" ]
+      }
+    },
+    "/api/v1/tasks/{id}" : {
+      "delete" : {
+        "operationId" : "deleteTask",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Task deleted"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Task not found"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Delete task",
+        "tags" : [ "Planner" ]
+      },
+      "patch" : {
+        "operationId" : "updateTask",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateTaskRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaskResponse"
+                }
+              }
+            },
+            "description" : "Task updated"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Task not found"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Daily priority limit reached"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Update task",
+        "tags" : [ "Planner" ]
+      }
     }
   },
   "components" : {
@@ -767,6 +1315,131 @@
           }
         },
         "description" : "Set a new password using a valid reset token."
+      },
+      "CreatePlanItemRequest" : {
+        "required" : [ "date", "durationSeconds", "startTime", "title", "type" ],
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "Local date (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-13"
+          },
+          "detail" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Optional secondary label shown on timeline",
+            "nullable" : true,
+            "example" : "Finish client proposal"
+          },
+          "durationSeconds" : {
+            "maximum" : 86400,
+            "minimum" : 300,
+            "type" : "integer",
+            "description" : "Planned duration in seconds",
+            "format" : "int32",
+            "example" : 1200
+          },
+          "startTime" : {
+            "minLength" : 1,
+            "pattern" : "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type" : "string",
+            "description" : "Planned local start time (HH:mm)",
+            "example" : "16:00"
+          },
+          "taskId" : {
+            "type" : "string",
+            "description" : "Optional linked task identifier",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Block title",
+            "example" : "Reply to the landlord"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/PlanItemType"
+          }
+        },
+        "description" : "Create a scheduled block on a day's timeline."
+      },
+      "CreateTaskRequest" : {
+        "required" : [ "title" ],
+        "type" : "object",
+        "properties" : {
+          "estimatedSeconds" : {
+            "maximum" : 43200,
+            "minimum" : 300,
+            "type" : "integer",
+            "description" : "Optional estimated duration in seconds",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 1800
+          },
+          "notes" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Optional task notes",
+            "nullable" : true
+          },
+          "priorityDate" : {
+            "type" : "string",
+            "description" : "Optional date (YYYY-MM-DD) to mark this task as one of up to three daily priorities",
+            "format" : "date",
+            "nullable" : true,
+            "example" : "2027-01-13"
+          },
+          "priorityRank" : {
+            "maximum" : 3,
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Optional rank (1–3) when priorityDate is set",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 1
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Task title",
+            "example" : "Book dentist appointment"
+          }
+        },
+        "description" : "Create a task or daily priority."
+      },
+      "DailyPlanResponse" : {
+        "required" : [ "date", "items", "overlaps" ],
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "Local date (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-13"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "Plan items ordered by start time",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanItemResponse"
+            }
+          },
+          "overlaps" : {
+            "type" : "array",
+            "description" : "Detected time overlaps between non-skipped items (informational only)",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanOverlapResponse"
+            }
+          }
+        },
+        "description" : "Chronological plan items and any detected overlaps for a single day."
       },
       "DashboardActiveSession" : {
         "required" : [ "id", "kind", "pausedAt", "pausedSeconds", "plannedSeconds", "plannedSessionsToday", "serverTime", "sessionNumber", "startedAt", "status", "taskId", "taskTitle" ],
@@ -1270,6 +1943,69 @@
         },
         "description" : "Request a password reset link by email."
       },
+      "PlanItemResponse" : {
+        "required" : [ "actualSeconds", "date", "detail", "durationSeconds", "endTime", "id", "startTime", "status", "taskId", "title", "type" ],
+        "type" : "object",
+        "properties" : {
+          "actualSeconds" : {
+            "type" : "integer",
+            "description" : "Actual recorded duration in seconds, or null",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 6000
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "Local date (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-13"
+          },
+          "detail" : {
+            "type" : "string",
+            "description" : "Optional secondary detail line",
+            "nullable" : true
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "description" : "Planned duration in seconds",
+            "format" : "int32",
+            "example" : 6600
+          },
+          "endTime" : {
+            "type" : "string",
+            "description" : "Computed local end time (HH:mm)",
+            "example" : "14:50"
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Plan item identifier",
+            "format" : "uuid"
+          },
+          "startTime" : {
+            "type" : "string",
+            "description" : "Planned local start time (HH:mm)",
+            "example" : "13:00"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/PlanItemStatus"
+          },
+          "taskId" : {
+            "type" : "string",
+            "description" : "Linked task identifier, or null",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Block title",
+            "example" : "Focus sessions 5–6"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/PlanItemType"
+          }
+        },
+        "description" : "A scheduled block on a day's timeline."
+      },
       "PlanItemStatus" : {
         "type" : "string",
         "description" : "Execution state of a planned item (never punitive)",
@@ -1279,6 +2015,29 @@
         "type" : "string",
         "description" : "Category of an item on the daily timeline",
         "enum" : [ "TASK", "FOCUS", "MEDITATION", "WORKOUT", "BREAK", "EVENT" ]
+      },
+      "PlanOverlapResponse" : {
+        "required" : [ "firstItemId", "overlapSeconds", "secondItemId" ],
+        "type" : "object",
+        "properties" : {
+          "firstItemId" : {
+            "type" : "string",
+            "description" : "Earlier plan item identifier",
+            "format" : "uuid"
+          },
+          "overlapSeconds" : {
+            "type" : "integer",
+            "description" : "Duration of the overlap in seconds",
+            "format" : "int32",
+            "example" : 2700
+          },
+          "secondItemId" : {
+            "type" : "string",
+            "description" : "Overlapping plan item identifier",
+            "format" : "uuid"
+          }
+        },
+        "description" : "Pair of non-skipped plan items whose time intervals overlap."
       },
       "PlannedPaymentStatus" : {
         "type" : "string",
@@ -1314,6 +2073,57 @@
         },
         "description" : "Payload for creating a new account."
       },
+      "TaskResponse" : {
+        "required" : [ "createdAt", "estimatedSeconds", "id", "notes", "priorityDate", "priorityRank", "status", "title" ],
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "description" : "Creation timestamp in UTC",
+            "format" : "date-time"
+          },
+          "estimatedSeconds" : {
+            "type" : "integer",
+            "description" : "Optional estimated duration in seconds",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 1800
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Task identifier",
+            "format" : "uuid"
+          },
+          "notes" : {
+            "type" : "string",
+            "description" : "Optional task notes",
+            "nullable" : true
+          },
+          "priorityDate" : {
+            "type" : "string",
+            "description" : "Date this task is a top priority for, or null",
+            "format" : "date",
+            "nullable" : true,
+            "example" : "2027-01-13"
+          },
+          "priorityRank" : {
+            "type" : "integer",
+            "description" : "Priority rank (1–3) if priorityDate is set, otherwise null",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 1
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/TaskStatus"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Task title",
+            "example" : "Book dentist appointment"
+          }
+        },
+        "description" : "A user task or daily priority."
+      },
       "TaskStatus" : {
         "type" : "string",
         "description" : "Lifecycle state of a task or daily priority",
@@ -1323,6 +2133,70 @@
         "type" : "string",
         "description" : "UI theme preference",
         "enum" : [ "LIGHT", "DARK", "SYSTEM" ]
+      },
+      "UpdatePlanItemRequest" : {
+        "type" : "object",
+        "properties" : {
+          "actualSeconds" : {
+            "maximum" : 86400,
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Actual recorded duration in seconds",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 1800
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "Move block to another date (YYYY-MM-DD)",
+            "format" : "date",
+            "nullable" : true,
+            "example" : "2027-01-14"
+          },
+          "detail" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Optional secondary label",
+            "nullable" : true
+          },
+          "durationSeconds" : {
+            "maximum" : 86400,
+            "minimum" : 300,
+            "type" : "integer",
+            "description" : "Updated planned duration in seconds",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 2700
+          },
+          "startTime" : {
+            "pattern" : "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type" : "string",
+            "description" : "Move block to a new local start time (HH:mm)",
+            "nullable" : true,
+            "example" : "15:30"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/PlanItemStatus"
+          },
+          "taskId" : {
+            "type" : "string",
+            "description" : "Linked task identifier",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Updated title",
+            "nullable" : true
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/PlanItemType"
+          }
+        },
+        "description" : "Partial update for a timeline block (move, resize, edit, complete, or skip)."
       },
       "UpdateProfileRequest" : {
         "type" : "object",
@@ -1413,6 +2287,61 @@
           }
         },
         "description" : "Partial update for the authenticated user's settings."
+      },
+      "UpdateTaskRequest" : {
+        "type" : "object",
+        "properties" : {
+          "clearPriority" : {
+            "type" : "boolean",
+            "description" : "Set true to remove this task from daily priorities",
+            "nullable" : true,
+            "example" : false
+          },
+          "estimatedSeconds" : {
+            "maximum" : 43200,
+            "minimum" : 300,
+            "type" : "integer",
+            "description" : "Updated estimated duration in seconds",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 1800
+          },
+          "notes" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Updated notes",
+            "nullable" : true
+          },
+          "priorityDate" : {
+            "type" : "string",
+            "description" : "Assign as a priority for this date (YYYY-MM-DD)",
+            "format" : "date",
+            "nullable" : true,
+            "example" : "2027-01-13"
+          },
+          "priorityRank" : {
+            "maximum" : 3,
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Priority rank (1–3)",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 1
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/TaskStatus"
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Updated task title",
+            "nullable" : true,
+            "example" : "Book dentist appointment"
+          }
+        },
+        "description" : "Partial update for an existing task."
       },
       "UserProfileResponse" : {
         "required" : [ "createdAt", "email", "id", "name", "onboardingCompleted" ],
