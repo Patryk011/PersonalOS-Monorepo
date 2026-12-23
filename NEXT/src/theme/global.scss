@@ -1,3 +1,29 @@
+@use 'sass:math';
+
+$root: 16px;
+
+@function to-percent($size) {
+  @return math.percentage(math.div($size, $root));
+}
+
+@function fluid($from-size, $from-width, $to-size, $to-width) {
+  $slope: math.div($to-size - $from-size, $to-width - $from-width);
+
+  @return clamp(
+    #{to-percent($from-size)},
+    #{to-percent($from-size - $slope * $from-width)} + #{$slope * 100vw},
+    #{to-percent($to-size)}
+  );
+}
+
+@mixin fluid-root-size {
+  font-size: fluid(14px, 360px, 16px, 1440px);
+
+  @media (min-width: 1440px) {
+    font-size: fluid(16px, 1440px, 18px, 1920px);
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -7,6 +33,7 @@
 }
 
 :root {
+  @include fluid-root-size;
   color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -35,6 +62,15 @@ textarea {
   background: none;
   color: inherit;
   font: inherit;
+}
+
+// Safari on iOS zooms the page when a focused field has text smaller than 16px.
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
 }
 
 a {
