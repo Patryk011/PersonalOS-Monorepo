@@ -1,0 +1,23 @@
+# AI agents and their local notes
+.claude/
+.agents/
+.gemini/
+.worktrees/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+AGENTS_SYNC.md
+per-project-*.md
+prompt-figma.md
+plan-zrodlo.html
+personal-os-plan.pdf
+/design/
+
+# Local environment and editors
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store
+*.log
