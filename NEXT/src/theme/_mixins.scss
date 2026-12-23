@@ -7,6 +7,12 @@
   }
 }
 
+@mixin below($breakpoint) {
+  @media (width < map.get($breakpoints, $breakpoint)) {
+    @content;
+  }
+}
+
 @mixin responsive-property($property, $token) {
   #{$property}: var(#{$token}-base);
 

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 
-import { validateNewPassword } from '@utils/validators/validators'
+import { validateNewPassword } from '@utils/validateNewPassword/validateNewPassword'
 
 import { apiRequest } from '@services/api/apiRequest'
 

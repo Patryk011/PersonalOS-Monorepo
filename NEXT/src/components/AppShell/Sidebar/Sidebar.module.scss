@@ -50,7 +50,7 @@
     @include collapsed;
   }
 
-  @media (max-width: 1279.98px) {
+  @include below('xl') {
     &[data-collapsed='auto'] {
       @include collapsed;
     }

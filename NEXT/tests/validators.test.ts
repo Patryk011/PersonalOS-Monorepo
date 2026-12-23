@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
-import { validateEmail, validateNewPassword } from '@utils/validators/validators'
+import { validateEmail } from '@utils/validateEmail/validateEmail'
+import { validateNewPassword } from '@utils/validateNewPassword/validateNewPassword'
 
 test('an email needs a name, an @ and a full domain', () => {
   expect(validateEmail('alex@example.com')).toBeUndefined()

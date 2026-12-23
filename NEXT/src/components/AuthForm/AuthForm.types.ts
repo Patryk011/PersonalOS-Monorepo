@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { TFormErrors } from '@services/api/toFormErrors'
+import type { TFormErrors } from '@services/api/toFormErrors.types'
 
 import type { TButtonVariant } from '@ui/Button/Button.types'
 

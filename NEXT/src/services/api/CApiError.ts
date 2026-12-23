@@ -1,15 +1,13 @@
-import type { TSchemas } from './api.types'
+import type { TApiProblem, TSchemas } from './api.types'
 
-type TProblem = Partial<TSchemas['ApiProblemDetail']>
-
-export class ApiError extends Error {
+export class CApiError extends Error {
   readonly code: string
   readonly fieldErrors: ReadonlyArray<TSchemas['ValidationFieldError'] & {}>
   readonly status: number
 
-  constructor(status: number, problem: TProblem = {}) {
+  constructor(status: number, problem: TApiProblem = {}) {
     super(problem.detail ?? `Request failed with status ${status}`)
-    this.name = 'ApiError'
+    this.name = 'CApiError'
     this.code = problem.code ?? 'UNKNOWN'
     this.fieldErrors = problem.errors?.filter((error) => error !== null) ?? []
     this.status = status

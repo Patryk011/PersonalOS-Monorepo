@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, expectTypeOf, test, vi } from 'vitest'
 
 import type { TSchemas } from '@services/api/api.types'
-import { ApiError } from '@services/api/ApiError'
 import { apiRequest } from '@services/api/apiRequest'
+import { CApiError } from '@services/api/CApiError'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -42,17 +42,17 @@ test('a read returns the typed body without asking for a CSRF token', async () =
   expect(fetchMock).toHaveBeenCalledOnce()
 })
 
-test('a problem document becomes an ApiError with its code and fields', async () => {
+test('a problem document becomes a CApiError with its code and fields', async () => {
   const errors = [{ code: 'EMAIL', field: 'email', message: 'Wrong email' }]
   fetchMock.mockResolvedValue(Response.json({ code: 'VALIDATION_ERROR', errors }, { status: 400 }))
 
   const error = await apiRequest('get', '/api/v1/me').catch((reason: unknown) => reason)
 
-  expect(error).toBeInstanceOf(ApiError)
+  expect(error).toBeInstanceOf(CApiError)
   expect(error).toMatchObject({ code: 'VALIDATION_ERROR', fieldErrors: errors, status: 400 })
 })
 
-test('an error page that is not JSON still becomes an ApiError', async () => {
+test('an error page that is not JSON still becomes a CApiError', async () => {
   fetchMock.mockResolvedValue(new Response('<h1>Bad gateway</h1>', { status: 502 }))
 
   await expect(apiRequest('get', '/api/v1/me')).rejects.toMatchObject({ code: 'UNKNOWN', status: 502 })

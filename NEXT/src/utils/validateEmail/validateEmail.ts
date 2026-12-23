@@ -1,0 +1,3 @@
+import { emailInvalidText } from './validateEmail.consts'
+
+export const validateEmail = (email: string) => (/^\S+@\S+\.\S+$/.test(email) ? undefined : emailInvalidText)

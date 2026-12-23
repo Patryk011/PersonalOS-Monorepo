@@ -27,7 +27,7 @@
 }
 
 .fromTablet {
-  @media (max-width: 767.98px) {
+  @include below('md') {
     display: none;
   }
 }

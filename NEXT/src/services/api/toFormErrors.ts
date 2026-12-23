@@ -1,10 +1,9 @@
-import { ApiError } from './ApiError'
+import { CApiError } from './CApiError'
 import { fieldByErrorCode, formErrorText } from './toFormErrors.consts'
-
-export type TFormErrors = Partial<Record<string, string>>
+import type { TFormErrors } from './toFormErrors.types'
 
 export const toFormErrors = (error: unknown): TFormErrors => {
-  if (!(error instanceof ApiError)) {
+  if (!(error instanceof CApiError)) {
     return { form: formErrorText.unreachable }
   }
   if (error.fieldErrors.length > 0) {

@@ -2,6 +2,8 @@ import type { components, paths } from './schema'
 
 export type TSchemas = components['schemas']
 
+export type TApiProblem = Partial<TSchemas['ApiProblemDetail']>
+
 export type TApiMethod = 'delete' | 'get' | 'patch' | 'post' | 'put'
 
 export type TApiPath<TMethod extends TApiMethod> = {

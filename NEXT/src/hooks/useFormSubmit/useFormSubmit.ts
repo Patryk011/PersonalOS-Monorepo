@@ -1,7 +1,8 @@
 import { type SubmitEvent, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import { type TFormErrors, toFormErrors } from '@services/api/toFormErrors'
+import { toFormErrors } from '@services/api/toFormErrors'
+import type { TFormErrors } from '@services/api/toFormErrors.types'
 
 export const useFormSubmit = (submit: (data: FormData) => Promise<TFormErrors | void>) => {
   const [errors, setErrors] = useState<TFormErrors>({})

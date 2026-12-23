@@ -1,5 +1,5 @@
 import type { TApiBody, TApiMethod, TApiPath, TApiResult } from './api.types'
-import { ApiError } from './ApiError'
+import { CApiError } from './CApiError'
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
 
@@ -37,7 +37,7 @@ export const apiRequest = async <TMethod extends TApiMethod, TPath extends TApiP
 
   if (!response.ok) {
     // A proxy in front of the API can answer with HTML instead of a problem document.
-    throw new ApiError(response.status, await response.json().catch(() => undefined))
+    throw new CApiError(response.status, await response.json().catch(() => undefined))
   }
 
   const text = await response.text()

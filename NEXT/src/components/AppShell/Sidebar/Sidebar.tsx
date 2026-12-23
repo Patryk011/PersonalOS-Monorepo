@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation'
 import { theme } from '@theme/theme'
 
 import { joinClassNames } from '@utils/joinClassNames/joinClassNames'
+import { toDataAttributes } from '@utils/toDataAttributes/toDataAttributes'
 
 import { Button } from '@ui/Button/Button'
 import { Icon } from '@ui/Icon/Icon'
@@ -34,7 +35,11 @@ export const Sidebar = ({ messages }: ISidebarMessages) => {
   }
 
   return (
-    <nav aria-label={mainNavigation} className={styles.sidebar} data-collapsed={isCollapsed ?? 'auto'}>
+    <nav
+      aria-label={mainNavigation}
+      className={styles.sidebar}
+      {...toDataAttributes({ collapsed: String(isCollapsed ?? 'auto') })}
+    >
       <div className={styles.brand}>
         <Typography className={styles.brandName} variant="headingSm">
           {appName}
