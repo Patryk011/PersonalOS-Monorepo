@@ -1,0 +1,1 @@
+cd NEXT && pnpm check:push

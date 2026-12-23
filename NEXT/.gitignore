@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+test-results/
+playwright-report/
+next-env.d.ts
+*.tsbuildinfo
+src/theme/theme.css
+src/theme/_breakpoints.scss

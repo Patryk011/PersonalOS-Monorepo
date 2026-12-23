@@ -1,0 +1,59 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "nextjs", "jsx-a11y", "import", "unicorn", "oxc"],
+  "jsPlugins": ["eslint-plugin-perfectionist"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "ignorePatterns": [".next", "out", "next-env.d.ts", "src/services/api/schema.d.ts"],
+  "rules": {
+    "import/no-unassigned-import": "off",
+    "no-else-return": ["error", { "allowElseIf": false }],
+    "react/react-in-jsx-scope": "off",
+    "typescript/array-type": ["error", { "default": "generic" }],
+    "typescript/no-explicit-any": "error",
+    "perfectionist/sort-exports": "error",
+    "perfectionist/sort-imports": [
+      "error",
+      {
+        "customGroups": [
+          { "groupName": "react", "elementNamePattern": "^react(-dom)?(/.*)?$" },
+          { "groupName": "theme", "elementNamePattern": "^@theme/(?!.*css$)" },
+          { "groupName": "assets", "elementNamePattern": "^@assets/" },
+          { "groupName": "utils", "elementNamePattern": "^@utils/" },
+          { "groupName": "services", "elementNamePattern": "^@services/" },
+          { "groupName": "hooks", "elementNamePattern": "^@hooks/" },
+          { "groupName": "ui", "elementNamePattern": "^@ui/" },
+          { "groupName": "components", "elementNamePattern": "^@components/" },
+          { "groupName": "views", "elementNamePattern": "^@views/" }
+        ],
+        "groups": [
+          "side-effect-style",
+          "side-effect",
+          "react",
+          ["builtin", "external"],
+          "theme",
+          "assets",
+          "utils",
+          "services",
+          "hooks",
+          "ui",
+          "components",
+          "views",
+          ["parent", "sibling", "index"],
+          "style",
+          "unknown"
+        ],
+        "newlinesBetween": 1
+      }
+    ],
+    "perfectionist/sort-interfaces": "error",
+    "perfectionist/sort-jsx-props": "error",
+    "perfectionist/sort-objects": "error",
+    "perfectionist/sort-union-types": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/theme/**"],
+      "rules": { "perfectionist/sort-objects": "off", "perfectionist/sort-interfaces": "off" }
+    }
+  ]
+}
