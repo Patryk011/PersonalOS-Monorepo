@@ -1,6 +1,7 @@
-import { CApiError } from './CApiError'
-import { fieldByErrorCode, formErrorText } from './toFormErrors.consts'
-import type { TFormErrors } from './toFormErrors.types'
+import { CApiError } from '@services/api/CApiError'
+
+import { fieldByErrorCode, formErrorText } from './useFormSubmit.consts'
+import type { TFormErrors } from './useFormSubmit.types'
 
 export const toFormErrors = (error: unknown): TFormErrors => {
   if (!(error instanceof CApiError)) {

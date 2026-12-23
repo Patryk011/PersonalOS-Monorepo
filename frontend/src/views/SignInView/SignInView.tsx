@@ -1,10 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-
-import { validateEmail } from '@utils/validateEmail/validateEmail'
-
-import { apiRequest } from '@services/api/apiRequest'
+import { useSignIn } from '@hooks/useSignIn/useSignIn'
 
 import { TextField } from '@ui/TextField/TextField'
 import { TextLink } from '@ui/TextLink/TextLink'
@@ -15,18 +11,7 @@ import { AuthForm } from '@components/AuthForm/AuthForm'
 import { signInText } from './SignInView.consts'
 
 export const SignInView = () => {
-  const router = useRouter()
-
-  const signIn = async (data: FormData) => {
-    const email = String(data.get('email')).trim()
-    const password = String(data.get('password'))
-    const errors = { email: validateEmail(email), password: password ? undefined : signInText.passwordMissing }
-    if (errors.email || errors.password) {
-      return errors
-    }
-    await apiRequest('post', '/api/v1/auth/login', { email, password })
-    router.replace('/dashboard')
-  }
+  const signIn = useSignIn()
 
   return (
     <AuthForm

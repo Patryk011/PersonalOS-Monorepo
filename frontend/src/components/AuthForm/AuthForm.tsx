@@ -23,7 +23,6 @@ export const AuthForm = ({ children, footer, intro, onSubmit, submitLabel, submi
           {intro}
         </Typography>
       )}
-      {/* Before hydration the browser submits by itself: POST keeps the password out of the address. */}
       <form className={styles.form} method="post" noValidate onSubmit={handleSubmit}>
         {children(errors)}
         <div role="alert">

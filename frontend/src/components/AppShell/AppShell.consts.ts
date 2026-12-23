@@ -1,22 +1,19 @@
 import type { INavModule } from './AppShell.types'
 
-/* oxlint-disable perfectionist/sort-objects -- label first reads like the menu it describes */
 export const navModules: ReadonlyArray<INavModule> = [
   {
-    label: 'Overview',
     icon: 'layout-dashboard',
     items: [
-      { label: 'Dashboard', href: '/dashboard', mobileTitle: 'Today' },
+      { href: '/dashboard', label: 'Dashboard', mobileTitle: 'Today' },
       { label: 'Daily Planner' },
       { label: 'Calendar' },
       { label: 'Weekly Review' },
       { label: 'Monthly Review' },
     ],
+    label: 'Overview',
   },
   {
-    label: 'Focus OS',
     icon: 'timer',
-    tone: 'focus',
     items: [
       { label: 'Dashboard' },
       { label: 'Pomodoro' },
@@ -24,23 +21,23 @@ export const navModules: ReadonlyArray<INavModule> = [
       { label: 'Statistics' },
       { label: 'Progression' },
     ],
+    label: 'Focus OS',
+    tone: 'focus',
   },
   {
-    label: 'Meditation OS',
     icon: 'flower-2',
-    tone: 'meditation',
     items: [{ label: 'Dashboard' }, { label: 'Session' }, { label: 'History' }],
+    label: 'Meditation OS',
+    tone: 'meditation',
   },
   {
-    label: 'Fitness OS',
     icon: 'dumbbell',
-    tone: 'fitness',
     items: [{ label: 'Dashboard' }, { label: 'Workouts' }, { label: 'Training Calendar' }, { label: 'Progress' }],
+    label: 'Fitness OS',
+    tone: 'fitness',
   },
   {
-    label: 'Finance OS',
     icon: 'wallet',
-    tone: 'finance',
     items: [
       { label: 'Dashboard' },
       { label: 'Transactions' },
@@ -50,6 +47,7 @@ export const navModules: ReadonlyArray<INavModule> = [
       { label: 'Savings Goals' },
       { label: 'Reports' },
     ],
+    label: 'Finance OS',
+    tone: 'finance',
   },
 ]
-/* oxlint-enable perfectionist/sort-objects */

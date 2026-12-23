@@ -1,12 +1,12 @@
 'use client'
 
-import { useSearchParams } from 'next/navigation'
+import { useResetToken } from '@hooks/useResetToken/useResetToken'
 
-import { NewPasswordForm } from './NewPasswordForm/NewPasswordForm'
-import { RequestLinkForm } from './RequestLinkForm/RequestLinkForm'
+import { NewPasswordForm } from './sections/NewPasswordForm/NewPasswordForm'
+import { RequestLinkForm } from './sections/RequestLinkForm/RequestLinkForm'
 
 export const ResetPasswordView = () => {
-  const token = useSearchParams().get('token')
+  const token = useResetToken()
 
   return token ? <NewPasswordForm token={token} /> : <RequestLinkForm />
 }

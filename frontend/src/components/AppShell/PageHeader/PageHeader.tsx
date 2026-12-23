@@ -42,7 +42,7 @@ export const PageHeader = ({ messages }: IPageHeaderMessages) => {
           )}
         </div>
       </div>
-      <Button className={styles.fromTablet} disabled icon="plus" variant="secondary">
+      <Button className={styles.quickAdd} disabled icon="plus" variant="secondary">
         {quickAdd}
       </Button>
     </header>

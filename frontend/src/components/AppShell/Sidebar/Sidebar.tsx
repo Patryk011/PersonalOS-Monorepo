@@ -24,7 +24,6 @@ import styles from './Sidebar.module.scss'
 export const Sidebar = ({ messages }: ISidebarMessages) => {
   const { activeItem, activeModule } = findActiveNav(usePathname())
 
-  // Null means the width decides: icons only on a tablet, full on a desktop.
   const [isCollapsed, setIsCollapsed] = useState<boolean | null>(null)
 
   const { appName, mainNavigation, settings, toggleSidebar } = { ...sidebarMessages, ...messages }
@@ -54,12 +53,8 @@ export const Sidebar = ({ messages }: ISidebarMessages) => {
           const isActive = navModule === activeModule
 
           return (
-            <li key={label}>
-              <NavLink
-                className={joinClassNames(styles.item, isActive ? styles.activeModule : undefined)}
-                href={items[0]?.href}
-                title={label}
-              >
+            <li key={label} {...toDataAttributes({ active: isActive })}>
+              <NavLink className={styles.item} href={items[0]?.href} title={label}>
                 <Icon name={icon} tone={tone} />
                 <Typography className={styles.label} variant="labelMd">
                   {label}

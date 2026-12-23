@@ -23,6 +23,7 @@ export const TextField = ({
   ...props
 }: ITextFieldProps) => {
   const [isRevealed, setIsRevealed] = useState(false)
+
   const { showPassword } = { ...textFieldMessages, ...messages }
   const isPassword = type === 'password'
   const message = error ?? hint

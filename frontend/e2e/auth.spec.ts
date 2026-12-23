@@ -109,3 +109,17 @@ test('An expired link is explained and offers a new one', async ({ page }) => {
   await main.getByRole('link', { name: 'Get a new link' }).click()
   await expect(main.getByRole('button', { name: 'Send reset link' })).toBeVisible()
 })
+
+test.describe('Before scripts load', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('A sent form keeps the password out of the address', async ({ page }) => {
+    await page.goto('/sign-in')
+    const main = page.getByRole('main')
+
+    await main.getByLabel('Password', { exact: true }).fill('long-password')
+    await main.getByRole('button', { name: 'Sign in' }).click()
+
+    await expect(page).toHaveURL(/\/sign-in$/)
+  })
+})

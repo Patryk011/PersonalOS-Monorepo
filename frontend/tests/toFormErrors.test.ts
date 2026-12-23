@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 
 import { CApiError } from '@services/api/CApiError'
-import { toFormErrors } from '@services/api/toFormErrors'
+
+import { toFormErrors } from '@hooks/useFormSubmit/useFormSubmit.utils'
 
 test('an API error lands on the field it is about', () => {
   const field = { code: 'EMAIL', field: 'email', message: 'Wrong email' }

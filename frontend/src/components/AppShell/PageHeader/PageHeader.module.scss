@@ -27,7 +27,17 @@
 }
 
 .fromTablet {
-  @include below('md') {
-    display: none;
+  display: none;
+
+  @include from('md') {
+    display: block;
+  }
+}
+
+.quickAdd {
+  display: none;
+
+  @include from('md') {
+    display: inline-flex;
   }
 }

@@ -12,8 +12,8 @@ export const DaySummary = () => (
     <dl>
       {daySummaryRows.map(({ emptyText, icon, label, tone }) => (
         <div className={styles.row} key={label}>
-          <Icon name={icon} tone={tone} />
-          <Typography as="dt" variant="labelMd">
+          <Typography as="dt" className={styles.label} variant="labelMd">
+            <Icon name={icon} tone={tone} />
             {label}
           </Typography>
           <Typography as="dd" className={styles.value} tone="secondary" variant="bodySm">

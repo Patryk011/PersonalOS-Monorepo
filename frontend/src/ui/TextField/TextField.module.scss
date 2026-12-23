@@ -19,7 +19,7 @@
   background: var(--colors-surface);
 
   &[data-has-action] {
-    padding-right: 3rem;
+    padding-right: var(--spacing-48);
   }
 
   &[aria-invalid] {

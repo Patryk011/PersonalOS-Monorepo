@@ -1,14 +1,9 @@
+@use 'sass:list';
 @use 'sass:map';
 @use './breakpoints' as *;
 
 @mixin from($breakpoint) {
   @media (min-width: map.get($breakpoints, $breakpoint)) {
-    @content;
-  }
-}
-
-@mixin below($breakpoint) {
-  @media (width < map.get($breakpoints, $breakpoint)) {
     @content;
   }
 }
@@ -26,9 +21,13 @@
 }
 
 @mixin transition($properties...) {
-  transition-duration: 0.1s;
-  transition-property: $properties;
-  transition-timing-function: ease-in;
+  $transitions: ();
+
+  @each $property in $properties {
+    $transitions: list.append($transitions, $property var(--transitions-default), $separator: comma);
+  }
+
+  transition: $transitions;
 }
 
 @mixin visually-hidden {

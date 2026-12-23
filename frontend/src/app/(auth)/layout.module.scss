@@ -12,7 +12,7 @@
   display: grid;
   gap: var(--spacing-16);
   max-width: 25rem;
-  margin: 4rem auto 0;
+  margin: var(--spacing-64) auto 0;
 
   @include from('md') {
     margin-top: 10rem;

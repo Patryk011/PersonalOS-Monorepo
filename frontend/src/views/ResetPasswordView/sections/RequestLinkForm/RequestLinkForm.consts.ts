@@ -7,7 +7,7 @@ export const requestLinkText = {
 }
 
 export const linkSentText = {
-  intro: (email: string) => `If ${email} has an account, a reset link is on its way. It works for 60 minutes.`,
+  intro: 'If {email} has an account, a reset link is on its way. It works for 60 minutes.',
   submit: 'Send it again',
   title: 'Check your email',
 }

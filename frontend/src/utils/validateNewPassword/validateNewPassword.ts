@@ -2,5 +2,11 @@ import { passwordMinLength, passwordTooShortText } from './validateNewPassword.c
 
 export const validateNewPassword = (password: string) => {
   const missing = passwordMinLength - password.length
-  return missing > 0 ? passwordTooShortText(missing) : undefined
+  if (missing <= 0) {
+    return undefined
+  }
+  if (missing === 1) {
+    return passwordTooShortText.one
+  }
+  return passwordTooShortText.other.replace('{count}', String(missing))
 }

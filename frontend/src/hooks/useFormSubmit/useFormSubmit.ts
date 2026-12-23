@@ -1,10 +1,10 @@
 import { type SubmitEvent, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import { toFormErrors } from '@services/api/toFormErrors'
-import type { TFormErrors } from '@services/api/toFormErrors.types'
+import type { TFormErrors, TSubmitForm } from './useFormSubmit.types'
+import { toFormErrors } from './useFormSubmit.utils'
 
-export const useFormSubmit = (submit: (data: FormData) => Promise<TFormErrors | void>) => {
+export const useFormSubmit = (submit: TSubmitForm) => {
   const [errors, setErrors] = useState<TFormErrors>({})
   const [isPending, setIsPending] = useState(false)
 
@@ -16,7 +16,6 @@ export const useFormSubmit = (submit: (data: FormData) => Promise<TFormErrors | 
     const form = event.currentTarget
     setIsPending(true)
     const nextErrors = (await submit(new FormData(form)).catch(toFormErrors)) ?? {}
-    // The invalid field must be in the DOM before it can take focus.
     flushSync(() => {
       setErrors(nextErrors)
       setIsPending(false)

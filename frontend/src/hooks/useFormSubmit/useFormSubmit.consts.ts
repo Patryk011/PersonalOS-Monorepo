@@ -1,4 +1,4 @@
-import type { TFormErrors } from './toFormErrors.types'
+import type { TFormErrors } from './useFormSubmit.types'
 
 export const formErrorText = {
   serverFailed: 'Something went wrong on our side. Try again in a moment.',
