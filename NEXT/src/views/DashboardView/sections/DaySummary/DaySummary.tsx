@@ -3,12 +3,12 @@ import { Typography } from '@ui/Typography/Typography'
 
 import { Section } from '@components/Section/Section'
 
-import { daySummaryRows } from './DaySummary.consts'
+import { daySummaryRows, daySummaryTitle } from './DaySummary.consts'
 
 import styles from './DaySummary.module.scss'
 
 export const DaySummary = () => (
-  <Section id="summary" title="Today so far">
+  <Section id="summary" title={daySummaryTitle}>
     <dl>
       {daySummaryRows.map(({ emptyText, icon, label, tone }) => (
         <div className={styles.row} key={label}>

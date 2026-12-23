@@ -11,6 +11,7 @@ import { TextLink } from '@ui/TextLink/TextLink'
 
 import { AuthForm } from '@components/AuthForm/AuthForm'
 
+import { newPasswordText } from './NewPasswordForm.consts'
 import type { INewPasswordFormProps } from './NewPasswordForm.types'
 
 export const NewPasswordForm = ({ token }: INewPasswordFormProps) => {
@@ -20,8 +21,7 @@ export const NewPasswordForm = ({ token }: INewPasswordFormProps) => {
     const password = String(data.get('password'))
     const errors = {
       password: validateNewPassword(password),
-      repeated:
-        data.get('repeated') === password ? undefined : 'The passwords are different. Type the second one again.',
+      repeated: data.get('repeated') === password ? undefined : newPasswordText.passwordsDiffer,
     }
     if (errors.password || errors.repeated) {
       return errors
@@ -32,19 +32,19 @@ export const NewPasswordForm = ({ token }: INewPasswordFormProps) => {
 
   return (
     <AuthForm
-      footer={<TextLink href="/reset-password">Get a new link</TextLink>}
+      footer={<TextLink href="/reset-password">{newPasswordText.getNewLink}</TextLink>}
       onSubmit={savePassword}
-      submitLabel="Save password"
-      title="Set a new password"
+      submitLabel={newPasswordText.submit}
+      title={newPasswordText.title}
     >
       {(errors) => (
         <>
           <TextField
             autoComplete="new-password"
             error={errors.password}
-            hint="At least 10 characters"
+            hint={newPasswordText.passwordHint}
             id="password"
-            label="New password"
+            label={newPasswordText.password}
             maxLength={128}
             name="password"
             type="password"
@@ -53,7 +53,7 @@ export const NewPasswordForm = ({ token }: INewPasswordFormProps) => {
             autoComplete="new-password"
             error={errors.repeated}
             id="repeated"
-            label="Repeat new password"
+            label={newPasswordText.repeated}
             maxLength={128}
             name="repeated"
             type="password"

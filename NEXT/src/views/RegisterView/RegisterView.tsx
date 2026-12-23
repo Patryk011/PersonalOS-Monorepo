@@ -12,6 +12,8 @@ import { Typography } from '@ui/Typography/Typography'
 
 import { AuthForm } from '@components/AuthForm/AuthForm'
 
+import { registerText } from './RegisterView.consts'
+
 export const RegisterView = () => {
   const router = useRouter()
 
@@ -21,7 +23,7 @@ export const RegisterView = () => {
     const password = String(data.get('password'))
     const errors = {
       email: validateEmail(email),
-      name: name ? undefined : 'Enter your name',
+      name: name ? undefined : registerText.nameMissing,
       password: validateNewPassword(password),
     }
     if (errors.email || errors.name || errors.password) {
@@ -35,23 +37,37 @@ export const RegisterView = () => {
     <AuthForm
       footer={
         <Typography as="p" tone="secondary" variant="bodyMd">
-          Already have an account? <TextLink href="/sign-in">Sign in</TextLink>
+          {registerText.hasAccount} <TextLink href="/sign-in">{registerText.signIn}</TextLink>
         </Typography>
       }
       onSubmit={register}
-      submitLabel="Create account"
-      title="Create an account"
+      submitLabel={registerText.submit}
+      title={registerText.title}
     >
       {(errors) => (
         <>
-          <TextField autoComplete="name" error={errors.name} id="name" label="Name" maxLength={100} name="name" />
-          <TextField autoComplete="username" error={errors.email} id="email" label="Email" name="email" type="email" />
+          <TextField
+            autoComplete="name"
+            error={errors.name}
+            id="name"
+            label={registerText.name}
+            maxLength={100}
+            name="name"
+          />
+          <TextField
+            autoComplete="username"
+            error={errors.email}
+            id="email"
+            label={registerText.email}
+            name="email"
+            type="email"
+          />
           <TextField
             autoComplete="new-password"
             error={errors.password}
-            hint="At least 10 characters"
+            hint={registerText.passwordHint}
             id="password"
-            label="Password"
+            label={registerText.password}
             maxLength={128}
             name="password"
             type="password"

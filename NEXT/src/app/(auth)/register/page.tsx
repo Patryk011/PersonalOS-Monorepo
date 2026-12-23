@@ -1,8 +1,8 @@
-import type { Metadata } from 'next'
-
 import { RegisterView } from '@views/RegisterView/RegisterView'
 
-export const metadata: Metadata = { title: 'Create an account' }
+import { registerMetadata } from '../../layout.consts'
+
+export const metadata = registerMetadata
 
 export default function RegisterPage() {
   return <RegisterView />

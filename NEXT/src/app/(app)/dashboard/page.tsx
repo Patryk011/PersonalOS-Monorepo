@@ -1,8 +1,8 @@
-import type { Metadata } from 'next'
-
 import { DashboardView } from '@views/DashboardView/DashboardView'
 
-export const metadata: Metadata = { title: 'Dashboard' }
+import { dashboardMetadata } from '../../layout.consts'
+
+export const metadata = dashboardMetadata
 
 export default function DashboardPage() {
   return <DashboardView />

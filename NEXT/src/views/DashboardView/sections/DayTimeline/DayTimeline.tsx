@@ -3,35 +3,37 @@ import { Typography } from '@ui/Typography/Typography'
 
 import { Section } from '@components/Section/Section'
 
+import { dayTimelineText } from './DayTimeline.consts'
+
 import styles from './DayTimeline.module.scss'
 
 export const DayTimeline = () => (
   <Section
     aside={
       <div className={styles.legend}>
-        <PlanMark kind="actual">Actual</PlanMark>
-        <PlanMark kind="planned">Planned</PlanMark>
+        <PlanMark kind="actual">{dayTimelineText.actual}</PlanMark>
+        <PlanMark kind="planned">{dayTimelineText.planned}</PlanMark>
       </div>
     }
     id="timeline"
-    title="Today’s timeline"
+    title={dayTimelineText.title}
   >
     <div className={styles.emptyDay}>
       <div aria-hidden="true" className={styles.ends}>
         <Typography tone="secondary" variant="labelMd">
-          Start
+          {dayTimelineText.start}
         </Typography>
         <Typography tone="secondary" variant="labelMd">
-          End
+          {dayTimelineText.end}
         </Typography>
       </div>
       <div className={styles.rail} />
       <div>
         <Typography as="p" variant="labelMd">
-          Nothing planned yet
+          {dayTimelineText.emptyTitle}
         </Typography>
         <Typography as="p" tone="secondary" variant="bodySm">
-          Planned time is hatched. It turns solid as you do it.
+          {dayTimelineText.emptyDescription}
         </Typography>
       </div>
     </div>

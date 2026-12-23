@@ -1,10 +1,10 @@
-import type { Metadata } from 'next'
-
 import { AppShell } from '@components/AppShell/AppShell'
 
 import { NotFoundView } from '@views/NotFoundView/NotFoundView'
 
-export const metadata: Metadata = { title: 'Not found' }
+import { notFoundMetadata } from './layout.consts'
+
+export const metadata = notFoundMetadata
 
 export default function NotFound() {
   return (

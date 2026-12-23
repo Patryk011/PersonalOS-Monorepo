@@ -1,16 +1,18 @@
 import { Button } from '@ui/Button/Button'
 import { Typography } from '@ui/Typography/Typography'
 
+import { notFoundText } from './NotFoundView.consts'
+
 import styles from './NotFoundView.module.scss'
 
 export const NotFoundView = () => (
   <div className={styles.notFound}>
     <Typography as="h2" variant="headingXl">
-      This page does not exist
+      {notFoundText.title}
     </Typography>
     <Typography as="p" tone="secondary" variant="bodyMd">
-      The link may be old, or the item was deleted.
+      {notFoundText.description}
     </Typography>
-    <Button href="/dashboard">Go to Dashboard</Button>
+    <Button href="/dashboard">{notFoundText.action}</Button>
   </div>
 )

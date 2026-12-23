@@ -1,10 +1,10 @@
 import { Suspense } from 'react'
 
-import type { Metadata } from 'next'
-
 import { ResetPasswordView } from '@views/ResetPasswordView/ResetPasswordView'
 
-export const metadata: Metadata = { title: 'Reset password' }
+import { resetPasswordMetadata } from '../../layout.consts'
+
+export const metadata = resetPasswordMetadata
 
 export default function ResetPasswordPage() {
   return (

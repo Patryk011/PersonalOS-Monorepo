@@ -11,6 +11,8 @@ import { TextLink } from '@ui/TextLink/TextLink'
 
 import { AuthForm } from '@components/AuthForm/AuthForm'
 
+import { linkSentText, requestLinkText } from './RequestLinkForm.consts'
+
 export const RequestLinkForm = () => {
   const [sentTo, setSentTo] = useState<string>()
 
@@ -26,20 +28,23 @@ export const RequestLinkForm = () => {
 
   return (
     <AuthForm
-      footer={<TextLink href="/sign-in">Back to sign in</TextLink>}
-      intro={
-        sentTo
-          ? `If ${sentTo} has an account, a reset link is on its way. It works for 60 minutes.`
-          : 'We will email you a link to set a new one.'
-      }
+      footer={<TextLink href="/sign-in">{requestLinkText.backToSignIn}</TextLink>}
+      intro={sentTo ? linkSentText.intro(sentTo) : requestLinkText.intro}
       onSubmit={sendLink}
-      submitLabel={sentTo ? 'Send it again' : 'Send reset link'}
+      submitLabel={sentTo ? linkSentText.submit : requestLinkText.submit}
       submitVariant={sentTo ? 'secondary' : 'primary'}
-      title={sentTo ? 'Check your email' : 'Reset your password'}
+      title={sentTo ? linkSentText.title : requestLinkText.title}
     >
       {(errors) =>
         !sentTo && (
-          <TextField autoComplete="username" error={errors.email} id="email" label="Email" name="email" type="email" />
+          <TextField
+            autoComplete="username"
+            error={errors.email}
+            id="email"
+            label={requestLinkText.email}
+            name="email"
+            type="email"
+          />
         )
       }
     </AuthForm>

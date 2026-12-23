@@ -6,3 +6,5 @@ export const daySummaryRows: ReadonlyArray<IDaySummaryRow> = [
   { emptyText: 'Nothing planned', icon: 'dumbbell', label: 'Workout', tone: 'fitness' },
   { emptyText: 'Nothing planned', icon: 'wallet', label: 'Next payment', tone: 'finance' },
 ]
+
+export const daySummaryTitle = 'Today so far'
