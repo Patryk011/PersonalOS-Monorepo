@@ -16,6 +16,12 @@ export interface INavModule {
   tone?: TModuleTone
 }
 
-export interface IAppShellProps {
+export interface IAppShellMessages {
+  messages?: {
+    skipToContent?: string
+  }
+}
+
+export interface IAppShellProps extends IAppShellMessages {
   children: ReactNode
 }

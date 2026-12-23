@@ -1,6 +1,12 @@
 import type { InputHTMLAttributes } from 'react'
 
-export interface ITextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface ITextFieldMessages {
+  messages?: {
+    showPassword?: string
+  }
+}
+
+export interface ITextFieldProps extends ITextFieldMessages, InputHTMLAttributes<HTMLInputElement> {
   error?: string
   hint?: string
   id: string

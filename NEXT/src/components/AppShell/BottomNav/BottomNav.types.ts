@@ -6,3 +6,9 @@ export interface IBottomNavItem {
   isQuickAdd?: boolean
   label: string
 }
+
+export interface IBottomNavMessages {
+  messages?: {
+    mainNavigation?: string
+  }
+}

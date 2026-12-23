@@ -15,14 +15,18 @@ import { Typography } from '@ui/Typography/Typography'
 import { navModules } from '../AppShell.consts'
 import { findActiveNav } from '../AppShell.utils'
 import { NavLink } from '../NavLink/NavLink'
+import { sidebarMessages } from './Sidebar.messages'
+import type { ISidebarMessages } from './Sidebar.types'
 
 import styles from './Sidebar.module.scss'
 
-export const Sidebar = () => {
+export const Sidebar = ({ messages }: ISidebarMessages) => {
   const { activeItem, activeModule } = findActiveNav(usePathname())
 
   // Null means the width decides: icons only on a tablet, full on a desktop.
   const [isCollapsed, setIsCollapsed] = useState<boolean | null>(null)
+
+  const { appName, mainNavigation, settings, toggleSidebar } = { ...sidebarMessages, ...messages }
 
   const handleToggle = () => {
     const isCollapsedNow = isCollapsed ?? !window.matchMedia(`(min-width: ${theme.breakpoints.xl}px)`).matches
@@ -30,13 +34,13 @@ export const Sidebar = () => {
   }
 
   return (
-    <nav aria-label="Main" className={styles.sidebar} data-collapsed={isCollapsed ?? 'auto'}>
+    <nav aria-label={mainNavigation} className={styles.sidebar} data-collapsed={isCollapsed ?? 'auto'}>
       <div className={styles.brand}>
         <Typography className={styles.brandName} variant="headingSm">
-          Personal OS
+          {appName}
         </Typography>
         <Button icon="panel-left" isIconOnly onClick={handleToggle} variant="ghost">
-          Toggle sidebar
+          {toggleSidebar}
         </Button>
       </div>
       <ul className={styles.list}>
@@ -76,10 +80,10 @@ export const Sidebar = () => {
           )
         })}
       </ul>
-      <NavLink className={joinClassNames(styles.item, styles.settings)} title="Settings">
+      <NavLink className={joinClassNames(styles.item, styles.settings)} title={settings}>
         <Icon name="settings" />
         <Typography className={styles.label} variant="labelMd">
-          Settings
+          {settings}
         </Typography>
       </NavLink>
     </nav>

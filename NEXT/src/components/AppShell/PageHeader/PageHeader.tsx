@@ -10,14 +10,17 @@ import { Button } from '@ui/Button/Button'
 import { Typography } from '@ui/Typography/Typography'
 
 import { findActiveNav } from '../AppShell.utils'
+import { pageHeaderMessages } from './PageHeader.messages'
+import type { IPageHeaderMessages } from './PageHeader.types'
 
 import styles from './PageHeader.module.scss'
 
-export const PageHeader = () => {
+export const PageHeader = ({ messages }: IPageHeaderMessages) => {
   const { activeItem } = findActiveNav(usePathname())
   const today = useToday()
 
-  const title = activeItem?.label ?? 'Not found'
+  const { notFound, quickAdd } = { ...pageHeaderMessages, ...messages }
+  const title = activeItem?.label ?? notFound
 
   return (
     <header className={styles.header}>
@@ -40,7 +43,7 @@ export const PageHeader = () => {
         </div>
       </div>
       <Button className={styles.fromTablet} disabled icon="plus" variant="secondary">
-        Quick add
+        {quickAdd}
       </Button>
     </header>
   )

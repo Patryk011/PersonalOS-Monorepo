@@ -7,14 +7,18 @@ import { Typography } from '@ui/Typography/Typography'
 
 import { NavLink } from '../NavLink/NavLink'
 import { bottomNavItems } from './BottomNav.consts'
+import { bottomNavMessages } from './BottomNav.messages'
+import type { IBottomNavMessages } from './BottomNav.types'
 
 import styles from './BottomNav.module.scss'
 
-export const BottomNav = () => {
+export const BottomNav = ({ messages }: IBottomNavMessages) => {
   const pathname = usePathname()
 
+  const { mainNavigation } = { ...bottomNavMessages, ...messages }
+
   return (
-    <nav aria-label="Main" className={styles.bottomNav}>
+    <nav aria-label={mainNavigation} className={styles.bottomNav}>
       {bottomNavItems.map(({ href, icon, isQuickAdd, label }) => {
         if (isQuickAdd) {
           return (

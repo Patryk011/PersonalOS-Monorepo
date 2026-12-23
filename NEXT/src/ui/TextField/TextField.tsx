@@ -7,12 +7,23 @@ import { toDataAttributes } from '@utils/toDataAttributes/toDataAttributes'
 import { Icon } from '@ui/Icon/Icon'
 import { Typography } from '@ui/Typography/Typography'
 
+import { textFieldMessages } from './TextField.messages'
 import type { ITextFieldProps } from './TextField.types'
 
 import styles from './TextField.module.scss'
 
-export const TextField = ({ className, error, hint, id, label, type = 'text', ...props }: ITextFieldProps) => {
+export const TextField = ({
+  className,
+  error,
+  hint,
+  id,
+  label,
+  messages,
+  type = 'text',
+  ...props
+}: ITextFieldProps) => {
   const [isRevealed, setIsRevealed] = useState(false)
+  const { showPassword } = { ...textFieldMessages, ...messages }
   const isPassword = type === 'password'
   const message = error ?? hint
   const messageId = `${id}-message`
@@ -34,7 +45,7 @@ export const TextField = ({ className, error, hint, id, label, type = 'text', ..
         />
         {isPassword && (
           <button
-            aria-label="Show password"
+            aria-label={showPassword}
             aria-pressed={isRevealed}
             className={styles.reveal}
             onClick={() => setIsRevealed(!isRevealed)}
