@@ -53,6 +53,7 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/me")).isTrue();
         assertThat(paths.has("/api/v1/me/settings")).isTrue();
         assertThat(paths.has("/api/v1/me/password")).isTrue();
+        assertThat(paths.has("/api/v1/dashboard")).isTrue();
 
         Set<String> operationIds = new HashSet<>();
         paths.properties().forEach(pathEntry ->
@@ -68,15 +69,28 @@ class OpenApiExportTest {
         assertThat(schemas.has("ThemeMode")).isTrue();
         assertThat(schemas.has("AppModule")).isTrue();
         assertThat(schemas.has("WeekStartDay")).isTrue();
-        assertThat(schemas.path("ThemeMode").path("nullable").asBoolean(false)).isFalse();
-        assertThat(schemas.path("AppModule").path("nullable").asBoolean(false)).isFalse();
-        assertThat(schemas.path("WeekStartDay").path("nullable").asBoolean(false)).isFalse();
-        assertThat(schemas.path("ValidationFieldError").path("nullable").asBoolean(false)).isFalse();
+        assertThat(schemas.has("PlanItemType")).isTrue();
+        assertThat(schemas.has("PlanItemStatus")).isTrue();
+        assertThat(schemas.has("TaskStatus")).isTrue();
+        assertThat(schemas.has("ActiveSessionKind")).isTrue();
+        assertThat(schemas.has("ActiveSessionStatus")).isTrue();
+        assertThat(schemas.has("PlannedPaymentStatus")).isTrue();
+        assertThat(schemas.has("DashboardResponse")).isTrue();
+        schemas.properties().forEach(entry ->
+                assertThat(entry.getValue().path("nullable").asBoolean(false))
+                        .as("Top-level component schema %s must not be nullable", entry.getKey())
+                        .isFalse()
+        );
         assertThat(schemas.has("UserProfileResponse")).isTrue();
         assertThat(schemas.has("UserSettingsResponse")).isTrue();
         assertThat(schemas.has("ApiProblemDetail")).isTrue();
         assertThat(schemas.path("UserProfileResponse").path("required").size()).isEqualTo(5);
         assertThat(schemas.path("UserSettingsResponse").path("required").size()).isEqualTo(8);
+        assertThat(schemas.path("DashboardResponse").path("required").size()).isEqualTo(13);
+        JsonNode activeSessionProp = schemas.path("DashboardResponse").path("properties").path("activeSession");
+        assertThat(activeSessionProp.path("nullable").asBoolean(false)).isTrue();
+        assertThat(activeSessionProp.path("allOf").get(0).path("$ref").asString())
+                .isEqualTo("#/components/schemas/DashboardActiveSession");
 
         String formatted = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(root) + "\n";
         Path outputPath = Path.of("openapi.json");
