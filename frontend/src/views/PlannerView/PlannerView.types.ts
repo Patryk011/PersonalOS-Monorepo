@@ -4,5 +4,4 @@ export type TItemAction = 'delete' | 'duration' | 'edit' | 'move' | 'skip'
 
 export type THandleItemAction = (action: TItemAction, item: TPlanItem) => void
 
-export type TItemEditor =
-  { item: TPlanItem; kind: 'duration' | 'edit' | 'move' } | { kind: 'add'; startTime?: string; task?: TTask }
+export type TItemEditor = { item: TPlanItem; kind: 'duration' | 'edit' | 'move' } | { kind: 'add'; task?: TTask }

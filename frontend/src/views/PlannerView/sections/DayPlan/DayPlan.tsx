@@ -20,6 +20,7 @@ import { ItemDialog } from '../ItemDialog/ItemDialog'
 import { OverlapNotice } from '../OverlapNotice/OverlapNotice'
 import { PlannerSkeleton } from '../PlannerSkeleton/PlannerSkeleton'
 import { TaskList } from '../TaskList/TaskList'
+import { TemplateDialog } from '../TemplateDialog/TemplateDialog'
 import { dayPlanText, usualStart } from './DayPlan.consts'
 import type { IDayPlanProps } from './DayPlan.types'
 import { toNextQuarter } from './DayPlan.utils'
@@ -27,13 +28,26 @@ import { toNextQuarter } from './DayPlan.utils'
 import styles from './DayPlan.module.scss'
 
 export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
-  const { addItem, addTask, changeItem, deleteItem, hasFailed, planner, retry, toggleSkipped, unsaved } =
-    usePlanner(date)
+  const {
+    addItem,
+    addTask,
+    applyTemplate,
+    changeItem,
+    deleteItem,
+    hasFailed,
+    planner,
+    retry,
+    scheduleTask,
+    toggleSkipped,
+    unsaved,
+  } = usePlanner(date)
   const { settings } = useSettings()
   const now = useClock(settings?.timezone)
   const [editor, setEditor] = useState<TItemEditor>()
   const [deletedItem, setDeletedItem] = useState<TPlanItem>()
+  const [draggedTask, setDraggedTask] = useState<TTask>()
   const [isTaskAdded, setIsTaskAdded] = useState(false)
+  const [isTemplateOpen, setIsTemplateOpen] = useState(false)
 
   const isEmpty = planner?.items.length === 0
 
@@ -62,7 +76,7 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
       <DayBar day={day}>
         {planner && !isEmpty && (
           <>
-            <Button disabled icon="copy-plus" variant="secondary">
+            <Button icon="copy-plus" onClick={() => setIsTemplateOpen(true)} variant="secondary">
               {dayPlanText.applyTemplate}
             </Button>
             <Button icon="plus" onClick={handleAdd}>
@@ -76,12 +90,12 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
         <>
           <OverlapNotice items={planner.items} overlaps={planner.overlaps} />
           <div className={styles.columns}>
-            {isEmpty && (
+            {isEmpty && !draggedTask && (
               <FirstStep
                 description={isToday ? dayPlanText.emptyDescription : dayPlanText.emptyOtherDescription}
                 title={isToday ? dayPlanText.emptyTitle : dayPlanText.emptyOtherTitle}
               >
-                <Button disabled icon="copy-plus">
+                <Button icon="copy-plus" onClick={() => setIsTemplateOpen(true)}>
                   {dayPlanText.applyTemplate}
                 </Button>
                 <Button icon="plus" onClick={handleAdd} variant="secondary">
@@ -89,8 +103,23 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
                 </Button>
               </FirstStep>
             )}
-            {!isEmpty && <DayGrid isToday={isToday} items={planner.items} now={now} onItemAction={handleItemAction} />}
-            <TaskList onAdd={() => setIsTaskAdded(true)} onSchedule={handleSchedule} tasks={planner.tasks} />
+            {(!isEmpty || draggedTask) && (
+              <DayGrid
+                draggedTask={draggedTask}
+                isToday={isToday}
+                items={planner.items}
+                now={now}
+                onDropTask={scheduleTask}
+                onItemAction={handleItemAction}
+              />
+            )}
+            <TaskList
+              draggedTask={draggedTask}
+              onAdd={() => setIsTaskAdded(true)}
+              onDrag={setDraggedTask}
+              onSchedule={handleSchedule}
+              tasks={planner.tasks}
+            />
           </div>
         </>
       )}
@@ -104,6 +133,12 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
       />
       <DeleteItemDialog item={deletedItem} onClose={() => setDeletedItem(undefined)} onDelete={deleteItem} />
       <AddTaskDialog isOpen={isTaskAdded} onAdd={addTask} onClose={() => setIsTaskAdded(false)} />
+      <TemplateDialog
+        isOpen={isTemplateOpen}
+        items={planner?.items ?? []}
+        onApply={applyTemplate}
+        onClose={() => setIsTemplateOpen(false)}
+      />
       {unsaved && <UnsavedToast onRetry={unsaved.retry} />}
     </div>
   )

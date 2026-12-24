@@ -5,6 +5,7 @@
   min-height: 3rem;
   padding: var(--spacing-6) 0;
   border-top: 1px solid var(--colors-border);
+  cursor: grab;
 
   &:last-child {
     border-bottom: 1px solid var(--colors-border);
@@ -19,4 +20,14 @@
 
 .hint {
   margin-top: var(--spacing-12);
+}
+
+.lifted {
+  border-radius: var(--radii-control);
+  outline: 2px solid var(--colors-text);
+  opacity: 0.6;
+}
+
+.grip {
+  color: var(--colors-text-secondary);
 }
