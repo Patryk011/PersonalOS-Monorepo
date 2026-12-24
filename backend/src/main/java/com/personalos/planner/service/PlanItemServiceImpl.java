@@ -227,6 +227,17 @@ public class PlanItemServiceImpl implements PlanItemService {
         return new ImportPlanItemsResponse(toSave.size(), replacedCount);
     }
 
+    @Override
+    @Transactional
+    public void syncExecutionProgress(UUID userId, UUID planItemId, PlanItemStatus status, Integer actualSeconds) {
+        planItemRepository.findByIdAndUserId(planItemId, userId).ifPresent(entity -> {
+            entity.setStatus(status);
+            entity.setActualSeconds(actualSeconds);
+            entity.setUpdatedAt(clock.instant());
+            planItemRepository.save(entity);
+        });
+    }
+
     private LocalDate resolveUserToday(UUID userId) {
         UserSettingsResponse settings = accountService.getSettings(userId);
         return clock.instant().atZone(ZoneId.of(settings.timezone())).toLocalDate();

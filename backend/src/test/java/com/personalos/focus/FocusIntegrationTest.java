@@ -304,4 +304,196 @@ class FocusIntegrationTest {
                         .header("X-XSRF-TOKEN", alice.xsrf().getValue()))
                 .andExpect(status().isNoContent());
     }
+
+    @Test
+    @DisplayName("Should sync linked plan item status and actualSeconds across focus session lifecycle")
+    void shouldSyncLinkedPlanItemWithFocusSessions() throws Exception {
+        AuthSession user = registerUser("PlanSyncFocus");
+        String date = "2027-02-10";
+
+        // Create a 100-minute (6000s) FOCUS plan block
+        MvcResult blockRes = mockMvc.perform(post("/api/v1/plan-items")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Deep work block",
+                                  "type": "FOCUS",
+                                  "date": "%s",
+                                  "startTime": "09:00",
+                                  "durationSeconds": 6000
+                                }
+                                """.formatted(date)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("PLANNED"))
+                .andExpect(jsonPath("$.actualSeconds").doesNotExist())
+                .andReturn();
+        String planItemId = jsonMapper.readTree(blockRes.getResponse().getContentAsString()).path("id").asString();
+
+        // Start 1st 50-min WORK session -> plan item becomes RUNNING
+        MvcResult s1Start = mockMvc.perform(post("/api/v1/focus/sessions")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "kind": "WORK",
+                                  "plannedSeconds": 3000,
+                                  "planItemId": "%s"
+                                }
+                                """.formatted(planItemId)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String s1Id = jsonMapper.readTree(s1Start.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("RUNNING"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").doesNotExist());
+
+        // Pause -> plan item stays RUNNING
+        mockMvc.perform(post("/api/v1/focus/sessions/" + s1Id + "/pause")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("RUNNING"));
+
+        // Finish 1st session (3000s < 6000s) -> status PLANNED, actualSeconds 3000
+        mockMvc.perform(post("/api/v1/focus/sessions/" + s1Id + "/finish")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"actualSeconds": 3000}
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("PLANNED"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").value(3000));
+
+        // Start & finish 2nd 50-min session -> total 6000s >= 6000s -> status DONE, actualSeconds 6000
+        MvcResult s2Start = mockMvc.perform(post("/api/v1/focus/sessions")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "kind": "WORK",
+                                  "plannedSeconds": 3000,
+                                  "planItemId": "%s"
+                                }
+                                """.formatted(planItemId)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String s2Id = jsonMapper.readTree(s2Start.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("RUNNING"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").value(3000));
+
+        mockMvc.perform(post("/api/v1/focus/sessions/" + s2Id + "/finish")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"actualSeconds": 3000}
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("DONE"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").value(6000));
+
+        // PATCH 2nd session down to 1800s -> total 4800s < 6000s -> PLANNED
+        mockMvc.perform(patch("/api/v1/focus/sessions/" + s2Id)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"actualSeconds": 1800}
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("PLANNED"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").value(4800));
+
+        // Start a 3rd session and cancel it -> reverts to PLANNED with 4800s
+        MvcResult s3Start = mockMvc.perform(post("/api/v1/focus/sessions")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"kind": "WORK", "plannedSeconds": 3000, "planItemId": "%s"}
+                                """.formatted(planItemId)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String s3Id = jsonMapper.readTree(s3Start.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(post("/api/v1/focus/sessions/" + s3Id + "/cancel")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("PLANNED"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").value(4800));
+
+        // Delete both recorded sessions -> reverts to PLANNED and actualSeconds null
+        mockMvc.perform(delete("/api/v1/focus/sessions/" + s1Id)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/v1/focus/sessions/" + s2Id)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("PLANNED"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").doesNotExist());
+
+        // Start & finish a new session, then delete plan item -> session remains with planItemId cleared
+        MvcResult s4Start = mockMvc.perform(post("/api/v1/focus/sessions")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"kind": "WORK", "plannedSeconds": 1800, "planItemId": "%s"}
+                                """.formatted(planItemId)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String s4Id = jsonMapper.readTree(s4Start.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(post("/api/v1/focus/sessions/" + s4Id + "/finish")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"actualSeconds": 1800}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.planItemId").value(planItemId));
+
+        mockMvc.perform(delete("/api/v1/plan-items/" + planItemId)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/focus/sessions").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(s4Id))
+                .andExpect(jsonPath("$[0].planItemId").doesNotExist());
+    }
 }
