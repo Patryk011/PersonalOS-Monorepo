@@ -38,5 +38,8 @@ public record LogMeditationEntryRequest(
 
         @Size(max = 2000, message = "Note must be at most 2000 characters")
         @Schema(description = "Optional reflection or skip note", nullable = true)
-        String note
+        String note,
+
+        @Schema(description = "Optional linked plan item identifier", format = "uuid", nullable = true)
+        UUID planItemId
 ) {}

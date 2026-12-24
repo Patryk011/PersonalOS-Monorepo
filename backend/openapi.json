@@ -4064,6 +4064,71 @@
         "tags" : [ "Planner" ]
       }
     },
+    "/api/v1/plan-items/import" : {
+      "post" : {
+        "description" : "Atomically imports between 1 and 5000 timeline blocks within an inclusive [from, to] range (max 366 days). When replaceExisting is true, removes only PLANNED and SKIPPED items in that range while preserving DONE and RUNNING blocks.",
+        "operationId" : "importPlanItems",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ImportPlanItemsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportPlanItemsResponse"
+                }
+              }
+            },
+            "description" : "Plan items imported"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error or date out of range"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid CSRF token"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Bulk import timeline blocks over a date range",
+        "tags" : [ "Planner" ]
+      }
+    },
     "/api/v1/plan-items/{id}" : {
       "delete" : {
         "operationId" : "deletePlanItem",
@@ -4726,7 +4791,7 @@
         "description" : "Apply a saved day template to a target date."
       },
       "CalendarDayResponse" : {
-        "required" : [ "date", "items" ],
+        "required" : [ "date", "items", "payments" ],
         "type" : "object",
         "properties" : {
           "date" : {
@@ -4740,6 +4805,13 @@
             "description" : "Filtered plan items for this date ordered by start time",
             "items" : {
               "$ref" : "#/components/schemas/PlanItemResponse"
+            }
+          },
+          "payments" : {
+            "type" : "array",
+            "description" : "Planned finance payments due on this date (empty when none or when Finance module is disabled)",
+            "items" : {
+              "$ref" : "#/components/schemas/PlannedPaymentResponse"
             }
           }
         },
@@ -5280,6 +5352,12 @@
             "minLength" : 0,
             "type" : "string",
             "description" : "Optional workout note",
+            "nullable" : true
+          },
+          "planItemId" : {
+            "type" : "string",
+            "description" : "Optional linked plan item identifier",
+            "format" : "uuid",
             "nullable" : true
           },
           "repeatFromWorkoutId" : {
@@ -6664,6 +6742,104 @@
         },
         "description" : "Effective per-weekday focus targets."
       },
+      "ImportPlanItem" : {
+        "required" : [ "date", "durationSeconds", "startTime", "title", "type" ],
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "Local date (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-13"
+          },
+          "detail" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Optional secondary label shown on timeline",
+            "nullable" : true,
+            "example" : "Finish client proposal"
+          },
+          "durationSeconds" : {
+            "maximum" : 86400,
+            "minimum" : 300,
+            "type" : "integer",
+            "description" : "Planned duration in seconds",
+            "format" : "int32",
+            "example" : 1200
+          },
+          "startTime" : {
+            "minLength" : 1,
+            "pattern" : "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type" : "string",
+            "description" : "Planned local start time (HH:mm)",
+            "example" : "16:00"
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Block title",
+            "example" : "Reply to the landlord"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/PlanItemType"
+          }
+        },
+        "description" : "Single timeline block entry in a bulk plan import."
+      },
+      "ImportPlanItemsRequest" : {
+        "required" : [ "from", "items", "replaceExisting", "to" ],
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "description" : "Inclusive range start date (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-01"
+          },
+          "items" : {
+            "maxItems" : 5000,
+            "minItems" : 1,
+            "type" : "array",
+            "description" : "Timeline blocks to create within [from, to]",
+            "items" : {
+              "$ref" : "#/components/schemas/ImportPlanItem"
+            }
+          },
+          "replaceExisting" : {
+            "type" : "boolean",
+            "description" : "If true, existing PLANNED and SKIPPED items in [from, to] are removed before importing (DONE and RUNNING items are kept)",
+            "example" : true
+          },
+          "to" : {
+            "type" : "string",
+            "description" : "Inclusive range end date (YYYY-MM-DD, at most 366 days from start)",
+            "format" : "date",
+            "example" : "2027-01-31"
+          }
+        },
+        "description" : "Atomically import timeline blocks over a date range (up to 366 days, 1 to 5000 items)."
+      },
+      "ImportPlanItemsResponse" : {
+        "required" : [ "createdCount", "replacedCount" ],
+        "type" : "object",
+        "properties" : {
+          "createdCount" : {
+            "type" : "integer",
+            "description" : "Number of new plan items created",
+            "format" : "int32",
+            "example" : 42
+          },
+          "replacedCount" : {
+            "type" : "integer",
+            "description" : "Number of existing PLANNED or SKIPPED items replaced in the range",
+            "format" : "int32",
+            "example" : 10
+          }
+        },
+        "description" : "Summary of a completed bulk plan import."
+      },
       "IncomeSourceResponse" : {
         "required" : [ "active", "dayOfMonth", "expectedAmount", "id", "name", "note" ],
         "type" : "object",
@@ -6784,6 +6960,12 @@
             "minLength" : 0,
             "type" : "string",
             "description" : "Optional reflection or skip note",
+            "nullable" : true
+          },
+          "planItemId" : {
+            "type" : "string",
+            "description" : "Optional linked plan item identifier",
+            "format" : "uuid",
             "nullable" : true
           },
           "skipped" : {
@@ -6909,7 +7091,7 @@
         "description" : "Meditation dashboard summary including today's morning/evening slots, weekly regularity, and totals."
       },
       "MeditationSessionResponse" : {
-        "required" : [ "actualSeconds", "endedAt", "id", "note", "pausedAt", "pausedSeconds", "plannedSeconds", "serverTime", "sessionDate", "startedAt", "status", "timeOfDay" ],
+        "required" : [ "actualSeconds", "endedAt", "id", "note", "pausedAt", "pausedSeconds", "planItemId", "plannedSeconds", "serverTime", "sessionDate", "startedAt", "status", "timeOfDay" ],
         "type" : "object",
         "properties" : {
           "actualSeconds" : {
@@ -6943,6 +7125,12 @@
             "type" : "integer",
             "description" : "Accumulated paused seconds",
             "format" : "int32"
+          },
+          "planItemId" : {
+            "type" : "string",
+            "description" : "Optional linked plan item identifier",
+            "format" : "uuid",
+            "nullable" : true
           },
           "plannedSeconds" : {
             "type" : "integer",
@@ -7604,6 +7792,12 @@
           "clientId" : {
             "type" : "string",
             "description" : "Client-generated UUID for idempotent start",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "planItemId" : {
+            "type" : "string",
+            "description" : "Optional linked plan item identifier",
             "format" : "uuid",
             "nullable" : true
           },
@@ -8430,7 +8624,7 @@
         "enum" : [ "STRENGTH", "OTHER" ]
       },
       "WorkoutResponse" : {
-        "required" : [ "date", "distanceMeters", "durationSeconds", "endedAt", "exerciseCount", "id", "kind", "note", "sets", "startedAt", "status", "title", "totalVolumeKg" ],
+        "required" : [ "date", "distanceMeters", "durationSeconds", "endedAt", "exerciseCount", "id", "kind", "note", "planItemId", "sets", "startedAt", "status", "title", "totalVolumeKg" ],
         "type" : "object",
         "properties" : {
           "date" : {
@@ -8471,6 +8665,12 @@
           "note" : {
             "type" : "string",
             "description" : "Optional workout note",
+            "nullable" : true
+          },
+          "planItemId" : {
+            "type" : "string",
+            "description" : "Optional linked plan item identifier",
+            "format" : "uuid",
             "nullable" : true
           },
           "sets" : {
