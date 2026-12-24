@@ -6,6 +6,7 @@ export const planBarVariants = cva(styles.planBar, {
   variants: {
     direction: { horizontal: styles.horizontal, vertical: styles.vertical },
     isSkipped: { true: styles.skipped },
+    size: { lg: styles.lg },
     tone: {
       finance: styles.finance,
       fitness: styles.fitness,

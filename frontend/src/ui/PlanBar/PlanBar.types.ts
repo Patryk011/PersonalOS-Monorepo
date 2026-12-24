@@ -4,5 +4,6 @@ export interface IPlanBarProps {
   actualPercent: number
   direction?: 'horizontal' | 'vertical'
   isSkipped?: boolean
+  size?: 'lg'
   tone?: TModuleTone
 }

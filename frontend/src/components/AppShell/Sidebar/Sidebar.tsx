@@ -56,7 +56,11 @@ export const Sidebar = ({ messages }: ISidebarMessages) => {
 
             return (
               <li key={label}>
-                <NavLink className={sidebarItemVariants({ isActive })} href={items[0]?.href} title={label}>
+                <NavLink
+                  className={sidebarItemVariants({ isActive })}
+                  href={items.find(({ href }) => href)?.href}
+                  title={label}
+                >
                   <Icon name={icon} tone={tone} />
                   <Typography variant="labelMd">{label}</Typography>
                   <Icon className={styles.chevron} name={isActive ? 'chevron-down' : 'chevron-right'} size="sm" />
@@ -66,7 +70,7 @@ export const Sidebar = ({ messages }: ISidebarMessages) => {
                     {items.map((item) => (
                       <li key={item.label}>
                         <NavLink
-                          className={sidebarItemVariants({ kind: 'page' })}
+                          className={sidebarItemVariants({ isFocus: tone === 'focus', kind: 'page' })}
                           href={item.href}
                           isCurrent={item === activeItem}
                         >

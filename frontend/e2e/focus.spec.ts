@@ -1,0 +1,99 @@
+import { expect, type Page, test } from '@playwright/test'
+
+import { mockSession, openPage, saveVideo } from './helpers'
+
+const running = {
+  actualSeconds: 0,
+  endedAt: null,
+  id: 'session',
+  kind: 'WORK',
+  note: null,
+  pausedAt: null,
+  pausedSeconds: 0,
+  planItemId: null,
+  plannedSeconds: 3000,
+  serverTime: '2027-01-13T10:00:00Z',
+  sessionDate: '2027-01-13',
+  startedAt: '2027-01-13T10:00:00Z',
+  status: 'RUNNING',
+  taskId: null,
+  taskTitle: null,
+}
+
+const mockFocus = async (page: Page, first: null | object) => {
+  const server = { activeSession: first, todayCompletedSessions: 3 }
+  const now = async () => new Date(await page.evaluate(() => Date.now())).toISOString()
+
+  await page.route('**/api/v1/focus/summary', async (route) => {
+    await route.fulfill({ json: { ...server, serverTime: await now(), todayPlannedSessions: 6 } })
+  })
+  await page.route('**/api/v1/focus/sessions', async (route) => {
+    server.activeSession = { ...running, ...route.request().postDataJSON(), startedAt: await now() }
+    await route.fulfill({ json: server.activeSession, status: 201 })
+  })
+  await page.route('**/api/v1/focus/sessions/session/pause', async (route) => {
+    server.activeSession = { ...server.activeSession, pausedAt: await now(), status: 'PAUSED' }
+    await route.fulfill({ json: server.activeSession })
+  })
+  await page.route('**/api/v1/focus/sessions/session/finish', async (route) => {
+    const { actualSeconds = 600 } = route.request().postDataJSON()
+    const status = actualSeconds === 3000 ? 'COMPLETED' : 'ENDED_EARLY'
+    const ended = { ...server.activeSession, actualSeconds, status }
+    server.activeSession = null
+    server.todayCompletedSessions += status === 'COMPLETED' ? 1 : 0
+    await route.fulfill({ json: ended })
+  })
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: '2027-01-13T10:00:00Z' })
+  await mockSession(page)
+})
+
+test.afterEach(saveVideo)
+
+test('A focus session is started, paused and ended early', async ({ page }) => {
+  await mockFocus(page, null)
+  await page.setViewportSize({ height: 640, width: 320 })
+  const main = await openPage(page, '/dashboard')
+  await page.getByRole('link', { name: 'Focus' }).click()
+
+  await expect(main.getByRole('status')).toHaveText('Session 4 of 6')
+  await expect(main).toContainText('Ends at 11:50 if you start now')
+  await main.getByRole('button', { name: 'Start focus' }).click()
+  await expect(main.getByRole('button', { name: 'End session' })).toBeVisible()
+  await page.clock.fastForward('10:00')
+  await expect(main.getByRole('time')).toHaveText(/^(40:00|39:5\d)$/)
+  await main.getByRole('button', { name: 'Pause' }).click()
+  await expect(main.getByRole('status')).toHaveText('Session 4 of 6, paused')
+  await expect(main.getByRole('button', { name: 'Resume' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+
+  await main.getByRole('button', { name: 'End session' }).click()
+  await expect(main.getByRole('status')).toHaveText('Session 4 of 6 ended early')
+  await main.getByRole('button', { name: 'Skip break' }).click()
+  await expect(main.getByRole('button', { name: 'Start focus' })).toBeVisible()
+})
+
+test('A session that ran out while the page was closed is saved, then a break starts', async ({ page }) => {
+  await mockFocus(page, { ...running, startedAt: '2027-01-13T08:00:00Z' })
+  const main = await openPage(page, '/focus/pomodoro')
+
+  await expect(main.getByRole('status')).toHaveText('Session 4 of 6 complete')
+  await expect(main).toContainText('Actual 50 min')
+  await main.getByRole('button', { name: 'Start break' }).click()
+  await expect(main.getByRole('status')).toHaveText('Break, sessions done: 4 of 6')
+  await main.getByRole('button', { name: 'Skip break' }).click()
+  await expect(main.getByRole('status')).toHaveText('Session 5 of 6')
+})
+
+test('A session that did not start can be started again', async ({ page }) => {
+  await mockFocus(page, null)
+  await page.route('**/api/v1/focus/sessions', (route) => route.fulfill({ json: {}, status: 503 }), { times: 1 })
+  const main = await openPage(page, '/focus/pomodoro')
+
+  await main.getByRole('button', { name: 'Start focus' }).click()
+  await main.getByRole('alert').getByRole('button').click()
+  await expect(main.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await expect(main.getByRole('alert')).toHaveCount(0)
+})
