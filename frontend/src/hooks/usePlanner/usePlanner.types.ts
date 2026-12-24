@@ -5,3 +5,9 @@ export type TPlanItem = TSchemas['PlanItemResponse']
 export type TPlanOverlap = TSchemas['PlanOverlapResponse']
 
 export type TTask = TSchemas['TaskResponse']
+
+export type TNewPlanItem = TSchemas['CreatePlanItemRequest']
+
+export type TPlanItemChange = TSchemas['UpdatePlanItemRequest']
+
+export type TNewTask = TSchemas['CreateTaskRequest']

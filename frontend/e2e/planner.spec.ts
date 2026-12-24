@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 import { mockSession, openPage, saveVideo } from './helpers'
 
@@ -80,4 +80,137 @@ test('Another day opens from the planner and survives a reload', async ({ page }
 
   await main.getByRole('link', { name: 'Today' }).click()
   await expect(main.getByRole('region', { name: 'Day plan' })).toContainText('Lunch break')
+})
+
+const mockSaving = async (page: Page) => {
+  const day = { ...overlappingDay, items: [lunch], overlaps: [] as Array<object> }
+  const tasks = [task]
+  const changes: Array<object> = []
+
+  await page.route('**/api/v1/plan-items?date=*', (route) => route.fulfill({ json: day }))
+  await page.route('**/api/v1/tasks?unscheduledOnly=true', (route) => route.fulfill({ json: tasks }))
+  await page.route('**/api/v1/tasks', (route) => {
+    const created = { ...task, ...route.request().postDataJSON(), id: 'new-task' }
+    tasks.push(created)
+    return route.fulfill({ json: created, status: 201 })
+  })
+  await page.route('**/api/v1/plan-items', (route) => {
+    const created = { ...planItem, ...route.request().postDataJSON(), endTime: '16:20', id: 'new-item' }
+    changes.push(route.request().postDataJSON())
+    day.items = [...day.items, created]
+    tasks.length = 0
+    return route.fulfill({ json: created, status: 201 })
+  })
+  await page.route('**/api/v1/plan-items/*', (route) => {
+    if (route.request().method() === 'DELETE') {
+      day.items = []
+      return route.fulfill({ status: 204 })
+    }
+    changes.push(route.request().postDataJSON())
+    day.items = day.items.map((item) => ({ ...item, ...route.request().postDataJSON() }))
+    return route.fulfill({ json: day.items[0] })
+  })
+  return changes
+}
+
+test('A waiting task gets a time in the day', async ({ page }) => {
+  const changes = await mockSaving(page)
+  const main = await openPage(page, '/planner')
+  await main.getByRole('button', { name: 'Schedule Reply to the landlord' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Add item' })
+  await expect(dialog.getByLabel('Title')).toBeFocused()
+  await expect(dialog.getByLabel('Title')).toHaveValue('Reply to the landlord')
+  await expect(dialog.getByLabel('Start')).toHaveValue('11:30')
+  await dialog.getByLabel('Start').fill('16:00')
+  await expect(dialog.getByLabel('Duration')).toHaveAccessibleDescription('Ends at 16:20')
+  await dialog.getByRole('button', { name: 'Add item' }).click()
+
+  await expect(dialog).toBeHidden()
+  await expect(main.getByRole('region', { name: 'Day plan' })).toContainText('Reply to the landlord')
+  await expect(main.getByRole('region', { name: 'Unscheduled tasks' })).toContainText('No tasks are waiting')
+  expect(changes).toEqual([
+    {
+      date: '2027-01-13',
+      durationSeconds: 1200,
+      startTime: '16:00',
+      taskId: 'landlord',
+      title: 'Reply to the landlord',
+      type: 'TASK',
+    },
+  ])
+})
+
+test('A new item asks for a title, and a new task waits for a time', async ({ page }) => {
+  await mockSaving(page)
+  const main = await openPage(page, '/planner')
+  await main.getByRole('button', { name: 'Add item' }).click()
+  const itemDialog = page.getByRole('dialog', { name: 'Add item' })
+  await itemDialog.getByRole('button', { name: 'Add item' }).click()
+  await expect(itemDialog.getByLabel('Title')).toHaveAccessibleDescription('Enter a title')
+  await expect(itemDialog.getByLabel('Title')).toBeFocused()
+  await itemDialog.getByRole('button', { name: 'Cancel' }).click()
+
+  await main.getByRole('button', { name: 'Add task' }).click()
+  const taskDialog = page.getByRole('dialog', { name: 'Add task' })
+  await taskDialog.getByLabel('Title').fill('Read the contract draft')
+  await taskDialog.getByLabel('Estimated time').selectOption('50 min')
+  await taskDialog.getByRole('button', { name: 'Add task' }).click()
+  await expect(main.getByRole('region', { name: 'Unscheduled tasks' })).toContainText('Read the contract draft50 min')
+})
+
+test('A planned item is moved, made shorter and deleted from its menu', async ({ page }) => {
+  const changes = await mockSaving(page)
+  const main = await openPage(page, '/planner')
+  const options = main.getByRole('button', { name: 'Options for Lunch break' })
+  const menu = main.getByRole('region', { name: 'Lunch break' })
+
+  await options.click()
+  await expect(menu).toContainText('Skip today')
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+
+  await options.press('Enter')
+  await menu.getByRole('button', { name: 'Move to…' }).click()
+  const moveDialog = page.getByRole('dialog', { name: 'Move item' })
+  await moveDialog.getByLabel('Start').fill('13:30')
+  await moveDialog.getByRole('button', { name: 'Move' }).click()
+  await expect(moveDialog).toBeHidden()
+  await expect(options).toBeFocused()
+
+  await options.click()
+  await menu.getByRole('button', { name: 'Duration' }).click()
+  const durationDialog = page.getByRole('dialog', { name: 'Change duration' })
+  await durationDialog.getByLabel('Duration').selectOption('30 min')
+  await durationDialog.getByRole('button', { name: 'Save' }).click()
+  await expect(main.getByRole('region', { name: 'Day plan' })).toContainText('Planned 30 min')
+  expect(changes).toMatchObject([{ startTime: '13:30' }, { durationSeconds: 1800 }])
+
+  await options.click()
+  await menu.getByRole('button', { name: 'Delete' }).click()
+  await page
+    .getByRole('dialog', { name: 'Delete this item?' })
+    .getByRole('button', { exact: true, name: 'Delete' })
+    .click()
+  await expect(main.getByRole('heading', { name: 'Plan today' })).toBeVisible()
+})
+
+test('A skipped item can be planned again, and goes back when it was not saved', async ({ page }) => {
+  await mockSaving(page)
+  const main = await openPage(page, '/planner')
+  const plan = main.getByRole('region', { name: 'Day plan' })
+  const choose = async (name: string) => {
+    await main.getByRole('button', { name: 'Options for Lunch break' }).click()
+    await main.getByRole('region', { name: 'Lunch break' }).getByRole('button', { name }).click()
+  }
+
+  await choose('Skip today')
+  await expect(plan).toContainText('Skipped')
+  await choose('Plan again')
+  await expect(plan).toContainText('Planned 1 h')
+
+  await page.route('**/api/v1/plan-items/*', (route) => route.abort())
+  await choose('Skip today')
+  await expect(main.getByRole('alert')).toContainText('Your change was not saved.')
+  await expect(plan).toContainText('Planned 1 h')
 })

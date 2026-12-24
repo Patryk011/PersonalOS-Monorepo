@@ -8,8 +8,16 @@ import { buttonVariants } from './Button.variants'
 
 import styles from './Button.module.scss'
 
-export const Button = ({ children, className, icon, isIconOnly, variant = 'primary', ...props }: TButtonProps) => {
-  const buttonClassName = buttonVariants({ className, isIconOnly, variant })
+export const Button = ({
+  children,
+  className,
+  icon,
+  isIconOnly,
+  isSmall,
+  variant = 'primary',
+  ...props
+}: TButtonProps) => {
+  const buttonClassName = buttonVariants({ className, isIconOnly, isSmall, variant })
   const content = (
     <>
       {icon && <Icon name={icon} size={isIconOnly ? 'md' : 'sm'} />}
