@@ -77,6 +77,8 @@ class DashboardIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.date").value("2027-01-13"))
                 .andExpect(jsonPath("$.timezone").value("Europe/Warsaw"))
+                .andExpect(jsonPath("$.dayStartTime").value("07:00"))
+                .andExpect(jsonPath("$.dayEndTime").value("22:30"))
                 .andExpect(jsonPath("$.emptyState").value(true))
                 .andExpect(jsonPath("$.activeSession").value(nullValue()))
                 .andExpect(jsonPath("$.upcoming").isEmpty())
@@ -111,6 +113,38 @@ class DashboardIntegrationTest {
                 .andExpect(jsonPath("$.meditation").value(nullValue()))
                 .andExpect(jsonPath("$.fitness").value(nullValue()))
                 .andExpect(jsonPath("$.nextPayment").value(nullValue()));
+    }
+
+    @Test
+    @DisplayName("Should update day bounds and notification preferences and reflect dayEndTime on Dashboard")
+    void shouldUpdateDayBoundsAndNotifications() throws Exception {
+        AuthSession auth = registerNewUser();
+
+        mockMvc.perform(patch("/api/v1/me/settings")
+                        .cookie(auth.session(), auth.xsrf())
+                        .header("X-XSRF-TOKEN", auth.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "dayStartTime": "06:30",
+                                  "dayEndTime": "22:00",
+                                  "notifications": {
+                                    "weeklyReviewReady": true,
+                                    "paymentDue": false
+                                  }
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dayStartTime").value("06:30"))
+                .andExpect(jsonPath("$.dayEndTime").value("22:00"))
+                .andExpect(jsonPath("$.notifications.focusSessionEnds").value(true))
+                .andExpect(jsonPath("$.notifications.paymentDue").value(false))
+                .andExpect(jsonPath("$.notifications.weeklyReviewReady").value(true));
+
+        mockMvc.perform(get("/api/v1/dashboard").cookie(auth.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dayStartTime").value("06:30"))
+                .andExpect(jsonPath("$.dayEndTime").value("22:00"));
     }
 
     @Test

@@ -124,8 +124,9 @@ class OpenApiExportTest {
         assertThat(schemas.has("UserSettingsResponse")).isTrue();
         assertThat(schemas.has("ApiProblemDetail")).isTrue();
         assertThat(schemas.path("UserProfileResponse").path("required").size()).isEqualTo(5);
-        assertThat(schemas.path("UserSettingsResponse").path("required").size()).isEqualTo(8);
-        assertThat(schemas.path("DashboardResponse").path("required").size()).isEqualTo(13);
+        assertThat(schemas.path("UserSettingsResponse").path("required").size()).isEqualTo(11);
+        assertThat(schemas.path("DashboardResponse").path("required").size()).isEqualTo(15);
+        assertThat(schemas.has("NotificationPreferences")).isTrue();
         JsonNode activeSessionProp = schemas.path("DashboardResponse").path("properties").path("activeSession");
         assertThat(activeSessionProp.path("nullable").asBoolean(false)).isTrue();
         assertThat(activeSessionProp.path("allOf").get(0).path("$ref").asString())

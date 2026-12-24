@@ -93,6 +93,8 @@ public class DashboardServiceImpl implements DashboardService {
                 effectiveDate,
                 now,
                 settings.timezone(),
+                settings.dayStartTime(),
+                settings.dayEndTime(),
                 settings.enabledModules(),
                 emptyState,
                 activeSession,

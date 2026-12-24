@@ -6,6 +6,8 @@ import com.personalos.common.exception.ResourceNotFoundException;
 import com.personalos.common.exception.ValidationFieldError;
 import com.personalos.security.SessionManager;
 import com.personalos.user.dto.ChangePasswordRequest;
+import com.personalos.user.dto.NotificationPreferences;
+import com.personalos.user.dto.UpdateNotificationPreferencesRequest;
 import com.personalos.user.dto.UpdateProfileRequest;
 import com.personalos.user.dto.UpdateSettingsRequest;
 import com.personalos.user.dto.UserProfileResponse;
@@ -128,6 +130,30 @@ public class AccountServiceImpl implements AccountService {
             settings.getEnabledModules().clear();
             settings.getEnabledModules().addAll(next);
         }
+        if (request.dayStartTime() != null) {
+            settings.setDayStartTime(request.dayStartTime());
+        }
+        if (request.dayEndTime() != null) {
+            settings.setDayEndTime(request.dayEndTime());
+        }
+        if (request.notifications() != null) {
+            UpdateNotificationPreferencesRequest notif = request.notifications();
+            if (notif.focusSessionEnds() != null) {
+                settings.setNotifyFocusSessionEnds(notif.focusSessionEnds());
+            }
+            if (notif.breakEnds() != null) {
+                settings.setNotifyBreakEnds(notif.breakEnds());
+            }
+            if (notif.meditationTime() != null) {
+                settings.setNotifyMeditationTime(notif.meditationTime());
+            }
+            if (notif.paymentDue() != null) {
+                settings.setNotifyPaymentDue(notif.paymentDue());
+            }
+            if (notif.weeklyReviewReady() != null) {
+                settings.setNotifyWeeklyReviewReady(notif.weeklyReviewReady());
+            }
+        }
 
         settings.setUpdatedAt(clock.instant());
         userSettingsRepository.save(settings);
@@ -218,7 +244,16 @@ public class AccountServiceImpl implements AccountService {
                 settings.getWeekStartsOn(),
                 settings.getCurrency(),
                 settings.getTheme(),
-                orderedModules
+                orderedModules,
+                settings.getDayStartTime(),
+                settings.getDayEndTime(),
+                new NotificationPreferences(
+                        settings.isNotifyFocusSessionEnds(),
+                        settings.isNotifyBreakEnds(),
+                        settings.isNotifyMeditationTime(),
+                        settings.isNotifyPaymentDue(),
+                        settings.isNotifyWeeklyReviewReady()
+                )
         );
     }
 }
