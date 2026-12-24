@@ -11,6 +11,7 @@ interface IButtonBaseProps {
   className?: string
   icon?: TIconName
   isIconOnly?: boolean
+  isSmall?: boolean
   variant?: TButtonVariant
 }
 

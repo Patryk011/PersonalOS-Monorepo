@@ -1,8 +1,5 @@
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
-import { useClock } from '@hooks/useClock/useClock'
-import { useSettings } from '@hooks/useSettings/useSettings'
-
 import { Typography } from '@ui/Typography/Typography'
 
 import { dayGridText } from './DayGrid.consts'
@@ -12,10 +9,7 @@ import { PlanBlock } from './PlanBlock/PlanBlock'
 
 import styles from './DayGrid.module.scss'
 
-export const DayGrid = ({ isToday, items }: IDayGridProps) => {
-  const { settings } = useSettings()
-  const now = useClock(settings?.timezone)
-
+export const DayGrid = ({ isToday, items, now, onItemAction }: IDayGridProps) => {
   const placedItems = placeItems(items)
   const hours = findHours(placedItems)
   const firstMinute = (hours[0] ?? 0) * 60
@@ -35,7 +29,13 @@ export const DayGrid = ({ isToday, items }: IDayGridProps) => {
       </div>
       <ol className={styles.lane}>
         {placedItems.map((placed) => (
-          <PlanBlock item={placed.item} key={placed.item.id} style={toBlockStyle(placed, firstMinute)} />
+          <PlanBlock
+            isToday={isToday}
+            item={placed.item}
+            key={placed.item.id}
+            onAction={onItemAction}
+            style={toBlockStyle(placed, firstMinute)}
+          />
         ))}
       </ol>
       {isNowShown && (

@@ -21,7 +21,7 @@ export const Dialog = ({ children, id, isOpen, messages, onClose, title }: IDial
       return
     }
     dialog.current?.showModal()
-    dialog.current?.querySelector('input')?.focus()
+    dialog.current?.querySelector<HTMLElement>('input:not([type="radio"]), select')?.focus()
   }, [isOpen])
 
   return (

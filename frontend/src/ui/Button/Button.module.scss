@@ -55,6 +55,15 @@
   }
 }
 
+.small {
+  height: var(--sizes-control-md);
+  padding: 0 var(--spacing-12);
+
+  @include from('xl') {
+    height: var(--spacing-32);
+  }
+}
+
 .iconOnly {
   @include responsive-property('width', '--sizes-control');
   padding: 0;

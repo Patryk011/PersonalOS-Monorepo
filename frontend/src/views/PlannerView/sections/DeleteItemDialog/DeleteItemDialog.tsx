@@ -1,0 +1,37 @@
+import { Button } from '@ui/Button/Button'
+import { Typography } from '@ui/Typography/Typography'
+
+import { Dialog } from '@components/Dialog/Dialog'
+import { Form } from '@components/Form/Form'
+
+import { deleteItemText } from './DeleteItemDialog.consts'
+import type { IDeleteItemDialogProps } from './DeleteItemDialog.types'
+
+export const DeleteItemDialog = ({ item, onClose, onDelete }: IDeleteItemDialogProps) => {
+  const handleSubmit = async () => {
+    await onDelete(item?.id ?? '')
+    onClose()
+  }
+
+  return (
+    <Dialog id="delete-item" isOpen={item !== undefined} onClose={onClose} title={deleteItemText.title}>
+      <Form
+        actionsLayout="dialog"
+        onSubmit={handleSubmit}
+        secondaryAction={
+          <Button onClick={onClose} variant="secondary">
+            {deleteItemText.cancel}
+          </Button>
+        }
+        submitLabel={deleteItemText.submit}
+        submitVariant="destructive"
+      >
+        {() => (
+          <Typography as="p" tone="secondary" variant="bodyMd">
+            “{item?.title}” {deleteItemText.description}
+          </Typography>
+        )}
+      </Form>
+    </Dialog>
+  )
+}

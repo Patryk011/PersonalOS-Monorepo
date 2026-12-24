@@ -1,0 +1,46 @@
+@use '@theme/mixins' as *;
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8);
+  border: 0;
+}
+
+.choice {
+  @include transition(background-color, border-color);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 2.75rem;
+  padding: 0 var(--spacing-12);
+  border: 1px solid var(--colors-border-strong);
+  border-radius: var(--radii-control);
+  background: var(--colors-surface);
+  cursor: pointer;
+
+  @include from('md') {
+    height: 2.25rem;
+  }
+
+  &:has(:checked) {
+    border-color: var(--colors-text);
+    background: var(--colors-text);
+    color: var(--colors-background);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--colors-text);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:has(:checked)) {
+      background: var(--colors-surface-muted);
+    }
+  }
+}
+
+.radio {
+  @include visually-hidden;
+}
