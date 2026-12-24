@@ -2,6 +2,8 @@ package com.personalos.planner.service;
 
 import com.personalos.planner.dto.CreatePlanItemRequest;
 import com.personalos.planner.dto.DailyPlanResponse;
+import com.personalos.planner.dto.ImportPlanItemsRequest;
+import com.personalos.planner.dto.ImportPlanItemsResponse;
 import com.personalos.planner.dto.PlanItemResponse;
 import com.personalos.planner.dto.UpdatePlanItemRequest;
 
@@ -25,4 +27,6 @@ public interface PlanItemService {
     PlanItemResponse updatePlanItem(UUID userId, UUID itemId, UpdatePlanItemRequest request);
 
     void deletePlanItem(UUID userId, UUID itemId);
+
+    ImportPlanItemsResponse importPlanItems(UUID userId, ImportPlanItemsRequest request);
 }
