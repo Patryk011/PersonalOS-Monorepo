@@ -1,0 +1,32 @@
+@use '@theme/mixins' as *;
+
+.dayWriter {
+  display: grid;
+  gap: var(--spacing-16);
+  padding: var(--spacing-16);
+  border: 1px solid var(--colors-border);
+  border-radius: var(--radii-card);
+  background: var(--colors-surface);
+
+  @include from('md') {
+    padding: var(--spacing-24);
+  }
+}
+
+.preview {
+  display: grid;
+  gap: var(--spacing-4);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  gap: var(--spacing-8);
+  overflow-wrap: anywhere;
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8);
+}
