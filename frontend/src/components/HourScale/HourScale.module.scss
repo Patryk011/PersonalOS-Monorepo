@@ -1,0 +1,14 @@
+.hour {
+  position: relative;
+  height: var(--hour-height);
+
+  &:first-child .text {
+    transform: none;
+  }
+}
+
+.text {
+  position: absolute;
+  font-weight: 400;
+  transform: translateY(-50%);
+}

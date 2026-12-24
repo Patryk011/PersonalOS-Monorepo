@@ -1,33 +1,14 @@
 @use '@theme/mixins' as *;
 
 .dayGrid {
+  --hour-height: 3.75rem;
+
   position: relative;
-}
-
-.hour {
-  position: relative;
-  height: 3.75rem;
-
-  &::after {
-    position: absolute;
-    inset: 0 0 auto 3.25rem;
-    height: 1px;
-    background: var(--colors-border);
-    content: '';
-  }
-
-  &:first-child .hourText {
-    transform: none;
-  }
-}
-
-.hourText {
-  position: absolute;
-  font-weight: 400;
-  transform: translateY(-50%);
 }
 
 .lane {
+  @include hour-lines;
+
   position: absolute;
   inset: 0 0 0 3.25rem;
 }

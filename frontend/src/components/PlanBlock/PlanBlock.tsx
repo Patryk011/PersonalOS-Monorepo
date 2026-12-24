@@ -1,24 +1,24 @@
 import { cx } from 'class-variance-authority'
 
 import { toneByType } from '@utils/toneByType/toneByType'
+import { toProgressText } from '@utils/toProgressText/toProgressText'
 
-import { Icon } from '@ui/Icon/Icon'
 import { Typography } from '@ui/Typography/Typography'
 
-import { ItemMenu } from './ItemMenu/ItemMenu'
-import { planBlockText } from './PlanBlock.consts'
 import type { IPlanBlockProps } from './PlanBlock.types'
-import { toActualPercent, toProgressText } from './PlanBlock.utils'
+import { toActualPercent, toBlockStyle } from './PlanBlock.utils'
 import { planBlockVariants } from './PlanBlock.variants'
 
 import styles from './PlanBlock.module.scss'
 
-export const PlanBlock = ({ isToday, item, onAction, style }: IPlanBlockProps) => {
-  const menuId = `menu-${item.id}`
-  const hasMenu = item.status === 'PLANNED' || item.status === 'SKIPPED'
+export const PlanBlock = ({ aside, children, firstMinute, placed }: IPlanBlockProps) => {
+  const { item } = placed
 
   return (
-    <li className={planBlockVariants({ status: item.status, tone: toneByType[item.type] })} style={style}>
+    <li
+      className={planBlockVariants({ status: item.status, tone: toneByType[item.type] })}
+      style={toBlockStyle(placed, firstMinute)}
+    >
       {item.status === 'RUNNING' && (
         <div aria-hidden="true" className={styles.actual} style={{ height: `${toActualPercent(item)}%` }} />
       )}
@@ -34,23 +34,9 @@ export const PlanBlock = ({ isToday, item, onAction, style }: IPlanBlockProps) =
             {toProgressText(item)}
           </Typography>
         </div>
-        {hasMenu && (
-          <span className={styles.options}>
-            <Icon name="ellipsis" />
-          </span>
-        )}
+        {aside}
       </div>
-      {hasMenu && (
-        <>
-          <button
-            aria-label={`${planBlockText.options} ${item.title}`}
-            className={styles.trigger}
-            popoverTarget={menuId}
-            type="button"
-          />
-          <ItemMenu id={menuId} isToday={isToday} item={item} onAction={onAction} />
-        </>
-      )}
+      {children}
     </li>
   )
 }
