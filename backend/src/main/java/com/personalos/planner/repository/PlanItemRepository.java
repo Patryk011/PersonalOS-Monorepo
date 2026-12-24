@@ -14,6 +14,8 @@ public interface PlanItemRepository extends JpaRepository<PlanItemEntity, UUID> 
 
     List<PlanItemEntity> findByUserIdAndPlanDateOrderByStartTimeAscCreatedAtAsc(UUID userId, LocalDate planDate);
 
+    List<PlanItemEntity> findByUserIdOrderByPlanDateDescStartTimeAsc(UUID userId);
+
     List<PlanItemEntity> findByUserIdAndPlanDateBetweenOrderByPlanDateAscStartTimeAsc(
             UUID userId,
             LocalDate from,
