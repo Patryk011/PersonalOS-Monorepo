@@ -23,6 +23,7 @@
       "@assets/*": ["./src/assets/*"],
       "@components/*": ["./src/components/*"],
       "@hooks/*": ["./src/hooks/*"],
+      "@providers/*": ["./src/providers/*"],
       "@services/*": ["./src/services/*"],
       "@theme/*": ["./src/theme/*"],
       "@ui/*": ["./src/ui/*"],

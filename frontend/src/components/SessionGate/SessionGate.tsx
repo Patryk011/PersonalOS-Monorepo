@@ -1,0 +1,20 @@
+'use client'
+
+import { useSession } from '@hooks/useSession/useSession'
+
+import { DaySkeleton } from '@components/DaySkeleton/DaySkeleton'
+import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+
+import type { ISessionGateProps } from './SessionGate.types'
+
+export const SessionGate = ({ children }: ISessionGateProps) => {
+  const session = useSession()
+
+  if (session?.hasFailed) {
+    return <LoadFailure onRetry={session.retry} />
+  }
+  if (!session?.profile) {
+    return <DaySkeleton />
+  }
+  return children
+}

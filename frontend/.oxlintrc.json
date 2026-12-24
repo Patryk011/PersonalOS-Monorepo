@@ -21,6 +21,7 @@
           { "groupName": "utils", "elementNamePattern": "^@utils/" },
           { "groupName": "services", "elementNamePattern": "^@services/" },
           { "groupName": "hooks", "elementNamePattern": "^@hooks/" },
+          { "groupName": "providers", "elementNamePattern": "^@providers/" },
           { "groupName": "ui", "elementNamePattern": "^@ui/" },
           { "groupName": "components", "elementNamePattern": "^@components/" },
           { "groupName": "views", "elementNamePattern": "^@views/" }
@@ -35,6 +36,7 @@
           "utils",
           "services",
           "hooks",
+          "providers",
           "ui",
           "components",
           "views",
