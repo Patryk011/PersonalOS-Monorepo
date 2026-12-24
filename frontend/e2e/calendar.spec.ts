@@ -1,0 +1,68 @@
+import { expect, test } from '@playwright/test'
+
+import { mockSession, openPage, saveVideo } from './helpers'
+
+const focus = {
+  actualSeconds: 9000,
+  date: '2027-01-13',
+  detail: null,
+  durationSeconds: 10_200,
+  endTime: '10:50',
+  id: 'focus',
+  startTime: '08:00',
+  status: 'DONE',
+  taskId: null,
+  title: 'Focus sessions 1–3',
+  type: 'FOCUS',
+}
+
+const lunch = {
+  ...focus,
+  actualSeconds: null,
+  durationSeconds: 3600,
+  endTime: '13:00',
+  id: 'lunch',
+  startTime: '12:00',
+  status: 'PLANNED',
+  title: 'Lunch break',
+  type: 'BREAK',
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime('2027-01-13T10:18:00Z')
+  await mockSession(page)
+  await page.route('**/api/v1/calendar?*', (route) => {
+    const query = new URL(route.request().url()).searchParams
+    const [from, to] = [query.get('from'), query.get('to')]
+    const days = from === '2027-01-11' && to === '2027-01-17' ? [{ date: '2027-01-13', items: [focus, lunch] }] : []
+    return route.fulfill({ json: { days, from, to } })
+  })
+})
+
+test.afterEach(saveVideo)
+
+test('The calendar shows the week, filters it and moves to the next one', async ({ page }) => {
+  await page.setViewportSize({ height: 900, width: 1440 })
+  const main = await openPage(page, '/dashboard')
+  await page.getByRole('link', { name: 'Calendar' }).click()
+  const today = main.getByRole('region', { name: 'Wed 13' })
+
+  await expect(main.getByRole('heading', { name: /11\s?–\s?17 January 2027/ })).toBeVisible()
+  await expect(today.getByRole('listitem')).toContainText(['Actual 2 h 30 min', 'Planned 1 h'])
+  await main.getByRole('checkbox', { name: 'Tasks' }).uncheck()
+  await expect(today.getByRole('listitem')).toContainText(['Focus sessions 1–3'])
+
+  await main.getByRole('link', { name: 'Next week' }).click()
+  await expect(main.getByRole('heading', { name: /18\s?–\s?24 January 2027/ })).toBeVisible()
+  await expect(main.getByRole('checkbox', { name: 'Tasks' })).not.toBeChecked()
+  await main.getByRole('link', { name: 'Wed 20' }).click()
+  await expect(page).toHaveURL(/\/planner\?date=2027-01-20$/)
+})
+
+test('A calendar that did not load can be loaded again', async ({ page }) => {
+  await page.route('**/api/v1/calendar?*', (route) => route.fulfill({ json: {}, status: 503 }), { times: 1 })
+  const main = await openPage(page, '/calendar')
+
+  await main.getByRole('button', { name: 'Try again' }).click()
+  await expect(main.getByRole('heading', { name: 'Wed 13' })).toBeVisible()
+})

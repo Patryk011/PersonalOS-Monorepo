@@ -1,11 +1,5 @@
 @use '@theme/mixins' as *;
 
-.legend {
-  display: flex;
-  gap: var(--spacing-16);
-  color: var(--colors-text-secondary);
-}
-
 .showEarlier {
   width: 100%;
   margin-bottom: var(--spacing-12);

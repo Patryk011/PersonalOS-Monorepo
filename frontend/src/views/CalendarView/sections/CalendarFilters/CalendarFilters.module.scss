@@ -1,0 +1,28 @@
+@use '@theme/mixins' as *;
+
+.calendarFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8) var(--spacing-24);
+}
+
+.filters {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4) var(--spacing-20);
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  min-height: 2.75rem;
+  cursor: pointer;
+
+  @include from('md') {
+    min-height: 1.5rem;
+  }
+}

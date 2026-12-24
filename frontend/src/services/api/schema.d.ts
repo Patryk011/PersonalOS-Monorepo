@@ -396,6 +396,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/reports/category-trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get multi-month category spending trends */
+        get: operations["getFinanceCategoryTrends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/reports/yearly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get 12-month yearly income, expense, and savings report */
+        get: operations["getFinanceYearlyReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/finance/savings-contributions/{id}": {
         parameters: {
             query?: never;
@@ -604,6 +638,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fitness/exercises/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get chronological weight and volume progression for an exercise */
+        get: operations["getExerciseProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fitness/summary": {
         parameters: {
             query?: never;
@@ -725,6 +776,23 @@ export interface paths {
         head?: never;
         /** Update a set inside a workout */
         patch: operations["updateWorkoutSet"];
+        trace?: never;
+    };
+    "/api/v1/focus/daily-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get daily focus stats for a date range (defaults to last 12 weeks / 84 days) */
+        get: operations["getFocusDailyStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/focus/sessions": {
@@ -925,6 +993,26 @@ export interface paths {
         patch: operations["updateMe"];
         trace?: never;
     };
+    "/api/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export all account entries as a ZIP archive of CSV files
+         * @description Returns a ZIP archive containing UTF-8 CSV files for tasks, daily plan items, focus sessions, meditation sessions, workouts, workout sets, finance transactions, savings goals & contributions, and weekly reviews.
+         */
+        get: operations["exportMyData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/password": {
         parameters: {
             query?: never;
@@ -1090,6 +1178,26 @@ export interface paths {
         };
         /** Get Meditation dashboard summary and weekly regularity */
         get: operations["getMeditationOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monthly-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get cross-module monthly review summary
+         * @description Aggregates weekly Focus, Meditation, and Fitness totals plus monthly Finance trends for the requested month (defaults to previous completed month).
+         */
+        get: operations["getMonthlyReview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1352,6 +1460,21 @@ export interface components {
             limit: components["schemas"]["Money"];
             remaining: components["schemas"]["Money"];
             spent: components["schemas"]["Money"];
+        };
+        /** @description Multi-month spending trend for one category. */
+        CategoryTrendRow: {
+            /**
+             * Format: uuid
+             * @description Category identifier
+             */
+            categoryId: string;
+            /**
+             * @description Category name
+             * @example Groceries
+             */
+            categoryName: string;
+            /** @description Confirmed spending per month aligned with FinanceCategoryTrendsResponse.months */
+            monthlyTotals: components["schemas"]["Money"][];
         };
         /** @description Change password for the currently signed-in user. */
         ChangePasswordRequest: {
@@ -1891,6 +2014,16 @@ export interface components {
              */
             date: string;
             /**
+             * @description User's typical day end time (HH:mm), displayed as End of day on the timeline
+             * @example 22:30
+             */
+            dayEndTime: string;
+            /**
+             * @description User's typical day start time (HH:mm)
+             * @example 07:00
+             */
+            dayStartTime: string;
+            /**
              * @description True when the account has no planned items, priorities, active session, or module activity for the day
              * @example true
              */
@@ -2055,6 +2188,65 @@ export interface components {
              */
             weekStartDate: string;
         };
+        /** @description Single workout performance point for an exercise progress chart. */
+        ExerciseProgressPoint: {
+            /**
+             * Format: date
+             * @description Workout date (YYYY-MM-DD)
+             * @example 2027-01-06
+             */
+            date: string;
+            /**
+             * @description Heaviest completed set weight in kg, or null for bodyweight
+             * @example 67.5
+             */
+            maxWeightKg: number | null;
+            /**
+             * Format: int32
+             * @description Reps performed at maxWeightKg (or best set reps for bodyweight)
+             * @example 6
+             */
+            repsAtMaxWeight: number;
+            /**
+             * Format: int32
+             * @description Sum of completed reps for this exercise
+             * @example 24
+             */
+            totalReps: number;
+            /**
+             * Format: int32
+             * @description Number of completed sets for this exercise
+             * @example 4
+             */
+            totalSets: number;
+            /**
+             * @description Total volume (sum of reps * weightKg) in kg
+             * @example 1620
+             */
+            totalVolumeKg: number;
+            /**
+             * Format: uuid
+             * @description Workout identifier
+             */
+            workoutId: string;
+        };
+        /** @description Chronological weight and volume progression for one exercise. */
+        ExerciseProgressResponse: {
+            /** @description Whether bodyweight exercise */
+            bodyweight: boolean;
+            /**
+             * Format: uuid
+             * @description Exercise identifier
+             */
+            exerciseId: string;
+            /**
+             * @description Exercise name
+             * @example Bench press
+             */
+            exerciseName: string;
+            /** @description Completed workout points ordered oldest to newest */
+            points: components["schemas"]["ExerciseProgressPoint"][];
+        };
         /** @description An exercise in the user's catalog. */
         ExerciseResponse: {
             /** @description Whether bodyweight exercise */
@@ -2082,6 +2274,25 @@ export interface components {
              * @example Groceries
              */
             name: string;
+        };
+        /** @description Category spending trends across consecutive months. */
+        FinanceCategoryTrendsResponse: {
+            /** @description Per-category monthly spending rows */
+            categories: components["schemas"]["CategoryTrendRow"][];
+            /** @description Ordered list of YYYY-MM month labels */
+            months: string[];
+        };
+        /** @description Confirmed income, expenses, savings, and balance for one calendar month. */
+        FinanceMonthTotal: {
+            balance: components["schemas"]["Money"];
+            confirmedExpenses: components["schemas"]["Money"];
+            confirmedIncome: components["schemas"]["Money"];
+            confirmedSavings: components["schemas"]["Money"];
+            /**
+             * @description Month (YYYY-MM)
+             * @example 2026-12
+             */
+            month: string;
         };
         /** @description Monthly Finance dashboard summary: balance, savings rate, category budgets, awaiting confirmations, and comparison with the previous month. */
         FinanceMonthlySummaryResponse: {
@@ -2123,6 +2334,25 @@ export interface components {
              * @example 11.8
              */
             savingsRatePercent: number;
+        };
+        /** @description 12-month income, expense, and savings breakdown for a calendar year. */
+        FinanceYearlyReportResponse: {
+            /** @description All 12 months from January to December */
+            months: components["schemas"]["FinanceMonthTotal"][];
+            /**
+             * @description Annual savings rate percentage
+             * @example 11.9
+             */
+            savingsRatePercent: number;
+            totalExpenses: components["schemas"]["Money"];
+            totalIncome: components["schemas"]["Money"];
+            totalSavings: components["schemas"]["Money"];
+            /**
+             * Format: int32
+             * @description Calendar year
+             * @example 2026
+             */
+            year: number;
         };
         /** @description Finish an active focus session, optionally supplying a note or explicit actual seconds. */
         FinishFocusSessionRequest: {
@@ -2735,6 +2965,113 @@ export interface components {
              */
             currency: string;
         };
+        /** @description Cross-module monthly summary across Focus, Meditation, Fitness, and Finance. */
+        MonthlyReviewResponse: {
+            confirmedExpenses: components["schemas"]["Money"];
+            confirmedIncome: components["schemas"]["Money"];
+            confirmedSavings: components["schemas"]["Money"];
+            /**
+             * Format: int32
+             * @description Completed evening meditation sessions in the month
+             */
+            eveningMeditationSessions: number;
+            /**
+             * @description Reviewed month (YYYY-MM)
+             * @example 2026-12
+             */
+            month: string;
+            /**
+             * Format: int32
+             * @description Completed morning meditation sessions in the month
+             */
+            morningMeditationSessions: number;
+            /** @description Confirmed financial totals for the last 4 months ending at this month */
+            recentMonthsFinance: components["schemas"]["FinanceMonthTotal"][];
+            /**
+             * Format: int32
+             * @description Total focused seconds in the month
+             */
+            totalFocusSeconds: number;
+            /**
+             * Format: int32
+             * @description Total meditated seconds in the month
+             */
+            totalMeditationSeconds: number;
+            /**
+             * Format: int32
+             * @description Total completed meditation sessions in the month
+             */
+            totalMeditationSessions: number;
+            /** @description Per-week Focus, Meditation, and Fitness breakdown for the month */
+            weeks: components["schemas"]["MonthlyReviewWeekStat"][];
+            /**
+             * Format: int32
+             * @description Completed workouts in the month
+             */
+            workoutsCompleted: number;
+            /**
+             * Format: int32
+             * @description Estimated planned workouts across the month based on weekly plan
+             */
+            workoutsPlanned: number;
+        };
+        /** @description Single week slice inside a Monthly Review. */
+        MonthlyReviewWeekStat: {
+            /**
+             * Format: int32
+             * @description Actual focused seconds during the portion of this week inside the month
+             */
+            focusSeconds: number;
+            /**
+             * Format: int32
+             * @description Actual meditated seconds during the portion of this week inside the month
+             */
+            meditationSeconds: number;
+            /**
+             * Format: date
+             * @description Start date of the week (YYYY-MM-DD)
+             * @example 2026-12-07
+             */
+            weekStart: string;
+            /**
+             * Format: int32
+             * @description Completed workouts during the portion of this week inside the month
+             */
+            workoutsCompleted: number;
+            /**
+             * Format: int32
+             * @description Planned workouts for the week
+             */
+            workoutsPlanned: number;
+        };
+        /** @description Per-event notification preferences (skipped items never trigger reminders). */
+        NotificationPreferences: {
+            /**
+             * @description Notify when a focus break finishes
+             * @example true
+             */
+            breakEnds: boolean;
+            /**
+             * @description Notify when a focus work session finishes
+             * @example true
+             */
+            focusSessionEnds: boolean;
+            /**
+             * @description Remind at planned morning and evening meditation times
+             * @example true
+             */
+            meditationTime: boolean;
+            /**
+             * @description Remind two days before a planned recurring bill is due
+             * @example true
+             */
+            paymentDue: boolean;
+            /**
+             * @description Remind when the weekly review is ready
+             * @example false
+             */
+            weeklyReviewReady: boolean;
+        };
         /** @description Request a password reset link by email. */
         PasswordResetRequest: {
             /**
@@ -3174,6 +3511,19 @@ export interface components {
             /** @description Updated note (empty string clears) */
             note?: string | null;
         };
+        /** @description Partial update for notification preferences. */
+        UpdateNotificationPreferencesRequest: {
+            /** @description Notify when a focus break finishes */
+            breakEnds?: boolean | null;
+            /** @description Notify when a focus work session finishes */
+            focusSessionEnds?: boolean | null;
+            /** @description Remind at planned meditation times */
+            meditationTime?: boolean | null;
+            /** @description Remind two days before a planned recurring bill is due */
+            paymentDue?: boolean | null;
+            /** @description Remind when the weekly review is ready */
+            weeklyReviewReady?: boolean | null;
+        };
         /** @description Partial update for a timeline block (move, resize, edit, complete, or skip). */
         UpdatePlanItemRequest: {
             /**
@@ -3237,6 +3587,16 @@ export interface components {
              * @example PLN
              */
             currency?: string;
+            /**
+             * @description Typical day end time in HH:mm format
+             * @example 22:30
+             */
+            dayEndTime?: string | null;
+            /**
+             * @description Typical day start time in HH:mm format
+             * @example 07:00
+             */
+            dayStartTime?: string | null;
             /** @description Set of enabled Personal OS modules (Overview is always active) */
             enabledModules?: components["schemas"]["AppModule"][];
             /**
@@ -3257,6 +3617,8 @@ export interface components {
              * @example 1200
              */
             meditationDurationSeconds?: number | null;
+            /** @description Partial update of notification preferences */
+            notifications?: components["schemas"]["UpdateNotificationPreferencesRequest"] | null;
             theme?: components["schemas"]["ThemeMode"];
             /**
              * @description IANA time zone identifier
@@ -3360,6 +3722,16 @@ export interface components {
              * @example PLN
              */
             currency: string;
+            /**
+             * @description Typical day end time in HH:mm format (shown as End of day on the Dashboard timeline)
+             * @example 22:30
+             */
+            dayEndTime: string;
+            /**
+             * @description Typical day start time in HH:mm format
+             * @example 07:00
+             */
+            dayStartTime: string;
             /** @description Enabled Personal OS modules in canonical order */
             enabledModules: components["schemas"]["AppModule"][];
             /**
@@ -3380,6 +3752,7 @@ export interface components {
              * @example 1200
              */
             meditationDurationSeconds: number;
+            notifications: components["schemas"]["NotificationPreferences"];
             theme: components["schemas"]["ThemeMode"];
             /**
              * @description IANA time zone identifier
@@ -4581,6 +4954,59 @@ export interface operations {
             };
         };
     };
+    getFinanceCategoryTrends: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Ending month YYYY-MM (defaults to current month)
+                 * @example 2027-01
+                 */
+                month?: string;
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceCategoryTrendsResponse"];
+                };
+            };
+        };
+    };
+    getFinanceYearlyReport: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Calendar year (defaults to current year)
+                 * @example 2026
+                 */
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceYearlyReportResponse"];
+                };
+            };
+        };
+    };
     deleteSavingsContribution: {
         parameters: {
             query?: never;
@@ -4954,6 +5380,30 @@ export interface operations {
             };
         };
     };
+    getExerciseProgress: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseProgressResponse"];
+                };
+            };
+        };
+    };
     getFitnessOverview: {
         parameters: {
             query?: {
@@ -5216,6 +5666,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkoutResponse"];
+                };
+            };
+        };
+    };
+    getFocusDailyStats: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Daily focus stats returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusDayStatResponse"][];
+                };
+            };
+            /** @description Invalid date range */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
                 };
             };
         };
@@ -6025,6 +6516,35 @@ export interface operations {
             };
         };
     };
+    exportMyData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description ZIP archive containing CSV files */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
     changePassword: {
         parameters: {
             query?: never;
@@ -6462,6 +6982,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeditationOverviewResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    getMonthlyReview: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Month in YYYY-MM format (defaults to previous month)
+                 * @example 2026-12
+                 */
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Monthly review returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyReviewResponse"];
                 };
             };
             /** @description Not authenticated */
