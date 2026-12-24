@@ -15,6 +15,7 @@ import com.personalos.fitness.dto.FinishWorkoutRequest;
 import com.personalos.fitness.dto.FitnessDayScheduleResponse;
 import com.personalos.fitness.dto.FitnessOverviewResponse;
 import com.personalos.fitness.dto.SaveWeeklyPlanRequest;
+import com.personalos.fitness.dto.UpdateWorkoutRequest;
 import com.personalos.fitness.dto.WeeklyPlanDayDto;
 import com.personalos.fitness.dto.WorkoutResponse;
 import com.personalos.fitness.dto.WorkoutSetInput;
@@ -363,6 +364,40 @@ public class FitnessServiceImpl implements FitnessService {
         }
 
         WorkoutEntity saved = workoutRepository.saveAndFlush(entity);
+        recalculateLinkedPlanItem(userId, saved.getPlanItemId());
+        return toWorkoutResponse(userId, saved, true);
+    }
+
+    @Override
+    @Transactional
+    public WorkoutResponse updateWorkout(UUID userId, UUID workoutId, UpdateWorkoutRequest request) {
+        WorkoutEntity workout = workoutRepository.findWithSetsByIdAndUserId(workoutId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_NOT_FOUND", "Workout not found"));
+
+        if (request.title() != null) {
+            String trimmed = request.title().trim();
+            if (trimmed.isEmpty()) {
+                throw new InvalidRequestException("INVALID_TITLE", "Workout title must not be blank");
+            }
+            workout.setTitle(trimmed);
+        }
+        if (request.date() != null) {
+            workout.setWorkoutDate(request.date());
+        }
+        if (request.durationSeconds() != null) {
+            workout.setDurationSeconds(request.durationSeconds());
+        }
+        if (Boolean.TRUE.equals(request.clearDistance())) {
+            workout.setDistanceMeters(null);
+        } else if (request.distanceMeters() != null) {
+            workout.setDistanceMeters(request.distanceMeters());
+        }
+        if (request.note() != null) {
+            workout.setNote(trimToNull(request.note()));
+        }
+        workout.setUpdatedAt(clock.instant());
+
+        WorkoutEntity saved = workoutRepository.saveAndFlush(workout);
         recalculateLinkedPlanItem(userId, saved.getPlanItemId());
         return toWorkoutResponse(userId, saved, true);
     }

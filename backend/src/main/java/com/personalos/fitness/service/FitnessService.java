@@ -9,6 +9,7 @@ import com.personalos.fitness.dto.ExerciseResponse;
 import com.personalos.fitness.dto.FinishWorkoutRequest;
 import com.personalos.fitness.dto.FitnessOverviewResponse;
 import com.personalos.fitness.dto.SaveWeeklyPlanRequest;
+import com.personalos.fitness.dto.UpdateWorkoutRequest;
 import com.personalos.fitness.dto.WeeklyPlanDayDto;
 import com.personalos.fitness.dto.WorkoutResponse;
 import com.personalos.fitness.dto.WorkoutSetInput;
@@ -39,6 +40,8 @@ public interface FitnessService {
     WorkoutResponse getWorkout(UUID userId, UUID workoutId);
 
     WorkoutResponse createWorkout(UUID userId, CreateWorkoutRequest request);
+
+    WorkoutResponse updateWorkout(UUID userId, UUID workoutId, UpdateWorkoutRequest request);
 
     WorkoutResponse addSet(UUID userId, UUID workoutId, WorkoutSetInput input);
 
