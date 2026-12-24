@@ -14,16 +14,6 @@ $variants: (
   timerSm: 'timer-sm',
 );
 
-.typography {
-  &[data-tone='secondary'] {
-    color: var(--colors-text-secondary);
-  }
-
-  &[data-tabular] {
-    font-variant-numeric: tabular-nums;
-  }
-}
-
 @each $name, $token in $variants {
   .#{$name} {
     @include responsive-property('font-size', '--typography-variants-#{$token}-font-size');
@@ -33,8 +23,13 @@ $variants: (
   }
 }
 
+.tabular,
 .timerLg,
 .timerMd,
 .timerSm {
   font-variant-numeric: tabular-nums;
+}
+
+.secondary {
+  color: var(--colors-text-secondary);
 }

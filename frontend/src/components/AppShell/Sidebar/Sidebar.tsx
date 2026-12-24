@@ -2,12 +2,10 @@
 
 import { useState } from 'react'
 
+import { cx } from 'class-variance-authority'
 import { usePathname } from 'next/navigation'
 
 import { theme } from '@theme/theme'
-
-import { joinClassNames } from '@utils/joinClassNames/joinClassNames'
-import { toDataAttributes } from '@utils/toDataAttributes/toDataAttributes'
 
 import { Button } from '@ui/Button/Button'
 import { Icon } from '@ui/Icon/Icon'
@@ -18,6 +16,7 @@ import { findActiveNav } from '../AppShell.utils'
 import { NavLink } from '../NavLink/NavLink'
 import { sidebarMessages } from './Sidebar.messages'
 import type { ISidebarMessages } from './Sidebar.types'
+import { sidebarItemVariants, sidebarVariants } from './Sidebar.variants'
 
 import styles from './Sidebar.module.scss'
 
@@ -34,11 +33,7 @@ export const Sidebar = ({ messages }: ISidebarMessages) => {
   }
 
   return (
-    <nav
-      aria-label={mainNavigation}
-      className={styles.sidebar}
-      {...toDataAttributes({ collapsed: String(isCollapsed ?? 'auto') })}
-    >
+    <nav aria-label={mainNavigation} className={sidebarVariants({ isCollapsed: isCollapsed ?? 'auto' })}>
       <div className={styles.brand}>
         <Typography className={styles.brandName} variant="headingSm">
           {appName}
@@ -53,20 +48,18 @@ export const Sidebar = ({ messages }: ISidebarMessages) => {
           const isActive = navModule === activeModule
 
           return (
-            <li key={label} {...toDataAttributes({ active: isActive })}>
-              <NavLink className={styles.item} href={items[0]?.href} title={label}>
+            <li key={label}>
+              <NavLink className={sidebarItemVariants({ isActive })} href={items[0]?.href} title={label}>
                 <Icon name={icon} tone={tone} />
-                <Typography className={styles.label} variant="labelMd">
-                  {label}
-                </Typography>
+                <Typography variant="labelMd">{label}</Typography>
                 <Icon className={styles.chevron} name={isActive ? 'chevron-down' : 'chevron-right'} size="sm" />
               </NavLink>
               {isActive && (
-                <ul className={joinClassNames(styles.list, styles.subList)}>
+                <ul className={cx(styles.list, styles.subList)}>
                   {items.map((item) => (
                     <li key={item.label}>
                       <NavLink
-                        className={joinClassNames(styles.item, styles.subItem)}
+                        className={sidebarItemVariants({ kind: 'page' })}
                         href={item.href}
                         isCurrent={item === activeItem}
                       >
@@ -80,11 +73,9 @@ export const Sidebar = ({ messages }: ISidebarMessages) => {
           )
         })}
       </ul>
-      <NavLink className={joinClassNames(styles.item, styles.settings)} title={settings}>
+      <NavLink className={sidebarItemVariants({ kind: 'settings' })} title={settings}>
         <Icon name="settings" />
-        <Typography className={styles.label} variant="labelMd">
-          {settings}
-        </Typography>
+        <Typography variant="labelMd">{settings}</Typography>
       </NavLink>
     </nav>
   )

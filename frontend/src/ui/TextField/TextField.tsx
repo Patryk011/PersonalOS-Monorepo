@@ -2,13 +2,12 @@
 
 import { useState } from 'react'
 
-import { toDataAttributes } from '@utils/toDataAttributes/toDataAttributes'
-
 import { Icon } from '@ui/Icon/Icon'
 import { Typography } from '@ui/Typography/Typography'
 
 import { textFieldMessages } from './TextField.messages'
 import type { ITextFieldProps } from './TextField.types'
+import { inputVariants, messageVariants } from './TextField.variants'
 
 import styles from './TextField.module.scss'
 
@@ -37,10 +36,9 @@ export const TextField = ({
       <Typography as="div" className={styles.control} variant="bodyMd">
         <input
           {...props}
-          {...toDataAttributes({ 'has-action': isPassword })}
           aria-describedby={message ? messageId : undefined}
           aria-invalid={error ? true : undefined}
-          className={styles.input}
+          className={inputVariants({ isPassword })}
           id={id}
           type={isRevealed ? 'text' : type}
         />
@@ -57,13 +55,7 @@ export const TextField = ({
         )}
       </Typography>
       {message && (
-        <Typography
-          {...toDataAttributes({ error: Boolean(error) })}
-          as="p"
-          className={styles.message}
-          id={messageId}
-          variant="bodySm"
-        >
+        <Typography as="p" className={messageVariants({ hasError: Boolean(error) })} id={messageId} variant="bodySm">
           {error && <Icon name="circle-alert" size="sm" />}
           {message}
         </Typography>

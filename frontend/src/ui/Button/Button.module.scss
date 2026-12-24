@@ -17,35 +17,40 @@
     opacity: var(--opacities-disabled);
     cursor: not-allowed;
   }
+}
 
-  &[data-variant='primary'] {
-    background: var(--colors-text);
-    color: var(--colors-background);
-  }
-
-  &[data-variant='secondary'] {
-    border-color: var(--colors-border-strong);
-    background: var(--colors-surface);
-  }
-
-  &[data-variant='ghost'] {
-    padding: 0 var(--spacing-12);
-  }
-
-  &[data-icon-only] {
-    @include responsive-property('width', '--sizes-control');
-    padding: 0;
-  }
+.primary {
+  background: var(--colors-text);
+  color: var(--colors-background);
 
   @media (hover: hover) {
-    &[data-variant='primary']:hover:not(:disabled) {
+    &:hover:not(:disabled) {
       background: color-mix(in srgb, var(--colors-text) 86%, var(--colors-background));
     }
+  }
+}
 
-    &:not([data-variant='primary']):hover:not(:disabled) {
+.secondary {
+  border-color: var(--colors-border-strong);
+  background: var(--colors-surface);
+}
+
+.ghost {
+  padding: 0 var(--spacing-12);
+}
+
+.ghost,
+.secondary {
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
       background: var(--colors-surface-muted);
     }
   }
+}
+
+.iconOnly {
+  @include responsive-property('width', '--sizes-control');
+  padding: 0;
 }
 
 .hiddenLabel {

@@ -1,9 +1,5 @@
-import { joinClassNames } from '@utils/joinClassNames/joinClassNames'
-import { toDataAttributes } from '@utils/toDataAttributes/toDataAttributes'
-
 import type { ITypographyProps } from './Typography.types'
-
-import styles from './Typography.module.scss'
+import { typographyVariants } from './Typography.variants'
 
 export const Typography = ({
   as: Element = 'span',
@@ -13,9 +9,5 @@ export const Typography = ({
   variant,
   ...props
 }: ITypographyProps) => (
-  <Element
-    {...props}
-    {...toDataAttributes({ tabular: hasTabularNumbers, tone })}
-    className={joinClassNames(styles.typography, styles[variant], className)}
-  />
+  <Element {...props} className={typographyVariants({ className, hasTabularNumbers, tone, variant })} />
 )

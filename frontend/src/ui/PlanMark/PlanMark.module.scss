@@ -14,28 +14,28 @@
   width: 0.75rem;
   height: 0.75rem;
   border-radius: 3px;
+}
 
-  &[data-tone='finance'] {
-    --accent: var(--colors-finance);
-  }
+.finance {
+  --accent: var(--colors-finance);
+}
 
-  &[data-tone='fitness'] {
-    --accent: var(--colors-fitness);
-  }
+.fitness {
+  --accent: var(--colors-fitness);
+}
 
-  &[data-tone='focus'] {
-    --accent: var(--colors-focus);
-  }
+.focus {
+  --accent: var(--colors-focus);
+}
 
-  &[data-tone='meditation'] {
-    --accent: var(--colors-meditation);
-  }
+.meditation {
+  --accent: var(--colors-meditation);
+}
 
-  &[data-kind='actual'] {
-    background: var(--accent);
-  }
+.actual {
+  background: var(--accent);
+}
 
-  &[data-kind='planned'] {
-    @include planned;
-  }
+.planned {
+  @include planned;
 }
