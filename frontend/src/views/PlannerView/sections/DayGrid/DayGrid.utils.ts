@@ -2,7 +2,7 @@ import { toMinutes } from '@utils/toMinutes/toMinutes'
 
 import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
 
-import { columnGapPercent, hourRem, shortestBlockMinutes, usualHours } from './DayGrid.consts'
+import { columnGapPercent, dropStepMinutes, hourRem, shortestBlockMinutes, usualHours } from './DayGrid.consts'
 import type { IPlacedItem } from './DayGrid.types'
 
 export const toRem = (minutes: number) => `${(minutes / 60) * hourRem}rem`
@@ -45,4 +45,10 @@ export const toBlockStyle = ({ column, columns, endMinute, startMinute }: IPlace
     top: toRem(startMinute - firstMinute),
     width: `${width}%`,
   }
+}
+
+export const toDropMinute = (pointerY: number, { height, top }: Pick<DOMRect, 'height' | 'top'>, hourCount: number) => {
+  const steps = (hourCount * 60) / dropStepMinutes
+  const step = Math.floor(((pointerY - top) / height) * steps)
+  return Math.min(Math.max(step, 0), steps - 1) * dropStepMinutes
 }

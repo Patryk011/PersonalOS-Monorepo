@@ -2,7 +2,8 @@ import { apiRequest } from '@services/api/apiRequest'
 
 import { useLoad } from '../useLoad/useLoad'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
-import type { TNewPlanItem, TNewTask, TPlanItem, TPlanItemChange } from './usePlanner.types'
+import { defaultItemSeconds } from './usePlanner.consts'
+import type { TNewPlanItem, TNewTask, TPlanItem, TPlanItemChange, TTask } from './usePlanner.types'
 import { loadPlanner } from './usePlanner.utils'
 
 export const usePlanner = (date: string) => {
@@ -21,6 +22,11 @@ export const usePlanner = (date: string) => {
     await refresh()
   }
 
+  const applyTemplate = async (templateId: string, isReplacing: boolean) => {
+    await apiRequest('post', '/api/v1/day-templates/{id}/apply', { date, replaceExisting: isReplacing }, templateId)
+    await refresh()
+  }
+
   const changeItem = async (itemId: string, change: TPlanItemChange) => {
     await apiRequest('patch', '/api/v1/plan-items/{id}', change, itemId)
     await refresh()
@@ -29,6 +35,16 @@ export const usePlanner = (date: string) => {
   const deleteItem = async (itemId: string) => {
     await apiRequest('delete', '/api/v1/plan-items/{id}', undefined, itemId)
     await refresh()
+  }
+
+  const scheduleTask = (task: TTask, startTime: string) => {
+    const { estimatedSeconds, id: taskId, title } = task
+    const durationSeconds = estimatedSeconds ?? defaultItemSeconds
+    return save({
+      request: () => addItem({ date, durationSeconds, startTime, taskId, title, type: 'TASK' }),
+      show: () => update((planner) => ({ ...planner, tasks: planner.tasks.filter(({ id }) => id !== taskId) })),
+      undo: () => update((planner) => ({ ...planner, tasks: [task, ...planner.tasks] })),
+    })
   }
 
   const show = (changed: TPlanItem) =>
@@ -46,5 +62,17 @@ export const usePlanner = (date: string) => {
     })
   }
 
-  return { addItem, addTask, changeItem, deleteItem, hasFailed, planner: data, retry, toggleSkipped, unsaved }
+  return {
+    addItem,
+    addTask,
+    applyTemplate,
+    changeItem,
+    deleteItem,
+    hasFailed,
+    planner: data,
+    retry,
+    scheduleTask,
+    toggleSkipped,
+    unsaved,
+  }
 }

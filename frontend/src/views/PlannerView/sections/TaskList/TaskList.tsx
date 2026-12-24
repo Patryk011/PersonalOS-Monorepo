@@ -1,16 +1,18 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 
 import { Button } from '@ui/Button/Button'
+import { Icon } from '@ui/Icon/Icon'
 import { Typography } from '@ui/Typography/Typography'
 
 import { Section } from '@components/Section/Section'
 
 import { taskListText } from './TaskList.consts'
 import type { ITaskListProps } from './TaskList.types'
+import { taskVariants } from './TaskList.variants'
 
 import styles from './TaskList.module.scss'
 
-export const TaskList = ({ onAdd, onSchedule, tasks }: ITaskListProps) => (
+export const TaskList = ({ draggedTask, onAdd, onDrag, onSchedule, tasks }: ITaskListProps) => (
   <Section
     aside={
       <Button icon="plus" onClick={onAdd} variant="ghost">
@@ -27,7 +29,18 @@ export const TaskList = ({ onAdd, onSchedule, tasks }: ITaskListProps) => (
     )}
     <ul>
       {tasks.map((task) => (
-        <li className={styles.task} key={task.id}>
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- dragging is a shortcut for Schedule, which works from the keyboard
+        <li
+          className={taskVariants({ isLifted: task.id === draggedTask?.id })}
+          draggable
+          key={task.id}
+          onDragEnd={() => onDrag()}
+          onDragStart={(event) => {
+            event.dataTransfer.setData('text/plain', task.title)
+            onDrag(task)
+          }}
+        >
+          <Icon className={styles.grip} name="grip-vertical" size="sm" />
           <div className={styles.text}>
             <Typography as="p" variant="labelMd">
               {task.title}

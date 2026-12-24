@@ -1,0 +1,31 @@
+@use '@theme/mixins' as *;
+
+.dropPreview {
+  @include planned;
+  --accent: var(--colors-text-secondary);
+
+  position: absolute;
+  right: 0;
+  left: 3.25rem;
+  overflow: hidden;
+  border-radius: 4px;
+  outline: 2px solid var(--colors-text);
+  outline-offset: 1px;
+  background-color: var(--colors-surface);
+  pointer-events: none;
+}
+
+.text {
+  display: flex;
+  gap: var(--spacing-8);
+  width: fit-content;
+  max-width: 100%;
+  padding: 0 var(--spacing-6);
+  background: var(--colors-surface);
+  white-space: nowrap;
+}
+
+.time {
+  color: var(--colors-text-secondary);
+  font-weight: 400;
+}
