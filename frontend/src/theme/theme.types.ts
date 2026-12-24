@@ -37,9 +37,10 @@ export interface ITheme {
     | 'textSecondary',
     IThemeColor
   >
+  opacities: Record<'disabled', number>
   radii: Record<'card' | 'control', TRem>
   sizes: { control: IResponsiveValue<TRem> }
-  spacing: Record<12 | 16 | 24 | 32 | 4 | 48 | 64 | 8, TRem>
+  spacing: Record<10 | 12 | 16 | 160 | 20 | 24 | 32 | 4 | 40 | 44 | 48 | 56 | 6 | 64 | 8, TRem>
   transitions: { default: string }
   typography: {
     fontFamilies: { body: string }
@@ -58,4 +59,5 @@ export interface ITheme {
       ITypographyVariant
     >
   }
+  zIndices: Record<'skipLink', number>
 }

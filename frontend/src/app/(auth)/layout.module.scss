@@ -1,7 +1,7 @@
 @use '@theme/mixins' as *;
 
 .auth {
-  padding: 1.25rem var(--spacing-16);
+  padding: var(--spacing-20) var(--spacing-16);
 
   @include from('md') {
     padding: var(--spacing-32);
@@ -15,6 +15,6 @@
   margin: var(--spacing-64) auto 0;
 
   @include from('md') {
-    margin-top: 10rem;
+    margin-top: var(--spacing-160);
   }
 }

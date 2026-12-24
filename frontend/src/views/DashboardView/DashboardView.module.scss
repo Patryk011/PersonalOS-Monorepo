@@ -11,12 +11,12 @@
   gap: var(--spacing-32);
 
   @include from('md') {
-    gap: 2.5rem;
+    gap: var(--spacing-40);
   }
 
   @include from('xl') {
     grid-template-columns: minmax(0, 1fr) 25rem;
-    gap: 3.5rem;
+    gap: var(--spacing-56);
   }
 }
 

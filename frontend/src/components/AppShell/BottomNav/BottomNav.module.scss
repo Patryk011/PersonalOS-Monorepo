@@ -5,7 +5,7 @@
   bottom: 0;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  padding: 0.375rem var(--spacing-4) max(0.375rem, env(safe-area-inset-bottom));
+  padding: var(--spacing-6) var(--spacing-4) max(var(--spacing-6), env(safe-area-inset-bottom));
   border-top: 1px solid var(--colors-border);
   background: var(--colors-surface);
 
@@ -28,7 +28,7 @@
   }
 
   &:disabled {
-    opacity: 0.45;
+    opacity: var(--opacities-disabled);
   }
 }
 
@@ -43,7 +43,7 @@
   color: var(--colors-background);
 
   &:disabled {
-    opacity: 0.45;
+    opacity: var(--opacities-disabled);
   }
 }
 
