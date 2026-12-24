@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: personal-os-postgres
+    environment:
+      POSTGRES_DB: personal_os
+      POSTGRES_USER: personal_os
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-personal_os_dev}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - personal_os_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U personal_os -d personal_os"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.22
+    container_name: personal-os-mailpit
+    ports:
+      - "${MAIL_SMTP_PORT:-1025}:1025"
+      - "${MAIL_UI_PORT:-8025}:8025"
+
+volumes:
+  personal_os_pgdata:
