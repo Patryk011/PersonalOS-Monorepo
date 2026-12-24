@@ -4791,7 +4791,7 @@
         "description" : "Apply a saved day template to a target date."
       },
       "CalendarDayResponse" : {
-        "required" : [ "date", "items" ],
+        "required" : [ "date", "items", "payments" ],
         "type" : "object",
         "properties" : {
           "date" : {
@@ -4805,6 +4805,13 @@
             "description" : "Filtered plan items for this date ordered by start time",
             "items" : {
               "$ref" : "#/components/schemas/PlanItemResponse"
+            }
+          },
+          "payments" : {
+            "type" : "array",
+            "description" : "Planned finance payments due on this date (empty when none or when Finance module is disabled)",
+            "items" : {
+              "$ref" : "#/components/schemas/PlannedPaymentResponse"
             }
           }
         },

@@ -578,6 +578,20 @@ public class FinanceServiceImpl implements FinanceService {
     }
 
     @Override
+    public List<PlannedPaymentResponse> listPlannedPaymentsInRange(UUID userId, LocalDate from, LocalDate to) {
+        YearMonth startMonth = YearMonth.from(from);
+        YearMonth endMonth = YearMonth.from(to);
+        for (YearMonth cursor = startMonth; !cursor.isAfter(endMonth); cursor = cursor.plusMonths(1)) {
+            materializer.ensureMonthMaterialized(userId, cursor);
+        }
+        return plannedPaymentRepository
+                .findByUserIdAndDueDateBetweenOrderByDueDateAscTitleAsc(userId, from, to)
+                .stream()
+                .map(this::toPlannedPaymentResponse)
+                .toList();
+    }
+
+    @Override
     @Transactional
     public TransactionResponse confirmPlannedPayment(
             UUID userId,
