@@ -15,6 +15,7 @@ export type TIconName =
   | 'ellipsis'
   | 'eye'
   | 'flower-2'
+  | 'grip-vertical'
   | 'layout-dashboard'
   | 'loader-circle'
   | 'log-out'

@@ -13,5 +13,3 @@ export const submitByEditor: Record<TItemEditor['kind'], string> = {
   edit: 'Save',
   move: 'Move',
 }
-
-export const defaultItemSeconds = 1800

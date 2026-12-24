@@ -12,15 +12,17 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: 2.75rem;
-  padding: 0 var(--spacing-12);
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: var(--spacing-4) var(--spacing-12);
   border: 1px solid var(--colors-border-strong);
   border-radius: var(--radii-control);
   background: var(--colors-surface);
+  overflow-wrap: anywhere;
   cursor: pointer;
 
   @include from('md') {
-    height: 2.25rem;
+    min-height: 2.25rem;
   }
 
   &:has(:checked) {

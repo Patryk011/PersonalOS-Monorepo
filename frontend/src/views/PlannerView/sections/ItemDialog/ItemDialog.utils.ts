@@ -1,5 +1,6 @@
+import { defaultItemSeconds } from '@hooks/usePlanner/usePlanner.consts'
+
 import type { TItemEditor } from '../../PlannerView.types'
-import { defaultItemSeconds } from './ItemDialog.consts'
 import type { TItemDraft } from './ItemForm/ItemForm.types'
 
 export const toItemDraft = (editor: TItemEditor, date: string, defaultStart: string): TItemDraft => {
@@ -7,7 +8,7 @@ export const toItemDraft = (editor: TItemEditor, date: string, defaultStart: str
     return {
       date,
       durationSeconds: editor.task?.estimatedSeconds ?? defaultItemSeconds,
-      startTime: editor.startTime ?? defaultStart,
+      startTime: defaultStart,
       title: editor.task?.title ?? '',
       type: 'TASK',
     }

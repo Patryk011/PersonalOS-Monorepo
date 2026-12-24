@@ -86,6 +86,7 @@ const mockSaving = async (page: Page) => {
   const day = { ...overlappingDay, items: [lunch], overlaps: [] as Array<object> }
   const tasks = [task]
   const changes: Array<object> = []
+  const templates: Array<object> = []
 
   await page.route('**/api/v1/plan-items?date=*', (route) => route.fulfill({ json: day }))
   await page.route('**/api/v1/tasks?unscheduledOnly=true', (route) => route.fulfill({ json: tasks }))
@@ -100,6 +101,18 @@ const mockSaving = async (page: Page) => {
     day.items = [...day.items, created]
     tasks.length = 0
     return route.fulfill({ json: created, status: 201 })
+  })
+  await page.route('**/api/v1/day-templates', (route) => {
+    if (route.request().method() === 'POST') {
+      templates.push({ ...route.request().postDataJSON(), id: 'workday' })
+      return route.fulfill({ json: templates[0], status: 201 })
+    }
+    return route.fulfill({ json: templates })
+  })
+  await page.route('**/api/v1/day-templates/workday/apply', (route) => {
+    changes.push(route.request().postDataJSON())
+    day.items = [{ ...lunch, title: 'Lunch from the template' }]
+    return route.fulfill({ json: day })
   })
   await page.route('**/api/v1/plan-items/*', (route) => {
     if (route.request().method() === 'DELETE') {
@@ -213,4 +226,36 @@ test('A skipped item can be planned again, and goes back when it was not saved',
   await choose('Skip today')
   await expect(main.getByRole('alert')).toContainText('Your change was not saved.')
   await expect(plan).toContainText('Planned 1 h')
+})
+
+test('A task dragged into the day starts where it was dropped', async ({ page }) => {
+  const changes = await mockSaving(page)
+  const main = await openPage(page, '/planner')
+  const plan = main.getByRole('region', { name: 'Day plan' })
+  await main
+    .getByRole('listitem')
+    .filter({ hasText: 'Reply to the landlord' })
+    .dragTo(plan, { targetPosition: { x: 200, y: 525 } })
+
+  await expect(plan.getByRole('listitem')).toContainText(['Lunch break', 'Reply to the landlord'])
+  expect(changes).toMatchObject([{ durationSeconds: 1200, startTime: '15:45', taskId: 'landlord' }])
+})
+
+test('A day is saved as a template and used again', async ({ page }) => {
+  const changes = await mockSaving(page)
+  const main = await openPage(page, '/planner')
+  await main.getByRole('button', { name: 'Apply day template' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Apply day template' })
+  await expect(dialog).toContainText('You have no day templates yet.')
+  await dialog.getByLabel('Template name').fill('Workday')
+  await dialog.getByRole('button', { name: 'Save template' }).click()
+
+  await expect(dialog.getByRole('radio', { name: 'Workday' })).toBeChecked()
+  await dialog.getByRole('checkbox', { name: 'Replace everything already in this day' }).check()
+  await dialog.getByRole('button', { name: 'Apply template' }).click()
+
+  await expect(dialog).toBeHidden()
+  await expect(main.getByRole('region', { name: 'Day plan' })).toContainText('Lunch from the template')
+  expect(changes).toEqual([{ date: '2027-01-13', replaceExisting: true }])
 })
