@@ -4,7 +4,8 @@
   position: sticky;
   bottom: 0;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   padding: var(--spacing-6) var(--spacing-4) max(var(--spacing-6), env(safe-area-inset-bottom));
   border-top: 1px solid var(--colors-border);
   background: var(--colors-surface);

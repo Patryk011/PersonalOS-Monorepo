@@ -5,6 +5,7 @@ import { mockSession, openPage, saveVideo } from './helpers'
 test.afterEach(saveVideo)
 
 test('A signed-out visitor is asked to sign in and never sees the Dashboard', async ({ page }) => {
+  await mockSession(page)
   await page.route('**/api/v1/me', async (route) => {
     await expect(page.getByText('Loading your day…')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Plan your first day' })).toBeHidden()

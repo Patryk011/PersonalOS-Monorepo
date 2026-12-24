@@ -1,0 +1,89 @@
+@use '@theme/mixins' as *;
+
+.themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-24);
+  border: 0;
+}
+
+.theme {
+  display: grid;
+  gap: var(--spacing-12);
+  cursor: pointer;
+}
+
+.previews {
+  display: flex;
+  overflow: hidden;
+  width: 11.5rem;
+  height: 7rem;
+  border: 1px solid var(--colors-border-strong);
+  border-radius: var(--radii-card);
+
+  .theme:has(:checked) & {
+    outline: 2px solid var(--colors-text);
+    outline-offset: 2px;
+  }
+}
+
+.preview {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--spacing-10);
+  padding: var(--spacing-16);
+  background: var(--colors-background);
+}
+
+.title,
+.bar,
+.line {
+  border-radius: 3px;
+}
+
+.title {
+  width: 60%;
+  height: 0.625rem;
+  background: var(--colors-text);
+}
+
+.bar {
+  @include planned;
+  --accent: var(--colors-focus);
+  overflow: hidden;
+  height: 0.875rem;
+
+  &::before {
+    display: block;
+    width: 55%;
+    height: 100%;
+    background: var(--accent);
+    content: '';
+  }
+}
+
+.line {
+  height: 0.375rem;
+  background: var(--colors-border-strong);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+}
+
+.radio {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1.5px solid var(--colors-border-strong);
+  border-radius: 50%;
+  background: var(--colors-surface);
+  appearance: none;
+  cursor: pointer;
+
+  &:checked {
+    border: 0.375rem solid var(--colors-text);
+  }
+}

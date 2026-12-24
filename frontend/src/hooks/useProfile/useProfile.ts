@@ -15,8 +15,9 @@ export const useProfile = () => {
     if (errors.email || errors.name) {
       return errors
     }
-    session?.setProfile(await apiRequest('patch', '/api/v1/me', { email, name }))
+    const profile = await apiRequest('patch', '/api/v1/me', { email, name })
+    session?.update((current) => ({ ...current, profile }))
   }
 
-  return { profile: session?.profile, saveProfile }
+  return { profile: session?.data?.profile, saveProfile }
 }

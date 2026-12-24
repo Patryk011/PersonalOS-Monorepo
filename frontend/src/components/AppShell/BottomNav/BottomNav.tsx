@@ -2,6 +2,8 @@
 
 import { usePathname } from 'next/navigation'
 
+import { useModules } from '@hooks/useModules/useModules'
+
 import { Icon } from '@ui/Icon/Icon'
 import { Typography } from '@ui/Typography/Typography'
 
@@ -14,34 +16,37 @@ import type { IBottomNavMessages } from './BottomNav.types'
 import styles from './BottomNav.module.scss'
 
 export const BottomNav = ({ messages }: IBottomNavMessages) => {
+  const { isEnabled } = useModules()
   const pathname = usePathname()
 
   const { mainNavigation } = { ...bottomNavMessages, ...messages }
 
   return (
     <nav aria-label={mainNavigation} className={styles.bottomNav}>
-      {bottomNavItems.map(({ childPath, href, icon, isQuickAdd, label }) => {
-        if (isQuickAdd) {
-          return (
-            <button className={styles.quickAdd} disabled key={label} type="button">
-              <Icon name={icon} />
-              <span className={styles.hiddenLabel}>{label}</span>
-            </button>
-          )
-        }
+      {bottomNavItems
+        .filter(({ module }) => isEnabled(module))
+        .map(({ childPath, href, icon, isQuickAdd, label }) => {
+          if (isQuickAdd) {
+            return (
+              <button className={styles.quickAdd} disabled key={label} type="button">
+                <Icon name={icon} />
+                <span className={styles.hiddenLabel}>{label}</span>
+              </button>
+            )
+          }
 
-        return (
-          <NavLink
-            className={styles.item}
-            href={href}
-            isCurrent={href === pathname || (childPath !== undefined && pathname.startsWith(childPath))}
-            key={label}
-          >
-            <Icon name={icon} />
-            <Typography variant="labelSm">{label}</Typography>
-          </NavLink>
-        )
-      })}
+          return (
+            <NavLink
+              className={styles.item}
+              href={href}
+              isCurrent={href === pathname || (childPath !== undefined && pathname.startsWith(childPath))}
+              key={label}
+            >
+              <Icon name={icon} />
+              <Typography variant="labelSm">{label}</Typography>
+            </NavLink>
+          )
+        })}
     </nav>
   )
 }

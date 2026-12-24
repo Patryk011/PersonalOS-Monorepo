@@ -9,9 +9,24 @@ export const profile = {
   onboardingCompleted: true,
 }
 
+export const settings = {
+  currency: 'PLN',
+  enabledModules: ['FOCUS', 'MEDITATION', 'FITNESS', 'FINANCE'],
+  focusBreakSeconds: 600,
+  focusWorkSeconds: 3000,
+  meditationDurationSeconds: 1200,
+  theme: 'SYSTEM',
+  timezone: 'Europe/Warsaw',
+  weekStartsOn: 'MONDAY',
+}
+
 export const mockSession = async (page: Page) => {
   await page.route('**/api/v1/auth/csrf', (route) => route.fulfill({ status: 204 }))
   await page.route('**/api/v1/me', (route) => route.fulfill({ json: profile }))
+  await page.route('**/api/v1/me/settings', async (route) => {
+    const change = route.request().method() === 'PATCH' ? route.request().postDataJSON() : {}
+    await route.fulfill({ json: { ...settings, ...change } })
+  })
 }
 
 export const openPage = async (page: Page, path: string) => {

@@ -46,7 +46,7 @@ export const PageHeader = ({ messages }: IPageHeaderMessages) => {
             {day && (
               <>
                 <Typography as="p" className={styles.mobileOnly} tone="secondary" variant="bodySm">
-                  {page === settingsPage ? session?.profile?.name : day}
+                  {page === settingsPage ? session?.data?.profile.name : day}
                 </Typography>
                 <Typography as="p" className={styles.fromTablet} tone="secondary" variant="bodyMd">
                   {day} {today.getFullYear()}
@@ -63,7 +63,7 @@ export const PageHeader = ({ messages }: IPageHeaderMessages) => {
         {session && (
           <Link aria-label={openProfile} href="/settings/profile">
             <Typography as="div" className={styles.avatar} variant="labelMd">
-              {session.profile?.name.charAt(0).toUpperCase()}
+              {session.data?.profile.name.charAt(0).toUpperCase()}
             </Typography>
           </Link>
         )}

@@ -7,6 +7,8 @@ import { usePathname } from 'next/navigation'
 
 import { theme } from '@theme/theme'
 
+import { useModules } from '@hooks/useModules/useModules'
+
 import { Button } from '@ui/Button/Button'
 import { Icon } from '@ui/Icon/Icon'
 import { Typography } from '@ui/Typography/Typography'
@@ -22,6 +24,7 @@ import { sidebarItemVariants, sidebarVariants } from './Sidebar.variants'
 import styles from './Sidebar.module.scss'
 
 export const Sidebar = ({ messages }: ISidebarMessages) => {
+  const { isEnabled } = useModules()
   const pathname = usePathname()
 
   const [isCollapsed, setIsCollapsed] = useState<boolean | null>(null)
@@ -45,35 +48,37 @@ export const Sidebar = ({ messages }: ISidebarMessages) => {
         </Button>
       </div>
       <ul className={styles.list}>
-        {navModules.map((navModule) => {
-          const { icon, items, label, tone } = navModule
-          const isActive = navModule === activeModule
+        {navModules
+          .filter(({ module }) => isEnabled(module))
+          .map((navModule) => {
+            const { icon, items, label, tone } = navModule
+            const isActive = navModule === activeModule
 
-          return (
-            <li key={label}>
-              <NavLink className={sidebarItemVariants({ isActive })} href={items[0]?.href} title={label}>
-                <Icon name={icon} tone={tone} />
-                <Typography variant="labelMd">{label}</Typography>
-                <Icon className={styles.chevron} name={isActive ? 'chevron-down' : 'chevron-right'} size="sm" />
-              </NavLink>
-              {isActive && (
-                <ul className={cx(styles.list, styles.subList)}>
-                  {items.map((item) => (
-                    <li key={item.label}>
-                      <NavLink
-                        className={sidebarItemVariants({ kind: 'page' })}
-                        href={item.href}
-                        isCurrent={item === activeItem}
-                      >
-                        <Typography variant={item === activeItem ? 'labelMd' : 'bodyMd'}>{item.label}</Typography>
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          )
-        })}
+            return (
+              <li key={label}>
+                <NavLink className={sidebarItemVariants({ isActive })} href={items[0]?.href} title={label}>
+                  <Icon name={icon} tone={tone} />
+                  <Typography variant="labelMd">{label}</Typography>
+                  <Icon className={styles.chevron} name={isActive ? 'chevron-down' : 'chevron-right'} size="sm" />
+                </NavLink>
+                {isActive && (
+                  <ul className={cx(styles.list, styles.subList)}>
+                    {items.map((item) => (
+                      <li key={item.label}>
+                        <NavLink
+                          className={sidebarItemVariants({ kind: 'page' })}
+                          href={item.href}
+                          isCurrent={item === activeItem}
+                        >
+                          <Typography variant={item === activeItem ? 'labelMd' : 'bodyMd'}>{item.label}</Typography>
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            )
+          })}
       </ul>
       <NavLink
         className={sidebarItemVariants({ kind: 'settings' })}

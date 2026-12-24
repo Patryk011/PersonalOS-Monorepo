@@ -1,0 +1,33 @@
+@use '@theme/mixins' as *;
+
+.control {
+  position: relative;
+}
+
+.select {
+  @include responsive-property('height', '--sizes-control');
+  @include transition(border-color);
+  overflow: hidden;
+  width: 100%;
+  padding: 0 var(--spacing-40) 0 var(--spacing-12);
+  border: 1px solid var(--colors-border-strong);
+  border-radius: var(--radii-control);
+  background: var(--colors-surface);
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--colors-text);
+    }
+  }
+}
+
+.icon {
+  position: absolute;
+  inset-block: 0;
+  right: var(--spacing-12);
+  margin-block: auto;
+  pointer-events: none;
+}

@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 
 import { fontVariables } from '@theme/fonts'
 
-import { rootMetadata } from './layout.consts'
+import { rootMetadata, savedThemeScript } from './layout.consts'
 
 export const metadata = rootMetadata
 
@@ -15,7 +15,10 @@ interface IRootLayoutProps {
 
 export default function RootLayout({ children }: IRootLayoutProps) {
   return (
-    <html className={fontVariables} lang="en">
+    <html className={fontVariables} lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: savedThemeScript }} />
+      </head>
       <body>{children}</body>
     </html>
   )

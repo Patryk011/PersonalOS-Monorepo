@@ -22,18 +22,21 @@ export const navModules: ReadonlyArray<INavModule> = [
       { label: 'Progression' },
     ],
     label: 'Focus OS',
+    module: 'FOCUS',
     tone: 'focus',
   },
   {
     icon: 'flower-2',
     items: [{ label: 'Dashboard' }, { label: 'Session' }, { label: 'History' }],
     label: 'Meditation OS',
+    module: 'MEDITATION',
     tone: 'meditation',
   },
   {
     icon: 'dumbbell',
     items: [{ label: 'Dashboard' }, { label: 'Workouts' }, { label: 'Training Calendar' }, { label: 'Progress' }],
     label: 'Fitness OS',
+    module: 'FITNESS',
     tone: 'fitness',
   },
   {
@@ -48,6 +51,7 @@ export const navModules: ReadonlyArray<INavModule> = [
       { label: 'Reports' },
     ],
     label: 'Finance OS',
+    module: 'FINANCE',
     tone: 'finance',
   },
 ]

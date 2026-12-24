@@ -13,7 +13,7 @@ export const SessionGate = ({ children }: ISessionGateProps) => {
   if (session?.hasFailed) {
     return <LoadFailure onRetry={session.retry} />
   }
-  if (!session?.profile) {
+  if (!session?.data) {
     return <DaySkeleton />
   }
   return children
