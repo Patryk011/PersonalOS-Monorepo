@@ -1,9 +1,11 @@
 package com.personalos.planner.repository;
 
+import com.personalos.common.model.PlanItemStatus;
 import com.personalos.planner.model.PlanItemEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -23,4 +25,6 @@ public interface PlanItemRepository extends JpaRepository<PlanItemEntity, UUID> 
     );
 
     void deleteByUserIdAndPlanDate(UUID userId, LocalDate planDate);
+
+    void deleteByUserIdAndPlanDateAndStatusIn(UUID userId, LocalDate planDate, Collection<PlanItemStatus> statuses);
 }
