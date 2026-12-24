@@ -1,0 +1,30 @@
+package com.personalos.finance.repository;
+
+import com.personalos.common.model.PlannedPaymentStatus;
+import com.personalos.finance.model.PlannedPaymentEntity;
+import com.personalos.finance.model.TransactionType;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface PlannedPaymentRepository extends JpaRepository<PlannedPaymentEntity, UUID> {
+
+    Optional<PlannedPaymentEntity> findByIdAndUserId(UUID id, UUID userId);
+
+    List<PlannedPaymentEntity> findByUserIdAndYearMonthOrderByDueDateAscTitleAsc(UUID userId, String yearMonth);
+
+    List<PlannedPaymentEntity> findByUserIdAndSourceTypeAndStatusOrderByDueDateAsc(
+            UUID userId,
+            TransactionType sourceType,
+            PlannedPaymentStatus status
+    );
+
+    boolean existsByUserIdAndSourceTypeAndSourceIdAndYearMonth(
+            UUID userId,
+            TransactionType sourceType,
+            UUID sourceId,
+            String yearMonth
+    );
+}

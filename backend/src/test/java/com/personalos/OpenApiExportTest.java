@@ -79,6 +79,10 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/fitness/workouts")).isTrue();
         assertThat(paths.has("/api/v1/fitness/weekly-plan")).isTrue();
         assertThat(paths.has("/api/v1/fitness/deload-weeks")).isTrue();
+        assertThat(paths.has("/api/v1/finance/summary")).isTrue();
+        assertThat(paths.has("/api/v1/finance/transactions")).isTrue();
+        assertThat(paths.has("/api/v1/finance/planned-payments")).isTrue();
+        assertThat(paths.has("/api/v1/finance/savings-goals")).isTrue();
 
         Set<String> operationIds = new HashSet<>();
         paths.properties().forEach(pathEntry ->
@@ -106,6 +110,7 @@ class OpenApiExportTest {
         assertThat(schemas.has("MeditationSessionStatus")).isTrue();
         assertThat(schemas.has("WorkoutKind")).isTrue();
         assertThat(schemas.has("WorkoutStatus")).isTrue();
+        assertThat(schemas.has("TransactionType")).isTrue();
         assertThat(schemas.has("DashboardResponse")).isTrue();
         schemas.properties().forEach(entry ->
                 assertThat(entry.getValue().path("nullable").asBoolean(false))

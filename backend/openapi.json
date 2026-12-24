@@ -30,6 +30,9 @@
   }, {
     "description" : "Strength workouts, other activities, sets with last-weight hints, weekly plan, recovery & deload weeks",
     "name" : "Fitness"
+  }, {
+    "description" : "Manual personal finance: income sources, recurring bills, planned payment confirmations, transactions, budgets, savings goals, and monthly balance",
+    "name" : "Finance"
   } ],
   "paths" : {
     "/api/v1/auth/csrf" : {
@@ -758,6 +761,748 @@
         } ],
         "summary" : "Apply day template to a date",
         "tags" : [ "Planner" ]
+      }
+    },
+    "/api/v1/finance/budgets" : {
+      "put" : {
+        "operationId" : "saveFinanceBudget",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveBudgetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Set effective-dated monthly budget limit for a category",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/categories" : {
+      "get" : {
+        "operationId" : "listFinanceCategories",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FinanceCategoryResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "List expense categories",
+        "tags" : [ "Finance" ]
+      },
+      "post" : {
+        "operationId" : "createFinanceCategory",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceCategoryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Create an expense category (optionally with a monthly budget limit)",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/categories/{id}" : {
+      "delete" : {
+        "operationId" : "deleteFinanceCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Delete an expense category",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/income-sources" : {
+      "get" : {
+        "operationId" : "listIncomeSources",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IncomeSourceResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "List recurring income sources",
+        "tags" : [ "Finance" ]
+      },
+      "post" : {
+        "operationId" : "createIncomeSource",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateIncomeSourceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IncomeSourceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Create a recurring income source",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/income-sources/{id}" : {
+      "delete" : {
+        "operationId" : "deleteIncomeSource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Delete a recurring income source",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/planned-payments" : {
+      "get" : {
+        "operationId" : "listPlannedPayments",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "month",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PlannedPaymentResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Materialize and list planned bills & income for a month",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/planned-payments/{id}/confirm" : {
+      "post" : {
+        "operationId" : "confirmPlannedPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConfirmPlannedPaymentRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransactionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Confirm a planned bill or expected income with actual amount and date",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/planned-payments/{id}/skip" : {
+      "post" : {
+        "operationId" : "skipPlannedPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlannedPaymentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Skip a planned payment for the current month",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/recurring-expenses" : {
+      "get" : {
+        "operationId" : "listRecurringExpenses",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RecurringExpenseResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "List recurring monthly bills",
+        "tags" : [ "Finance" ]
+      },
+      "post" : {
+        "operationId" : "createRecurringExpense",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateRecurringExpenseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecurringExpenseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Create a recurring monthly expense",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/recurring-expenses/{id}" : {
+      "delete" : {
+        "operationId" : "deleteRecurringExpense",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Delete a recurring monthly expense",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/savings-contributions/{id}" : {
+      "delete" : {
+        "operationId" : "deleteSavingsContribution",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Delete a savings contribution",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/savings-goals" : {
+      "get" : {
+        "operationId" : "listSavingsGoals",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SavingsGoalResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "List savings goals with confirmed progress",
+        "tags" : [ "Finance" ]
+      },
+      "post" : {
+        "operationId" : "createSavingsGoal",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSavingsGoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SavingsGoalResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Create a savings goal",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/savings-goals/{id}" : {
+      "delete" : {
+        "operationId" : "deleteSavingsGoal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Delete a savings goal",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/savings-goals/{id}/contributions" : {
+      "post" : {
+        "operationId" : "addSavingsContribution",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSavingsContributionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SavingsContributionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Add a confirmed or planned contribution to a savings goal",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/summary" : {
+      "get" : {
+        "operationId" : "getFinanceMonthlySummary",
+        "parameters" : [ {
+          "description" : "Month in YYYY-MM format (defaults to current month)",
+          "example" : "2027-01",
+          "in" : "query",
+          "name" : "month",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Optional reference day for same-day previous-month comparison",
+          "example" : "2027-01-13",
+          "in" : "query",
+          "name" : "asOfDate",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceMonthlySummaryResponse"
+                }
+              }
+            },
+            "description" : "Monthly finance summary returned"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Get monthly Finance summary and previous-month comparison",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/transactions" : {
+      "get" : {
+        "operationId" : "listTransactions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "month",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "categoryId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "$ref" : "#/components/schemas/TransactionType"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TransactionResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "List confirmed transactions for a month with optional filters",
+        "tags" : [ "Finance" ]
+      },
+      "post" : {
+        "operationId" : "createTransaction",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateTransactionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransactionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Add a confirmed expense or income transaction",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/transactions/{id}" : {
+      "delete" : {
+        "operationId" : "deleteTransaction",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Delete a confirmed transaction",
+        "tags" : [ "Finance" ]
+      },
+      "patch" : {
+        "operationId" : "updateTransaction",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateTransactionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransactionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Update a confirmed transaction",
+        "tags" : [ "Finance" ]
       }
     },
     "/api/v1/fitness/deload-weeks" : {
@@ -3628,6 +4373,32 @@
         },
         "description" : "Week or month calendar view grouped by day."
       },
+      "CategoryBudgetStatusResponse" : {
+        "required" : [ "categoryId", "categoryName", "limit", "remaining", "spent" ],
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : "string",
+            "description" : "Category identifier",
+            "format" : "uuid"
+          },
+          "categoryName" : {
+            "type" : "string",
+            "description" : "Category name",
+            "example" : "Groceries"
+          },
+          "limit" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "remaining" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "spent" : {
+            "$ref" : "#/components/schemas/Money"
+          }
+        },
+        "description" : "Spending vs effective monthly budget for a category."
+      },
       "ChangePasswordRequest" : {
         "required" : [ "currentPassword", "newPassword" ],
         "type" : "object",
@@ -3669,6 +4440,62 @@
         },
         "description" : "Set a new password using a valid reset token."
       },
+      "ConfirmPlannedPaymentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "actualAmountMinor" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Actual amount in minor units (defaults to planned amount)",
+            "format" : "int64",
+            "nullable" : true,
+            "example" : 19640
+          },
+          "clientId" : {
+            "type" : "string",
+            "description" : "Client-generated UUID for idempotent confirmation",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "paidDate" : {
+            "type" : "string",
+            "description" : "Actual paid/received date (defaults to today)",
+            "format" : "date",
+            "nullable" : true,
+            "example" : "2027-01-13"
+          }
+        },
+        "description" : "Confirm a planned recurring bill or expected income with actual amount and date."
+      },
+      "CreateCategoryRequest" : {
+        "required" : [ "name" ],
+        "type" : "object",
+        "properties" : {
+          "effectiveFromMonth" : {
+            "pattern" : "^\\d{4}-\\d{2}$",
+            "type" : "string",
+            "description" : "Month from which the budget applies (YYYY-MM); defaults to current month",
+            "nullable" : true,
+            "example" : "2027-01"
+          },
+          "monthlyLimitMinor" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Optional monthly budget limit in minor units",
+            "format" : "int64",
+            "nullable" : true,
+            "example" : 120000
+          },
+          "name" : {
+            "maxLength" : 80,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Category name",
+            "example" : "Groceries"
+          }
+        },
+        "description" : "Create an expense category, optionally with an initial monthly budget limit."
+      },
       "CreateExerciseRequest" : {
         "required" : [ "name" ],
         "type" : "object",
@@ -3687,6 +4514,42 @@
           }
         },
         "description" : "Add a named exercise to the user's catalog."
+      },
+      "CreateIncomeSourceRequest" : {
+        "required" : [ "dayOfMonth", "expectedAmountMinor", "name" ],
+        "type" : "object",
+        "properties" : {
+          "dayOfMonth" : {
+            "maximum" : 31,
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Expected payday of month (1..31; clamped to month length)",
+            "format" : "int32",
+            "example" : 10
+          },
+          "expectedAmountMinor" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Expected monthly amount in minor units",
+            "format" : "int64",
+            "example" : 850000
+          },
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Income source name",
+            "example" : "Salary"
+          },
+          "note" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Optional note",
+            "nullable" : true
+          }
+        },
+        "description" : "Create a recurring monthly income source."
       },
       "CreatePlanItemRequest" : {
         "required" : [ "date", "durationSeconds", "startTime", "title", "type" ],
@@ -3740,6 +4603,116 @@
         },
         "description" : "Create a scheduled block on a day's timeline."
       },
+      "CreateRecurringExpenseRequest" : {
+        "required" : [ "dayOfMonth", "expectedAmountMinor", "name" ],
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : "string",
+            "description" : "Optional category identifier",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "dayOfMonth" : {
+            "maximum" : 31,
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Due day of month (1..31; clamped to last day in shorter months)",
+            "format" : "int32",
+            "example" : 15
+          },
+          "expectedAmountMinor" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Expected monthly amount in minor units",
+            "format" : "int64",
+            "example" : 21000
+          },
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Bill name",
+            "example" : "Electricity"
+          }
+        },
+        "description" : "Create a recurring monthly bill/expense."
+      },
+      "CreateSavingsContributionRequest" : {
+        "required" : [ "amountMinor" ],
+        "type" : "object",
+        "properties" : {
+          "amountMinor" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Contribution amount in minor units",
+            "format" : "int64",
+            "example" : 100000
+          },
+          "clientId" : {
+            "type" : "string",
+            "description" : "Client-generated UUID for idempotency",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "confirmed" : {
+            "type" : "boolean",
+            "description" : "Whether the contribution is confirmed (defaults to true)",
+            "nullable" : true,
+            "example" : true
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "Contribution date (defaults to today)",
+            "format" : "date",
+            "nullable" : true,
+            "example" : "2027-01-08"
+          },
+          "note" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Optional note",
+            "nullable" : true
+          }
+        },
+        "description" : "Add a confirmed or planned contribution to a savings goal (idempotent via clientId)."
+      },
+      "CreateSavingsGoalRequest" : {
+        "required" : [ "name", "targetAmountMinor" ],
+        "type" : "object",
+        "properties" : {
+          "monthlyPlanMinor" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Planned monthly contribution in minor units",
+            "format" : "int64",
+            "nullable" : true,
+            "example" : 100000
+          },
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Goal name",
+            "example" : "Emergency fund"
+          },
+          "targetAmountMinor" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Target amount in minor units",
+            "format" : "int64",
+            "example" : 2000000
+          },
+          "targetDate" : {
+            "type" : "string",
+            "description" : "Optional target completion date",
+            "format" : "date",
+            "nullable" : true
+          }
+        },
+        "description" : "Create a savings goal."
+      },
       "CreateTaskRequest" : {
         "required" : [ "title" ],
         "type" : "object",
@@ -3785,6 +4758,56 @@
           }
         },
         "description" : "Create a task or daily priority."
+      },
+      "CreateTransactionRequest" : {
+        "required" : [ "amountMinor", "title", "type" ],
+        "type" : "object",
+        "properties" : {
+          "amountMinor" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Amount in minor currency units",
+            "format" : "int64",
+            "example" : 3840
+          },
+          "categoryId" : {
+            "type" : "string",
+            "description" : "Optional category identifier",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "clientId" : {
+            "type" : "string",
+            "description" : "Client-generated UUID to prevent duplicate submissions",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "Transaction date (defaults to today in user's timezone)",
+            "format" : "date",
+            "nullable" : true,
+            "example" : "2027-01-13"
+          },
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Optional note",
+            "nullable" : true
+          },
+          "title" : {
+            "maxLength" : 160,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Transaction title",
+            "example" : "Bakery and fruit"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/TransactionType"
+          }
+        },
+        "description" : "Add a confirmed expense or income transaction (idempotent via clientId)."
       },
       "CreateWorkoutRequest" : {
         "required" : [ "kind", "title" ],
@@ -4454,6 +5477,108 @@
         },
         "description" : "An exercise in the user's catalog."
       },
+      "FinanceCategoryResponse" : {
+        "required" : [ "id", "name" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Category identifier",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Category name",
+            "example" : "Groceries"
+          }
+        },
+        "description" : "A user-defined spending category."
+      },
+      "FinanceMonthlySummaryResponse" : {
+        "required" : [ "awaitingRecurringExpenses", "balance", "categories", "confirmedExpenses", "confirmedIncome", "confirmedRecurringExpenses", "confirmedSavings", "month", "plannedExpenses", "plannedIncome", "plannedIncomeItems", "previousMonth", "previousMonthExpensesToSameDay", "previousMonthSavingsRatePercent", "previousMonthTotalExpenses", "recurringBills", "savingsGoals", "savingsRatePercent" ],
+        "type" : "object",
+        "properties" : {
+          "awaitingRecurringExpenses" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "balance" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "categories" : {
+            "type" : "array",
+            "description" : "Per-category spending vs effective monthly budgets",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryBudgetStatusResponse"
+            }
+          },
+          "confirmedExpenses" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "confirmedIncome" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "confirmedRecurringExpenses" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "confirmedSavings" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "month" : {
+            "type" : "string",
+            "description" : "Month (YYYY-MM)",
+            "example" : "2027-01"
+          },
+          "plannedExpenses" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "plannedIncome" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "plannedIncomeItems" : {
+            "type" : "array",
+            "description" : "Monthly planned income entries",
+            "items" : {
+              "$ref" : "#/components/schemas/PlannedPaymentResponse"
+            }
+          },
+          "previousMonth" : {
+            "type" : "string",
+            "description" : "Previous month identifier (YYYY-MM)",
+            "example" : "2026-12"
+          },
+          "previousMonthExpensesToSameDay" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "previousMonthSavingsRatePercent" : {
+            "type" : "number",
+            "description" : "Savings rate percentage in the previous month",
+            "example" : 16.1
+          },
+          "previousMonthTotalExpenses" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "recurringBills" : {
+            "type" : "array",
+            "description" : "Monthly planned bills (recurring expenses)",
+            "items" : {
+              "$ref" : "#/components/schemas/PlannedPaymentResponse"
+            }
+          },
+          "savingsGoals" : {
+            "type" : "array",
+            "description" : "Savings goals with progress",
+            "items" : {
+              "$ref" : "#/components/schemas/SavingsGoalResponse"
+            }
+          },
+          "savingsRatePercent" : {
+            "type" : "number",
+            "description" : "Savings rate percentage = confirmedSavings / confirmedIncome * 100 (0.0 if no income)",
+            "example" : 11.8
+          }
+        },
+        "description" : "Monthly Finance dashboard summary: balance, savings rate, category budgets, awaiting confirmations, and comparison with the previous month."
+      },
       "FinishFocusSessionRequest" : {
         "type" : "object",
         "properties" : {
@@ -4950,6 +6075,41 @@
         },
         "description" : "Effective per-weekday focus targets."
       },
+      "IncomeSourceResponse" : {
+        "required" : [ "active", "dayOfMonth", "expectedAmount", "id", "name", "note" ],
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean",
+            "description" : "Whether active for future months"
+          },
+          "dayOfMonth" : {
+            "type" : "integer",
+            "description" : "Expected day of month (1..31)",
+            "format" : "int32",
+            "example" : 10
+          },
+          "expectedAmount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Income source identifier",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Income source name",
+            "example" : "Salary"
+          },
+          "note" : {
+            "type" : "string",
+            "description" : "Optional note",
+            "nullable" : true
+          }
+        },
+        "description" : "A recurring monthly income source."
+      },
       "LogManualFocusSessionRequest" : {
         "required" : [ "actualSeconds", "date", "plannedSeconds", "startTime" ],
         "type" : "object",
@@ -5365,10 +6525,94 @@
         },
         "description" : "Pair of non-skipped plan items whose time intervals overlap."
       },
+      "PlannedPaymentResponse" : {
+        "required" : [ "confirmedTransactionId", "dueDate", "id", "plannedAmount", "sourceId", "sourceType", "status", "title", "yearMonth" ],
+        "type" : "object",
+        "properties" : {
+          "confirmedTransactionId" : {
+            "type" : "string",
+            "description" : "Confirmed transaction ID if confirmed, else null",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "dueDate" : {
+            "type" : "string",
+            "description" : "Due date (clamped to month length)",
+            "format" : "date",
+            "example" : "2027-01-15"
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Planned payment identifier",
+            "format" : "uuid"
+          },
+          "plannedAmount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "sourceId" : {
+            "type" : "string",
+            "description" : "Originating income source or recurring expense ID",
+            "format" : "uuid"
+          },
+          "sourceType" : {
+            "$ref" : "#/components/schemas/TransactionType"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/PlannedPaymentStatus"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Payment title",
+            "example" : "Electricity"
+          },
+          "yearMonth" : {
+            "type" : "string",
+            "description" : "Month (YYYY-MM)",
+            "example" : "2027-01"
+          }
+        },
+        "description" : "A materialized monthly planned income or recurring bill awaiting confirmation."
+      },
       "PlannedPaymentStatus" : {
         "type" : "string",
         "description" : "Confirmation status of a planned payment",
         "enum" : [ "PLANNED", "CONFIRMED", "SKIPPED" ]
+      },
+      "RecurringExpenseResponse" : {
+        "required" : [ "active", "categoryId", "dayOfMonth", "expectedAmount", "id", "name" ],
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean",
+            "description" : "Whether active"
+          },
+          "categoryId" : {
+            "type" : "string",
+            "description" : "Optional category identifier",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "dayOfMonth" : {
+            "type" : "integer",
+            "description" : "Due day of month (1..31)",
+            "format" : "int32",
+            "example" : 15
+          },
+          "expectedAmount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Recurring expense identifier",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Bill name",
+            "example" : "Electricity"
+          }
+        },
+        "description" : "A recurring monthly bill definition."
       },
       "RegisterRequest" : {
         "required" : [ "email", "name", "password" ],
@@ -5398,6 +6642,32 @@
           }
         },
         "description" : "Payload for creating a new account."
+      },
+      "SaveBudgetRequest" : {
+        "required" : [ "categoryId", "limitMinor" ],
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : "string",
+            "description" : "Category identifier",
+            "format" : "uuid"
+          },
+          "effectiveFromMonth" : {
+            "pattern" : "^\\d{4}-\\d{2}$",
+            "type" : "string",
+            "description" : "Effective start month (YYYY-MM); defaults to current month",
+            "nullable" : true,
+            "example" : "2027-01"
+          },
+          "limitMinor" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Monthly limit in minor units",
+            "format" : "int64",
+            "example" : 120000
+          }
+        },
+        "description" : "Set an effective-dated monthly budget limit for a category."
       },
       "SaveDayTemplateRequest" : {
         "required" : [ "items", "name" ],
@@ -5442,6 +6712,79 @@
           }
         },
         "description" : "Replace the user's weekly training plan across weekdays."
+      },
+      "SavingsContributionResponse" : {
+        "required" : [ "amount", "confirmed", "date", "goalId", "id", "note" ],
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "confirmed" : {
+            "type" : "boolean",
+            "description" : "Whether confirmed (only confirmed contributions count toward balance and goal progress)"
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "Contribution date",
+            "format" : "date"
+          },
+          "goalId" : {
+            "type" : "string",
+            "description" : "Goal identifier",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Contribution identifier",
+            "format" : "uuid"
+          },
+          "note" : {
+            "type" : "string",
+            "description" : "Optional note",
+            "nullable" : true
+          }
+        },
+        "description" : "A contribution toward a savings goal."
+      },
+      "SavingsGoalResponse" : {
+        "required" : [ "contributions", "id", "monthlyPlan", "name", "savedAmount", "targetAmount", "targetDate" ],
+        "type" : "object",
+        "properties" : {
+          "contributions" : {
+            "type" : "array",
+            "description" : "Contributions ordered newest first",
+            "items" : {
+              "$ref" : "#/components/schemas/SavingsContributionResponse"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Goal identifier",
+            "format" : "uuid"
+          },
+          "monthlyPlan" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Goal name",
+            "example" : "Emergency fund"
+          },
+          "savedAmount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "targetAmount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "targetDate" : {
+            "type" : "string",
+            "description" : "Optional target date",
+            "format" : "date",
+            "nullable" : true
+          }
+        },
+        "description" : "A savings goal with confirmed progress and recent contributions."
       },
       "StartFocusSessionRequest" : {
         "type" : "object",
@@ -5568,6 +6911,60 @@
         "type" : "string",
         "description" : "UI theme preference",
         "enum" : [ "LIGHT", "DARK", "SYSTEM" ]
+      },
+      "TransactionResponse" : {
+        "required" : [ "amount", "categoryId", "categoryName", "date", "id", "note", "recurring", "title", "type" ],
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "categoryId" : {
+            "type" : "string",
+            "description" : "Category identifier, or null",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "categoryName" : {
+            "type" : "string",
+            "description" : "Category name, or null",
+            "nullable" : true,
+            "example" : "Groceries"
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "Transaction date (YYYY-MM-DD)",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Transaction identifier",
+            "format" : "uuid"
+          },
+          "note" : {
+            "type" : "string",
+            "description" : "Optional note",
+            "nullable" : true
+          },
+          "recurring" : {
+            "type" : "boolean",
+            "description" : "Whether this transaction came from confirming a recurring bill/income"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Transaction title",
+            "example" : "Bakery and fruit"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/TransactionType"
+          }
+        },
+        "description" : "A confirmed expense or income transaction."
+      },
+      "TransactionType" : {
+        "type" : "string",
+        "description" : "Whether a financial item represents income or an expense",
+        "enum" : [ "INCOME", "EXPENSE" ]
       },
       "UpdateFocusSessionRequest" : {
         "type" : "object",
@@ -5838,6 +7235,50 @@
           }
         },
         "description" : "Partial update for an existing task."
+      },
+      "UpdateTransactionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "amountMinor" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Updated amount in minor units",
+            "format" : "int64",
+            "nullable" : true
+          },
+          "categoryId" : {
+            "type" : "string",
+            "description" : "Updated category identifier",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "clearCategory" : {
+            "type" : "boolean",
+            "description" : "If true, clears category",
+            "nullable" : true
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "Updated date",
+            "format" : "date",
+            "nullable" : true
+          },
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Updated note",
+            "nullable" : true
+          },
+          "title" : {
+            "maxLength" : 160,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Updated title",
+            "nullable" : true
+          }
+        },
+        "description" : "Edit an existing expense or income transaction."
       },
       "UserProfileResponse" : {
         "required" : [ "createdAt", "email", "id", "name", "onboardingCompleted" ],

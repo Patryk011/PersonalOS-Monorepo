@@ -1,0 +1,81 @@
+package com.personalos.finance.service;
+
+import com.personalos.dashboard.dto.DashboardNextPayment;
+import com.personalos.finance.dto.ConfirmPlannedPaymentRequest;
+import com.personalos.finance.dto.CreateCategoryRequest;
+import com.personalos.finance.dto.CreateIncomeSourceRequest;
+import com.personalos.finance.dto.CreateRecurringExpenseRequest;
+import com.personalos.finance.dto.CreateSavingsContributionRequest;
+import com.personalos.finance.dto.CreateSavingsGoalRequest;
+import com.personalos.finance.dto.CreateTransactionRequest;
+import com.personalos.finance.dto.FinanceCategoryResponse;
+import com.personalos.finance.dto.FinanceMonthlySummaryResponse;
+import com.personalos.finance.dto.FinanceRangeTotals;
+import com.personalos.finance.dto.IncomeSourceResponse;
+import com.personalos.finance.dto.PlannedPaymentResponse;
+import com.personalos.finance.dto.RecurringExpenseResponse;
+import com.personalos.finance.dto.SaveBudgetRequest;
+import com.personalos.finance.dto.SavingsContributionResponse;
+import com.personalos.finance.dto.SavingsGoalResponse;
+import com.personalos.finance.dto.TransactionResponse;
+import com.personalos.finance.dto.UpdateTransactionRequest;
+import com.personalos.finance.model.TransactionType;
+
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface FinanceService {
+
+    FinanceMonthlySummaryResponse getMonthlySummary(UUID userId, YearMonth month, LocalDate asOfDate);
+
+    Optional<DashboardNextPayment> getNextPayment(UUID userId, LocalDate referenceDate);
+
+    FinanceRangeTotals getRangeTotals(UUID userId, LocalDate from, LocalDate to);
+
+    List<FinanceCategoryResponse> listCategories(UUID userId);
+
+    FinanceCategoryResponse createCategory(UUID userId, CreateCategoryRequest request);
+
+    void deleteCategory(UUID userId, UUID categoryId);
+
+    void saveBudget(UUID userId, SaveBudgetRequest request);
+
+    List<IncomeSourceResponse> listIncomeSources(UUID userId);
+
+    IncomeSourceResponse createIncomeSource(UUID userId, CreateIncomeSourceRequest request);
+
+    void deleteIncomeSource(UUID userId, UUID sourceId);
+
+    List<RecurringExpenseResponse> listRecurringExpenses(UUID userId);
+
+    RecurringExpenseResponse createRecurringExpense(UUID userId, CreateRecurringExpenseRequest request);
+
+    void deleteRecurringExpense(UUID userId, UUID expenseId);
+
+    List<PlannedPaymentResponse> listPlannedPayments(UUID userId, YearMonth month);
+
+    TransactionResponse confirmPlannedPayment(UUID userId, UUID paymentId, ConfirmPlannedPaymentRequest request);
+
+    PlannedPaymentResponse skipPlannedPayment(UUID userId, UUID paymentId);
+
+    List<TransactionResponse> listTransactions(UUID userId, YearMonth month, UUID categoryId, TransactionType type, String query);
+
+    TransactionResponse createTransaction(UUID userId, CreateTransactionRequest request);
+
+    TransactionResponse updateTransaction(UUID userId, UUID transactionId, UpdateTransactionRequest request);
+
+    void deleteTransaction(UUID userId, UUID transactionId);
+
+    List<SavingsGoalResponse> listSavingsGoals(UUID userId);
+
+    SavingsGoalResponse createSavingsGoal(UUID userId, CreateSavingsGoalRequest request);
+
+    void deleteSavingsGoal(UUID userId, UUID goalId);
+
+    SavingsContributionResponse addSavingsContribution(UUID userId, UUID goalId, CreateSavingsContributionRequest request);
+
+    void deleteSavingsContribution(UUID userId, UUID contributionId);
+}
