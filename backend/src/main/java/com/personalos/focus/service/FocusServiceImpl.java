@@ -3,6 +3,7 @@ package com.personalos.focus.service;
 import com.personalos.common.exception.ConflictException;
 import com.personalos.common.exception.InvalidRequestException;
 import com.personalos.common.exception.ResourceNotFoundException;
+import com.personalos.common.model.PlanItemStatus;
 import com.personalos.common.model.PlanItemType;
 import com.personalos.focus.dto.ActiveFocusSessionResponse;
 import com.personalos.focus.dto.FinishFocusSessionRequest;
@@ -200,6 +201,9 @@ public class FocusServiceImpl implements FocusService {
 
         try {
             FocusSessionEntity saved = sessionRepository.saveAndFlush(entity);
+            if (saved.getKind() == FocusSessionKind.WORK) {
+                recalculateLinkedPlanItem(userId, saved.getPlanItemId());
+            }
             log.atInfo()
                     .addKeyValue("userId", userId)
                     .addKeyValue("sessionId", saved.getId())
@@ -302,7 +306,10 @@ public class FocusServiceImpl implements FocusService {
         }
         entity.setUpdatedAt(now);
 
-        FocusSessionEntity saved = sessionRepository.save(entity);
+        FocusSessionEntity saved = sessionRepository.saveAndFlush(entity);
+        if (saved.getKind() == FocusSessionKind.WORK) {
+            recalculateLinkedPlanItem(userId, saved.getPlanItemId());
+        }
         log.atInfo()
                 .addKeyValue("userId", userId)
                 .addKeyValue("sessionId", saved.getId())
@@ -330,7 +337,10 @@ public class FocusServiceImpl implements FocusService {
         entity.setActualSeconds(0);
         entity.setUpdatedAt(now);
 
-        FocusSessionEntity saved = sessionRepository.save(entity);
+        FocusSessionEntity saved = sessionRepository.saveAndFlush(entity);
+        if (saved.getKind() == FocusSessionKind.WORK) {
+            recalculateLinkedPlanItem(userId, saved.getPlanItemId());
+        }
         return toResponse(saved, resolveTaskTitle(userId, saved.getTaskId(), Map.of()), now);
     }
 
@@ -450,7 +460,10 @@ public class FocusServiceImpl implements FocusService {
         }
 
         entity.setUpdatedAt(now);
-        FocusSessionEntity saved = sessionRepository.save(entity);
+        FocusSessionEntity saved = sessionRepository.saveAndFlush(entity);
+        if (saved.getKind() == FocusSessionKind.WORK) {
+            recalculateLinkedPlanItem(userId, saved.getPlanItemId());
+        }
         return toResponse(saved, resolveTaskTitle(userId, saved.getTaskId(), Map.of()), now);
     }
 
@@ -459,7 +472,13 @@ public class FocusServiceImpl implements FocusService {
     public void deleteSession(UUID userId, UUID sessionId) {
         FocusSessionEntity entity = sessionRepository.findByIdAndUserId(sessionId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("FOCUS_SESSION_NOT_FOUND", "Focus session not found"));
+        UUID linkedPlanItemId = entity.getPlanItemId();
+        FocusSessionKind kind = entity.getKind();
         sessionRepository.delete(entity);
+        sessionRepository.flush();
+        if (kind == FocusSessionKind.WORK) {
+            recalculateLinkedPlanItem(userId, linkedPlanItemId);
+        }
     }
 
     @Override
@@ -635,6 +654,40 @@ public class FocusServiceImpl implements FocusService {
                 entity.getSundaySeconds(),
                 entity.weeklyTotalSeconds()
         );
+    }
+
+    private void recalculateLinkedPlanItem(UUID userId, UUID planItemId) {
+        if (planItemId == null) {
+            return;
+        }
+        PlanItemResponse item = planItemService.findById(userId, planItemId).orElse(null);
+        if (item == null) {
+            return;
+        }
+
+        List<FocusSessionEntity> workSessions = sessionRepository
+                .findByUserIdAndPlanItemIdAndKind(userId, planItemId, FocusSessionKind.WORK);
+
+        boolean hasActive = workSessions.stream().anyMatch(FocusSessionEntity::isActive);
+        List<FocusSessionEntity> recorded = workSessions.stream()
+                .filter(s -> s.getStatus() == FocusSessionStatus.COMPLETED
+                        || s.getStatus() == FocusSessionStatus.ENDED_EARLY)
+                .toList();
+
+        Integer totalActual = recorded.isEmpty()
+                ? null
+                : recorded.stream().mapToInt(FocusSessionEntity::getActualSeconds).sum();
+
+        PlanItemStatus nextStatus;
+        if (hasActive) {
+            nextStatus = PlanItemStatus.RUNNING;
+        } else if (totalActual != null && totalActual >= item.durationSeconds()) {
+            nextStatus = PlanItemStatus.DONE;
+        } else {
+            nextStatus = PlanItemStatus.PLANNED;
+        }
+
+        planItemService.syncExecutionProgress(userId, planItemId, nextStatus, totalActual);
     }
 
     private String trimToNull(String value) {
