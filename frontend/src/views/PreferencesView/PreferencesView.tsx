@@ -1,5 +1,7 @@
 'use client'
 
+import { toDurationOptions } from '@utils/toDurationOptions/toDurationOptions'
+
 import { useSettings } from '@hooks/useSettings/useSettings'
 
 import { Select } from '@ui/Select/Select'
@@ -14,7 +16,7 @@ import {
   preferencesText,
   weekStartOptions,
 } from './PreferencesView.consts'
-import { toDurationOptions, toTimezoneOptions } from './PreferencesView.utils'
+import { toTimezoneOptions } from './PreferencesView.utils'
 
 import styles from './PreferencesView.module.scss'
 

@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest'
 
-import { toDurationOptions, toTimezoneOptions } from '@views/PreferencesView/PreferencesView.utils'
+import { toDurationOptions } from '@utils/toDurationOptions/toDurationOptions'
+
+import { toTimezoneOptions } from '@views/PreferencesView/PreferencesView.utils'
 
 test('a length saved elsewhere stays on the list, in order', () => {
   expect(toDurationOptions([5, 10], 420).map(({ label }) => label)).toEqual(['5 min', '7 min', '10 min'])
