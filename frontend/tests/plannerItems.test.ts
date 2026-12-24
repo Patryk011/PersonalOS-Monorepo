@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { toItemActions } from '@views/PlannerView/sections/DayGrid/PlanBlock/ItemMenu/ItemMenu.utils'
+import { toItemActions } from '@views/PlannerView/sections/DayGrid/PlannedItem/ItemMenu/ItemMenu.utils'
 import { toNextQuarter } from '@views/PlannerView/sections/DayPlan/DayPlan.utils'
 import { toEndTime, validateItem } from '@views/PlannerView/sections/ItemDialog/ItemForm/ItemForm.utils'
 

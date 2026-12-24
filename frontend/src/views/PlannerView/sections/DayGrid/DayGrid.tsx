@@ -1,22 +1,27 @@
 import { type DragEvent, useState } from 'react'
 
+import { findHours } from '@utils/findHours/findHours'
+import { placeItems } from '@utils/placeItems/placeItems'
+import { toGridLength } from '@utils/toGridLength/toGridLength'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 import { toTime } from '@utils/toTime/toTime'
 
 import { Typography } from '@ui/Typography/Typography'
 
-import { dayGridText } from './DayGrid.consts'
+import { HourScale } from '@components/HourScale/HourScale'
+
+import { dayGridText, shortestBlockMinutes } from './DayGrid.consts'
 import type { IDayGridProps } from './DayGrid.types'
-import { findHours, placeItems, toBlockStyle, toDropMinute, toHourText, toRem } from './DayGrid.utils'
+import { toDropMinute } from './DayGrid.utils'
 import { DropPreview } from './DropPreview/DropPreview'
-import { PlanBlock } from './PlanBlock/PlanBlock'
+import { PlannedItem } from './PlannedItem/PlannedItem'
 
 import styles from './DayGrid.module.scss'
 
 export const DayGrid = ({ draggedTask, isToday, items, now, onDropTask, onItemAction }: IDayGridProps) => {
   const [dropMinute, setDropMinute] = useState<number>()
 
-  const placedItems = placeItems(items)
+  const placedItems = placeItems(items, shortestBlockMinutes)
   const hours = findHours(placedItems)
   const firstMinute = (hours[0] ?? 0) * 60
   const nowMinute = toMinutes(now) - firstMinute
@@ -54,31 +59,23 @@ export const DayGrid = ({ draggedTask, isToday, items, now, onDropTask, onItemAc
       onDragOver={handleDragOver}
       onDrop={handleDrop}
     >
-      <div aria-hidden="true">
-        {hours.map((hour) => (
-          <div className={styles.hour} key={hour}>
-            <Typography className={styles.hourText} hasTabularNumbers tone="secondary" variant="labelSm">
-              {toHourText(hour)}
-            </Typography>
-          </div>
-        ))}
-      </div>
+      <HourScale hours={hours} />
       <ol className={styles.lane}>
         {placedItems.map((placed) => (
-          <PlanBlock
+          <PlannedItem
+            firstMinute={firstMinute}
             isToday={isToday}
-            item={placed.item}
             key={placed.item.id}
             onAction={onItemAction}
-            style={toBlockStyle(placed, firstMinute)}
+            placed={placed}
           />
         ))}
       </ol>
       {draggedTask && dropMinute !== undefined && (
-        <DropPreview startMinute={dropMinute} task={draggedTask} top={toRem(dropMinute - firstMinute)} />
+        <DropPreview startMinute={dropMinute} task={draggedTask} top={toGridLength(dropMinute - firstMinute)} />
       )}
       {isNowShown && (
-        <div className={styles.now} style={{ top: toRem(nowMinute) }}>
+        <div className={styles.now} style={{ top: toGridLength(nowMinute) }}>
           <Typography as="time" className={styles.nowText} hasTabularNumbers variant="labelSm">
             <span className={styles.nowLabel}>{dayGridText.now} </span>
             {now}
