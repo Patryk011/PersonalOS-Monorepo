@@ -15,6 +15,7 @@ import com.personalos.fitness.dto.FinishWorkoutRequest;
 import com.personalos.fitness.dto.FitnessDayScheduleResponse;
 import com.personalos.fitness.dto.FitnessOverviewResponse;
 import com.personalos.fitness.dto.SaveWeeklyPlanRequest;
+import com.personalos.fitness.dto.UpdateWorkoutRequest;
 import com.personalos.fitness.dto.WeeklyPlanDayDto;
 import com.personalos.fitness.dto.WorkoutResponse;
 import com.personalos.fitness.dto.WorkoutSetInput;
@@ -30,6 +31,7 @@ import com.personalos.fitness.repository.FitnessDeloadWeekRepository;
 import com.personalos.fitness.repository.FitnessWeeklyPlanRepository;
 import com.personalos.fitness.repository.WorkoutRepository;
 import com.personalos.fitness.repository.WorkoutSetRepository;
+import com.personalos.planner.service.PlanItemService;
 import com.personalos.user.dto.UserSettingsResponse;
 import com.personalos.user.model.WeekStartDay;
 import com.personalos.user.service.AccountService;
@@ -73,6 +75,7 @@ public class FitnessServiceImpl implements FitnessService {
     private final WorkoutSetRepository workoutSetRepository;
     private final FitnessWeeklyPlanRepository weeklyPlanRepository;
     private final FitnessDeloadWeekRepository deloadWeekRepository;
+    private final PlanItemService planItemService;
     private final AccountService accountService;
     private final Clock clock;
 
@@ -313,6 +316,10 @@ public class FitnessServiceImpl implements FitnessService {
             }
         }
 
+        if (request.planItemId() != null && planItemService.findById(userId, request.planItemId()).isEmpty()) {
+            throw new ResourceNotFoundException("PLAN_ITEM_NOT_FOUND", "Linked plan item not found");
+        }
+
         LocalDate workoutDate = request.date() != null
                 ? request.date()
                 : now.atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate();
@@ -330,6 +337,7 @@ public class FitnessServiceImpl implements FitnessService {
                 now,
                 now
         );
+        entity.setPlanItemId(request.planItemId());
         entity.setDistanceMeters(request.distanceMeters());
         entity.setNote(trimToNull(request.note()));
         if (isCompleted) {
@@ -355,7 +363,42 @@ public class FitnessServiceImpl implements FitnessService {
                     .ifPresent(source -> copySetsFromTemplate(entity, source));
         }
 
-        WorkoutEntity saved = workoutRepository.save(entity);
+        WorkoutEntity saved = workoutRepository.saveAndFlush(entity);
+        recalculateLinkedPlanItem(userId, saved.getPlanItemId());
+        return toWorkoutResponse(userId, saved, true);
+    }
+
+    @Override
+    @Transactional
+    public WorkoutResponse updateWorkout(UUID userId, UUID workoutId, UpdateWorkoutRequest request) {
+        WorkoutEntity workout = workoutRepository.findWithSetsByIdAndUserId(workoutId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_NOT_FOUND", "Workout not found"));
+
+        if (request.title() != null) {
+            String trimmed = request.title().trim();
+            if (trimmed.isEmpty()) {
+                throw new InvalidRequestException("INVALID_TITLE", "Workout title must not be blank");
+            }
+            workout.setTitle(trimmed);
+        }
+        if (request.date() != null) {
+            workout.setWorkoutDate(request.date());
+        }
+        if (request.durationSeconds() != null) {
+            workout.setDurationSeconds(request.durationSeconds());
+        }
+        if (Boolean.TRUE.equals(request.clearDistance())) {
+            workout.setDistanceMeters(null);
+        } else if (request.distanceMeters() != null) {
+            workout.setDistanceMeters(request.distanceMeters());
+        }
+        if (request.note() != null) {
+            workout.setNote(trimToNull(request.note()));
+        }
+        workout.setUpdatedAt(clock.instant());
+
+        WorkoutEntity saved = workoutRepository.saveAndFlush(workout);
+        recalculateLinkedPlanItem(userId, saved.getPlanItemId());
         return toWorkoutResponse(userId, saved, true);
     }
 
@@ -433,7 +476,9 @@ public class FitnessServiceImpl implements FitnessService {
         }
         workout.setUpdatedAt(now);
 
-        return toWorkoutResponse(userId, workoutRepository.save(workout), false);
+        WorkoutEntity saved = workoutRepository.saveAndFlush(workout);
+        recalculateLinkedPlanItem(userId, saved.getPlanItemId());
+        return toWorkoutResponse(userId, saved, false);
     }
 
     @Override
@@ -441,7 +486,10 @@ public class FitnessServiceImpl implements FitnessService {
     public void deleteWorkout(UUID userId, UUID workoutId) {
         WorkoutEntity workout = workoutRepository.findWithSetsByIdAndUserId(workoutId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_NOT_FOUND", "Workout not found"));
+        UUID linkedPlanItemId = workout.getPlanItemId();
         workoutRepository.delete(workout);
+        workoutRepository.flush();
+        recalculateLinkedPlanItem(userId, linkedPlanItemId);
     }
 
     @Override
@@ -664,9 +712,35 @@ public class FitnessServiceImpl implements FitnessService {
                 entity.getDistanceMeters(),
                 totalVolume.setScale(2, RoundingMode.HALF_UP),
                 distinctExercises.size(),
+                entity.getPlanItemId(),
                 entity.getNote(),
                 sets
         );
+    }
+
+    private void recalculateLinkedPlanItem(UUID userId, UUID planItemId) {
+        if (planItemId == null || planItemService.findById(userId, planItemId).isEmpty()) {
+            return;
+        }
+        List<WorkoutEntity> workouts = workoutRepository.findByUserIdAndPlanItemId(userId, planItemId);
+        boolean hasInProgress = workouts.stream().anyMatch(w -> w.getStatus() == WorkoutStatus.IN_PROGRESS);
+        List<WorkoutEntity> completed = workouts.stream()
+                .filter(w -> w.getStatus() == WorkoutStatus.COMPLETED)
+                .toList();
+
+        Integer totalActual = completed.isEmpty()
+                ? null
+                : completed.stream().mapToInt(WorkoutEntity::getDurationSeconds).sum();
+
+        PlanItemStatus nextStatus;
+        if (hasInProgress) {
+            nextStatus = PlanItemStatus.RUNNING;
+        } else if (!completed.isEmpty()) {
+            nextStatus = PlanItemStatus.DONE;
+        } else {
+            nextStatus = PlanItemStatus.PLANNED;
+        }
+        planItemService.syncExecutionProgress(userId, planItemId, nextStatus, totalActual);
     }
 
     private ExerciseResponse toExerciseResponse(ExerciseEntity entity) {

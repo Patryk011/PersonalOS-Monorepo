@@ -1,6 +1,7 @@
 package com.personalos.finance.service;
 
 import com.personalos.common.exception.ConflictException;
+import com.personalos.common.exception.InvalidRequestException;
 import com.personalos.common.exception.ResourceNotFoundException;
 import com.personalos.common.model.Money;
 import com.personalos.common.model.PlannedPaymentStatus;
@@ -27,6 +28,10 @@ import com.personalos.finance.dto.SaveBudgetRequest;
 import com.personalos.finance.dto.SavingsContributionResponse;
 import com.personalos.finance.dto.SavingsGoalResponse;
 import com.personalos.finance.dto.TransactionResponse;
+import com.personalos.finance.dto.UpdateCategoryRequest;
+import com.personalos.finance.dto.UpdateIncomeSourceRequest;
+import com.personalos.finance.dto.UpdateRecurringExpenseRequest;
+import com.personalos.finance.dto.UpdateSavingsGoalRequest;
 import com.personalos.finance.dto.UpdateTransactionRequest;
 import com.personalos.finance.model.FinanceBudgetEntity;
 import com.personalos.finance.model.FinanceCategoryEntity;
@@ -462,6 +467,21 @@ public class FinanceServiceImpl implements FinanceService {
 
     @Override
     @Transactional
+    public FinanceCategoryResponse updateCategory(UUID userId, UUID categoryId, UpdateCategoryRequest request) {
+        FinanceCategoryEntity entity = categoryRepository.findByIdAndUserId(categoryId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("CATEGORY_NOT_FOUND", "Category not found"));
+        String name = request.name().trim();
+        categoryRepository.findByUserIdAndNameIgnoreCase(userId, name)
+                .filter(existing -> !existing.getId().equals(categoryId))
+                .ifPresent(existing -> {
+                    throw new ConflictException("CATEGORY_ALREADY_EXISTS", "A category with this name already exists");
+                });
+        entity.setName(name);
+        return new FinanceCategoryResponse(categoryRepository.save(entity).getId(), entity.getName());
+    }
+
+    @Override
+    @Transactional
     public void deleteCategory(UUID userId, UUID categoryId) {
         FinanceCategoryEntity entity = categoryRepository.findByIdAndUserId(categoryId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("CATEGORY_NOT_FOUND", "Category not found"));
@@ -523,6 +543,57 @@ public class FinanceServiceImpl implements FinanceService {
 
     @Override
     @Transactional
+    public IncomeSourceResponse updateIncomeSource(UUID userId, UUID sourceId, UpdateIncomeSourceRequest request) {
+        IncomeSourceEntity entity = incomeSourceRepository.findByIdAndUserId(sourceId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("INCOME_SOURCE_NOT_FOUND", "Income source not found"));
+
+        if (request.name() != null) {
+            String trimmed = request.name().trim();
+            if (trimmed.isEmpty()) {
+                throw new InvalidRequestException("INVALID_NAME", "Name must not be blank");
+            }
+            entity.setName(trimmed);
+        }
+        if (request.expectedAmountMinor() != null) {
+            entity.setExpectedAmountMinor(request.expectedAmountMinor());
+        }
+        if (request.dayOfMonth() != null) {
+            entity.setDayOfMonth(request.dayOfMonth().shortValue());
+        }
+        if (request.active() != null) {
+            entity.setActive(request.active());
+        }
+        if (request.note() != null) {
+            entity.setNote(trimToNull(request.note()));
+        }
+
+        Instant now = clock.instant();
+        entity.setUpdatedAt(now);
+        IncomeSourceEntity saved = incomeSourceRepository.save(entity);
+
+        String currentYearMonth = YearMonth.from(
+                now.atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate()
+        ).toString();
+        List<PlannedPaymentEntity> futurePlanned = plannedPaymentRepository
+                .findByUserIdAndSourceTypeAndSourceIdAndStatusAndYearMonthGreaterThanEqual(
+                        userId, TransactionType.INCOME, saved.getId(), PlannedPaymentStatus.PLANNED, currentYearMonth
+                );
+        for (PlannedPaymentEntity payment : futurePlanned) {
+            YearMonth ym = YearMonth.parse(payment.getYearMonth());
+            payment.setTitle(saved.getName());
+            payment.setPlannedAmountMinor(saved.getExpectedAmountMinor());
+            payment.setDueDate(ym.atDay(Math.min(saved.getDayOfMonth(), ym.lengthOfMonth())));
+            payment.setUpdatedAt(now);
+        }
+        if (!futurePlanned.isEmpty()) {
+            plannedPaymentRepository.saveAll(futurePlanned);
+        }
+
+        return toIncomeSourceResponse(saved);
+    }
+
+    @Override
+    @Transactional
     public void deleteIncomeSource(UUID userId, UUID sourceId) {
         IncomeSourceEntity entity = incomeSourceRepository.findByIdAndUserId(sourceId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("INCOME_SOURCE_NOT_FOUND", "Income source not found"));
@@ -559,6 +630,63 @@ public class FinanceServiceImpl implements FinanceService {
 
     @Override
     @Transactional
+    public RecurringExpenseResponse updateRecurringExpense(UUID userId, UUID expenseId, UpdateRecurringExpenseRequest request) {
+        RecurringExpenseEntity entity = recurringExpenseRepository.findByIdAndUserId(expenseId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("RECURRING_EXPENSE_NOT_FOUND", "Recurring expense not found"));
+
+        if (request.name() != null) {
+            String trimmed = request.name().trim();
+            if (trimmed.isEmpty()) {
+                throw new InvalidRequestException("INVALID_NAME", "Name must not be blank");
+            }
+            entity.setName(trimmed);
+        }
+        if (Boolean.TRUE.equals(request.clearCategory())) {
+            entity.setCategoryId(null);
+        } else if (request.categoryId() != null) {
+            if (categoryRepository.findByIdAndUserId(request.categoryId(), userId).isEmpty()) {
+                throw new ResourceNotFoundException("CATEGORY_NOT_FOUND", "Category not found");
+            }
+            entity.setCategoryId(request.categoryId());
+        }
+        if (request.expectedAmountMinor() != null) {
+            entity.setExpectedAmountMinor(request.expectedAmountMinor());
+        }
+        if (request.dayOfMonth() != null) {
+            entity.setDayOfMonth(request.dayOfMonth().shortValue());
+        }
+        if (request.active() != null) {
+            entity.setActive(request.active());
+        }
+
+        Instant now = clock.instant();
+        entity.setUpdatedAt(now);
+        RecurringExpenseEntity saved = recurringExpenseRepository.save(entity);
+
+        String currentYearMonth = YearMonth.from(
+                now.atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate()
+        ).toString();
+        List<PlannedPaymentEntity> futurePlanned = plannedPaymentRepository
+                .findByUserIdAndSourceTypeAndSourceIdAndStatusAndYearMonthGreaterThanEqual(
+                        userId, TransactionType.EXPENSE, saved.getId(), PlannedPaymentStatus.PLANNED, currentYearMonth
+                );
+        for (PlannedPaymentEntity payment : futurePlanned) {
+            YearMonth ym = YearMonth.parse(payment.getYearMonth());
+            payment.setTitle(saved.getName());
+            payment.setCategoryId(saved.getCategoryId());
+            payment.setPlannedAmountMinor(saved.getExpectedAmountMinor());
+            payment.setDueDate(ym.atDay(Math.min(saved.getDayOfMonth(), ym.lengthOfMonth())));
+            payment.setUpdatedAt(now);
+        }
+        if (!futurePlanned.isEmpty()) {
+            plannedPaymentRepository.saveAll(futurePlanned);
+        }
+
+        return toRecurringExpenseResponse(saved);
+    }
+
+    @Override
+    @Transactional
     public void deleteRecurringExpense(UUID userId, UUID expenseId) {
         RecurringExpenseEntity entity = recurringExpenseRepository.findByIdAndUserId(expenseId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("RECURRING_EXPENSE_NOT_FOUND", "Recurring expense not found"));
@@ -572,6 +700,20 @@ public class FinanceServiceImpl implements FinanceService {
                 : YearMonth.from(clock.instant().atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate());
         materializer.ensureMonthMaterialized(userId, month);
         return plannedPaymentRepository.findByUserIdAndYearMonthOrderByDueDateAscTitleAsc(userId, month.toString())
+                .stream()
+                .map(this::toPlannedPaymentResponse)
+                .toList();
+    }
+
+    @Override
+    public List<PlannedPaymentResponse> listPlannedPaymentsInRange(UUID userId, LocalDate from, LocalDate to) {
+        YearMonth startMonth = YearMonth.from(from);
+        YearMonth endMonth = YearMonth.from(to);
+        for (YearMonth cursor = startMonth; !cursor.isAfter(endMonth); cursor = cursor.plusMonths(1)) {
+            materializer.ensureMonthMaterialized(userId, cursor);
+        }
+        return plannedPaymentRepository
+                .findByUserIdAndDueDateBetweenOrderByDueDateAscTitleAsc(userId, from, to)
                 .stream()
                 .map(this::toPlannedPaymentResponse)
                 .toList();
@@ -781,6 +923,40 @@ public class FinanceServiceImpl implements FinanceService {
                 now
         ));
         return toSavingsGoalResponse(entity, List.of());
+    }
+
+    @Override
+    @Transactional
+    public SavingsGoalResponse updateSavingsGoal(UUID userId, UUID goalId, UpdateSavingsGoalRequest request) {
+        SavingsGoalEntity entity = savingsGoalRepository.findByIdAndUserId(goalId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("SAVINGS_GOAL_NOT_FOUND", "Savings goal not found"));
+
+        if (request.name() != null) {
+            String trimmed = request.name().trim();
+            if (trimmed.isEmpty()) {
+                throw new InvalidRequestException("INVALID_NAME", "Name must not be blank");
+            }
+            entity.setName(trimmed);
+        }
+        if (request.targetAmountMinor() != null) {
+            entity.setTargetAmountMinor(request.targetAmountMinor());
+        }
+        if (request.monthlyPlanMinor() != null) {
+            entity.setMonthlyPlanMinor(request.monthlyPlanMinor());
+        }
+        if (Boolean.TRUE.equals(request.clearTargetDate())) {
+            entity.setTargetDate(null);
+        } else if (request.targetDate() != null) {
+            entity.setTargetDate(request.targetDate());
+        }
+        entity.setUpdatedAt(clock.instant());
+
+        SavingsGoalEntity saved = savingsGoalRepository.save(entity);
+        List<SavingsContributionEntity> contributions = savingsContributionRepository
+                .findByUserIdOrderByContributionDateDescCreatedAtDesc(userId).stream()
+                .filter(c -> c.getGoalId().equals(saved.getId()))
+                .toList();
+        return toSavingsGoalResponse(saved, contributions);
     }
 
     @Override

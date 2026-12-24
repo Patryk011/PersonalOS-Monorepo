@@ -18,6 +18,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -217,5 +218,155 @@ class FitnessIntegrationTest {
                         .cookie(bob.session(), bob.xsrf())
                         .header("X-XSRF-TOKEN", bob.xsrf().getValue()))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Should sync linked plan item status and actualSeconds across workout lifecycle")
+    void shouldSyncLinkedPlanItemWithWorkouts() throws Exception {
+        AuthSession user = registerUser("FitPlanUser");
+        String date = "2027-02-12";
+
+        MvcResult planRes = mockMvc.perform(post("/api/v1/plan-items")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Upper body", "type": "WORKOUT", "date": "%s", "startTime": "17:30", "durationSeconds": 3600}
+                                """.formatted(date)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String planItemId = jsonMapper.readTree(planRes.getResponse().getContentAsString()).path("id").asString();
+
+        // Start in-progress workout linked to plan item -> RUNNING
+        MvcResult startRes = mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Upper body", "kind": "STRENGTH", "date": "%s", "completed": false, "planItemId": "%s"}
+                                """.formatted(date, planItemId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.planItemId").value(planItemId))
+                .andReturn();
+        String workoutId = jsonMapper.readTree(startRes.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("RUNNING"));
+
+        // Finish workout -> DONE with actualSeconds=3420
+        mockMvc.perform(post("/api/v1/fitness/workouts/" + workoutId + "/finish")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"durationSeconds": 3420}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.planItemId").value(planItemId));
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("DONE"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").value(3420));
+
+        // Delete workout -> reverts plan item to PLANNED, actualSeconds null
+        mockMvc.perform(delete("/api/v1/fitness/workouts/" + workoutId)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("PLANNED"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("Should edit workout metadata, resync linked plan item duration, and enforce user isolation")
+    void shouldUpdateWorkoutMetadataAndIsolateUsers() throws Exception {
+        AuthSession alice = registerUser("AliceFitEdit");
+        AuthSession bob = registerUser("BobFitEdit");
+        String date = "2027-02-14";
+
+        MvcResult planRes = mockMvc.perform(post("/api/v1/plan-items")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Morning run", "type": "WORKOUT", "date": "%s", "startTime": "07:30", "durationSeconds": 1800}
+                                """.formatted(date)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String planItemId = jsonMapper.readTree(planRes.getResponse().getContentAsString()).path("id").asString();
+
+        MvcResult workoutRes = mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "5 km run",
+                                  "kind": "OTHER",
+                                  "date": "%s",
+                                  "completed": true,
+                                  "durationSeconds": 1700,
+                                  "distanceMeters": 5000,
+                                  "note": "Easy pace",
+                                  "planItemId": "%s"
+                                }
+                                """.formatted(date, planItemId)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String workoutId = jsonMapper.readTree(workoutRes.getResponse().getContentAsString()).path("id").asString();
+
+        // PATCH workout fields -> updates response and linked plan item actualSeconds
+        mockMvc.perform(patch("/api/v1/fitness/workouts/" + workoutId)
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "6 km tempo run",
+                                  "date": "2027-02-15",
+                                  "durationSeconds": 1950,
+                                  "distanceMeters": 6000,
+                                  "note": "Strong finish"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("6 km tempo run"))
+                .andExpect(jsonPath("$.date").value("2027-02-15"))
+                .andExpect(jsonPath("$.durationSeconds").value(1950))
+                .andExpect(jsonPath("$.distanceMeters").value(6000))
+                .andExpect(jsonPath("$.note").value("Strong finish"));
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("DONE"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").value(1950));
+
+        // Clear distance and note
+        mockMvc.perform(patch("/api/v1/fitness/workouts/" + workoutId)
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"clearDistance": true, "note": ""}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.distanceMeters").doesNotExist())
+                .andExpect(jsonPath("$.note").doesNotExist());
+
+        // Bob gets 404
+        mockMvc.perform(patch("/api/v1/fitness/workouts/" + workoutId)
+                        .cookie(bob.session(), bob.xsrf())
+                        .header("X-XSRF-TOKEN", bob.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Hijacked"}
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("WORKOUT_NOT_FOUND"));
     }
 }

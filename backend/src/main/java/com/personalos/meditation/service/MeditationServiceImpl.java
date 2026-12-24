@@ -167,6 +167,10 @@ public class MeditationServiceImpl implements MeditationService {
             );
         }
 
+        if (request.planItemId() != null && planItemService.findById(userId, request.planItemId()).isEmpty()) {
+            throw new ResourceNotFoundException("PLAN_ITEM_NOT_FOUND", "Linked plan item not found");
+        }
+
         UserSettingsResponse settings = accountService.getSettings(userId);
         int plannedSeconds = request.plannedSeconds() != null
                 ? request.plannedSeconds()
@@ -184,9 +188,11 @@ public class MeditationServiceImpl implements MeditationService {
                 plannedSeconds,
                 now
         );
+        entity.setPlanItemId(request.planItemId());
 
         try {
             MeditationSessionEntity saved = sessionRepository.saveAndFlush(entity);
+            recalculateLinkedPlanItem(userId, saved.getPlanItemId());
             log.atInfo()
                     .addKeyValue("userId", userId)
                     .addKeyValue("sessionId", saved.getId())
@@ -281,7 +287,8 @@ public class MeditationServiceImpl implements MeditationService {
         }
         entity.setUpdatedAt(now);
 
-        MeditationSessionEntity saved = sessionRepository.save(entity);
+        MeditationSessionEntity saved = sessionRepository.saveAndFlush(entity);
+        recalculateLinkedPlanItem(userId, saved.getPlanItemId());
         log.atInfo()
                 .addKeyValue("userId", userId)
                 .addKeyValue("sessionId", saved.getId())
@@ -308,7 +315,9 @@ public class MeditationServiceImpl implements MeditationService {
         entity.setEndedAt(now);
         entity.setActualSeconds(0);
         entity.setUpdatedAt(now);
-        return toResponse(sessionRepository.save(entity), now);
+        MeditationSessionEntity saved = sessionRepository.saveAndFlush(entity);
+        recalculateLinkedPlanItem(userId, saved.getPlanItemId());
+        return toResponse(saved, now);
     }
 
     @Override
@@ -321,6 +330,10 @@ public class MeditationServiceImpl implements MeditationService {
             if (existing.isPresent()) {
                 return toResponse(existing.get(), now);
             }
+        }
+
+        if (request.planItemId() != null && planItemService.findById(userId, request.planItemId()).isEmpty()) {
+            throw new ResourceNotFoundException("PLAN_ITEM_NOT_FOUND", "Linked plan item not found");
         }
 
         UserSettingsResponse settings = accountService.getSettings(userId);
@@ -348,10 +361,13 @@ public class MeditationServiceImpl implements MeditationService {
                 planned,
                 now
         );
+        entity.setPlanItemId(request.planItemId());
         entity.setEndedAt(startedAt.plusSeconds(actual));
         entity.setActualSeconds(actual);
         entity.setNote(trimToNull(request.note()));
-        return toResponse(sessionRepository.save(entity), now);
+        MeditationSessionEntity saved = sessionRepository.saveAndFlush(entity);
+        recalculateLinkedPlanItem(userId, saved.getPlanItemId());
+        return toResponse(saved, now);
     }
 
     @Override
@@ -391,7 +407,9 @@ public class MeditationServiceImpl implements MeditationService {
             entity.setEndedAt(entity.getStartedAt().plusSeconds(request.actualSeconds()));
         }
         entity.setUpdatedAt(now);
-        return toResponse(sessionRepository.save(entity), now);
+        MeditationSessionEntity saved = sessionRepository.saveAndFlush(entity);
+        recalculateLinkedPlanItem(userId, saved.getPlanItemId());
+        return toResponse(saved, now);
     }
 
     @Override
@@ -399,7 +417,10 @@ public class MeditationServiceImpl implements MeditationService {
     public void deleteSession(UUID userId, UUID sessionId) {
         MeditationSessionEntity entity = sessionRepository.findByIdAndUserId(sessionId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("MEDITATION_SESSION_NOT_FOUND", "Meditation session not found"));
+        UUID linkedPlanItemId = entity.getPlanItemId();
         sessionRepository.delete(entity);
+        sessionRepository.flush();
+        recalculateLinkedPlanItem(userId, linkedPlanItemId);
     }
 
     private DashboardMeditationSummary buildDailySummary(
@@ -494,6 +515,40 @@ public class MeditationServiceImpl implements MeditationService {
         return (int) Math.max(0, total);
     }
 
+    private void recalculateLinkedPlanItem(UUID userId, UUID planItemId) {
+        if (planItemId == null || planItemService.findById(userId, planItemId).isEmpty()) {
+            return;
+        }
+        List<MeditationSessionEntity> sessions = sessionRepository.findByUserIdAndPlanItemId(userId, planItemId);
+        boolean hasActive = sessions.stream().anyMatch(MeditationSessionEntity::isActive);
+        List<MeditationSessionEntity> completed = sessions.stream()
+                .filter(s -> s.getStatus() == MeditationSessionStatus.COMPLETED)
+                .toList();
+        boolean hasSkipped = sessions.stream().anyMatch(s -> s.getStatus() == MeditationSessionStatus.SKIPPED);
+
+        Integer totalActual = completed.isEmpty()
+                ? null
+                : completed.stream().mapToInt(MeditationSessionEntity::getActualSeconds).sum();
+
+        PlanItemStatus nextStatus;
+        Integer nextActual;
+        if (hasActive) {
+            nextStatus = PlanItemStatus.RUNNING;
+            nextActual = totalActual;
+        } else if (!completed.isEmpty()) {
+            nextStatus = PlanItemStatus.DONE;
+            nextActual = totalActual;
+        } else if (hasSkipped) {
+            nextStatus = PlanItemStatus.SKIPPED;
+            nextActual = null;
+        } else {
+            nextStatus = PlanItemStatus.PLANNED;
+            nextActual = null;
+        }
+
+        planItemService.syncExecutionProgress(userId, planItemId, nextStatus, nextActual);
+    }
+
     private MeditationSessionResponse toResponse(MeditationSessionEntity entity, Instant serverTime) {
         int actual = entity.isActive() ? computeElapsedSeconds(entity, serverTime) : entity.getActualSeconds();
         return new MeditationSessionResponse(
@@ -507,6 +562,7 @@ public class MeditationServiceImpl implements MeditationService {
                 entity.getPausedSeconds(),
                 entity.getPlannedSeconds(),
                 actual,
+                entity.getPlanItemId(),
                 entity.getNote(),
                 serverTime
         );

@@ -21,6 +21,10 @@ import com.personalos.finance.dto.SaveBudgetRequest;
 import com.personalos.finance.dto.SavingsContributionResponse;
 import com.personalos.finance.dto.SavingsGoalResponse;
 import com.personalos.finance.dto.TransactionResponse;
+import com.personalos.finance.dto.UpdateCategoryRequest;
+import com.personalos.finance.dto.UpdateIncomeSourceRequest;
+import com.personalos.finance.dto.UpdateRecurringExpenseRequest;
+import com.personalos.finance.dto.UpdateSavingsGoalRequest;
 import com.personalos.finance.dto.UpdateTransactionRequest;
 import com.personalos.finance.model.TransactionType;
 
@@ -48,6 +52,8 @@ public interface FinanceService {
 
     FinanceCategoryResponse createCategory(UUID userId, CreateCategoryRequest request);
 
+    FinanceCategoryResponse updateCategory(UUID userId, UUID categoryId, UpdateCategoryRequest request);
+
     void deleteCategory(UUID userId, UUID categoryId);
 
     void saveBudget(UUID userId, SaveBudgetRequest request);
@@ -56,15 +62,21 @@ public interface FinanceService {
 
     IncomeSourceResponse createIncomeSource(UUID userId, CreateIncomeSourceRequest request);
 
+    IncomeSourceResponse updateIncomeSource(UUID userId, UUID sourceId, UpdateIncomeSourceRequest request);
+
     void deleteIncomeSource(UUID userId, UUID sourceId);
 
     List<RecurringExpenseResponse> listRecurringExpenses(UUID userId);
 
     RecurringExpenseResponse createRecurringExpense(UUID userId, CreateRecurringExpenseRequest request);
 
+    RecurringExpenseResponse updateRecurringExpense(UUID userId, UUID expenseId, UpdateRecurringExpenseRequest request);
+
     void deleteRecurringExpense(UUID userId, UUID expenseId);
 
     List<PlannedPaymentResponse> listPlannedPayments(UUID userId, YearMonth month);
+
+    List<PlannedPaymentResponse> listPlannedPaymentsInRange(UUID userId, LocalDate from, LocalDate to);
 
     TransactionResponse confirmPlannedPayment(UUID userId, UUID paymentId, ConfirmPlannedPaymentRequest request);
 
@@ -81,6 +93,8 @@ public interface FinanceService {
     List<SavingsGoalResponse> listSavingsGoals(UUID userId);
 
     SavingsGoalResponse createSavingsGoal(UUID userId, CreateSavingsGoalRequest request);
+
+    SavingsGoalResponse updateSavingsGoal(UUID userId, UUID goalId, UpdateSavingsGoalRequest request);
 
     void deleteSavingsGoal(UUID userId, UUID goalId);
 

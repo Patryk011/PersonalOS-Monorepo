@@ -9,6 +9,7 @@ import com.personalos.fitness.dto.ExerciseResponse;
 import com.personalos.fitness.dto.FinishWorkoutRequest;
 import com.personalos.fitness.dto.FitnessOverviewResponse;
 import com.personalos.fitness.dto.SaveWeeklyPlanRequest;
+import com.personalos.fitness.dto.UpdateWorkoutRequest;
 import com.personalos.fitness.dto.WeeklyPlanDayDto;
 import com.personalos.fitness.dto.WorkoutResponse;
 import com.personalos.fitness.dto.WorkoutSetInput;
@@ -154,6 +155,20 @@ public class FitnessController {
         WorkoutResponse created = fitnessService.createWorkout(currentUser.userId(), request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id()).toUri();
         return ResponseEntity.created(location).body(created);
+    }
+
+    @PatchMapping(value = "/workouts/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "updateWorkout",
+            summary = "Update workout metadata (title, date, duration, distance, note)",
+            security = {@SecurityRequirement(name = "sessionCookie"), @SecurityRequirement(name = "csrfToken")}
+    )
+    public ResponseEntity<WorkoutResponse> updateWorkout(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateWorkoutRequest request
+    ) {
+        return ResponseEntity.ok(fitnessService.updateWorkout(currentUser.userId(), id, request));
     }
 
     @PostMapping(value = "/workouts/{id}/sets", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
