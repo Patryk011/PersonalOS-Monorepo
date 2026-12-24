@@ -16,6 +16,9 @@
     "description" : "Session-based authentication, CSRF bootstrapping, and password reset",
     "name" : "Auth"
   }, {
+    "description" : "Cross-module weekly summary, reflection notes, and syncing next-week priorities into Planner",
+    "name" : "Weekly Review"
+  }, {
     "description" : "Morning and evening meditation timer, notes, history, and weekly regularity",
     "name" : "Meditation"
   }, {
@@ -4226,6 +4229,148 @@
         "summary" : "Update task",
         "tags" : [ "Planner" ]
       }
+    },
+    "/api/v1/weekly-reviews" : {
+      "get" : {
+        "description" : "Aggregates Focus, Meditation, Fitness, and Finance metrics for the requested week (defaults to last completed week).",
+        "operationId" : "getWeeklyReview",
+        "parameters" : [ {
+          "description" : "Any date inside the week to review (normalized to week start); defaults to last week",
+          "example" : "2027-01-04",
+          "in" : "query",
+          "name" : "weekStart",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeeklyReviewResponse"
+                }
+              }
+            },
+            "description" : "Weekly review returned"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Get weekly review numbers, reflection, and next-week priorities",
+        "tags" : [ "Weekly Review" ]
+      }
+    },
+    "/api/v1/weekly-reviews/history" : {
+      "get" : {
+        "operationId" : "listWeeklyReviewHistory",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WeeklyReviewHistoryItem"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "List past saved weekly reviews",
+        "tags" : [ "Weekly Review" ]
+      }
+    },
+    "/api/v1/weekly-reviews/{weekStart}" : {
+      "put" : {
+        "operationId" : "saveWeeklyReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "weekStart",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveWeeklyReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeeklyReviewResponse"
+                }
+              }
+            },
+            "description" : "Weekly review saved"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid CSRF token"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Save weekly reflection and sync next-week priorities into Planner",
+        "tags" : [ "Weekly Review" ]
+      }
     }
   },
   "components" : {
@@ -6713,6 +6858,53 @@
         },
         "description" : "Replace the user's weekly training plan across weekdays."
       },
+      "SaveWeeklyReviewRequest" : {
+        "type" : "object",
+        "properties" : {
+          "difficulties" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Difficulties encountered during the week",
+            "nullable" : true
+          },
+          "lessons" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Lessons or adjustments for next week",
+            "nullable" : true
+          },
+          "markCompleted" : {
+            "type" : "boolean",
+            "description" : "If true, marks this weekly review as completed",
+            "nullable" : true,
+            "example" : true
+          },
+          "nextWeekPriorities" : {
+            "maxItems" : 3,
+            "minItems" : 0,
+            "type" : "array",
+            "description" : "Up to three priority titles; synced as priority tasks on the start of next week",
+            "nullable" : true,
+            "items" : {
+              "maxLength" : 200,
+              "minLength" : 0,
+              "type" : "string",
+              "description" : "Up to three priority titles; synced as priority tasks on the start of next week",
+              "nullable" : true
+            }
+          },
+          "wins" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Wins from the week",
+            "nullable" : true
+          }
+        },
+        "description" : "Save reflection notes and up to three priorities for next week."
+      },
       "SavingsContributionResponse" : {
         "required" : [ "amount", "confirmed", "date", "goalId", "id", "note" ],
         "type" : "object",
@@ -7426,6 +7618,165 @@
           }
         },
         "description" : "Single day inside a user's recurring weekly training plan."
+      },
+      "WeeklyReviewHistoryItem" : {
+        "required" : [ "completedAt", "id", "nextWeekPriorities", "weekEnd", "weekStart" ],
+        "type" : "object",
+        "properties" : {
+          "completedAt" : {
+            "type" : "string",
+            "description" : "Completion timestamp, or null if draft",
+            "format" : "date-time",
+            "nullable" : true
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Review identifier",
+            "format" : "uuid"
+          },
+          "nextWeekPriorities" : {
+            "type" : "array",
+            "description" : "Chosen priorities for the following week",
+            "items" : {
+              "type" : "string",
+              "description" : "Chosen priorities for the following week"
+            }
+          },
+          "weekEnd" : {
+            "type" : "string",
+            "description" : "Reviewed week end date",
+            "format" : "date"
+          },
+          "weekStart" : {
+            "type" : "string",
+            "description" : "Reviewed week start date",
+            "format" : "date"
+          }
+        },
+        "description" : "Compact summary of a previously saved weekly review."
+      },
+      "WeeklyReviewResponse" : {
+        "required" : [ "completedAt", "confirmedExpenses", "confirmedIncome", "confirmedSavings", "difficulties", "focusActualSeconds", "focusCompletedSessions", "focusDailyStats", "focusPlannedSeconds", "id", "lessons", "meditationActualSeconds", "meditationCompletedSessions", "meditationPlannedSlots", "nextWeekPlannerTasks", "nextWeekPriorities", "nextWeekStart", "weekEnd", "weekStart", "wins", "workoutsCompleted", "workoutsPlanned" ],
+        "type" : "object",
+        "properties" : {
+          "completedAt" : {
+            "type" : "string",
+            "description" : "UTC timestamp when review was completed, or null if draft/unsaved",
+            "format" : "date-time",
+            "nullable" : true
+          },
+          "confirmedExpenses" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "confirmedIncome" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "confirmedSavings" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "difficulties" : {
+            "type" : "string",
+            "description" : "Reflection: difficulties",
+            "nullable" : true
+          },
+          "focusActualSeconds" : {
+            "type" : "integer",
+            "description" : "Total actual focus seconds for the week",
+            "format" : "int32"
+          },
+          "focusCompletedSessions" : {
+            "type" : "integer",
+            "description" : "Completed focus work sessions in the week",
+            "format" : "int32"
+          },
+          "focusDailyStats" : {
+            "type" : "array",
+            "description" : "Daily focus breakdown for the 7 days of the week",
+            "items" : {
+              "$ref" : "#/components/schemas/FocusDayStatResponse"
+            }
+          },
+          "focusPlannedSeconds" : {
+            "type" : "integer",
+            "description" : "Total planned focus seconds for the week",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Saved review ID, or null if not yet saved",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "lessons" : {
+            "type" : "string",
+            "description" : "Reflection: lessons",
+            "nullable" : true
+          },
+          "meditationActualSeconds" : {
+            "type" : "integer",
+            "description" : "Total meditated seconds in the week",
+            "format" : "int32"
+          },
+          "meditationCompletedSessions" : {
+            "type" : "integer",
+            "description" : "Completed meditation sessions in the week",
+            "format" : "int32"
+          },
+          "meditationPlannedSlots" : {
+            "type" : "integer",
+            "description" : "Total planned meditation slots for the week (14 for 2/day)",
+            "format" : "int32"
+          },
+          "nextWeekPlannerTasks" : {
+            "type" : "array",
+            "description" : "Live planner priority tasks for nextWeekStart",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskResponse"
+            }
+          },
+          "nextWeekPriorities" : {
+            "type" : "array",
+            "description" : "Saved next-week priority titles (up to 3)",
+            "items" : {
+              "type" : "string",
+              "description" : "Saved next-week priority titles (up to 3)"
+            }
+          },
+          "nextWeekStart" : {
+            "type" : "string",
+            "description" : "Start date of next week where chosen priorities appear in Planner",
+            "format" : "date",
+            "example" : "2027-01-11"
+          },
+          "weekEnd" : {
+            "type" : "string",
+            "description" : "End date of the reviewed week (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-10"
+          },
+          "weekStart" : {
+            "type" : "string",
+            "description" : "Start date of the reviewed week (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-04"
+          },
+          "wins" : {
+            "type" : "string",
+            "description" : "Reflection: wins",
+            "nullable" : true
+          },
+          "workoutsCompleted" : {
+            "type" : "integer",
+            "description" : "Completed workouts in the week",
+            "format" : "int32"
+          },
+          "workoutsPlanned" : {
+            "type" : "integer",
+            "description" : "Planned workouts in the week",
+            "format" : "int32"
+          }
+        },
+        "description" : "Cross-module weekly numbers, reflection answers, and synced next-week priorities."
       },
       "WorkoutKind" : {
         "type" : "string",
