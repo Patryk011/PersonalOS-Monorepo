@@ -4064,6 +4064,71 @@
         "tags" : [ "Planner" ]
       }
     },
+    "/api/v1/plan-items/import" : {
+      "post" : {
+        "description" : "Atomically imports between 1 and 5000 timeline blocks within an inclusive [from, to] range (max 366 days). When replaceExisting is true, removes only PLANNED and SKIPPED items in that range while preserving DONE and RUNNING blocks.",
+        "operationId" : "importPlanItems",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ImportPlanItemsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportPlanItemsResponse"
+                }
+              }
+            },
+            "description" : "Plan items imported"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error or date out of range"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid CSRF token"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Bulk import timeline blocks over a date range",
+        "tags" : [ "Planner" ]
+      }
+    },
     "/api/v1/plan-items/{id}" : {
       "delete" : {
         "operationId" : "deletePlanItem",
@@ -6663,6 +6728,104 @@
           }
         },
         "description" : "Effective per-weekday focus targets."
+      },
+      "ImportPlanItem" : {
+        "required" : [ "date", "durationSeconds", "startTime", "title", "type" ],
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "Local date (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-13"
+          },
+          "detail" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Optional secondary label shown on timeline",
+            "nullable" : true,
+            "example" : "Finish client proposal"
+          },
+          "durationSeconds" : {
+            "maximum" : 86400,
+            "minimum" : 300,
+            "type" : "integer",
+            "description" : "Planned duration in seconds",
+            "format" : "int32",
+            "example" : 1200
+          },
+          "startTime" : {
+            "minLength" : 1,
+            "pattern" : "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type" : "string",
+            "description" : "Planned local start time (HH:mm)",
+            "example" : "16:00"
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Block title",
+            "example" : "Reply to the landlord"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/PlanItemType"
+          }
+        },
+        "description" : "Single timeline block entry in a bulk plan import."
+      },
+      "ImportPlanItemsRequest" : {
+        "required" : [ "from", "items", "replaceExisting", "to" ],
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "description" : "Inclusive range start date (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-01"
+          },
+          "items" : {
+            "maxItems" : 5000,
+            "minItems" : 1,
+            "type" : "array",
+            "description" : "Timeline blocks to create within [from, to]",
+            "items" : {
+              "$ref" : "#/components/schemas/ImportPlanItem"
+            }
+          },
+          "replaceExisting" : {
+            "type" : "boolean",
+            "description" : "If true, existing PLANNED and SKIPPED items in [from, to] are removed before importing (DONE and RUNNING items are kept)",
+            "example" : true
+          },
+          "to" : {
+            "type" : "string",
+            "description" : "Inclusive range end date (YYYY-MM-DD, at most 366 days from start)",
+            "format" : "date",
+            "example" : "2027-01-31"
+          }
+        },
+        "description" : "Atomically import timeline blocks over a date range (up to 366 days, 1 to 5000 items)."
+      },
+      "ImportPlanItemsResponse" : {
+        "required" : [ "createdCount", "replacedCount" ],
+        "type" : "object",
+        "properties" : {
+          "createdCount" : {
+            "type" : "integer",
+            "description" : "Number of new plan items created",
+            "format" : "int32",
+            "example" : 42
+          },
+          "replacedCount" : {
+            "type" : "integer",
+            "description" : "Number of existing PLANNED or SKIPPED items replaced in the range",
+            "format" : "int32",
+            "example" : 10
+          }
+        },
+        "description" : "Summary of a completed bulk plan import."
       },
       "IncomeSourceResponse" : {
         "required" : [ "active", "dayOfMonth", "expectedAmount", "id", "name", "note" ],
