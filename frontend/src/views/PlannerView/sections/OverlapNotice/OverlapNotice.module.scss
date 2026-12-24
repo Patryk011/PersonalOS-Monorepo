@@ -1,0 +1,18 @@
+@use '@theme/mixins' as *;
+
+.overlapNotice {
+  display: flex;
+  gap: var(--spacing-8);
+  padding: var(--spacing-12) var(--spacing-16);
+  border: 1px solid var(--colors-border-strong);
+  border-radius: var(--radii-control);
+  background: var(--colors-surface);
+
+  svg {
+    margin-top: var(--spacing-4);
+
+    @include from('md') {
+      margin-top: 0.125rem;
+    }
+  }
+}

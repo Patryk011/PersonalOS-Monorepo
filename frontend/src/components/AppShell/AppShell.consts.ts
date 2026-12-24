@@ -5,7 +5,7 @@ export const navModules: ReadonlyArray<INavModule> = [
     icon: 'layout-dashboard',
     items: [
       { href: '/dashboard', label: 'Dashboard', mobileTitle: 'Today' },
-      { label: 'Daily Planner' },
+      { href: '/planner', label: 'Daily Planner' },
       { label: 'Calendar' },
       { label: 'Weekly Review' },
       { label: 'Monthly Review' },

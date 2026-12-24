@@ -9,6 +9,7 @@ export type TIconName =
   | 'chevron-left'
   | 'chevron-right'
   | 'circle-alert'
+  | 'copy-plus'
   | 'download'
   | 'dumbbell'
   | 'ellipsis'

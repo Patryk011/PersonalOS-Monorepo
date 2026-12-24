@@ -42,6 +42,15 @@ test('a read returns the typed body without asking for a CSRF token', async () =
   expect(fetchMock).toHaveBeenCalledOnce()
 })
 
+test('a read sends its input as the query', async () => {
+  fetchMock.mockResolvedValue(Response.json([]))
+
+  await apiRequest('get', '/api/v1/tasks', { unscheduledOnly: true })
+
+  expect(fetchMock.mock.calls[0]?.[0]).toMatch(/\/api\/v1\/tasks\?unscheduledOnly=true$/)
+  expect(fetchMock.mock.calls[0]?.[1]?.body).toBeUndefined()
+})
+
 test('a problem document becomes a CApiError with its code and fields', async () => {
   const errors = [{ code: 'EMAIL', field: 'email', message: 'Wrong email' }]
   fetchMock.mockResolvedValue(Response.json({ code: 'VALIDATION_ERROR', errors }, { status: 400 }))

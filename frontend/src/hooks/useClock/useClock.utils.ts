@@ -3,7 +3,7 @@ export const subscribeToClock = (onChange: () => void) => {
   return () => clearInterval(timer)
 }
 
-export const getTime = (timeZone: string) =>
+export const getTime = (timeZone?: string) =>
   new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone })
 
 export const getTimeAtBuild = () => ''

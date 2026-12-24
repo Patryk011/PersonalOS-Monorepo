@@ -124,6 +124,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get week or month calendar view
+         * @description Returns every date in the inclusive [from, to] range (max 62 days) with its planned items, optionally filtered by block types.
+         */
+        get: operations["getCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboard": {
         parameters: {
             query?: never;
@@ -137,6 +157,745 @@ export interface paths {
          */
         get: operations["getDashboard"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/day-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List saved day templates
+         * @description Returns the authenticated user's reusable day templates ordered with the default template first.
+         */
+        get: operations["listDayTemplates"];
+        put?: never;
+        /** Create day template */
+        post: operations["createDayTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/day-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace day template */
+        put: operations["replaceDayTemplate"];
+        post?: never;
+        /** Delete day template */
+        delete: operations["deleteDayTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/day-templates/{id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply day template to a date
+         * @description Creates timeline blocks on the target date from the saved template, optionally replacing existing blocks for that day.
+         */
+        post: operations["applyDayTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set effective-dated monthly budget limit for a category */
+        put: operations["saveFinanceBudget"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List expense categories */
+        get: operations["listFinanceCategories"];
+        put?: never;
+        /** Create an expense category (optionally with a monthly budget limit) */
+        post: operations["createFinanceCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an expense category */
+        delete: operations["deleteFinanceCategory"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/income-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List recurring income sources */
+        get: operations["listIncomeSources"];
+        put?: never;
+        /** Create a recurring income source */
+        post: operations["createIncomeSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/income-sources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a recurring income source */
+        delete: operations["deleteIncomeSource"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/planned-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Materialize and list planned bills & income for a month */
+        get: operations["listPlannedPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/planned-payments/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a planned bill or expected income with actual amount and date */
+        post: operations["confirmPlannedPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/planned-payments/{id}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skip a planned payment for the current month */
+        post: operations["skipPlannedPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/recurring-expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List recurring monthly bills */
+        get: operations["listRecurringExpenses"];
+        put?: never;
+        /** Create a recurring monthly expense */
+        post: operations["createRecurringExpense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/recurring-expenses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a recurring monthly expense */
+        delete: operations["deleteRecurringExpense"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/savings-contributions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a savings contribution */
+        delete: operations["deleteSavingsContribution"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/savings-goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List savings goals with confirmed progress */
+        get: operations["listSavingsGoals"];
+        put?: never;
+        /** Create a savings goal */
+        post: operations["createSavingsGoal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/savings-goals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a savings goal */
+        delete: operations["deleteSavingsGoal"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/savings-goals/{id}/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a confirmed or planned contribution to a savings goal */
+        post: operations["addSavingsContribution"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get monthly Finance summary and previous-month comparison */
+        get: operations["getFinanceMonthlySummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List confirmed transactions for a month with optional filters */
+        get: operations["listTransactions"];
+        put?: never;
+        /** Add a confirmed expense or income transaction */
+        post: operations["createTransaction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/transactions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a confirmed transaction */
+        delete: operations["deleteTransaction"];
+        options?: never;
+        head?: never;
+        /** Update a confirmed transaction */
+        patch: operations["updateTransaction"];
+        trace?: never;
+    };
+    "/api/v1/fitness/deload-weeks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a week as a deload week */
+        post: operations["markDeloadWeek"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fitness/deload-weeks/{weekStartDate}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove deload marker from a week */
+        delete: operations["unmarkDeloadWeek"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fitness/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List user's exercises */
+        get: operations["listExercises"];
+        put?: never;
+        /** Create an exercise in catalog */
+        post: operations["createExercise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fitness/exercises/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an exercise from catalog */
+        delete: operations["deleteExercise"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fitness/exercises/{id}/last-sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get last completed sets for an exercise as weight/rep suggestions */
+        get: operations["getLastSetsForExercise"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fitness/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Fitness dashboard overview and weekly schedule */
+        get: operations["getFitnessOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fitness/weekly-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get recurring weekly training plan */
+        get: operations["getFitnessWeeklyPlan"];
+        /** Replace recurring weekly training plan */
+        put: operations["saveFitnessWeeklyPlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fitness/workouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List workouts in a date range */
+        get: operations["listWorkouts"];
+        put?: never;
+        /** Start a workout (optionally repeating a previous workout) or log a completed activity */
+        post: operations["createWorkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fitness/workouts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get workout details with sets and last-weight hints */
+        get: operations["getWorkout"];
+        put?: never;
+        post?: never;
+        /** Delete a workout */
+        delete: operations["deleteWorkout"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fitness/workouts/{id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an in-progress workout as completed */
+        post: operations["finishWorkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fitness/workouts/{id}/sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a set to a workout */
+        post: operations["addWorkoutSet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fitness/workouts/{id}/sets/{setId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a set from a workout */
+        delete: operations["deleteWorkoutSet"];
+        options?: never;
+        head?: never;
+        /** Update a set inside a workout */
+        patch: operations["updateWorkoutSet"];
+        trace?: never;
+    };
+    "/api/v1/focus/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List focus sessions in a date range */
+        get: operations["listFocusSessions"];
+        put?: never;
+        /** Start a focus work or break timer session */
+        post: operations["startFocusSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/sessions/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get currently active focus session */
+        get: operations["getActiveFocusSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/sessions/manual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Manually log a past focus work session */
+        post: operations["logManualFocusSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a focus session */
+        delete: operations["deleteFocusSession"];
+        options?: never;
+        head?: never;
+        /** Edit a focus session */
+        patch: operations["updateFocusSession"];
+        trace?: never;
+    };
+    "/api/v1/focus/sessions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel and discard an active focus session */
+        post: operations["cancelFocusSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/sessions/{id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete or end an active focus session early */
+        post: operations["finishFocusSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/sessions/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause a running focus session */
+        post: operations["pauseFocusSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/sessions/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume a paused focus session */
+        post: operations["resumeFocusSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Focus dashboard overview */
+        get: operations["getFocusOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get effective per-weekday focus targets */
+        get: operations["getFocusTargets"];
+        /**
+         * Save effective-dated per-weekday focus targets
+         * @description Updates focus targets from effectiveFrom onwards without retroactively changing past dates.
+         */
+        put: operations["saveFocusTargets"];
         post?: never;
         delete?: never;
         options?: never;
@@ -199,6 +958,144 @@ export interface paths {
         head?: never;
         /** Update current user settings */
         patch: operations["updateMySettings"];
+        trace?: never;
+    };
+    "/api/v1/meditation/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List meditation sessions in a date range */
+        get: operations["listMeditationSessions"];
+        put?: never;
+        /** Start a morning or evening meditation timer */
+        post: operations["startMeditationSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meditation/sessions/log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log a completed or skipped meditation slot */
+        post: operations["logMeditationEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meditation/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a meditation session */
+        delete: operations["deleteMeditationSession"];
+        options?: never;
+        head?: never;
+        /** Update a meditation session's note or duration */
+        patch: operations["updateMeditationSession"];
+        trace?: never;
+    };
+    "/api/v1/meditation/sessions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an active meditation session */
+        post: operations["cancelMeditationSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meditation/sessions/{id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish an active meditation session */
+        post: operations["finishMeditationSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meditation/sessions/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause a running meditation session */
+        post: operations["pauseMeditationSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meditation/sessions/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume a paused meditation session */
+        post: operations["resumeMeditationSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meditation/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Meditation dashboard summary and weekly regularity */
+        get: operations["getMeditationOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/plan-items": {
@@ -279,10 +1176,74 @@ export interface paths {
         patch: operations["updateTask"];
         trace?: never;
     };
+    "/api/v1/weekly-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get weekly review numbers, reflection, and next-week priorities
+         * @description Aggregates Focus, Meditation, Fitness, and Finance metrics for the requested week (defaults to last completed week).
+         */
+        get: operations["getWeeklyReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weekly-reviews/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List past saved weekly reviews */
+        get: operations["listWeeklyReviewHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weekly-reviews/{weekStart}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save weekly reflection and sync next-week priorities into Planner */
+        put: operations["saveWeeklyReview"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Currently running or paused focus session, if any, along with server time. */
+        ActiveFocusSessionResponse: {
+            /** @description Active focus session, or null when idle */
+            activeSession: components["schemas"]["FocusSessionResponse"] | null;
+            /**
+             * Format: date-time
+             * @description Current server time in UTC
+             */
+            serverTime: string;
+        };
         /**
          * @description Type of currently running or paused timer session
          * @enum {string}
@@ -334,6 +1295,64 @@ export interface components {
          * @enum {string}
          */
         AppModule: "FOCUS" | "MEDITATION" | "FITNESS" | "FINANCE";
+        /** @description Apply a saved day template to a target date. */
+        ApplyDayTemplateRequest: {
+            /**
+             * Format: date
+             * @description Local date to populate (YYYY-MM-DD)
+             * @example 2027-01-14
+             */
+            date: string;
+            /**
+             * @description If true, existing planned items on that date are replaced before applying the template
+             * @example false
+             */
+            replaceExisting?: boolean;
+        };
+        /** @description Single day slice inside a week or month calendar range. */
+        CalendarDayResponse: {
+            /**
+             * Format: date
+             * @description Local date (YYYY-MM-DD)
+             * @example 2027-01-13
+             */
+            date: string;
+            /** @description Filtered plan items for this date ordered by start time */
+            items: components["schemas"]["PlanItemResponse"][];
+        };
+        /** @description Week or month calendar view grouped by day. */
+        CalendarResponse: {
+            /** @description Every day in [from, to] in chronological order */
+            days: components["schemas"]["CalendarDayResponse"][];
+            /**
+             * Format: date
+             * @description Start date inclusive (YYYY-MM-DD)
+             * @example 2027-01-11
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description End date inclusive (YYYY-MM-DD)
+             * @example 2027-01-17
+             */
+            to: string;
+        };
+        /** @description Spending vs effective monthly budget for a category. */
+        CategoryBudgetStatusResponse: {
+            /**
+             * Format: uuid
+             * @description Category identifier
+             */
+            categoryId: string;
+            /**
+             * @description Category name
+             * @example Groceries
+             */
+            categoryName: string;
+            limit: components["schemas"]["Money"];
+            remaining: components["schemas"]["Money"];
+            spent: components["schemas"]["Money"];
+        };
         /** @description Change password for the currently signed-in user. */
         ChangePasswordRequest: {
             /**
@@ -356,6 +1375,80 @@ export interface components {
             password: string;
             /** @description Single-use password reset token from email link */
             token: string;
+        };
+        /** @description Confirm a planned recurring bill or expected income with actual amount and date. */
+        ConfirmPlannedPaymentRequest: {
+            /**
+             * Format: int64
+             * @description Actual amount in minor units (defaults to planned amount)
+             * @example 19640
+             */
+            actualAmountMinor?: number | null;
+            /**
+             * Format: uuid
+             * @description Client-generated UUID for idempotent confirmation
+             */
+            clientId?: string | null;
+            /**
+             * Format: date
+             * @description Actual paid/received date (defaults to today)
+             * @example 2027-01-13
+             */
+            paidDate?: string | null;
+        };
+        /** @description Create an expense category, optionally with an initial monthly budget limit. */
+        CreateCategoryRequest: {
+            /**
+             * @description Month from which the budget applies (YYYY-MM); defaults to current month
+             * @example 2027-01
+             */
+            effectiveFromMonth?: string | null;
+            /**
+             * Format: int64
+             * @description Optional monthly budget limit in minor units
+             * @example 120000
+             */
+            monthlyLimitMinor?: number | null;
+            /**
+             * @description Category name
+             * @example Groceries
+             */
+            name: string;
+        };
+        /** @description Add a named exercise to the user's catalog. */
+        CreateExerciseRequest: {
+            /**
+             * @description Whether the exercise uses bodyweight (excluded from total lifted kg)
+             * @example false
+             */
+            bodyweight?: boolean;
+            /**
+             * @description Exercise name
+             * @example Bench press
+             */
+            name: string;
+        };
+        /** @description Create a recurring monthly income source. */
+        CreateIncomeSourceRequest: {
+            /**
+             * Format: int32
+             * @description Expected payday of month (1..31; clamped to month length)
+             * @example 10
+             */
+            dayOfMonth: number;
+            /**
+             * Format: int64
+             * @description Expected monthly amount in minor units
+             * @example 850000
+             */
+            expectedAmountMinor: number;
+            /**
+             * @description Income source name
+             * @example Salary
+             */
+            name: string;
+            /** @description Optional note */
+            note?: string | null;
         };
         /** @description Create a scheduled block on a day's timeline. */
         CreatePlanItemRequest: {
@@ -393,6 +1486,83 @@ export interface components {
             title: string;
             type: components["schemas"]["PlanItemType"];
         };
+        /** @description Create a recurring monthly bill/expense. */
+        CreateRecurringExpenseRequest: {
+            /**
+             * Format: uuid
+             * @description Optional category identifier
+             */
+            categoryId?: string | null;
+            /**
+             * Format: int32
+             * @description Due day of month (1..31; clamped to last day in shorter months)
+             * @example 15
+             */
+            dayOfMonth: number;
+            /**
+             * Format: int64
+             * @description Expected monthly amount in minor units
+             * @example 21000
+             */
+            expectedAmountMinor: number;
+            /**
+             * @description Bill name
+             * @example Electricity
+             */
+            name: string;
+        };
+        /** @description Add a confirmed or planned contribution to a savings goal (idempotent via clientId). */
+        CreateSavingsContributionRequest: {
+            /**
+             * Format: int64
+             * @description Contribution amount in minor units
+             * @example 100000
+             */
+            amountMinor: number;
+            /**
+             * Format: uuid
+             * @description Client-generated UUID for idempotency
+             */
+            clientId?: string | null;
+            /**
+             * @description Whether the contribution is confirmed (defaults to true)
+             * @example true
+             */
+            confirmed?: boolean | null;
+            /**
+             * Format: date
+             * @description Contribution date (defaults to today)
+             * @example 2027-01-08
+             */
+            date?: string | null;
+            /** @description Optional note */
+            note?: string | null;
+        };
+        /** @description Create a savings goal. */
+        CreateSavingsGoalRequest: {
+            /**
+             * Format: int64
+             * @description Planned monthly contribution in minor units
+             * @example 100000
+             */
+            monthlyPlanMinor?: number | null;
+            /**
+             * @description Goal name
+             * @example Emergency fund
+             */
+            name: string;
+            /**
+             * Format: int64
+             * @description Target amount in minor units
+             * @example 2000000
+             */
+            targetAmountMinor: number;
+            /**
+             * Format: date
+             * @description Optional target completion date
+             */
+            targetDate?: string | null;
+        };
         /** @description Create a task or daily priority. */
         CreateTaskRequest: {
             /**
@@ -418,6 +1588,90 @@ export interface components {
             /**
              * @description Task title
              * @example Book dentist appointment
+             */
+            title: string;
+        };
+        /** @description Add a confirmed expense or income transaction (idempotent via clientId). */
+        CreateTransactionRequest: {
+            /**
+             * Format: int64
+             * @description Amount in minor currency units
+             * @example 3840
+             */
+            amountMinor: number;
+            /**
+             * Format: uuid
+             * @description Optional category identifier
+             */
+            categoryId?: string | null;
+            /**
+             * Format: uuid
+             * @description Client-generated UUID to prevent duplicate submissions
+             */
+            clientId?: string | null;
+            /**
+             * Format: date
+             * @description Transaction date (defaults to today in user's timezone)
+             * @example 2027-01-13
+             */
+            date?: string | null;
+            /** @description Optional note */
+            note?: string | null;
+            /**
+             * @description Transaction title
+             * @example Bakery and fruit
+             */
+            title: string;
+            type: components["schemas"]["TransactionType"];
+        };
+        /** @description Start an in-progress workout, repeat a previous workout, or directly log a completed activity. */
+        CreateWorkoutRequest: {
+            /**
+             * Format: uuid
+             * @description Client-generated UUID for idempotent creation
+             */
+            clientId?: string | null;
+            /**
+             * @description If true, immediately saves the workout as COMPLETED (e.g. for logging a run or cycling)
+             * @example false
+             */
+            completed?: boolean | null;
+            /**
+             * Format: date
+             * @description Local date (defaults to today in user's timezone)
+             * @example 2027-01-13
+             */
+            date?: string | null;
+            /**
+             * Format: int32
+             * @description Optional distance in meters (e.g. 5000 for 5 km)
+             * @example 5000
+             */
+            distanceMeters?: number | null;
+            /**
+             * Format: int32
+             * @description Duration in seconds when logging a completed workout
+             * @example 3240
+             */
+            durationSeconds?: number | null;
+            kind: components["schemas"]["WorkoutKind"];
+            /** @description Optional workout note */
+            note?: string | null;
+            /**
+             * Format: uuid
+             * @description Optional previous workout ID whose sets should be copied as uncompleted template sets
+             */
+            repeatFromWorkoutId?: string | null;
+            /**
+             * @description If true and repeatFromWorkoutId is null, copies sets from the most recent completed workout with the same title
+             * @example false
+             */
+            repeatLastByTitle?: boolean | null;
+            /** @description Optional initial sets */
+            sets?: (components["schemas"]["WorkoutSetInput"] | null)[] | null;
+            /**
+             * @description Workout name
+             * @example Upper body
              */
             title: string;
         };
@@ -736,6 +1990,48 @@ export interface components {
             title: string;
             type: components["schemas"]["PlanItemType"];
         };
+        /** @description Single block definition inside a reusable day template. */
+        DayTemplateItem: {
+            /** @description Optional secondary detail */
+            detail?: string | null;
+            /**
+             * Format: int32
+             * @description Planned duration in seconds
+             * @example 1200
+             */
+            durationSeconds: number;
+            /**
+             * @description Local start time (HH:mm)
+             * @example 07:00
+             */
+            startTime: string;
+            /**
+             * @description Block title
+             * @example Morning meditation
+             */
+            title: string;
+            type: components["schemas"]["PlanItemType"];
+        };
+        /** @description A saved reusable day template. */
+        DayTemplateResponse: {
+            /**
+             * @description Whether this is the user's default template
+             * @example true
+             */
+            defaultTemplate: boolean;
+            /**
+             * Format: uuid
+             * @description Template identifier
+             */
+            id: string;
+            /** @description Blocks ordered by start time */
+            items: components["schemas"]["DayTemplateItem"][];
+            /**
+             * @description Template name
+             * @example Typical workday
+             */
+            name: string;
+        };
         /** @description Confirmation payload required to permanently delete the account. */
         DeleteAccountRequest: {
             /**
@@ -743,6 +2039,553 @@ export interface components {
              * @example DELETE
              */
             confirmation: string;
+        };
+        /** @description Mark a week as a deload week with reduced target load. */
+        DeloadWeekRequest: {
+            /**
+             * Format: int32
+             * @description Target load percentage (defaults to 60)
+             * @example 60
+             */
+            loadPercent?: number | null;
+            /**
+             * Format: date
+             * @description Start date of the deload week (YYYY-MM-DD)
+             * @example 2027-01-25
+             */
+            weekStartDate: string;
+        };
+        /** @description An exercise in the user's catalog. */
+        ExerciseResponse: {
+            /** @description Whether bodyweight exercise */
+            bodyweight: boolean;
+            /**
+             * Format: uuid
+             * @description Exercise identifier
+             */
+            id: string;
+            /**
+             * @description Exercise name
+             * @example Bench press
+             */
+            name: string;
+        };
+        /** @description A user-defined spending category. */
+        FinanceCategoryResponse: {
+            /**
+             * Format: uuid
+             * @description Category identifier
+             */
+            id: string;
+            /**
+             * @description Category name
+             * @example Groceries
+             */
+            name: string;
+        };
+        /** @description Monthly Finance dashboard summary: balance, savings rate, category budgets, awaiting confirmations, and comparison with the previous month. */
+        FinanceMonthlySummaryResponse: {
+            awaitingRecurringExpenses: components["schemas"]["Money"];
+            balance: components["schemas"]["Money"];
+            /** @description Per-category spending vs effective monthly budgets */
+            categories: components["schemas"]["CategoryBudgetStatusResponse"][];
+            confirmedExpenses: components["schemas"]["Money"];
+            confirmedIncome: components["schemas"]["Money"];
+            confirmedRecurringExpenses: components["schemas"]["Money"];
+            confirmedSavings: components["schemas"]["Money"];
+            /**
+             * @description Month (YYYY-MM)
+             * @example 2027-01
+             */
+            month: string;
+            plannedExpenses: components["schemas"]["Money"];
+            plannedIncome: components["schemas"]["Money"];
+            /** @description Monthly planned income entries */
+            plannedIncomeItems: components["schemas"]["PlannedPaymentResponse"][];
+            /**
+             * @description Previous month identifier (YYYY-MM)
+             * @example 2026-12
+             */
+            previousMonth: string;
+            previousMonthExpensesToSameDay: components["schemas"]["Money"];
+            /**
+             * @description Savings rate percentage in the previous month
+             * @example 16.1
+             */
+            previousMonthSavingsRatePercent: number;
+            previousMonthTotalExpenses: components["schemas"]["Money"];
+            /** @description Monthly planned bills (recurring expenses) */
+            recurringBills: components["schemas"]["PlannedPaymentResponse"][];
+            /** @description Savings goals with progress */
+            savingsGoals: components["schemas"]["SavingsGoalResponse"][];
+            /**
+             * @description Savings rate percentage = confirmedSavings / confirmedIncome * 100 (0.0 if no income)
+             * @example 11.8
+             */
+            savingsRatePercent: number;
+        };
+        /** @description Finish an active focus session, optionally supplying a note or explicit actual seconds. */
+        FinishFocusSessionRequest: {
+            /**
+             * Format: int32
+             * @description Optional override for actual elapsed seconds
+             */
+            actualSeconds?: number | null;
+            /** @description Optional session note */
+            note?: string | null;
+        };
+        /** @description Finish an active meditation session, optionally adding a reflection note. */
+        FinishMeditationSessionRequest: {
+            /**
+             * Format: int32
+             * @description Optional explicit actual duration in seconds
+             */
+            actualSeconds?: number | null;
+            /** @description Optional reflection note */
+            note?: string | null;
+        };
+        /** @description Finish an in-progress workout. */
+        FinishWorkoutRequest: {
+            /**
+             * Format: int32
+             * @description Optional distance in meters
+             */
+            distanceMeters?: number | null;
+            /**
+             * Format: int32
+             * @description Optional explicit duration in seconds
+             */
+            durationSeconds?: number | null;
+            /** @description Optional workout reflection note */
+            note?: string | null;
+        };
+        /** @description Planned vs completed fitness state for one day of the week. */
+        FitnessDayScheduleResponse: {
+            /**
+             * Format: date
+             * @description Local date (YYYY-MM-DD)
+             */
+            date: string;
+            summary: components["schemas"]["DashboardFitnessSummary"];
+        };
+        /** @description Fitness Dashboard overview: today's workout/recovery status, weekly schedule, deload load %, and recent workouts. */
+        FitnessOverviewResponse: {
+            /**
+             * Format: int32
+             * @description Completed workouts in this week
+             */
+            completedWorkoutsInWeek: number;
+            /**
+             * Format: date
+             * @description Requested local date
+             */
+            date: string;
+            /** @description Whether the week is marked as a deload week */
+            deloadWeek: boolean;
+            /**
+             * Format: int32
+             * @description Planned workouts in this week
+             */
+            plannedWorkoutsInWeek: number;
+            /** @description Recent completed workouts */
+            recentWorkouts: components["schemas"]["WorkoutResponse"][];
+            today: components["schemas"]["DashboardFitnessSummary"];
+            /**
+             * Format: date
+             * @description Week start date inclusive
+             */
+            weekFrom: string;
+            /**
+             * Format: int32
+             * @description Planned load percentage for the week (100 normally, e.g. 60 on deload)
+             */
+            weekLoadPercent: number;
+            /** @description 7-day schedule for the week */
+            weekSchedule: components["schemas"]["FitnessDayScheduleResponse"][];
+            /**
+             * Format: date
+             * @description Week end date inclusive
+             */
+            weekTo: string;
+        };
+        /** @description Planned vs actual focus metrics for one calendar day. */
+        FocusDayStatResponse: {
+            /**
+             * Format: int32
+             * @description Actual focused time in seconds (completed + ended early + active)
+             * @example 10080
+             */
+            actualSeconds: number;
+            /**
+             * Format: int32
+             * @description Number of completed work sessions
+             * @example 3
+             */
+            completedSessions: number;
+            /**
+             * Format: date
+             * @description Local date (YYYY-MM-DD)
+             * @example 2027-01-13
+             */
+            date: string;
+            /**
+             * Format: int32
+             * @description Planned focus time in seconds
+             * @example 18000
+             */
+            plannedSeconds: number;
+        };
+        /** @description Focus Dashboard summary including today's progress, current week breakdown, active session, and recent sessions. */
+        FocusOverviewResponse: {
+            /** @description Currently active focus session, or null */
+            activeSession: components["schemas"]["FocusSessionResponse"] | null;
+            /**
+             * Format: date
+             * @description Requested local date (YYYY-MM-DD)
+             */
+            date: string;
+            /** @description Recent work sessions for quick display */
+            recentSessions: components["schemas"]["FocusSessionResponse"][];
+            /**
+             * Format: date-time
+             * @description Current server UTC time
+             */
+            serverTime: string;
+            /**
+             * Format: int32
+             * @description Actual focus seconds for today
+             */
+            todayActualSeconds: number;
+            /**
+             * Format: int32
+             * @description Completed work sessions today
+             */
+            todayCompletedSessions: number;
+            /**
+             * Format: int32
+             * @description Planned focus seconds for today
+             */
+            todayPlannedSeconds: number;
+            /**
+             * Format: int32
+             * @description Planned work sessions today
+             */
+            todayPlannedSessions: number;
+            /**
+             * Format: int32
+             * @description Remaining planned focus seconds for today (floored at 0)
+             */
+            todayRemainingSeconds: number;
+            /**
+             * Format: int32
+             * @description Total actual focus seconds for the week
+             */
+            weekActualSeconds: number;
+            /**
+             * Format: int32
+             * @description Completed work sessions in the week
+             */
+            weekCompletedSessions: number;
+            /** @description Per-day focus stats for the 7 days of the week */
+            weekDays: components["schemas"]["FocusDayStatResponse"][];
+            /**
+             * Format: date
+             * @description Week start date inclusive (YYYY-MM-DD)
+             */
+            weekFrom: string;
+            /**
+             * Format: int32
+             * @description Total planned focus seconds for the week
+             */
+            weekPlannedSeconds: number;
+            /**
+             * Format: date
+             * @description Week end date inclusive (YYYY-MM-DD)
+             */
+            weekTo: string;
+            /**
+             * Format: int32
+             * @description Total non-cancelled work sessions in the week
+             */
+            weekTotalSessions: number;
+        };
+        /**
+         * @description Whether a focus timer session is a work interval or a break
+         * @enum {string}
+         */
+        FocusSessionKind: "WORK" | "BREAK";
+        /** @description A live or historical focus timer session. */
+        FocusSessionResponse: {
+            /**
+             * Format: int32
+             * @description Actual focused seconds (live computed while active)
+             * @example 1800
+             */
+            actualSeconds: number;
+            /**
+             * Format: date-time
+             * @description UTC timestamp when the session ended, or null if still active
+             */
+            endedAt: string | null;
+            /**
+             * Format: uuid
+             * @description Session identifier
+             */
+            id: string;
+            kind: components["schemas"]["FocusSessionKind"];
+            /** @description Optional session note */
+            note: string | null;
+            /**
+             * Format: date-time
+             * @description UTC timestamp when the session was paused, or null
+             */
+            pausedAt: string | null;
+            /**
+             * Format: int32
+             * @description Accumulated paused seconds prior to any current pause
+             */
+            pausedSeconds: number;
+            /**
+             * Format: uuid
+             * @description Linked plan item identifier, or null
+             */
+            planItemId: string | null;
+            /**
+             * Format: int32
+             * @description Planned duration in seconds
+             * @example 3000
+             */
+            plannedSeconds: number;
+            /**
+             * Format: date-time
+             * @description Current server UTC timestamp for client clock-skew adjustment
+             */
+            serverTime: string;
+            /**
+             * Format: date
+             * @description Local date when the session started (YYYY-MM-DD)
+             * @example 2027-01-13
+             */
+            sessionDate: string;
+            /**
+             * Format: date-time
+             * @description UTC timestamp when the session started
+             */
+            startedAt: string;
+            status: components["schemas"]["FocusSessionStatus"];
+            /**
+             * Format: uuid
+             * @description Linked task identifier, or null
+             */
+            taskId: string | null;
+            /** @description Linked task title, or null */
+            taskTitle: string | null;
+        };
+        /**
+         * @description Lifecycle state of a focus session
+         * @enum {string}
+         */
+        FocusSessionStatus: "RUNNING" | "PAUSED" | "COMPLETED" | "ENDED_EARLY" | "CANCELLED";
+        /** @description Set daily focus targets per weekday starting from an effective date. */
+        FocusTargetRequest: {
+            /**
+             * Format: date
+             * @description Date from which these targets apply (defaults to today in user's timezone)
+             * @example 2027-01-13
+             */
+            effectiveFrom?: string | null;
+            /**
+             * Format: int32
+             * @description Friday focus target in seconds
+             * @example 18000
+             */
+            fridaySeconds: number;
+            /**
+             * Format: int32
+             * @description Monday focus target in seconds
+             * @example 18000
+             */
+            mondaySeconds: number;
+            /**
+             * Format: int32
+             * @description Saturday focus target in seconds
+             * @example 12000
+             */
+            saturdaySeconds: number;
+            /**
+             * Format: int32
+             * @description Sunday focus target in seconds
+             * @example 6000
+             */
+            sundaySeconds: number;
+            /**
+             * Format: int32
+             * @description Thursday focus target in seconds
+             * @example 18000
+             */
+            thursdaySeconds: number;
+            /**
+             * Format: int32
+             * @description Tuesday focus target in seconds
+             * @example 18000
+             */
+            tuesdaySeconds: number;
+            /**
+             * Format: int32
+             * @description Wednesday focus target in seconds
+             * @example 18000
+             */
+            wednesdaySeconds: number;
+        };
+        /** @description Effective per-weekday focus targets. */
+        FocusTargetResponse: {
+            /** @description Whether the user has configured explicit focus targets */
+            configured: boolean;
+            /**
+             * Format: date
+             * @description Effective start date (YYYY-MM-DD), or null if not yet configured
+             */
+            effectiveFrom: string | null;
+            /**
+             * Format: int32
+             * @description Friday focus target in seconds
+             */
+            fridaySeconds: number;
+            /**
+             * Format: uuid
+             * @description Target record identifier, or null if not yet configured
+             */
+            id: string | null;
+            /**
+             * Format: int32
+             * @description Monday focus target in seconds
+             */
+            mondaySeconds: number;
+            /**
+             * Format: int32
+             * @description Saturday focus target in seconds
+             */
+            saturdaySeconds: number;
+            /**
+             * Format: int32
+             * @description Sunday focus target in seconds
+             */
+            sundaySeconds: number;
+            /**
+             * Format: int32
+             * @description Thursday focus target in seconds
+             */
+            thursdaySeconds: number;
+            /**
+             * Format: int32
+             * @description Tuesday focus target in seconds
+             */
+            tuesdaySeconds: number;
+            /**
+             * Format: int32
+             * @description Wednesday focus target in seconds
+             */
+            wednesdaySeconds: number;
+            /**
+             * Format: int32
+             * @description Sum of all seven days in seconds
+             */
+            weeklyTotalSeconds: number;
+        };
+        /** @description A recurring monthly income source. */
+        IncomeSourceResponse: {
+            /** @description Whether active for future months */
+            active: boolean;
+            /**
+             * Format: int32
+             * @description Expected day of month (1..31)
+             * @example 10
+             */
+            dayOfMonth: number;
+            expectedAmount: components["schemas"]["Money"];
+            /**
+             * Format: uuid
+             * @description Income source identifier
+             */
+            id: string;
+            /**
+             * @description Income source name
+             * @example Salary
+             */
+            name: string;
+            /** @description Optional note */
+            note: string | null;
+        };
+        /** @description Manually log a past focus work session. */
+        LogManualFocusSessionRequest: {
+            /**
+             * Format: int32
+             * @description Actual focused duration in seconds
+             * @example 1800
+             */
+            actualSeconds: number;
+            /**
+             * Format: uuid
+             * @description Client-generated UUID for idempotent creation
+             */
+            clientId?: string | null;
+            /**
+             * Format: date
+             * @description Local date of the session (YYYY-MM-DD)
+             * @example 2027-01-11
+             */
+            date: string;
+            /** @description Optional session note */
+            note?: string | null;
+            /**
+             * Format: int32
+             * @description Planned duration in seconds
+             * @example 3000
+             */
+            plannedSeconds: number;
+            /**
+             * @description Local start time (HH:mm)
+             * @example 13:00
+             */
+            startTime: string;
+            /**
+             * Format: uuid
+             * @description Optional linked task identifier
+             */
+            taskId?: string | null;
+        };
+        /** @description Log a completed past meditation session or mark a slot as skipped. */
+        LogMeditationEntryRequest: {
+            /**
+             * Format: int32
+             * @description Actual duration in seconds (ignored when skipped=true)
+             * @example 1200
+             */
+            actualSeconds?: number | null;
+            /**
+             * Format: uuid
+             * @description Client-generated UUID for idempotent creation
+             */
+            clientId?: string | null;
+            /**
+             * Format: date
+             * @description Local date (YYYY-MM-DD)
+             * @example 2027-01-12
+             */
+            date: string;
+            /** @description Optional reflection or skip note */
+            note?: string | null;
+            /**
+             * @description If true, records this slot as skipped rather than completed
+             * @example false
+             */
+            skipped?: boolean;
+            /**
+             * @description Optional local start time (HH:mm)
+             * @example 07:05
+             */
+            startTime?: string | null;
+            timeOfDay: components["schemas"]["MeditationTimeOfDay"];
         };
         /** @description Credentials for signing in. */
         LoginRequest: {
@@ -758,6 +2601,126 @@ export interface components {
              */
             password: string;
         };
+        /** @description Morning and evening meditation status for a single day. */
+        MeditationDayRegularityResponse: {
+            /**
+             * Format: date
+             * @description Local date (YYYY-MM-DD)
+             */
+            date: string;
+            evening: components["schemas"]["DashboardMeditationSlot"];
+            morning: components["schemas"]["DashboardMeditationSlot"];
+        };
+        /** @description Meditation dashboard summary including today's morning/evening slots, weekly regularity, and totals. */
+        MeditationOverviewResponse: {
+            /** @description Currently active meditation session, or null */
+            activeSession: components["schemas"]["MeditationSessionResponse"] | null;
+            /**
+             * Format: int64
+             * @description All-time meditated seconds
+             */
+            allTimeSeconds: number;
+            /**
+             * Format: int64
+             * @description All-time completed meditation sessions
+             */
+            allTimeSessions: number;
+            /**
+             * Format: date
+             * @description Requested local date
+             */
+            date: string;
+            /**
+             * Format: date-time
+             * @description Current server UTC time
+             */
+            serverTime: string;
+            today: components["schemas"]["DashboardMeditationSummary"];
+            /**
+             * Format: int32
+             * @description Total meditated seconds in the week
+             */
+            weekActualSeconds: number;
+            /**
+             * Format: int32
+             * @description Completed sessions in the week
+             */
+            weekCompletedSessions: number;
+            /** @description Daily morning/evening regularity across the 7 days of the week */
+            weekDays: components["schemas"]["MeditationDayRegularityResponse"][];
+            /**
+             * Format: date
+             * @description Week start date inclusive
+             */
+            weekFrom: string;
+            /**
+             * Format: date
+             * @description Week end date inclusive
+             */
+            weekTo: string;
+        };
+        /** @description A live, completed, or skipped meditation session. */
+        MeditationSessionResponse: {
+            /**
+             * Format: int32
+             * @description Actual meditated seconds
+             */
+            actualSeconds: number;
+            /**
+             * Format: date-time
+             * @description UTC end timestamp, or null if active
+             */
+            endedAt: string | null;
+            /**
+             * Format: uuid
+             * @description Session identifier
+             */
+            id: string;
+            /** @description Optional reflection note */
+            note: string | null;
+            /**
+             * Format: date-time
+             * @description UTC pause timestamp, or null
+             */
+            pausedAt: string | null;
+            /**
+             * Format: int32
+             * @description Accumulated paused seconds
+             */
+            pausedSeconds: number;
+            /**
+             * Format: int32
+             * @description Planned duration in seconds
+             */
+            plannedSeconds: number;
+            /**
+             * Format: date-time
+             * @description Current server UTC time
+             */
+            serverTime: string;
+            /**
+             * Format: date
+             * @description Local date (YYYY-MM-DD)
+             */
+            sessionDate: string;
+            /**
+             * Format: date-time
+             * @description UTC start timestamp
+             */
+            startedAt: string;
+            status: components["schemas"]["MeditationSessionStatus"];
+            timeOfDay: components["schemas"]["MeditationTimeOfDay"];
+        };
+        /**
+         * @description Lifecycle status of a meditation session
+         * @enum {string}
+         */
+        MeditationSessionStatus: "RUNNING" | "PAUSED" | "COMPLETED" | "SKIPPED" | "CANCELLED";
+        /**
+         * @description Whether a meditation session is the morning or evening slot
+         * @enum {string}
+         */
+        MeditationTimeOfDay: "MORNING" | "EVENING";
         /** @description Monetary amount in minor units (e.g. grosze for PLN) paired with ISO-4217 currency code. */
         Money: {
             /**
@@ -860,11 +2823,75 @@ export interface components {
              */
             secondItemId: string;
         };
+        /** @description A materialized monthly planned income or recurring bill awaiting confirmation. */
+        PlannedPaymentResponse: {
+            /**
+             * Format: uuid
+             * @description Confirmed transaction ID if confirmed, else null
+             */
+            confirmedTransactionId: string | null;
+            /**
+             * Format: date
+             * @description Due date (clamped to month length)
+             * @example 2027-01-15
+             */
+            dueDate: string;
+            /**
+             * Format: uuid
+             * @description Planned payment identifier
+             */
+            id: string;
+            plannedAmount: components["schemas"]["Money"];
+            /**
+             * Format: uuid
+             * @description Originating income source or recurring expense ID
+             */
+            sourceId: string;
+            sourceType: components["schemas"]["TransactionType"];
+            status: components["schemas"]["PlannedPaymentStatus"];
+            /**
+             * @description Payment title
+             * @example Electricity
+             */
+            title: string;
+            /**
+             * @description Month (YYYY-MM)
+             * @example 2027-01
+             */
+            yearMonth: string;
+        };
         /**
          * @description Confirmation status of a planned payment
          * @enum {string}
          */
         PlannedPaymentStatus: "PLANNED" | "CONFIRMED" | "SKIPPED";
+        /** @description A recurring monthly bill definition. */
+        RecurringExpenseResponse: {
+            /** @description Whether active */
+            active: boolean;
+            /**
+             * Format: uuid
+             * @description Optional category identifier
+             */
+            categoryId: string | null;
+            /**
+             * Format: int32
+             * @description Due day of month (1..31)
+             * @example 15
+             */
+            dayOfMonth: number;
+            expectedAmount: components["schemas"]["Money"];
+            /**
+             * Format: uuid
+             * @description Recurring expense identifier
+             */
+            id: string;
+            /**
+             * @description Bill name
+             * @example Electricity
+             */
+            name: string;
+        };
         /** @description Payload for creating a new account. */
         RegisterRequest: {
             /**
@@ -883,6 +2910,148 @@ export interface components {
              * @description Account password (at least 10 characters)
              */
             password: string;
+        };
+        /** @description Set an effective-dated monthly budget limit for a category. */
+        SaveBudgetRequest: {
+            /**
+             * Format: uuid
+             * @description Category identifier
+             */
+            categoryId: string;
+            /**
+             * @description Effective start month (YYYY-MM); defaults to current month
+             * @example 2027-01
+             */
+            effectiveFromMonth?: string | null;
+            /**
+             * Format: int64
+             * @description Monthly limit in minor units
+             * @example 120000
+             */
+            limitMinor: number;
+        };
+        /** @description Create or replace a reusable day template. */
+        SaveDayTemplateRequest: {
+            /**
+             * @description Whether this template is the default day template
+             * @example true
+             */
+            defaultTemplate?: boolean;
+            /** @description Blocks included in this template */
+            items: components["schemas"]["DayTemplateItem"][];
+            /**
+             * @description Template name
+             * @example Typical workday
+             */
+            name: string;
+        };
+        /** @description Replace the user's weekly training plan across weekdays. */
+        SaveWeeklyPlanRequest: {
+            /** @description Configured weekday slots */
+            days: components["schemas"]["WeeklyPlanDayDto"][];
+        };
+        /** @description Save reflection notes and up to three priorities for next week. */
+        SaveWeeklyReviewRequest: {
+            /** @description Difficulties encountered during the week */
+            difficulties?: string | null;
+            /** @description Lessons or adjustments for next week */
+            lessons?: string | null;
+            /**
+             * @description If true, marks this weekly review as completed
+             * @example true
+             */
+            markCompleted?: boolean | null;
+            /** @description Up to three priority titles; synced as priority tasks on the start of next week */
+            nextWeekPriorities?: (string | null)[] | null;
+            /** @description Wins from the week */
+            wins?: string | null;
+        };
+        /** @description A contribution toward a savings goal. */
+        SavingsContributionResponse: {
+            amount: components["schemas"]["Money"];
+            /** @description Whether confirmed (only confirmed contributions count toward balance and goal progress) */
+            confirmed: boolean;
+            /**
+             * Format: date
+             * @description Contribution date
+             */
+            date: string;
+            /**
+             * Format: uuid
+             * @description Goal identifier
+             */
+            goalId: string;
+            /**
+             * Format: uuid
+             * @description Contribution identifier
+             */
+            id: string;
+            /** @description Optional note */
+            note: string | null;
+        };
+        /** @description A savings goal with confirmed progress and recent contributions. */
+        SavingsGoalResponse: {
+            /** @description Contributions ordered newest first */
+            contributions: components["schemas"]["SavingsContributionResponse"][];
+            /**
+             * Format: uuid
+             * @description Goal identifier
+             */
+            id: string;
+            monthlyPlan: components["schemas"]["Money"];
+            /**
+             * @description Goal name
+             * @example Emergency fund
+             */
+            name: string;
+            savedAmount: components["schemas"]["Money"];
+            targetAmount: components["schemas"]["Money"];
+            /**
+             * Format: date
+             * @description Optional target date
+             */
+            targetDate: string | null;
+        };
+        /** @description Start a new focus work or break timer session. */
+        StartFocusSessionRequest: {
+            /**
+             * Format: uuid
+             * @description Client-generated UUID for idempotent start
+             */
+            clientId?: string | null;
+            /** @description Session kind (defaults to WORK) */
+            kind?: components["schemas"]["FocusSessionKind"] | null;
+            /**
+             * Format: uuid
+             * @description Optional linked plan item identifier
+             */
+            planItemId?: string | null;
+            /**
+             * Format: int32
+             * @description Planned duration in seconds; defaults to user settings
+             * @example 3000
+             */
+            plannedSeconds?: number | null;
+            /**
+             * Format: uuid
+             * @description Optional linked task identifier
+             */
+            taskId?: string | null;
+        };
+        /** @description Start a morning or evening meditation timer session. */
+        StartMeditationSessionRequest: {
+            /**
+             * Format: uuid
+             * @description Client-generated UUID for idempotent start
+             */
+            clientId?: string | null;
+            /**
+             * Format: int32
+             * @description Planned duration in seconds; defaults to user settings
+             * @example 1200
+             */
+            plannedSeconds?: number | null;
+            timeOfDay: components["schemas"]["MeditationTimeOfDay"];
         };
         /** @description A user task or daily priority. */
         TaskResponse: {
@@ -933,6 +3102,78 @@ export interface components {
          * @enum {string}
          */
         ThemeMode: "LIGHT" | "DARK" | "SYSTEM";
+        /** @description A confirmed expense or income transaction. */
+        TransactionResponse: {
+            amount: components["schemas"]["Money"];
+            /**
+             * Format: uuid
+             * @description Category identifier, or null
+             */
+            categoryId: string | null;
+            /**
+             * @description Category name, or null
+             * @example Groceries
+             */
+            categoryName: string | null;
+            /**
+             * Format: date
+             * @description Transaction date (YYYY-MM-DD)
+             */
+            date: string;
+            /**
+             * Format: uuid
+             * @description Transaction identifier
+             */
+            id: string;
+            /** @description Optional note */
+            note: string | null;
+            /** @description Whether this transaction came from confirming a recurring bill/income */
+            recurring: boolean;
+            /**
+             * @description Transaction title
+             * @example Bakery and fruit
+             */
+            title: string;
+            type: components["schemas"]["TransactionType"];
+        };
+        /**
+         * @description Whether a financial item represents income or an expense
+         * @enum {string}
+         */
+        TransactionType: "INCOME" | "EXPENSE";
+        /** @description Edit a recorded focus session's task, start time, actual duration, or note. */
+        UpdateFocusSessionRequest: {
+            /**
+             * Format: int32
+             * @description Updated actual duration in seconds
+             * @example 1800
+             */
+            actualSeconds?: number | null;
+            /** @description If true, unlinks any task from this session */
+            clearTask?: boolean | null;
+            /** @description Updated note (empty string clears) */
+            note?: string | null;
+            /**
+             * @description Updated local start time (HH:mm)
+             * @example 13:00
+             */
+            startTime?: string | null;
+            /**
+             * Format: uuid
+             * @description Updated linked task identifier
+             */
+            taskId?: string | null;
+        };
+        /** @description Update a meditation session's note or actual duration. */
+        UpdateMeditationSessionRequest: {
+            /**
+             * Format: int32
+             * @description Updated actual duration in seconds
+             */
+            actualSeconds?: number | null;
+            /** @description Updated note (empty string clears) */
+            note?: string | null;
+        };
         /** @description Partial update for a timeline block (move, resize, edit, complete, or skip). */
         UpdatePlanItemRequest: {
             /**
@@ -1058,6 +3299,30 @@ export interface components {
              */
             title?: string | null;
         };
+        /** @description Edit an existing expense or income transaction. */
+        UpdateTransactionRequest: {
+            /**
+             * Format: int64
+             * @description Updated amount in minor units
+             */
+            amountMinor?: number | null;
+            /**
+             * Format: uuid
+             * @description Updated category identifier
+             */
+            categoryId?: string | null;
+            /** @description If true, clears category */
+            clearCategory?: boolean | null;
+            /**
+             * Format: date
+             * @description Updated date
+             */
+            date?: string | null;
+            /** @description Updated note */
+            note?: string | null;
+            /** @description Updated title */
+            title?: string | null;
+        };
         /** @description Authenticated user's account profile. */
         UserProfileResponse: {
             /**
@@ -1146,6 +3411,292 @@ export interface components {
          * @enum {string}
          */
         WeekStartDay: "MONDAY" | "SUNDAY";
+        /** @description Single day inside a user's recurring weekly training plan. */
+        WeeklyPlanDayDto: {
+            /**
+             * Format: int32
+             * @description ISO day of week (1 = Monday .. 7 = Sunday)
+             * @example 3
+             */
+            dayOfWeek: number;
+            kind: components["schemas"]["WorkoutKind"];
+            /**
+             * @description Planned local start time (HH:mm), or null
+             * @example 17:30
+             */
+            plannedTime: string | null;
+            /**
+             * @description True if this weekday is a recovery day
+             * @example false
+             */
+            recoveryDay: boolean;
+            /**
+             * @description Planned workout title, or null on a recovery day
+             * @example Upper body
+             */
+            workoutTitle: string | null;
+        };
+        /** @description Compact summary of a previously saved weekly review. */
+        WeeklyReviewHistoryItem: {
+            /**
+             * Format: date-time
+             * @description Completion timestamp, or null if draft
+             */
+            completedAt: string | null;
+            /**
+             * Format: uuid
+             * @description Review identifier
+             */
+            id: string;
+            /** @description Chosen priorities for the following week */
+            nextWeekPriorities: string[];
+            /**
+             * Format: date
+             * @description Reviewed week end date
+             */
+            weekEnd: string;
+            /**
+             * Format: date
+             * @description Reviewed week start date
+             */
+            weekStart: string;
+        };
+        /** @description Cross-module weekly numbers, reflection answers, and synced next-week priorities. */
+        WeeklyReviewResponse: {
+            /**
+             * Format: date-time
+             * @description UTC timestamp when review was completed, or null if draft/unsaved
+             */
+            completedAt: string | null;
+            confirmedExpenses: components["schemas"]["Money"];
+            confirmedIncome: components["schemas"]["Money"];
+            confirmedSavings: components["schemas"]["Money"];
+            /** @description Reflection: difficulties */
+            difficulties: string | null;
+            /**
+             * Format: int32
+             * @description Total actual focus seconds for the week
+             */
+            focusActualSeconds: number;
+            /**
+             * Format: int32
+             * @description Completed focus work sessions in the week
+             */
+            focusCompletedSessions: number;
+            /** @description Daily focus breakdown for the 7 days of the week */
+            focusDailyStats: components["schemas"]["FocusDayStatResponse"][];
+            /**
+             * Format: int32
+             * @description Total planned focus seconds for the week
+             */
+            focusPlannedSeconds: number;
+            /**
+             * Format: uuid
+             * @description Saved review ID, or null if not yet saved
+             */
+            id: string | null;
+            /** @description Reflection: lessons */
+            lessons: string | null;
+            /**
+             * Format: int32
+             * @description Total meditated seconds in the week
+             */
+            meditationActualSeconds: number;
+            /**
+             * Format: int32
+             * @description Completed meditation sessions in the week
+             */
+            meditationCompletedSessions: number;
+            /**
+             * Format: int32
+             * @description Total planned meditation slots for the week (14 for 2/day)
+             */
+            meditationPlannedSlots: number;
+            /** @description Live planner priority tasks for nextWeekStart */
+            nextWeekPlannerTasks: components["schemas"]["TaskResponse"][];
+            /** @description Saved next-week priority titles (up to 3) */
+            nextWeekPriorities: string[];
+            /**
+             * Format: date
+             * @description Start date of next week where chosen priorities appear in Planner
+             * @example 2027-01-11
+             */
+            nextWeekStart: string;
+            /**
+             * Format: date
+             * @description End date of the reviewed week (YYYY-MM-DD)
+             * @example 2027-01-10
+             */
+            weekEnd: string;
+            /**
+             * Format: date
+             * @description Start date of the reviewed week (YYYY-MM-DD)
+             * @example 2027-01-04
+             */
+            weekStart: string;
+            /** @description Reflection: wins */
+            wins: string | null;
+            /**
+             * Format: int32
+             * @description Completed workouts in the week
+             */
+            workoutsCompleted: number;
+            /**
+             * Format: int32
+             * @description Planned workouts in the week
+             */
+            workoutsPlanned: number;
+        };
+        /**
+         * @description Whether a workout is strength training or another activity (e.g. run, cycling)
+         * @enum {string}
+         */
+        WorkoutKind: "STRENGTH" | "OTHER";
+        /** @description A strength workout or other physical activity with its sets and total volume. */
+        WorkoutResponse: {
+            /**
+             * Format: date
+             * @description Local workout date (YYYY-MM-DD)
+             */
+            date: string;
+            /**
+             * Format: int32
+             * @description Distance in meters, or null
+             */
+            distanceMeters: number | null;
+            /**
+             * Format: int32
+             * @description Duration in seconds
+             */
+            durationSeconds: number;
+            /**
+             * Format: date-time
+             * @description UTC end timestamp, or null if in progress
+             */
+            endedAt: string | null;
+            /**
+             * Format: int32
+             * @description Number of distinct exercises logged
+             */
+            exerciseCount: number;
+            /**
+             * Format: uuid
+             * @description Workout identifier
+             */
+            id: string;
+            kind: components["schemas"]["WorkoutKind"];
+            /** @description Optional workout note */
+            note: string | null;
+            /** @description Sets ordered by exercise and set number */
+            sets: components["schemas"]["WorkoutSetResponse"][];
+            /**
+             * Format: date-time
+             * @description UTC start timestamp
+             */
+            startedAt: string;
+            status: components["schemas"]["WorkoutStatus"];
+            /**
+             * @description Workout title
+             * @example Upper body
+             */
+            title: string;
+            /**
+             * @description Total completed lifted weight in kg (excludes bodyweight sets)
+             * @example 4560
+             */
+            totalVolumeKg: number;
+        };
+        /** @description A single set to add or update inside a workout. */
+        WorkoutSetInput: {
+            /**
+             * @description Whether this set is bodyweight (defaults to false)
+             * @example false
+             */
+            bodyweight?: boolean | null;
+            /**
+             * @description Whether the set has been completed (defaults to true)
+             * @example true
+             */
+            completed?: boolean | null;
+            /**
+             * Format: uuid
+             * @description Optional exercise catalog identifier
+             */
+            exerciseId?: string | null;
+            /**
+             * @description Exercise name
+             * @example Bench press
+             */
+            exerciseName: string;
+            /**
+             * Format: int32
+             * @description Repetitions performed
+             * @example 6
+             */
+            reps: number;
+            /**
+             * Format: int32
+             * @description 1-based set number for this exercise
+             * @example 1
+             */
+            setNumber: number;
+            /**
+             * @description Weight in kg (null for bodyweight)
+             * @example 70
+             */
+            weightKg?: number | null;
+        };
+        /** @description A recorded or planned set inside a workout. */
+        WorkoutSetResponse: {
+            /** @description Whether bodyweight */
+            bodyweight: boolean;
+            /** @description Whether completed */
+            completed: boolean;
+            /**
+             * Format: uuid
+             * @description Exercise catalog identifier, or null
+             */
+            exerciseId: string | null;
+            /**
+             * @description Exercise name
+             * @example Bench press
+             */
+            exerciseName: string;
+            /**
+             * Format: uuid
+             * @description Set identifier
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Last completed reps for this exercise from a prior workout, or null
+             */
+            lastReps: number | null;
+            /** @description Last completed weight in kg for this exercise from a prior workout, or null */
+            lastWeightKg: number | null;
+            /**
+             * Format: int32
+             * @description Repetitions
+             * @example 6
+             */
+            reps: number;
+            /**
+             * Format: int32
+             * @description 1-based set number
+             * @example 1
+             */
+            setNumber: number;
+            /**
+             * @description Weight in kg, or null for bodyweight
+             * @example 70
+             */
+            weightKg: number | null;
+        };
+        /**
+         * @description Execution state of a logged workout
+         * @enum {string}
+         */
+        WorkoutStatus: "IN_PROGRESS" | "COMPLETED";
     };
     responses: never;
     parameters: never;
@@ -1400,6 +3951,57 @@ export interface operations {
             };
         };
     };
+    getCalendar: {
+        parameters: {
+            query: {
+                /**
+                 * @description Inclusive start date (YYYY-MM-DD)
+                 * @example 2027-01-11
+                 */
+                from: string;
+                /**
+                 * @description Inclusive end date (YYYY-MM-DD)
+                 * @example 2027-01-17
+                 */
+                to: string;
+                /** @description Optional filter restricting returned blocks to specific types */
+                types?: components["schemas"]["PlanItemType"][];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Calendar range returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarResponse"];
+                };
+            };
+            /** @description Invalid or overly large date range */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
     getDashboard: {
         parameters: {
             query?: {
@@ -1435,6 +4037,1847 @@ export interface operations {
             };
             /** @description Not authenticated */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    listDayTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Templates returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayTemplateResponse"][];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    createDayTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDayTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description Day template created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayTemplateResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    replaceDayTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDayTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description Day template updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayTemplateResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Day template not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteDayTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Day template deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Day template not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    applyDayTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyDayTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description Template applied and updated daily plan returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyPlanResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Day template not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    saveFinanceBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveBudgetRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listFinanceCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceCategoryResponse"][];
+                };
+            };
+        };
+    };
+    createFinanceCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceCategoryResponse"];
+                };
+            };
+        };
+    };
+    deleteFinanceCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listIncomeSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeSourceResponse"][];
+                };
+            };
+        };
+    };
+    createIncomeSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIncomeSourceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeSourceResponse"];
+                };
+            };
+        };
+    };
+    deleteIncomeSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPlannedPayments: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannedPaymentResponse"][];
+                };
+            };
+        };
+    };
+    confirmPlannedPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPlannedPaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionResponse"];
+                };
+            };
+        };
+    };
+    skipPlannedPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannedPaymentResponse"];
+                };
+            };
+        };
+    };
+    listRecurringExpenses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringExpenseResponse"][];
+                };
+            };
+        };
+    };
+    createRecurringExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRecurringExpenseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringExpenseResponse"];
+                };
+            };
+        };
+    };
+    deleteRecurringExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteSavingsContribution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listSavingsGoals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsGoalResponse"][];
+                };
+            };
+        };
+    };
+    createSavingsGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSavingsGoalRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsGoalResponse"];
+                };
+            };
+        };
+    };
+    deleteSavingsGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    addSavingsContribution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSavingsContributionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsContributionResponse"];
+                };
+            };
+        };
+    };
+    getFinanceMonthlySummary: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Month in YYYY-MM format (defaults to current month)
+                 * @example 2027-01
+                 */
+                month?: string;
+                /**
+                 * @description Optional reference day for same-day previous-month comparison
+                 * @example 2027-01-13
+                 */
+                asOfDate?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Monthly finance summary returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceMonthlySummaryResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    listTransactions: {
+        parameters: {
+            query?: {
+                month?: string;
+                categoryId?: string;
+                type?: components["schemas"]["TransactionType"];
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionResponse"][];
+                };
+            };
+        };
+    };
+    createTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTransactionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionResponse"];
+                };
+            };
+        };
+    };
+    deleteTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTransactionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionResponse"];
+                };
+            };
+        };
+    };
+    markDeloadWeek: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeloadWeekRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unmarkDeloadWeek: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStartDate: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listExercises: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseResponse"][];
+                };
+            };
+        };
+    };
+    createExercise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateExerciseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseResponse"];
+                };
+            };
+        };
+    };
+    deleteExercise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getLastSetsForExercise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutSetResponse"][];
+                };
+            };
+        };
+    };
+    getFitnessOverview: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fitness overview returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FitnessOverviewResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    getFitnessWeeklyPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyPlanDayDto"][];
+                };
+            };
+        };
+    };
+    saveFitnessWeeklyPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveWeeklyPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyPlanDayDto"][];
+                };
+            };
+        };
+    };
+    listWorkouts: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutResponse"][];
+                };
+            };
+        };
+    };
+    createWorkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWorkoutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutResponse"];
+                };
+            };
+        };
+    };
+    getWorkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutResponse"];
+                };
+            };
+        };
+    };
+    deleteWorkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finishWorkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["FinishWorkoutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutResponse"];
+                };
+            };
+        };
+    };
+    addWorkoutSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkoutSetInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutResponse"];
+                };
+            };
+        };
+    };
+    deleteWorkoutSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                setId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutResponse"];
+                };
+            };
+        };
+    };
+    updateWorkoutSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                setId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkoutSetInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutResponse"];
+                };
+            };
+        };
+    };
+    listFocusSessions: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sessions returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"][];
+                };
+            };
+            /** @description Invalid date range */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    startFocusSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartFocusSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Session started (or existing session returned for duplicate clientId) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Linked task or plan item not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description An active focus session already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    getActiveFocusSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active session state returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveFocusSessionResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    logManualFocusSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogManualFocusSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Past focus session logged */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Linked task not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteFocusSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Focus session not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    updateFocusSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFocusSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Session updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Focus session or linked task not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    cancelFocusSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session cancelled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Focus session not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Session cannot be cancelled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    finishFocusSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["FinishFocusSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Session finished */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Focus session not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Session is already finished */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    pauseFocusSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session paused */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Focus session not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Session cannot be paused in its current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    resumeFocusSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session resumed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Focus session not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Session cannot be resumed in its current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    getFocusOverview: {
+        parameters: {
+            query?: {
+                /** @description Local date (YYYY-MM-DD); defaults to today in the user's timezone */
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Focus overview returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusOverviewResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    getFocusTargets: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Targets returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusTargetResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    saveFocusTargets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FocusTargetRequest"];
+            };
+        };
+        responses: {
+            /** @description Targets saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusTargetResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1702,6 +6145,327 @@ export interface operations {
             };
             /** @description Invalid CSRF token */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    listMeditationSessions: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Meditation sessions returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeditationSessionResponse"][];
+                };
+            };
+            /** @description Invalid date range */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    startMeditationSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartMeditationSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Meditation session started */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeditationSessionResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description An active meditation session already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    logMeditationEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogMeditationEntryRequest"];
+            };
+        };
+        responses: {
+            /** @description Meditation entry saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeditationSessionResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteMeditationSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateMeditationSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMeditationSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeditationSessionResponse"];
+                };
+            };
+        };
+    };
+    cancelMeditationSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeditationSessionResponse"];
+                };
+            };
+        };
+    };
+    finishMeditationSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["FinishMeditationSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeditationSessionResponse"];
+                };
+            };
+        };
+    };
+    pauseMeditationSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeditationSessionResponse"];
+                };
+            };
+        };
+    };
+    resumeMeditationSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeditationSessionResponse"];
+                };
+            };
+        };
+    };
+    getMeditationOverview: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Meditation overview returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeditationOverviewResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2129,6 +6893,114 @@ export interface operations {
             };
             /** @description Daily priority limit reached */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    getWeeklyReview: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Any date inside the week to review (normalized to week start); defaults to last week
+                 * @example 2027-01-04
+                 */
+                weekStart?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Weekly review returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyReviewResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    listWeeklyReviewHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyReviewHistoryItem"][];
+                };
+            };
+        };
+    };
+    saveWeeklyReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                weekStart: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveWeeklyReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Weekly review saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyReviewResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

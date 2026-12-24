@@ -1,10 +1,11 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
+import { toneByType } from '@utils/toneByType/toneByType'
 
 import { Icon } from '@ui/Icon/Icon'
 import { PlanBar } from '@ui/PlanBar/PlanBar'
 import { Typography } from '@ui/Typography/Typography'
 
-import { shortItemSeconds, timelineItemText, toneByType } from './TimelineItem.consts'
+import { shortItemSeconds, timelineItemText } from './TimelineItem.consts'
 import type { ITimelineItemProps } from './TimelineItem.types'
 import { toActualPercent, toProgressText } from './TimelineItem.utils'
 import { timelineItemVariants } from './TimelineItem.variants'

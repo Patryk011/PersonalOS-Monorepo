@@ -1,0 +1,22 @@
+@use '@theme/mixins' as *;
+
+.dayPlan {
+  display: grid;
+  gap: var(--spacing-24);
+}
+
+.columns {
+  display: grid;
+  align-items: start;
+  gap: var(--spacing-32);
+
+  @include from('md') {
+    grid-template-columns: minmax(0, 1fr) 16.5rem;
+    gap: var(--spacing-24);
+  }
+
+  @include from('xl') {
+    grid-template-columns: minmax(0, 1fr) 25rem;
+    gap: var(--spacing-56);
+  }
+}
