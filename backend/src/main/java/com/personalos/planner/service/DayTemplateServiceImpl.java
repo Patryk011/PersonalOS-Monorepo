@@ -1,6 +1,7 @@
 package com.personalos.planner.service;
 
 import com.personalos.common.exception.ResourceNotFoundException;
+import com.personalos.common.model.PlanItemStatus;
 import com.personalos.planner.dto.ApplyDayTemplateRequest;
 import com.personalos.planner.dto.DailyPlanResponse;
 import com.personalos.planner.dto.DayTemplateItemDto;
@@ -90,7 +91,11 @@ public class DayTemplateServiceImpl implements DayTemplateService {
                 .orElseThrow(() -> new ResourceNotFoundException("DAY_TEMPLATE_NOT_FOUND", "Day template not found"));
 
         if (request.replaceExisting()) {
-            planItemRepository.deleteByUserIdAndPlanDate(userId, request.date());
+            planItemRepository.deleteByUserIdAndPlanDateAndStatusIn(
+                    userId,
+                    request.date(),
+                    List.of(PlanItemStatus.PLANNED, PlanItemStatus.SKIPPED)
+            );
         }
 
         Instant now = clock.instant();
