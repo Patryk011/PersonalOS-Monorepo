@@ -1,0 +1,627 @@
+package com.personalos.fitness.service;
+
+import com.personalos.common.exception.ConflictException;
+import com.personalos.common.exception.InvalidRequestException;
+import com.personalos.common.exception.ResourceNotFoundException;
+import com.personalos.common.model.PlanItemStatus;
+import com.personalos.dashboard.dto.DashboardFitnessSummary;
+import com.personalos.fitness.dto.CreateExerciseRequest;
+import com.personalos.fitness.dto.CreateWorkoutRequest;
+import com.personalos.fitness.dto.DeloadWeekRequest;
+import com.personalos.fitness.dto.ExerciseResponse;
+import com.personalos.fitness.dto.FinishWorkoutRequest;
+import com.personalos.fitness.dto.FitnessDayScheduleResponse;
+import com.personalos.fitness.dto.FitnessOverviewResponse;
+import com.personalos.fitness.dto.SaveWeeklyPlanRequest;
+import com.personalos.fitness.dto.WeeklyPlanDayDto;
+import com.personalos.fitness.dto.WorkoutResponse;
+import com.personalos.fitness.dto.WorkoutSetInput;
+import com.personalos.fitness.dto.WorkoutSetResponse;
+import com.personalos.fitness.model.ExerciseEntity;
+import com.personalos.fitness.model.FitnessDeloadWeekEntity;
+import com.personalos.fitness.model.FitnessWeeklyPlanEntity;
+import com.personalos.fitness.model.WorkoutEntity;
+import com.personalos.fitness.model.WorkoutSetEntity;
+import com.personalos.fitness.model.WorkoutStatus;
+import com.personalos.fitness.repository.ExerciseRepository;
+import com.personalos.fitness.repository.FitnessDeloadWeekRepository;
+import com.personalos.fitness.repository.FitnessWeeklyPlanRepository;
+import com.personalos.fitness.repository.WorkoutRepository;
+import com.personalos.fitness.repository.WorkoutSetRepository;
+import com.personalos.user.dto.UserSettingsResponse;
+import com.personalos.user.model.WeekStartDay;
+import com.personalos.user.service.AccountService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class FitnessServiceImpl implements FitnessService {
+
+    private static final long MAX_HISTORY_DAYS = 186;
+    private static final int DEFAULT_DELOAD_PERCENT = 60;
+
+    private final ExerciseRepository exerciseRepository;
+    private final WorkoutRepository workoutRepository;
+    private final WorkoutSetRepository workoutSetRepository;
+    private final FitnessWeeklyPlanRepository weeklyPlanRepository;
+    private final FitnessDeloadWeekRepository deloadWeekRepository;
+    private final AccountService accountService;
+    private final Clock clock;
+
+    @Override
+    public FitnessOverviewResponse getOverview(UUID userId, LocalDate requestedDate) {
+        UserSettingsResponse settings = accountService.getSettings(userId);
+        Instant now = clock.instant();
+        LocalDate effectiveDate = requestedDate != null
+                ? requestedDate
+                : now.atZone(ZoneId.of(settings.timezone())).toLocalDate();
+
+        LocalDate weekFrom = resolveWeekStart(effectiveDate, settings.weekStartsOn());
+        LocalDate weekTo = weekFrom.plusDays(6);
+
+        Optional<FitnessDeloadWeekEntity> deload = deloadWeekRepository.findByUserIdAndWeekStartDate(userId, weekFrom);
+        boolean isDeload = deload.isPresent();
+        int loadPercent = deload.map(FitnessDeloadWeekEntity::getLoadPercent).orElse(100);
+
+        Map<Integer, FitnessWeeklyPlanEntity> planByDow = weeklyPlanRepository.findByUserIdOrderByDayOfWeekAsc(userId)
+                .stream()
+                .collect(Collectors.toMap(p -> (int) p.getDayOfWeek(), p -> p, (a, b) -> a));
+
+        List<WorkoutEntity> weekWorkouts = workoutRepository
+                .findWithSetsByUserIdAndWorkoutDateBetweenOrderByWorkoutDateDescStartedAtDesc(userId, weekFrom, weekTo);
+        Map<LocalDate, List<WorkoutEntity>> workoutsByDate = weekWorkouts.stream()
+                .collect(Collectors.groupingBy(WorkoutEntity::getWorkoutDate));
+
+        List<FitnessDayScheduleResponse> schedule = new ArrayList<>(7);
+        DashboardFitnessSummary todaySummary = DashboardFitnessSummary.empty();
+        int plannedCount = 0;
+        int completedCount = 0;
+
+        for (LocalDate cursor = weekFrom; !cursor.isAfter(weekTo); cursor = cursor.plusDays(1)) {
+            FitnessWeeklyPlanEntity planDay = planByDow.get(cursor.getDayOfWeek().getValue());
+            List<WorkoutEntity> dayWorkouts = workoutsByDate.getOrDefault(cursor, List.of());
+            DashboardFitnessSummary daySummary = buildDaySummary(planDay, dayWorkouts, isDeload);
+
+            schedule.add(new FitnessDayScheduleResponse(cursor, daySummary));
+            if (cursor.equals(effectiveDate)) {
+                todaySummary = daySummary;
+            }
+            if (planDay != null && !planDay.isRecoveryDay() && planDay.getWorkoutTitle() != null) {
+                plannedCount++;
+            }
+            completedCount += (int) dayWorkouts.stream()
+                    .filter(w -> w.getStatus() == WorkoutStatus.COMPLETED)
+                    .count();
+        }
+
+        List<WorkoutResponse> recent = workoutRepository
+                .findTop10WithSetsByUserIdAndStatusOrderByWorkoutDateDescStartedAtDesc(userId, WorkoutStatus.COMPLETED)
+                .stream()
+                .map(w -> toWorkoutResponse(userId, w, false))
+                .toList();
+
+        return new FitnessOverviewResponse(
+                effectiveDate,
+                todaySummary,
+                weekFrom,
+                weekTo,
+                isDeload,
+                loadPercent,
+                plannedCount,
+                completedCount,
+                schedule,
+                recent
+        );
+    }
+
+    @Override
+    public DashboardFitnessSummary getDailySummary(UUID userId, LocalDate date) {
+        UserSettingsResponse settings = accountService.getSettings(userId);
+        LocalDate weekStart = resolveWeekStart(date, settings.weekStartsOn());
+        boolean isDeload = deloadWeekRepository.findByUserIdAndWeekStartDate(userId, weekStart).isPresent();
+
+        FitnessWeeklyPlanEntity planDay = weeklyPlanRepository.findByUserIdOrderByDayOfWeekAsc(userId).stream()
+                .filter(p -> p.getDayOfWeek() == date.getDayOfWeek().getValue())
+                .findFirst()
+                .orElse(null);
+
+        List<WorkoutEntity> dayWorkouts = workoutRepository
+                .findWithSetsByUserIdAndWorkoutDateBetweenOrderByWorkoutDateDescStartedAtDesc(userId, date, date);
+
+        return buildDaySummary(planDay, dayWorkouts, isDeload);
+    }
+
+    @Override
+    public List<ExerciseResponse> listExercises(UUID userId) {
+        return exerciseRepository.findByUserIdOrderByNameAsc(userId).stream()
+                .map(this::toExerciseResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public ExerciseResponse createExercise(UUID userId, CreateExerciseRequest request) {
+        String trimmed = request.name().trim();
+        if (exerciseRepository.findByUserIdAndNameIgnoreCase(userId, trimmed).isPresent()) {
+            throw new ConflictException("EXERCISE_ALREADY_EXISTS", "An exercise with this name already exists");
+        }
+        ExerciseEntity entity = new ExerciseEntity(
+                UUID.randomUUID(),
+                userId,
+                trimmed,
+                request.bodyweight(),
+                clock.instant()
+        );
+        return toExerciseResponse(exerciseRepository.save(entity));
+    }
+
+    @Override
+    @Transactional
+    public void deleteExercise(UUID userId, UUID exerciseId) {
+        ExerciseEntity entity = exerciseRepository.findByIdAndUserId(exerciseId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("EXERCISE_NOT_FOUND", "Exercise not found"));
+        exerciseRepository.delete(entity);
+    }
+
+    @Override
+    public List<WorkoutSetResponse> getLastSetsForExercise(UUID userId, UUID exerciseId) {
+        ExerciseEntity exercise = exerciseRepository.findByIdAndUserId(exerciseId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("EXERCISE_NOT_FOUND", "Exercise not found"));
+        List<WorkoutSetEntity> recentSets = workoutSetRepository.findRecentCompletedSetsForExercise(
+                userId, WorkoutStatus.COMPLETED, exercise.getId(), exercise.getName()
+        );
+        if (recentSets.isEmpty()) {
+            return List.of();
+        }
+        UUID lastWorkoutId = recentSets.getFirst().getWorkout().getId();
+        return recentSets.stream()
+                .filter(s -> s.getWorkout().getId().equals(lastWorkoutId))
+                .map(s -> new WorkoutSetResponse(
+                        s.getId(),
+                        s.getExerciseId(),
+                        s.getExerciseName(),
+                        s.getSetNumber(),
+                        s.getReps(),
+                        s.getWeightKg(),
+                        s.isBodyweight(),
+                        s.isCompleted(),
+                        s.getWeightKg(),
+                        s.getReps()
+                ))
+                .toList();
+    }
+
+    @Override
+    public List<WorkoutResponse> listWorkouts(UUID userId, LocalDate from, LocalDate to) {
+        Instant now = clock.instant();
+        LocalDate today = now.atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate();
+        LocalDate effectiveTo = to != null ? to : today;
+        LocalDate effectiveFrom = from != null ? from : effectiveTo.minusDays(30);
+
+        if (effectiveTo.isBefore(effectiveFrom)) {
+            throw new InvalidRequestException("INVALID_DATE_RANGE", "'to' date must be on or after 'from' date");
+        }
+        if (ChronoUnit.DAYS.between(effectiveFrom, effectiveTo) + 1 > MAX_HISTORY_DAYS) {
+            throw new InvalidRequestException("DATE_RANGE_TOO_LARGE", "Date range cannot exceed " + MAX_HISTORY_DAYS + " days");
+        }
+
+        return workoutRepository
+                .findWithSetsByUserIdAndWorkoutDateBetweenOrderByWorkoutDateDescStartedAtDesc(userId, effectiveFrom, effectiveTo)
+                .stream()
+                .map(w -> toWorkoutResponse(userId, w, false))
+                .toList();
+    }
+
+    @Override
+    public WorkoutResponse getWorkout(UUID userId, UUID workoutId) {
+        WorkoutEntity entity = workoutRepository.findWithSetsByIdAndUserId(workoutId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_NOT_FOUND", "Workout not found"));
+        return toWorkoutResponse(userId, entity, true);
+    }
+
+    @Override
+    @Transactional
+    public WorkoutResponse createWorkout(UUID userId, CreateWorkoutRequest request) {
+        Instant now = clock.instant();
+        if (request.clientId() != null) {
+            Optional<WorkoutEntity> existing = workoutRepository.findWithSetsByUserIdAndClientId(userId, request.clientId());
+            if (existing.isPresent()) {
+                return toWorkoutResponse(userId, existing.get(), true);
+            }
+        }
+
+        LocalDate workoutDate = request.date() != null
+                ? request.date()
+                : now.atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate();
+
+        boolean isCompleted = Boolean.TRUE.equals(request.completed());
+        WorkoutStatus status = isCompleted ? WorkoutStatus.COMPLETED : WorkoutStatus.IN_PROGRESS;
+        WorkoutEntity entity = new WorkoutEntity(
+                UUID.randomUUID(),
+                userId,
+                request.clientId(),
+                request.title().trim(),
+                request.kind(),
+                status,
+                workoutDate,
+                now,
+                now
+        );
+        entity.setDistanceMeters(request.distanceMeters());
+        entity.setNote(trimToNull(request.note()));
+        if (isCompleted) {
+            int duration = request.durationSeconds() != null ? request.durationSeconds() : 0;
+            entity.setDurationSeconds(duration);
+            entity.setEndedAt(now);
+        }
+
+        if (request.sets() != null && !request.sets().isEmpty()) {
+            int order = 0;
+            for (WorkoutSetInput input : request.sets()) {
+                entity.addSet(buildSetEntity(userId, input, order++));
+            }
+        } else if (request.repeatFromWorkoutId() != null) {
+            WorkoutEntity source = workoutRepository.findWithSetsByIdAndUserId(request.repeatFromWorkoutId(), userId)
+                    .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_NOT_FOUND", "Source workout not found"));
+            copySetsFromTemplate(entity, source);
+        } else if (Boolean.TRUE.equals(request.repeatLastByTitle())) {
+            workoutRepository
+                    .findFirstWithSetsByUserIdAndTitleIgnoreCaseAndStatusOrderByWorkoutDateDescStartedAtDesc(
+                            userId, request.title().trim(), WorkoutStatus.COMPLETED
+                    )
+                    .ifPresent(source -> copySetsFromTemplate(entity, source));
+        }
+
+        WorkoutEntity saved = workoutRepository.save(entity);
+        return toWorkoutResponse(userId, saved, true);
+    }
+
+    @Override
+    @Transactional
+    public WorkoutResponse addSet(UUID userId, UUID workoutId, WorkoutSetInput input) {
+        WorkoutEntity workout = workoutRepository.findWithSetsByIdAndUserId(workoutId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_NOT_FOUND", "Workout not found"));
+        int nextOrder = workout.getSets().size();
+        workout.addSet(buildSetEntity(userId, input, nextOrder));
+        workout.setUpdatedAt(clock.instant());
+        return toWorkoutResponse(userId, workoutRepository.save(workout), true);
+    }
+
+    @Override
+    @Transactional
+    public WorkoutResponse updateSet(UUID userId, UUID workoutId, UUID setId, WorkoutSetInput input) {
+        WorkoutEntity workout = workoutRepository.findWithSetsByIdAndUserId(workoutId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_NOT_FOUND", "Workout not found"));
+        WorkoutSetEntity set = workout.getSets().stream()
+                .filter(s -> s.getId().equals(setId))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_SET_NOT_FOUND", "Workout set not found"));
+
+        if (input.exerciseId() != null && exerciseRepository.findByIdAndUserId(input.exerciseId(), userId).isEmpty()) {
+            throw new ResourceNotFoundException("EXERCISE_NOT_FOUND", "Exercise not found");
+        }
+        boolean isBodyweight = Boolean.TRUE.equals(input.bodyweight());
+        boolean isCompleted = input.completed() == null || input.completed();
+        set.setExerciseId(input.exerciseId());
+        set.setExerciseName(input.exerciseName().trim());
+        set.setSetNumber(input.setNumber());
+        set.setReps(input.reps());
+        set.setWeightKg(isBodyweight ? null : input.weightKg());
+        set.setBodyweight(isBodyweight);
+        set.setCompleted(isCompleted);
+        workout.setUpdatedAt(clock.instant());
+
+        return toWorkoutResponse(userId, workoutRepository.save(workout), true);
+    }
+
+    @Override
+    @Transactional
+    public WorkoutResponse deleteSet(UUID userId, UUID workoutId, UUID setId) {
+        WorkoutEntity workout = workoutRepository.findWithSetsByIdAndUserId(workoutId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_NOT_FOUND", "Workout not found"));
+        boolean removed = workout.getSets().removeIf(s -> s.getId().equals(setId));
+        if (!removed) {
+            throw new ResourceNotFoundException("WORKOUT_SET_NOT_FOUND", "Workout set not found");
+        }
+        workout.setUpdatedAt(clock.instant());
+        return toWorkoutResponse(userId, workoutRepository.save(workout), true);
+    }
+
+    @Override
+    @Transactional
+    public WorkoutResponse finishWorkout(UUID userId, UUID workoutId, FinishWorkoutRequest request) {
+        WorkoutEntity workout = workoutRepository.findWithSetsByIdAndUserId(workoutId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_NOT_FOUND", "Workout not found"));
+        Instant now = clock.instant();
+
+        int computedDuration = (int) Math.max(0, Duration.between(workout.getStartedAt(), now).getSeconds());
+        int duration = request != null && request.durationSeconds() != null
+                ? request.durationSeconds()
+                : computedDuration;
+
+        workout.setStatus(WorkoutStatus.COMPLETED);
+        workout.setEndedAt(now);
+        workout.setDurationSeconds(duration);
+        if (request != null && request.distanceMeters() != null) {
+            workout.setDistanceMeters(request.distanceMeters());
+        }
+        if (request != null && request.note() != null) {
+            workout.setNote(trimToNull(request.note()));
+        }
+        workout.setUpdatedAt(now);
+
+        return toWorkoutResponse(userId, workoutRepository.save(workout), false);
+    }
+
+    @Override
+    @Transactional
+    public void deleteWorkout(UUID userId, UUID workoutId) {
+        WorkoutEntity workout = workoutRepository.findWithSetsByIdAndUserId(workoutId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_NOT_FOUND", "Workout not found"));
+        workoutRepository.delete(workout);
+    }
+
+    @Override
+    public List<WeeklyPlanDayDto> getWeeklyPlan(UUID userId) {
+        return weeklyPlanRepository.findByUserIdOrderByDayOfWeekAsc(userId).stream()
+                .map(p -> new WeeklyPlanDayDto(
+                        (int) p.getDayOfWeek(),
+                        p.getWorkoutTitle(),
+                        p.getKind(),
+                        p.getPlannedTime(),
+                        p.isRecoveryDay()
+                ))
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public List<WeeklyPlanDayDto> saveWeeklyPlan(UUID userId, SaveWeeklyPlanRequest request) {
+        Set<Integer> seenDays = new HashSet<>();
+        for (WeeklyPlanDayDto day : request.days()) {
+            if (!seenDays.add(day.dayOfWeek())) {
+                throw new InvalidRequestException("DUPLICATE_WEEKDAY", "Duplicate dayOfWeek in weekly plan");
+            }
+        }
+
+        weeklyPlanRepository.deleteByUserId(userId);
+        weeklyPlanRepository.flush();
+
+        Instant now = clock.instant();
+        List<FitnessWeeklyPlanEntity> entities = request.days().stream()
+                .map(day -> new FitnessWeeklyPlanEntity(
+                        UUID.randomUUID(),
+                        userId,
+                        day.dayOfWeek().shortValue(),
+                        day.recoveryDay() ? null : trimToNull(day.workoutTitle()),
+                        day.kind(),
+                        day.recoveryDay() ? null : day.plannedTime(),
+                        day.recoveryDay(),
+                        now
+                ))
+                .toList();
+        weeklyPlanRepository.saveAll(entities);
+        return getWeeklyPlan(userId);
+    }
+
+    @Override
+    @Transactional
+    public void markDeloadWeek(UUID userId, DeloadWeekRequest request) {
+        int loadPercent = request.loadPercent() != null ? request.loadPercent() : DEFAULT_DELOAD_PERCENT;
+        FitnessDeloadWeekEntity entity = deloadWeekRepository
+                .findByUserIdAndWeekStartDate(userId, request.weekStartDate())
+                .orElseGet(() -> new FitnessDeloadWeekEntity(
+                        UUID.randomUUID(),
+                        userId,
+                        request.weekStartDate(),
+                        loadPercent,
+                        clock.instant()
+                ));
+        entity.setLoadPercent(loadPercent);
+        deloadWeekRepository.save(entity);
+    }
+
+    @Override
+    @Transactional
+    public void unmarkDeloadWeek(UUID userId, LocalDate weekStartDate) {
+        deloadWeekRepository.deleteByUserIdAndWeekStartDate(userId, weekStartDate);
+    }
+
+    private DashboardFitnessSummary buildDaySummary(
+            FitnessWeeklyPlanEntity planDay,
+            List<WorkoutEntity> dayWorkouts,
+            boolean isDeload
+    ) {
+        Optional<WorkoutEntity> completed = dayWorkouts.stream()
+                .filter(w -> w.getStatus() == WorkoutStatus.COMPLETED)
+                .findFirst();
+        if (completed.isPresent()) {
+            WorkoutEntity w = completed.get();
+            return new DashboardFitnessSummary(
+                    w.getTitle(),
+                    planDay != null ? planDay.getPlannedTime() : null,
+                    PlanItemStatus.DONE,
+                    false,
+                    isDeload,
+                    w.getId()
+            );
+        }
+
+        Optional<WorkoutEntity> inProgress = dayWorkouts.stream()
+                .filter(w -> w.getStatus() == WorkoutStatus.IN_PROGRESS)
+                .findFirst();
+        if (inProgress.isPresent()) {
+            WorkoutEntity w = inProgress.get();
+            return new DashboardFitnessSummary(
+                    w.getTitle(),
+                    planDay != null ? planDay.getPlannedTime() : null,
+                    PlanItemStatus.RUNNING,
+                    false,
+                    isDeload,
+                    null
+            );
+        }
+
+        if (planDay != null) {
+            if (planDay.isRecoveryDay()) {
+                return new DashboardFitnessSummary(null, null, null, true, isDeload, null);
+            }
+            if (planDay.getWorkoutTitle() != null) {
+                return new DashboardFitnessSummary(
+                        planDay.getWorkoutTitle(),
+                        planDay.getPlannedTime(),
+                        PlanItemStatus.PLANNED,
+                        false,
+                        isDeload,
+                        null
+                );
+            }
+        }
+        return new DashboardFitnessSummary(null, null, null, false, isDeload, null);
+    }
+
+    private void copySetsFromTemplate(WorkoutEntity target, WorkoutEntity source) {
+        int order = 0;
+        for (WorkoutSetEntity src : source.getSets()) {
+            target.addSet(new WorkoutSetEntity(
+                    UUID.randomUUID(),
+                    src.getExerciseId(),
+                    src.getExerciseName(),
+                    src.getSetNumber(),
+                    src.getReps(),
+                    src.getWeightKg(),
+                    src.isBodyweight(),
+                    false,
+                    order++
+            ));
+        }
+    }
+
+    private WorkoutSetEntity buildSetEntity(UUID userId, WorkoutSetInput input, int sortOrder) {
+        if (input.exerciseId() != null && exerciseRepository.findByIdAndUserId(input.exerciseId(), userId).isEmpty()) {
+            throw new ResourceNotFoundException("EXERCISE_NOT_FOUND", "Exercise not found");
+        }
+        boolean isBodyweight = Boolean.TRUE.equals(input.bodyweight());
+        boolean isCompleted = input.completed() == null || input.completed();
+        return new WorkoutSetEntity(
+                UUID.randomUUID(),
+                input.exerciseId(),
+                input.exerciseName().trim(),
+                input.setNumber(),
+                input.reps(),
+                isBodyweight ? null : input.weightKg(),
+                isBodyweight,
+                isCompleted,
+                sortOrder
+        );
+    }
+
+    private WorkoutResponse toWorkoutResponse(UUID userId, WorkoutEntity entity, boolean includeLastHints) {
+        Map<String, WorkoutSetEntity> lastSetByKey = new HashMap<>();
+        if (includeLastHints && !entity.getSets().isEmpty()) {
+            Set<String> checked = new HashSet<>();
+            for (WorkoutSetEntity set : entity.getSets()) {
+                String normalizedName = set.getExerciseName().toLowerCase(Locale.ROOT);
+                if (checked.add(normalizedName)) {
+                    List<WorkoutSetEntity> history = workoutSetRepository.findRecentCompletedSetsForExercise(
+                            userId, WorkoutStatus.COMPLETED, set.getExerciseId(), set.getExerciseName()
+                    );
+                    history.stream()
+                            .filter(h -> !h.getWorkout().getId().equals(entity.getId()))
+                            .findFirst()
+                            .ifPresent(latest -> {
+                                UUID latestWorkoutId = latest.getWorkout().getId();
+                                for (WorkoutSetEntity h : history) {
+                                    if (h.getWorkout().getId().equals(latestWorkoutId)) {
+                                        lastSetByKey.putIfAbsent(normalizedName + "#" + h.getSetNumber(), h);
+                                        lastSetByKey.putIfAbsent(normalizedName + "#fallback", h);
+                                    }
+                                }
+                            });
+                }
+            }
+        }
+
+        BigDecimal totalVolume = BigDecimal.ZERO;
+        Set<String> distinctExercises = new HashSet<>();
+        List<WorkoutSetResponse> sets = new ArrayList<>(entity.getSets().size());
+        for (WorkoutSetEntity set : entity.getSets()) {
+            String normalizedName = set.getExerciseName().toLowerCase(Locale.ROOT);
+            distinctExercises.add(normalizedName);
+            if (set.isCompleted() && !set.isBodyweight() && set.getWeightKg() != null) {
+                totalVolume = totalVolume.add(set.getWeightKg().multiply(BigDecimal.valueOf(set.getReps())));
+            }
+            WorkoutSetEntity hint = lastSetByKey.getOrDefault(
+                    normalizedName + "#" + set.getSetNumber(),
+                    lastSetByKey.get(normalizedName + "#fallback")
+            );
+            sets.add(new WorkoutSetResponse(
+                    set.getId(),
+                    set.getExerciseId(),
+                    set.getExerciseName(),
+                    set.getSetNumber(),
+                    set.getReps(),
+                    set.getWeightKg(),
+                    set.isBodyweight(),
+                    set.isCompleted(),
+                    hint != null ? hint.getWeightKg() : null,
+                    hint != null ? hint.getReps() : null
+            ));
+        }
+
+        return new WorkoutResponse(
+                entity.getId(),
+                entity.getTitle(),
+                entity.getKind(),
+                entity.getStatus(),
+                entity.getWorkoutDate(),
+                entity.getStartedAt(),
+                entity.getEndedAt(),
+                entity.getDurationSeconds(),
+                entity.getDistanceMeters(),
+                totalVolume.setScale(2, RoundingMode.HALF_UP),
+                distinctExercises.size(),
+                entity.getNote(),
+                sets
+        );
+    }
+
+    private ExerciseResponse toExerciseResponse(ExerciseEntity entity) {
+        return new ExerciseResponse(entity.getId(), entity.getName(), entity.isBodyweight());
+    }
+
+    private LocalDate resolveWeekStart(LocalDate date, WeekStartDay weekStartDay) {
+        DayOfWeek start = weekStartDay == WeekStartDay.SUNDAY ? DayOfWeek.SUNDAY : DayOfWeek.MONDAY;
+        return date.with(TemporalAdjusters.previousOrSame(start));
+    }
+
+    private String trimToNull(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+}

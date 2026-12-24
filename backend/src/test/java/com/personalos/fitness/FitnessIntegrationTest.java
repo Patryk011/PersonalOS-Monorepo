@@ -1,0 +1,221 @@
+package com.personalos.fitness;
+
+import jakarta.servlet.http.Cookie;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@DisplayName("Stage 6 Fitness workouts, sets, weekly plan, and deload API")
+class FitnessIntegrationTest {
+
+    private static final String SESSION_COOKIE = "PERSONAL_OS_SESSION";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JsonMapper jsonMapper;
+
+    private record AuthSession(Cookie session, Cookie xsrf) {}
+
+    private AuthSession registerUser(String name) throws Exception {
+        MvcResult csrfResult = mockMvc.perform(get("/api/v1/auth/csrf"))
+                .andExpect(status().isNoContent())
+                .andReturn();
+        Cookie xsrf = csrfResult.getResponse().getCookie("XSRF-TOKEN");
+        assertThat(xsrf).isNotNull();
+
+        String email = name.toLowerCase() + "-" + UUID.randomUUID() + "@example.com";
+        MvcResult regResult = mockMvc.perform(post("/api/v1/auth/register")
+                        .cookie(xsrf)
+                        .header("X-XSRF-TOKEN", xsrf.getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "%s", "email": "%s", "password": "securePassword123!"}
+                                """.formatted(name, email)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Cookie session = regResult.getResponse().getCookie(SESSION_COOKIE);
+        assertThat(session).isNotNull();
+        return new AuthSession(session, xsrf);
+    }
+
+    @Test
+    @DisplayName("Should log workout with sets, calculate volume excluding bodyweight, and repeat last workout with weight hints")
+    void shouldLogWorkoutAndRepeatWithLastWeightHints() throws Exception {
+        AuthSession user = registerUser("FitUser");
+
+        // Create exercise in catalog
+        MvcResult exRes = mockMvc.perform(post("/api/v1/fitness/exercises")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Bench press", "bodyweight": false}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String benchId = jsonMapper.readTree(exRes.getResponse().getContentAsString()).path("id").asString();
+
+        // Log completed workout on 2027-01-06: 2 sets of 6 @ 67.5 kg = 810.00 kg + 1 bodyweight pull-ups set (excluded)
+        MvcResult w1Res = mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "clientId": "%s",
+                                  "title": "Upper body",
+                                  "kind": "STRENGTH",
+                                  "date": "2027-01-06",
+                                  "completed": true,
+                                  "durationSeconds": 3660,
+                                  "sets": [
+                                    {"exerciseId": "%s", "exerciseName": "Bench press", "setNumber": 1, "reps": 6, "weightKg": 67.5, "bodyweight": false, "completed": true},
+                                    {"exerciseId": "%s", "exerciseName": "Bench press", "setNumber": 2, "reps": 6, "weightKg": 67.5, "bodyweight": false, "completed": true},
+                                    {"exerciseName": "Pull-ups", "setNumber": 1, "reps": 8, "bodyweight": true, "completed": true}
+                                  ]
+                                }
+                                """.formatted(UUID.randomUUID(), benchId, benchId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.totalVolumeKg").value(810.0))
+                .andExpect(jsonPath("$.exerciseCount").value(2))
+                .andReturn();
+        String w1Id = jsonMapper.readTree(w1Res.getResponse().getContentAsString()).path("id").asString();
+
+        // Repeat last Upper body on 2027-01-13 -> pre-fills sets as uncompleted with lastWeightKg = 67.5
+        MvcResult w2Res = mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Upper body",
+                                  "kind": "STRENGTH",
+                                  "date": "2027-01-13",
+                                  "completed": false,
+                                  "repeatLastByTitle": true
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.sets.length()").value(3))
+                .andExpect(jsonPath("$.sets[0].completed").value(false))
+                .andExpect(jsonPath("$.sets[0].lastWeightKg").value(67.5))
+                .andExpect(jsonPath("$.sets[0].lastReps").value(6))
+                .andReturn();
+        JsonNode w2 = jsonMapper.readTree(w2Res.getResponse().getContentAsString());
+        String w2Id = w2.path("id").asString();
+        assertThat(w2Id).isNotEqualTo(w1Id);
+
+        // Finish workout -> Dashboard reflects DONE with completedWorkoutId
+        mockMvc.perform(post("/api/v1/fitness/workouts/" + w2Id + "/finish")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"durationSeconds": 3300, "note": "Shoulder felt good"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("COMPLETED"));
+
+        mockMvc.perform(get("/api/v1/dashboard")
+                        .param("date", "2027-01-13")
+                        .cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fitness.status").value("DONE"))
+                .andExpect(jsonPath("$.fitness.completedWorkoutId").value(w2Id));
+    }
+
+    @Test
+    @DisplayName("Should manage weekly plan, recovery days, deload week flag, and isolate users")
+    void shouldManageWeeklyPlanDeloadAndIsolateUsers() throws Exception {
+        AuthSession alice = registerUser("AliceFit");
+        AuthSession bob = registerUser("BobFit");
+
+        // Save weekly plan: Wed (3) = Upper body @ 17:30, Thu (4) = Recovery
+        mockMvc.perform(put("/api/v1/fitness/weekly-plan")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "days": [
+                                    {"dayOfWeek": 3, "workoutTitle": "Upper body", "kind": "STRENGTH", "plannedTime": "17:30", "recoveryDay": false},
+                                    {"dayOfWeek": 4, "workoutTitle": null, "kind": "STRENGTH", "plannedTime": null, "recoveryDay": true}
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+
+        // Mark week starting Mon 2027-01-25 as deload (60%)
+        mockMvc.perform(post("/api/v1/fitness/deload-weeks")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"weekStartDate": "2027-01-25", "loadPercent": 60}
+                                """))
+                .andExpect(status().isNoContent());
+
+        // Wed 2027-01-27 shows planned Upper body + deloadWeek=true
+        mockMvc.perform(get("/api/v1/dashboard")
+                        .param("date", "2027-01-27")
+                        .cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fitness.workoutTitle").value("Upper body"))
+                .andExpect(jsonPath("$.fitness.plannedTime").value("17:30"))
+                .andExpect(jsonPath("$.fitness.deloadWeek").value(true));
+
+        // Thu 2027-01-28 shows recoveryDay=true
+        mockMvc.perform(get("/api/v1/dashboard")
+                        .param("date", "2027-01-28")
+                        .cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fitness.recoveryDay").value(true))
+                .andExpect(jsonPath("$.fitness.deloadWeek").value(true));
+
+        // Bob cannot access Alice's workouts
+        MvcResult aliceWorkout = mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "5 km run", "kind": "OTHER", "date": "2027-01-17", "completed": true, "durationSeconds": 1720, "distanceMeters": 5000}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String aliceWorkoutId = jsonMapper.readTree(aliceWorkout.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(get("/api/v1/fitness/workouts/" + aliceWorkoutId).cookie(bob.session()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("WORKOUT_NOT_FOUND"));
+
+        mockMvc.perform(delete("/api/v1/fitness/workouts/" + aliceWorkoutId)
+                        .cookie(bob.session(), bob.xsrf())
+                        .header("X-XSRF-TOKEN", bob.xsrf().getValue()))
+                .andExpect(status().isNotFound());
+    }
+}

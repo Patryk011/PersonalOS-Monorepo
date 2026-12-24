@@ -27,6 +27,9 @@
   }, {
     "description" : "Single-request Life Dashboard aggregate for a day",
     "name" : "Dashboard"
+  }, {
+    "description" : "Strength workouts, other activities, sets with last-weight hints, weekly plan, recovery & deload weeks",
+    "name" : "Fitness"
   } ],
   "paths" : {
     "/api/v1/auth/csrf" : {
@@ -755,6 +758,581 @@
         } ],
         "summary" : "Apply day template to a date",
         "tags" : [ "Planner" ]
+      }
+    },
+    "/api/v1/fitness/deload-weeks" : {
+      "post" : {
+        "operationId" : "markDeloadWeek",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeloadWeekRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Mark a week as a deload week",
+        "tags" : [ "Fitness" ]
+      }
+    },
+    "/api/v1/fitness/deload-weeks/{weekStartDate}" : {
+      "delete" : {
+        "operationId" : "unmarkDeloadWeek",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "weekStartDate",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Remove deload marker from a week",
+        "tags" : [ "Fitness" ]
+      }
+    },
+    "/api/v1/fitness/exercises" : {
+      "get" : {
+        "operationId" : "listExercises",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExerciseResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "List user's exercises",
+        "tags" : [ "Fitness" ]
+      },
+      "post" : {
+        "operationId" : "createExercise",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateExerciseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Create an exercise in catalog",
+        "tags" : [ "Fitness" ]
+      }
+    },
+    "/api/v1/fitness/exercises/{id}" : {
+      "delete" : {
+        "operationId" : "deleteExercise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Delete an exercise from catalog",
+        "tags" : [ "Fitness" ]
+      }
+    },
+    "/api/v1/fitness/exercises/{id}/last-sets" : {
+      "get" : {
+        "operationId" : "getLastSetsForExercise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WorkoutSetResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Get last completed sets for an exercise as weight/rep suggestions",
+        "tags" : [ "Fitness" ]
+      }
+    },
+    "/api/v1/fitness/summary" : {
+      "get" : {
+        "operationId" : "getFitnessOverview",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FitnessOverviewResponse"
+                }
+              }
+            },
+            "description" : "Fitness overview returned"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Get Fitness dashboard overview and weekly schedule",
+        "tags" : [ "Fitness" ]
+      }
+    },
+    "/api/v1/fitness/weekly-plan" : {
+      "get" : {
+        "operationId" : "getFitnessWeeklyPlan",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WeeklyPlanDayDto"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Get recurring weekly training plan",
+        "tags" : [ "Fitness" ]
+      },
+      "put" : {
+        "operationId" : "saveFitnessWeeklyPlan",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveWeeklyPlanRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WeeklyPlanDayDto"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Replace recurring weekly training plan",
+        "tags" : [ "Fitness" ]
+      }
+    },
+    "/api/v1/fitness/workouts" : {
+      "get" : {
+        "operationId" : "listWorkouts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WorkoutResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "List workouts in a date range",
+        "tags" : [ "Fitness" ]
+      },
+      "post" : {
+        "operationId" : "createWorkout",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateWorkoutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Start a workout (optionally repeating a previous workout) or log a completed activity",
+        "tags" : [ "Fitness" ]
+      }
+    },
+    "/api/v1/fitness/workouts/{id}" : {
+      "delete" : {
+        "operationId" : "deleteWorkout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Delete a workout",
+        "tags" : [ "Fitness" ]
+      },
+      "get" : {
+        "operationId" : "getWorkout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Get workout details with sets and last-weight hints",
+        "tags" : [ "Fitness" ]
+      }
+    },
+    "/api/v1/fitness/workouts/{id}/finish" : {
+      "post" : {
+        "operationId" : "finishWorkout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FinishWorkoutRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Mark an in-progress workout as completed",
+        "tags" : [ "Fitness" ]
+      }
+    },
+    "/api/v1/fitness/workouts/{id}/sets" : {
+      "post" : {
+        "operationId" : "addWorkoutSet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WorkoutSetInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Add a set to a workout",
+        "tags" : [ "Fitness" ]
+      }
+    },
+    "/api/v1/fitness/workouts/{id}/sets/{setId}" : {
+      "delete" : {
+        "operationId" : "deleteWorkoutSet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "setId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Delete a set from a workout",
+        "tags" : [ "Fitness" ]
+      },
+      "patch" : {
+        "operationId" : "updateWorkoutSet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "setId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WorkoutSetInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Update a set inside a workout",
+        "tags" : [ "Fitness" ]
       }
     },
     "/api/v1/focus/sessions" : {
@@ -3091,6 +3669,25 @@
         },
         "description" : "Set a new password using a valid reset token."
       },
+      "CreateExerciseRequest" : {
+        "required" : [ "name" ],
+        "type" : "object",
+        "properties" : {
+          "bodyweight" : {
+            "type" : "boolean",
+            "description" : "Whether the exercise uses bodyweight (excluded from total lifted kg)",
+            "example" : false
+          },
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Exercise name",
+            "example" : "Bench press"
+          }
+        },
+        "description" : "Add a named exercise to the user's catalog."
+      },
       "CreatePlanItemRequest" : {
         "required" : [ "date", "durationSeconds", "startTime", "title", "type" ],
         "type" : "object",
@@ -3188,6 +3785,91 @@
           }
         },
         "description" : "Create a task or daily priority."
+      },
+      "CreateWorkoutRequest" : {
+        "required" : [ "kind", "title" ],
+        "type" : "object",
+        "properties" : {
+          "clientId" : {
+            "type" : "string",
+            "description" : "Client-generated UUID for idempotent creation",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "completed" : {
+            "type" : "boolean",
+            "description" : "If true, immediately saves the workout as COMPLETED (e.g. for logging a run or cycling)",
+            "nullable" : true,
+            "example" : false
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "Local date (defaults to today in user's timezone)",
+            "format" : "date",
+            "nullable" : true,
+            "example" : "2027-01-13"
+          },
+          "distanceMeters" : {
+            "maximum" : 1000000,
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Optional distance in meters (e.g. 5000 for 5 km)",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 5000
+          },
+          "durationSeconds" : {
+            "maximum" : 86400,
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Duration in seconds when logging a completed workout",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 3240
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/WorkoutKind"
+          },
+          "note" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Optional workout note",
+            "nullable" : true
+          },
+          "repeatFromWorkoutId" : {
+            "type" : "string",
+            "description" : "Optional previous workout ID whose sets should be copied as uncompleted template sets",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "repeatLastByTitle" : {
+            "type" : "boolean",
+            "description" : "If true and repeatFromWorkoutId is null, copies sets from the most recent completed workout with the same title",
+            "nullable" : true,
+            "example" : false
+          },
+          "sets" : {
+            "type" : "array",
+            "description" : "Optional initial sets",
+            "nullable" : true,
+            "items" : {
+              "allOf" : [ {
+                "$ref" : "#/components/schemas/WorkoutSetInput"
+              } ],
+              "description" : "Optional initial sets",
+              "nullable" : true
+            }
+          },
+          "title" : {
+            "maxLength" : 160,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Workout name",
+            "example" : "Upper body"
+          }
+        },
+        "description" : "Start an in-progress workout, repeat a previous workout, or directly log a completed activity."
       },
       "DailyPlanResponse" : {
         "required" : [ "date", "items", "overlaps" ],
@@ -3729,6 +4411,49 @@
         },
         "description" : "Confirmation payload required to permanently delete the account."
       },
+      "DeloadWeekRequest" : {
+        "required" : [ "weekStartDate" ],
+        "type" : "object",
+        "properties" : {
+          "loadPercent" : {
+            "maximum" : 100,
+            "minimum" : 10,
+            "type" : "integer",
+            "description" : "Target load percentage (defaults to 60)",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 60
+          },
+          "weekStartDate" : {
+            "type" : "string",
+            "description" : "Start date of the deload week (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-25"
+          }
+        },
+        "description" : "Mark a week as a deload week with reduced target load."
+      },
+      "ExerciseResponse" : {
+        "required" : [ "bodyweight", "id", "name" ],
+        "type" : "object",
+        "properties" : {
+          "bodyweight" : {
+            "type" : "boolean",
+            "description" : "Whether bodyweight exercise"
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Exercise identifier",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Exercise name",
+            "example" : "Bench press"
+          }
+        },
+        "description" : "An exercise in the user's catalog."
+      },
       "FinishFocusSessionRequest" : {
         "type" : "object",
         "properties" : {
@@ -3770,6 +4495,108 @@
           }
         },
         "description" : "Finish an active meditation session, optionally adding a reflection note."
+      },
+      "FinishWorkoutRequest" : {
+        "type" : "object",
+        "properties" : {
+          "distanceMeters" : {
+            "maximum" : 1000000,
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Optional distance in meters",
+            "format" : "int32",
+            "nullable" : true
+          },
+          "durationSeconds" : {
+            "maximum" : 86400,
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Optional explicit duration in seconds",
+            "format" : "int32",
+            "nullable" : true
+          },
+          "note" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Optional workout reflection note",
+            "nullable" : true
+          }
+        },
+        "description" : "Finish an in-progress workout."
+      },
+      "FitnessDayScheduleResponse" : {
+        "required" : [ "date", "summary" ],
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "Local date (YYYY-MM-DD)",
+            "format" : "date"
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/DashboardFitnessSummary"
+          }
+        },
+        "description" : "Planned vs completed fitness state for one day of the week."
+      },
+      "FitnessOverviewResponse" : {
+        "required" : [ "completedWorkoutsInWeek", "date", "deloadWeek", "plannedWorkoutsInWeek", "recentWorkouts", "today", "weekFrom", "weekLoadPercent", "weekSchedule", "weekTo" ],
+        "type" : "object",
+        "properties" : {
+          "completedWorkoutsInWeek" : {
+            "type" : "integer",
+            "description" : "Completed workouts in this week",
+            "format" : "int32"
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "Requested local date",
+            "format" : "date"
+          },
+          "deloadWeek" : {
+            "type" : "boolean",
+            "description" : "Whether the week is marked as a deload week"
+          },
+          "plannedWorkoutsInWeek" : {
+            "type" : "integer",
+            "description" : "Planned workouts in this week",
+            "format" : "int32"
+          },
+          "recentWorkouts" : {
+            "type" : "array",
+            "description" : "Recent completed workouts",
+            "items" : {
+              "$ref" : "#/components/schemas/WorkoutResponse"
+            }
+          },
+          "today" : {
+            "$ref" : "#/components/schemas/DashboardFitnessSummary"
+          },
+          "weekFrom" : {
+            "type" : "string",
+            "description" : "Week start date inclusive",
+            "format" : "date"
+          },
+          "weekLoadPercent" : {
+            "type" : "integer",
+            "description" : "Planned load percentage for the week (100 normally, e.g. 60 on deload)",
+            "format" : "int32"
+          },
+          "weekSchedule" : {
+            "type" : "array",
+            "description" : "7-day schedule for the week",
+            "items" : {
+              "$ref" : "#/components/schemas/FitnessDayScheduleResponse"
+            }
+          },
+          "weekTo" : {
+            "type" : "string",
+            "description" : "Week end date inclusive",
+            "format" : "date"
+          }
+        },
+        "description" : "Fitness Dashboard overview: today's workout/recovery status, weekly schedule, deload load %, and recent workouts."
       },
       "FocusDayStatResponse" : {
         "required" : [ "actualSeconds", "completedSessions", "date", "plannedSeconds" ],
@@ -4600,6 +5427,22 @@
         },
         "description" : "Create or replace a reusable day template."
       },
+      "SaveWeeklyPlanRequest" : {
+        "required" : [ "days" ],
+        "type" : "object",
+        "properties" : {
+          "days" : {
+            "maxItems" : 7,
+            "minItems" : 0,
+            "type" : "array",
+            "description" : "Configured weekday slots",
+            "items" : {
+              "$ref" : "#/components/schemas/WeeklyPlanDayDto"
+            }
+          }
+        },
+        "description" : "Replace the user's weekly training plan across weekdays."
+      },
       "StartFocusSessionRequest" : {
         "type" : "object",
         "properties" : {
@@ -5104,6 +5947,242 @@
         "type" : "string",
         "description" : "First day of the calendar week",
         "enum" : [ "MONDAY", "SUNDAY" ]
+      },
+      "WeeklyPlanDayDto" : {
+        "required" : [ "dayOfWeek", "kind", "plannedTime", "recoveryDay", "workoutTitle" ],
+        "type" : "object",
+        "properties" : {
+          "dayOfWeek" : {
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "ISO day of week (1 = Monday .. 7 = Sunday)",
+            "format" : "int32",
+            "example" : 3
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/WorkoutKind"
+          },
+          "plannedTime" : {
+            "pattern" : "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type" : "string",
+            "description" : "Planned local start time (HH:mm), or null",
+            "nullable" : true,
+            "example" : "17:30"
+          },
+          "recoveryDay" : {
+            "type" : "boolean",
+            "description" : "True if this weekday is a recovery day",
+            "example" : false
+          },
+          "workoutTitle" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Planned workout title, or null on a recovery day",
+            "nullable" : true,
+            "example" : "Upper body"
+          }
+        },
+        "description" : "Single day inside a user's recurring weekly training plan."
+      },
+      "WorkoutKind" : {
+        "type" : "string",
+        "description" : "Whether a workout is strength training or another activity (e.g. run, cycling)",
+        "enum" : [ "STRENGTH", "OTHER" ]
+      },
+      "WorkoutResponse" : {
+        "required" : [ "date", "distanceMeters", "durationSeconds", "endedAt", "exerciseCount", "id", "kind", "note", "sets", "startedAt", "status", "title", "totalVolumeKg" ],
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "Local workout date (YYYY-MM-DD)",
+            "format" : "date"
+          },
+          "distanceMeters" : {
+            "type" : "integer",
+            "description" : "Distance in meters, or null",
+            "format" : "int32",
+            "nullable" : true
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "description" : "Duration in seconds",
+            "format" : "int32"
+          },
+          "endedAt" : {
+            "type" : "string",
+            "description" : "UTC end timestamp, or null if in progress",
+            "format" : "date-time",
+            "nullable" : true
+          },
+          "exerciseCount" : {
+            "type" : "integer",
+            "description" : "Number of distinct exercises logged",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Workout identifier",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/WorkoutKind"
+          },
+          "note" : {
+            "type" : "string",
+            "description" : "Optional workout note",
+            "nullable" : true
+          },
+          "sets" : {
+            "type" : "array",
+            "description" : "Sets ordered by exercise and set number",
+            "items" : {
+              "$ref" : "#/components/schemas/WorkoutSetResponse"
+            }
+          },
+          "startedAt" : {
+            "type" : "string",
+            "description" : "UTC start timestamp",
+            "format" : "date-time"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/WorkoutStatus"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Workout title",
+            "example" : "Upper body"
+          },
+          "totalVolumeKg" : {
+            "type" : "number",
+            "description" : "Total completed lifted weight in kg (excludes bodyweight sets)",
+            "example" : 4560.0
+          }
+        },
+        "description" : "A strength workout or other physical activity with its sets and total volume."
+      },
+      "WorkoutSetInput" : {
+        "required" : [ "exerciseName", "reps", "setNumber" ],
+        "type" : "object",
+        "properties" : {
+          "bodyweight" : {
+            "type" : "boolean",
+            "description" : "Whether this set is bodyweight (defaults to false)",
+            "nullable" : true,
+            "example" : false
+          },
+          "completed" : {
+            "type" : "boolean",
+            "description" : "Whether the set has been completed (defaults to true)",
+            "nullable" : true,
+            "example" : true
+          },
+          "exerciseId" : {
+            "type" : "string",
+            "description" : "Optional exercise catalog identifier",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "exerciseName" : {
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Exercise name",
+            "example" : "Bench press"
+          },
+          "reps" : {
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Repetitions performed",
+            "format" : "int32",
+            "example" : 6
+          },
+          "setNumber" : {
+            "maximum" : 50,
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "1-based set number for this exercise",
+            "format" : "int32",
+            "example" : 1
+          },
+          "weightKg" : {
+            "minimum" : 0.0,
+            "exclusiveMinimum" : false,
+            "type" : "number",
+            "description" : "Weight in kg (null for bodyweight)",
+            "nullable" : true,
+            "example" : 70.0
+          }
+        },
+        "description" : "A single set to add or update inside a workout."
+      },
+      "WorkoutSetResponse" : {
+        "required" : [ "bodyweight", "completed", "exerciseId", "exerciseName", "id", "lastReps", "lastWeightKg", "reps", "setNumber", "weightKg" ],
+        "type" : "object",
+        "properties" : {
+          "bodyweight" : {
+            "type" : "boolean",
+            "description" : "Whether bodyweight"
+          },
+          "completed" : {
+            "type" : "boolean",
+            "description" : "Whether completed"
+          },
+          "exerciseId" : {
+            "type" : "string",
+            "description" : "Exercise catalog identifier, or null",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "exerciseName" : {
+            "type" : "string",
+            "description" : "Exercise name",
+            "example" : "Bench press"
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Set identifier",
+            "format" : "uuid"
+          },
+          "lastReps" : {
+            "type" : "integer",
+            "description" : "Last completed reps for this exercise from a prior workout, or null",
+            "format" : "int32",
+            "nullable" : true
+          },
+          "lastWeightKg" : {
+            "type" : "number",
+            "description" : "Last completed weight in kg for this exercise from a prior workout, or null",
+            "nullable" : true
+          },
+          "reps" : {
+            "type" : "integer",
+            "description" : "Repetitions",
+            "format" : "int32",
+            "example" : 6
+          },
+          "setNumber" : {
+            "type" : "integer",
+            "description" : "1-based set number",
+            "format" : "int32",
+            "example" : 1
+          },
+          "weightKg" : {
+            "type" : "number",
+            "description" : "Weight in kg, or null for bodyweight",
+            "nullable" : true,
+            "example" : 70.0
+          }
+        },
+        "description" : "A recorded or planned set inside a workout."
+      },
+      "WorkoutStatus" : {
+        "type" : "string",
+        "description" : "Execution state of a logged workout",
+        "enum" : [ "IN_PROGRESS", "COMPLETED" ]
       }
     },
     "securitySchemes" : {
