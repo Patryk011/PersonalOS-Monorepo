@@ -16,6 +16,12 @@
   }
 }
 
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
 .date {
   min-height: 1.25rem;
 }
@@ -46,6 +52,14 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-12);
+}
+
+.actionsFromTablet {
+  display: none;
+
+  @include from('md') {
+    display: flex;
+  }
 }
 
 .avatar {

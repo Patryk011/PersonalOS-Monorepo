@@ -1,0 +1,59 @@
+import { useChangePassword } from '@hooks/useChangePassword/useChangePassword'
+
+import { Button } from '@ui/Button/Button'
+import { TextField } from '@ui/TextField/TextField'
+
+import { Dialog } from '@components/Dialog/Dialog'
+import { Form } from '@components/Form/Form'
+
+import { changePasswordText } from './ChangePasswordDialog.consts'
+import type { IChangePasswordDialogProps } from './ChangePasswordDialog.types'
+
+export const ChangePasswordDialog = ({ isOpen, onChanged, onClose }: IChangePasswordDialogProps) => {
+  const changePassword = useChangePassword()
+
+  return (
+    <Dialog id="change-password" isOpen={isOpen} onClose={onClose} title={changePasswordText.title}>
+      <Form
+        actionsLayout="dialog"
+        onSubmit={async (data) => {
+          const errors = await changePassword(data)
+          if (errors) {
+            return errors
+          }
+          onChanged()
+          onClose()
+        }}
+        secondaryAction={
+          <Button onClick={onClose} variant="secondary">
+            {changePasswordText.cancel}
+          </Button>
+        }
+        submitLabel={changePasswordText.submit}
+      >
+        {(errors) => (
+          <>
+            <TextField
+              autoComplete="current-password"
+              error={errors.currentPassword}
+              id="current-password"
+              label={changePasswordText.current}
+              name="currentPassword"
+              type="password"
+            />
+            <TextField
+              autoComplete="new-password"
+              error={errors.newPassword}
+              hint={changePasswordText.newHint}
+              id="new-password"
+              label={changePasswordText.new}
+              maxLength={128}
+              name="newPassword"
+              type="password"
+            />
+          </>
+        )}
+      </Form>
+    </Dialog>
+  )
+}

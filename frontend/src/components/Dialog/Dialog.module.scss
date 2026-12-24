@@ -1,0 +1,38 @@
+@use '@theme/mixins' as *;
+
+.dialog {
+  width: 100%;
+  max-width: 100%;
+  margin: auto 0 0;
+  padding: var(--spacing-12) var(--spacing-16) max(var(--spacing-28), env(safe-area-inset-bottom));
+  border: 1px solid var(--colors-border);
+  border-width: 1px 0 0;
+  border-radius: var(--radii-card) var(--radii-card) 0 0;
+  background: var(--colors-surface-raised);
+  color: var(--colors-text);
+  box-shadow: 0 8px 24px var(--colors-shadow);
+
+  &::backdrop {
+    background: var(--colors-scrim);
+  }
+
+  @include from('md') {
+    width: 30rem;
+    margin: auto;
+    padding: var(--spacing-24);
+    border-width: 1px;
+    border-radius: var(--radii-card);
+  }
+}
+
+.content {
+  display: grid;
+  gap: var(--spacing-16);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: calc(-1 * var(--spacing-10));
+}

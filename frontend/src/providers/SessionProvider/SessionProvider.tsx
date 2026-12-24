@@ -10,7 +10,7 @@ import { loadProfile } from './SessionProvider.utils'
 export const SessionContext = createContext<ISessionContextValue | null>(null)
 
 export const SessionProvider = ({ children }: ISessionProviderProps) => {
-  const { data: profile, hasFailed, retry } = useLoad(loadProfile)
+  const { data: profile, hasFailed, retry, setData: setProfile } = useLoad(loadProfile)
 
-  return <SessionContext value={{ hasFailed, profile, retry }}>{children}</SessionContext>
+  return <SessionContext value={{ hasFailed, profile, retry, setProfile }}>{children}</SessionContext>
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 import { formatDay } from '@utils/formatDay/formatDay'
@@ -10,48 +11,61 @@ import { useToday } from '@hooks/useToday/useToday'
 import { Button } from '@ui/Button/Button'
 import { Typography } from '@ui/Typography/Typography'
 
-import { findActiveNav } from '../AppShell.utils'
+import { settingsPage } from '../AppShell.consts'
+import { findPage } from '../AppShell.utils'
 import { pageHeaderMessages } from './PageHeader.messages'
 import type { IPageHeaderMessages } from './PageHeader.types'
+import { actionsVariants, dateVariants } from './PageHeader.variants'
 
 import styles from './PageHeader.module.scss'
 
 export const PageHeader = ({ messages }: IPageHeaderMessages) => {
-  const { activeItem } = findActiveNav(usePathname())
+  const page = findPage(usePathname())
   const session = useSession()
   const today = useToday()
 
-  const { notFound, quickAdd } = { ...pageHeaderMessages, ...messages }
-  const title = activeItem?.label ?? notFound
+  const { backToSettings, notFound, openProfile, quickAdd } = { ...pageHeaderMessages, ...messages }
+  const title = page?.title ?? notFound
+  const isSubpage = page?.backHref !== undefined
+  const day = today && formatDay(today)
 
   return (
     <header className={styles.header}>
-      <div>
-        <Typography as="h1" variant="headingLg">
-          <span className={styles.mobileOnly}>{activeItem?.mobileTitle ?? title}</span>
-          <span className={styles.fromTablet}>{title}</span>
-        </Typography>
-        <div className={styles.date}>
-          {today && (
-            <>
-              <Typography as="p" className={styles.mobileOnly} tone="secondary" variant="bodySm">
-                {formatDay(today)}
-              </Typography>
-              <Typography as="p" className={styles.fromTablet} tone="secondary" variant="bodyMd">
-                {formatDay(today)} {today.getFullYear()}
-              </Typography>
-            </>
-          )}
+      <div className={styles.heading}>
+        {page?.backHref && (
+          <Button className={styles.mobileOnly} href={page.backHref} icon="chevron-left" isIconOnly variant="ghost">
+            {backToSettings}
+          </Button>
+        )}
+        <div>
+          <Typography as="h1" variant="headingLg">
+            <span className={styles.mobileOnly}>{page?.mobileTitle ?? title}</span>
+            <span className={styles.fromTablet}>{title}</span>
+          </Typography>
+          <div className={dateVariants({ isSubpage })}>
+            {day && (
+              <>
+                <Typography as="p" className={styles.mobileOnly} tone="secondary" variant="bodySm">
+                  {page === settingsPage ? session?.profile?.name : day}
+                </Typography>
+                <Typography as="p" className={styles.fromTablet} tone="secondary" variant="bodyMd">
+                  {day} {today.getFullYear()}
+                </Typography>
+              </>
+            )}
+          </div>
         </div>
       </div>
-      <div className={styles.actions}>
+      <div className={actionsVariants({ isSubpage })}>
         <Button className={styles.quickAdd} disabled icon="plus" variant="secondary">
           {quickAdd}
         </Button>
         {session && (
-          <Typography aria-hidden="true" className={styles.avatar} variant="labelMd">
-            {session.profile?.name.charAt(0).toUpperCase()}
-          </Typography>
+          <Link aria-label={openProfile} href="/settings/profile">
+            <Typography as="div" className={styles.avatar} variant="labelMd">
+              {session.profile?.name.charAt(0).toUpperCase()}
+            </Typography>
+          </Link>
         )}
       </div>
     </header>

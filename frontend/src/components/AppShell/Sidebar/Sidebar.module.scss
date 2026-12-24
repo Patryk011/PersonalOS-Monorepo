@@ -126,4 +126,8 @@
 .settings {
   flex: none;
   margin-top: auto;
+
+  &[aria-current='page'] {
+    background: var(--colors-surface-muted);
+  }
 }

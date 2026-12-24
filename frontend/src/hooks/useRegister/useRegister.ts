@@ -1,11 +1,10 @@
 import { useRouter } from 'next/navigation'
 
 import { validateEmail } from '@utils/validateEmail/validateEmail'
+import { validateName } from '@utils/validateName/validateName'
 import { validateNewPassword } from '@utils/validateNewPassword/validateNewPassword'
 
 import { apiRequest } from '@services/api/apiRequest'
-
-import { nameMissingText } from './useRegister.consts'
 
 export const useRegister = () => {
   const router = useRouter()
@@ -16,7 +15,7 @@ export const useRegister = () => {
     const password = String(data.get('password'))
     const errors = {
       email: validateEmail(email),
-      name: name ? undefined : nameMissingText,
+      name: validateName(name),
       password: validateNewPassword(password),
     }
     if (errors.email || errors.name || errors.password) {

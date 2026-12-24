@@ -1,4 +1,4 @@
-import type { INavModule } from './AppShell.types'
+import type { INavModule, IPage } from './AppShell.types'
 
 export const navModules: ReadonlyArray<INavModule> = [
   {
@@ -51,3 +51,10 @@ export const navModules: ReadonlyArray<INavModule> = [
     tone: 'finance',
   },
 ]
+
+export const settingsPage: IPage = { title: 'Settings' }
+
+export const pagesOutsideModules: Partial<Record<string, IPage>> = {
+  '/more': { title: 'More' },
+  '/settings': settingsPage,
+}

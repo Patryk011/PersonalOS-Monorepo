@@ -47,6 +47,10 @@ $root: 16px;
   color-scheme: dark;
 }
 
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   background: var(--colors-background);
   color: var(--colors-text);

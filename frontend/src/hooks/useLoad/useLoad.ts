@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { useRouter } from 'next/navigation'
 
-import { CApiError } from '@services/api/CApiError'
+import { isSignedOut } from '@services/api/isSignedOut'
 
 import type { ILoadResult } from './useLoad.types'
 
@@ -25,7 +25,7 @@ export const useLoad = <TData>(load: () => Promise<TData>) => {
       if (controller.signal.aborted) {
         return
       }
-      if (error instanceof CApiError && error.status === 401) {
+      if (isSignedOut(error)) {
         router.replace('/sign-in')
         return
       }
@@ -41,5 +41,5 @@ export const useLoad = <TData>(load: () => Promise<TData>) => {
     return () => controller.abort()
   }, [isPending, load, router])
 
-  return { ...result, retry }
+  return { ...result, retry, setData: (data: TData) => setResult({ data }) }
 }

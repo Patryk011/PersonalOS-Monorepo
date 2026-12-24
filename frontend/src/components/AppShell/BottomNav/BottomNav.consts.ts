@@ -5,5 +5,5 @@ export const bottomNavItems: ReadonlyArray<IBottomNavItem> = [
   { icon: 'calendar-days', label: 'Planner' },
   { icon: 'plus', isQuickAdd: true, label: 'Quick add' },
   { icon: 'timer', label: 'Focus' },
-  { icon: 'ellipsis', label: 'More' },
+  { childPath: '/settings', href: '/more', icon: 'ellipsis', label: 'More' },
 ]

@@ -11,9 +11,10 @@ import { Button } from '@ui/Button/Button'
 import { Icon } from '@ui/Icon/Icon'
 import { Typography } from '@ui/Typography/Typography'
 
+import { NavLink } from '@components/NavLink/NavLink'
+
 import { navModules } from '../AppShell.consts'
 import { findActiveNav } from '../AppShell.utils'
-import { NavLink } from '../NavLink/NavLink'
 import { sidebarMessages } from './Sidebar.messages'
 import type { ISidebarMessages } from './Sidebar.types'
 import { sidebarItemVariants, sidebarVariants } from './Sidebar.variants'
@@ -21,10 +22,11 @@ import { sidebarItemVariants, sidebarVariants } from './Sidebar.variants'
 import styles from './Sidebar.module.scss'
 
 export const Sidebar = ({ messages }: ISidebarMessages) => {
-  const { activeItem, activeModule } = findActiveNav(usePathname())
+  const pathname = usePathname()
 
   const [isCollapsed, setIsCollapsed] = useState<boolean | null>(null)
 
+  const { activeItem, activeModule } = findActiveNav(pathname)
   const { appName, mainNavigation, settings, toggleSidebar } = { ...sidebarMessages, ...messages }
 
   const handleToggle = () => {
@@ -73,7 +75,12 @@ export const Sidebar = ({ messages }: ISidebarMessages) => {
           )
         })}
       </ul>
-      <NavLink className={sidebarItemVariants({ kind: 'settings' })} title={settings}>
+      <NavLink
+        className={sidebarItemVariants({ kind: 'settings' })}
+        href="/settings/profile"
+        isCurrent={pathname.startsWith('/settings')}
+        title={settings}
+      >
         <Icon name="settings" />
         <Typography variant="labelMd">{settings}</Typography>
       </NavLink>
