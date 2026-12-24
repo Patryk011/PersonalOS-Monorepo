@@ -1,11 +1,12 @@
 import { expect, type Page, type Route, test } from '@playwright/test'
 
-import { openPage, saveVideo } from './helpers'
+import { mockSession, openPage, saveVideo } from './helpers'
+
+test.beforeEach(({ page }) => mockSession(page))
 
 test.afterEach(saveVideo)
 
 const mockApi = async (page: Page, path: string, respond: (route: Route) => Promise<void>) => {
-  await page.route('**/api/v1/auth/csrf', (route) => route.fulfill({ status: 204 }))
   await page.route(`**/api/v1/auth/${path}`, respond)
 }
 

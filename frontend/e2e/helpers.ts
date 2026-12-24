@@ -1,6 +1,19 @@
 import type { Page, TestInfo } from '@playwright/test'
 import { basename, join } from 'node:path'
 
+export const profile = {
+  createdAt: '2027-01-13T10:18:00Z',
+  email: 'alex@example.com',
+  id: '3f0c9c1e-6f0e-4b0e-9a55-0d6f3f1f7a10',
+  name: 'Alex',
+  onboardingCompleted: true,
+}
+
+export const mockSession = async (page: Page) => {
+  await page.route('**/api/v1/auth/csrf', (route) => route.fulfill({ status: 204 }))
+  await page.route('**/api/v1/me', (route) => route.fulfill({ json: profile }))
+}
+
 export const openPage = async (page: Page, path: string) => {
   await page.goto(path)
   await page.evaluate(() => document.fonts.ready)

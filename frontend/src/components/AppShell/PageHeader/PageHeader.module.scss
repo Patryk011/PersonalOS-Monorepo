@@ -41,3 +41,19 @@
     display: inline-flex;
   }
 }
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--colors-surface-muted);
+}

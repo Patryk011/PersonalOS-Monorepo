@@ -1,11 +1,20 @@
 import type { ReactNode } from 'react'
 
+import { SessionProvider } from '@providers/SessionProvider/SessionProvider'
+
 import { AppShell } from '@components/AppShell/AppShell'
+import { SessionGate } from '@components/SessionGate/SessionGate'
 
 interface IAppLayoutProps {
   children: ReactNode
 }
 
 export default function AppLayout({ children }: IAppLayoutProps) {
-  return <AppShell>{children}</AppShell>
+  return (
+    <SessionProvider>
+      <AppShell>
+        <SessionGate>{children}</SessionGate>
+      </AppShell>
+    </SessionProvider>
+  )
 }

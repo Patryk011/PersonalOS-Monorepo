@@ -124,6 +124,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Life Dashboard for a date
+         * @description Returns active session, upcoming items, timeline, top priorities, and summaries for enabled modules. Defaults to today in the user's configured time zone.
+         */
+        get: operations["getDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -181,10 +201,98 @@ export interface paths {
         patch: operations["updateMySettings"];
         trace?: never;
     };
+    "/api/v1/plan-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get daily timeline blocks and overlaps
+         * @description Returns chronological plan items and any informational time overlaps for the given date (defaults to today in the user's time zone).
+         */
+        get: operations["getDailyPlan"];
+        put?: never;
+        /** Create timeline block */
+        post: operations["createPlanItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plan-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete timeline block */
+        delete: operations["deletePlanItem"];
+        options?: never;
+        head?: never;
+        /** Update, move, resize, complete, or skip a timeline block */
+        patch: operations["updatePlanItem"];
+        trace?: never;
+    };
+    "/api/v1/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List tasks
+         * @description Returns the authenticated user's tasks. Can filter by status, priorityDate, or unscheduledOnly.
+         */
+        get: operations["listTasks"];
+        put?: never;
+        /** Create task */
+        post: operations["createTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete task */
+        delete: operations["deleteTask"];
+        options?: never;
+        head?: never;
+        /** Update task */
+        patch: operations["updateTask"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description Type of currently running or paused timer session
+         * @enum {string}
+         */
+        ActiveSessionKind: "FOCUS_WORK" | "FOCUS_BREAK" | "MEDITATION";
+        /**
+         * @description Running state of an active timer session
+         * @enum {string}
+         */
+        ActiveSessionStatus: "RUNNING" | "PAUSED";
         /** @description RFC 9457 Problem Details error response returned with Content-Type application/problem+json. */
         ApiProblemDetail: {
             /**
@@ -249,6 +357,385 @@ export interface components {
             /** @description Single-use password reset token from email link */
             token: string;
         };
+        /** @description Create a scheduled block on a day's timeline. */
+        CreatePlanItemRequest: {
+            /**
+             * Format: date
+             * @description Local date (YYYY-MM-DD)
+             * @example 2027-01-13
+             */
+            date: string;
+            /**
+             * @description Optional secondary label shown on timeline
+             * @example Finish client proposal
+             */
+            detail?: string | null;
+            /**
+             * Format: int32
+             * @description Planned duration in seconds
+             * @example 1200
+             */
+            durationSeconds: number;
+            /**
+             * @description Planned local start time (HH:mm)
+             * @example 16:00
+             */
+            startTime: string;
+            /**
+             * Format: uuid
+             * @description Optional linked task identifier
+             */
+            taskId?: string | null;
+            /**
+             * @description Block title
+             * @example Reply to the landlord
+             */
+            title: string;
+            type: components["schemas"]["PlanItemType"];
+        };
+        /** @description Create a task or daily priority. */
+        CreateTaskRequest: {
+            /**
+             * Format: int32
+             * @description Optional estimated duration in seconds
+             * @example 1800
+             */
+            estimatedSeconds?: number | null;
+            /** @description Optional task notes */
+            notes?: string | null;
+            /**
+             * Format: date
+             * @description Optional date (YYYY-MM-DD) to mark this task as one of up to three daily priorities
+             * @example 2027-01-13
+             */
+            priorityDate?: string | null;
+            /**
+             * Format: int32
+             * @description Optional rank (1–3) when priorityDate is set
+             * @example 1
+             */
+            priorityRank?: number | null;
+            /**
+             * @description Task title
+             * @example Book dentist appointment
+             */
+            title: string;
+        };
+        /** @description Chronological plan items and any detected overlaps for a single day. */
+        DailyPlanResponse: {
+            /**
+             * Format: date
+             * @description Local date (YYYY-MM-DD)
+             * @example 2027-01-13
+             */
+            date: string;
+            /** @description Plan items ordered by start time */
+            items: components["schemas"]["PlanItemResponse"][];
+            /** @description Detected time overlaps between non-skipped items (informational only) */
+            overlaps: components["schemas"]["PlanOverlapResponse"][];
+        };
+        /** @description Currently running or paused timer session shown in the header and Dashboard Now panel. */
+        DashboardActiveSession: {
+            /**
+             * Format: uuid
+             * @description Session identifier
+             */
+            id: string;
+            kind: components["schemas"]["ActiveSessionKind"];
+            /**
+             * Format: date-time
+             * @description UTC timestamp when the session was paused, or null if running
+             * @example 2027-01-13T10:18:00Z
+             */
+            pausedAt: string | null;
+            /**
+             * Format: int32
+             * @description Total accumulated paused seconds prior to any current pause
+             * @example 0
+             */
+            pausedSeconds: number;
+            /**
+             * Format: int32
+             * @description Planned duration in seconds
+             * @example 3000
+             */
+            plannedSeconds: number;
+            /**
+             * Format: int32
+             * @description Total focus sessions planned for today (e.g. 6)
+             * @example 6
+             */
+            plannedSessionsToday: number | null;
+            /**
+             * Format: date-time
+             * @description Current server time in UTC for client clock-skew adjustment
+             * @example 2027-01-13T10:18:00Z
+             */
+            serverTime: string;
+            /**
+             * Format: int32
+             * @description 1-based index of today's focus session (e.g. 4)
+             * @example 4
+             */
+            sessionNumber: number | null;
+            /**
+             * Format: date-time
+             * @description UTC timestamp when the session started
+             * @example 2027-01-13T10:00:00Z
+             */
+            startedAt: string;
+            status: components["schemas"]["ActiveSessionStatus"];
+            /**
+             * Format: uuid
+             * @description Linked task identifier, if any
+             */
+            taskId: string | null;
+            /**
+             * @description Linked task title, if any
+             * @example Finish client proposal
+             */
+            taskTitle: string | null;
+        };
+        /** @description Workout or recovery status for the selected day. */
+        DashboardFitnessSummary: {
+            /**
+             * Format: uuid
+             * @description Logged workout identifier, if completed
+             */
+            completedWorkoutId: string | null;
+            /**
+             * @description Whether the day falls within a deload week
+             * @example false
+             */
+            deloadWeek: boolean;
+            /**
+             * @description Planned local start time in HH:mm format, or null if not scheduled
+             * @example 17:30
+             */
+            plannedTime: string | null;
+            /**
+             * @description Whether the day is marked as a recovery day
+             * @example false
+             */
+            recoveryDay: boolean;
+            /** @description Execution status if a workout is scheduled or logged, otherwise null */
+            status: components["schemas"]["PlanItemStatus"] | null;
+            /**
+             * @description Planned or completed workout title, or null if nothing planned
+             * @example Upper body workout
+             */
+            workoutTitle: string | null;
+        };
+        /** @description Planned vs actual focus progress for the selected day. */
+        DashboardFocusSummary: {
+            /**
+             * Format: int32
+             * @description Actual recorded focus time in seconds (including partial and running sessions)
+             * @example 10080
+             */
+            actualSeconds: number;
+            /**
+             * Format: int32
+             * @description Number of completed focus sessions
+             * @example 3
+             */
+            completedSessions: number;
+            /**
+             * Format: int32
+             * @description Planned focus time in seconds
+             * @example 18000
+             */
+            plannedSeconds: number;
+            /**
+             * Format: int32
+             * @description Number of planned focus sessions for the day
+             * @example 6
+             */
+            plannedSessions: number;
+        };
+        /** @description Status of either the morning or evening meditation slot. */
+        DashboardMeditationSlot: {
+            /**
+             * Format: int32
+             * @description Actual recorded duration in seconds, or null if not completed
+             * @example 1200
+             */
+            actualSeconds: number | null;
+            /**
+             * @description Planned local start time in HH:mm format, or null if not scheduled
+             * @example 21:30
+             */
+            plannedTime: string | null;
+            status: components["schemas"]["PlanItemStatus"];
+        };
+        /** @description Morning and evening meditation progress for the selected day. */
+        DashboardMeditationSummary: {
+            /**
+             * Format: int32
+             * @description Total actual meditation time in seconds
+             * @example 1200
+             */
+            actualSeconds: number;
+            evening: components["schemas"]["DashboardMeditationSlot"];
+            morning: components["schemas"]["DashboardMeditationSlot"];
+            /**
+             * Format: int32
+             * @description Total planned meditation time in seconds
+             * @example 2400
+             */
+            plannedSeconds: number;
+        };
+        /** @description Nearest upcoming unconfirmed recurring payment. */
+        DashboardNextPayment: {
+            amount: components["schemas"]["Money"];
+            /**
+             * Format: int32
+             * @description Calendar days from the requested date until dueDate (negative if overdue)
+             * @example 2
+             */
+            daysUntilDue: number;
+            /**
+             * Format: date
+             * @description Due date (YYYY-MM-DD)
+             * @example 2027-01-15
+             */
+            dueDate: string;
+            /**
+             * Format: uuid
+             * @description Planned payment identifier
+             */
+            id: string;
+            status: components["schemas"]["PlannedPaymentStatus"];
+            /**
+             * @description Payment name
+             * @example Electricity
+             */
+            title: string;
+        };
+        /** @description One of the user's top three daily priorities. */
+        DashboardPriorityItem: {
+            /**
+             * Format: uuid
+             * @description Task identifier
+             */
+            id: string;
+            status: components["schemas"]["TaskStatus"];
+            /**
+             * @description Priority title
+             * @example Finish client proposal
+             */
+            title: string;
+        };
+        /** @description Single-request payload powering the Life Dashboard screen. */
+        DashboardResponse: {
+            /** @description Currently running or paused timer session, or null */
+            activeSession: components["schemas"]["DashboardActiveSession"] | null;
+            /**
+             * Format: date
+             * @description Selected local date (YYYY-MM-DD) resolved in the user's time zone
+             * @example 2027-01-13
+             */
+            date: string;
+            /**
+             * @description True when the account has no planned items, priorities, active session, or module activity for the day
+             * @example true
+             */
+            emptyState: boolean;
+            /** @description Currently enabled Personal OS modules */
+            enabledModules: components["schemas"]["AppModule"][];
+            /** @description Fitness summary for the day, or null when the FITNESS module is disabled */
+            fitness: components["schemas"]["DashboardFitnessSummary"] | null;
+            /** @description Focus progress for the day, or null when the FOCUS module is disabled */
+            focus: components["schemas"]["DashboardFocusSummary"] | null;
+            /** @description Meditation progress for the day, or null when the MEDITATION module is disabled */
+            meditation: components["schemas"]["DashboardMeditationSummary"] | null;
+            /** @description Nearest unconfirmed upcoming payment, or null if none or when the FINANCE module is disabled */
+            nextPayment: components["schemas"]["DashboardNextPayment"] | null;
+            /** @description Up to three top priorities for the selected day */
+            priorities: components["schemas"]["DashboardPriorityItem"][];
+            /**
+             * Format: date-time
+             * @description Current server timestamp in UTC
+             * @example 2027-01-13T10:18:00Z
+             */
+            serverTime: string;
+            /** @description Chronological timeline for the selected day */
+            timeline: components["schemas"]["DashboardTimelineItem"][];
+            /**
+             * @description User's active IANA time zone
+             * @example Europe/Warsaw
+             */
+            timezone: string;
+            /** @description Up to three upcoming planned items after the current time */
+            upcoming: components["schemas"]["DashboardUpcomingItem"][];
+        };
+        /** @description Single chronological block on Today's timeline. */
+        DashboardTimelineItem: {
+            /**
+             * Format: int32
+             * @description Actual recorded duration in seconds, or null if not started
+             * @example 1080
+             */
+            actualSeconds: number | null;
+            /**
+             * @description Optional secondary detail line (e.g. linked task title)
+             * @example Finish client proposal
+             */
+            detail: string | null;
+            /**
+             * @description Planned local end time in HH:mm format
+             * @example 11:50
+             */
+            endTime: string;
+            /**
+             * Format: uuid
+             * @description Plan item identifier
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Planned duration in seconds
+             * @example 3000
+             */
+            plannedSeconds: number;
+            /**
+             * @description Planned local start time in HH:mm format
+             * @example 11:00
+             */
+            startTime: string;
+            status: components["schemas"]["PlanItemStatus"];
+            /**
+             * @description Display title
+             * @example Focus session 4
+             */
+            title: string;
+            type: components["schemas"]["PlanItemType"];
+        };
+        /** @description Next planned item shown in the Dashboard Next panel. */
+        DashboardUpcomingItem: {
+            /**
+             * Format: int32
+             * @description Planned duration in seconds
+             * @example 3600
+             */
+            durationSeconds: number;
+            /**
+             * Format: uuid
+             * @description Plan item identifier
+             */
+            id: string;
+            /**
+             * @description Planned local start time in HH:mm format
+             * @example 12:00
+             */
+            startTime: string;
+            /**
+             * @description Display title
+             * @example Lunch break
+             */
+            title: string;
+            type: components["schemas"]["PlanItemType"];
+        };
         /** @description Confirmation payload required to permanently delete the account. */
         DeleteAccountRequest: {
             /**
@@ -271,6 +758,20 @@ export interface components {
              */
             password: string;
         };
+        /** @description Monetary amount in minor units (e.g. grosze for PLN) paired with ISO-4217 currency code. */
+        Money: {
+            /**
+             * Format: int64
+             * @description Amount in minor currency units (integer, e.g. 21000 for 210.00 PLN)
+             * @example 21000
+             */
+            amountMinor: number;
+            /**
+             * @description ISO-4217 currency code
+             * @example PLN
+             */
+            currency: string;
+        };
         /** @description Request a password reset link by email. */
         PasswordResetRequest: {
             /**
@@ -280,6 +781,90 @@ export interface components {
              */
             email: string;
         };
+        /** @description A scheduled block on a day's timeline. */
+        PlanItemResponse: {
+            /**
+             * Format: int32
+             * @description Actual recorded duration in seconds, or null
+             * @example 6000
+             */
+            actualSeconds: number | null;
+            /**
+             * Format: date
+             * @description Local date (YYYY-MM-DD)
+             * @example 2027-01-13
+             */
+            date: string;
+            /** @description Optional secondary detail line */
+            detail: string | null;
+            /**
+             * Format: int32
+             * @description Planned duration in seconds
+             * @example 6600
+             */
+            durationSeconds: number;
+            /**
+             * @description Computed local end time (HH:mm)
+             * @example 14:50
+             */
+            endTime: string;
+            /**
+             * Format: uuid
+             * @description Plan item identifier
+             */
+            id: string;
+            /**
+             * @description Planned local start time (HH:mm)
+             * @example 13:00
+             */
+            startTime: string;
+            status: components["schemas"]["PlanItemStatus"];
+            /**
+             * Format: uuid
+             * @description Linked task identifier, or null
+             */
+            taskId: string | null;
+            /**
+             * @description Block title
+             * @example Focus sessions 5–6
+             */
+            title: string;
+            type: components["schemas"]["PlanItemType"];
+        };
+        /**
+         * @description Execution state of a planned item (never punitive)
+         * @enum {string}
+         */
+        PlanItemStatus: "PLANNED" | "RUNNING" | "DONE" | "SKIPPED";
+        /**
+         * @description Category of an item on the daily timeline
+         * @enum {string}
+         */
+        PlanItemType: "TASK" | "FOCUS" | "MEDITATION" | "WORKOUT" | "BREAK" | "EVENT";
+        /** @description Pair of non-skipped plan items whose time intervals overlap. */
+        PlanOverlapResponse: {
+            /**
+             * Format: uuid
+             * @description Earlier plan item identifier
+             */
+            firstItemId: string;
+            /**
+             * Format: int32
+             * @description Duration of the overlap in seconds
+             * @example 2700
+             */
+            overlapSeconds: number;
+            /**
+             * Format: uuid
+             * @description Overlapping plan item identifier
+             */
+            secondItemId: string;
+        };
+        /**
+         * @description Confirmation status of a planned payment
+         * @enum {string}
+         */
+        PlannedPaymentStatus: "PLANNED" | "CONFIRMED" | "SKIPPED";
         /** @description Payload for creating a new account. */
         RegisterRequest: {
             /**
@@ -299,11 +884,92 @@ export interface components {
              */
             password: string;
         };
+        /** @description A user task or daily priority. */
+        TaskResponse: {
+            /**
+             * Format: date-time
+             * @description Creation timestamp in UTC
+             */
+            createdAt: string;
+            /**
+             * Format: int32
+             * @description Optional estimated duration in seconds
+             * @example 1800
+             */
+            estimatedSeconds: number | null;
+            /**
+             * Format: uuid
+             * @description Task identifier
+             */
+            id: string;
+            /** @description Optional task notes */
+            notes: string | null;
+            /**
+             * Format: date
+             * @description Date this task is a top priority for, or null
+             * @example 2027-01-13
+             */
+            priorityDate: string | null;
+            /**
+             * Format: int32
+             * @description Priority rank (1–3) if priorityDate is set, otherwise null
+             * @example 1
+             */
+            priorityRank: number | null;
+            status: components["schemas"]["TaskStatus"];
+            /**
+             * @description Task title
+             * @example Book dentist appointment
+             */
+            title: string;
+        };
+        /**
+         * @description Lifecycle state of a task or daily priority
+         * @enum {string}
+         */
+        TaskStatus: "OPEN" | "IN_PROGRESS" | "DONE" | "SKIPPED";
         /**
          * @description UI theme preference
          * @enum {string}
          */
         ThemeMode: "LIGHT" | "DARK" | "SYSTEM";
+        /** @description Partial update for a timeline block (move, resize, edit, complete, or skip). */
+        UpdatePlanItemRequest: {
+            /**
+             * Format: int32
+             * @description Actual recorded duration in seconds
+             * @example 1800
+             */
+            actualSeconds?: number | null;
+            /**
+             * Format: date
+             * @description Move block to another date (YYYY-MM-DD)
+             * @example 2027-01-14
+             */
+            date?: string | null;
+            /** @description Optional secondary label */
+            detail?: string | null;
+            /**
+             * Format: int32
+             * @description Updated planned duration in seconds
+             * @example 2700
+             */
+            durationSeconds?: number | null;
+            /**
+             * @description Move block to a new local start time (HH:mm)
+             * @example 15:30
+             */
+            startTime?: string | null;
+            status?: components["schemas"]["PlanItemStatus"];
+            /**
+             * Format: uuid
+             * @description Linked task identifier
+             */
+            taskId?: string | null;
+            /** @description Updated title */
+            title?: string | null;
+            type?: components["schemas"]["PlanItemType"];
+        };
         /** @description Partial update for the authenticated user's profile. */
         UpdateProfileRequest: {
             /**
@@ -357,6 +1023,40 @@ export interface components {
              */
             timezone?: string | null;
             weekStartsOn?: components["schemas"]["WeekStartDay"];
+        };
+        /** @description Partial update for an existing task. */
+        UpdateTaskRequest: {
+            /**
+             * @description Set true to remove this task from daily priorities
+             * @example false
+             */
+            clearPriority?: boolean | null;
+            /**
+             * Format: int32
+             * @description Updated estimated duration in seconds
+             * @example 1800
+             */
+            estimatedSeconds?: number | null;
+            /** @description Updated notes */
+            notes?: string | null;
+            /**
+             * Format: date
+             * @description Assign as a priority for this date (YYYY-MM-DD)
+             * @example 2027-01-13
+             */
+            priorityDate?: string | null;
+            /**
+             * Format: int32
+             * @description Priority rank (1–3)
+             * @example 1
+             */
+            priorityRank?: number | null;
+            status?: components["schemas"]["TaskStatus"];
+            /**
+             * @description Updated task title
+             * @example Book dentist appointment
+             */
+            title?: string | null;
         };
         /** @description Authenticated user's account profile. */
         UserProfileResponse: {
@@ -700,6 +1400,50 @@ export interface operations {
             };
         };
     };
+    getDashboard: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Local date in YYYY-MM-DD format; defaults to today in the user's time zone
+                 * @example 2027-01-13
+                 */
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dashboard payload returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardResponse"];
+                };
+            };
+            /** @description Invalid date parameter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
     getMe: {
         parameters: {
             query?: never;
@@ -958,6 +1702,433 @@ export interface operations {
             };
             /** @description Invalid CSRF token */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    getDailyPlan: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Local date (YYYY-MM-DD); defaults to today in the user's time zone
+                 * @example 2027-01-13
+                 */
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Daily plan returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyPlanResponse"];
+                };
+            };
+            /** @description Invalid date parameter */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    createPlanItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePlanItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Plan item created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanItemResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Linked task not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    deletePlanItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Plan item deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Plan item not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    updatePlanItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePlanItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Plan item updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanItemResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Plan item or linked task not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    listTasks: {
+        parameters: {
+            query?: {
+                /** @description Optional task status filter */
+                status?: components["schemas"]["TaskStatus"];
+                /** @description Optional date (YYYY-MM-DD) to return only top priorities for that day */
+                priorityDate?: string;
+                /** @description If true, returns only open or in-progress tasks not scheduled on any non-skipped plan item */
+                unscheduledOnly?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tasks returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskResponse"][];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    createTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description Task created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Daily priority limit reached */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Task deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Task not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    updateTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description Task updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Task not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Daily priority limit reached */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

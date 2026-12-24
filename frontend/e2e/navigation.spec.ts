@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-import { openPage, saveVideo } from './helpers'
+import { mockSession, openPage, saveVideo } from './helpers'
+
+test.beforeEach(({ page }) => mockSession(page))
 
 test.afterEach(saveVideo)
 

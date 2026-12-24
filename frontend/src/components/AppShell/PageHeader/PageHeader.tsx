@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 
 import { formatDay } from '@utils/formatDay/formatDay'
 
+import { useSession } from '@hooks/useSession/useSession'
 import { useToday } from '@hooks/useToday/useToday'
 
 import { Button } from '@ui/Button/Button'
@@ -17,6 +18,7 @@ import styles from './PageHeader.module.scss'
 
 export const PageHeader = ({ messages }: IPageHeaderMessages) => {
   const { activeItem } = findActiveNav(usePathname())
+  const session = useSession()
   const today = useToday()
 
   const { notFound, quickAdd } = { ...pageHeaderMessages, ...messages }
@@ -42,9 +44,16 @@ export const PageHeader = ({ messages }: IPageHeaderMessages) => {
           )}
         </div>
       </div>
-      <Button className={styles.quickAdd} disabled icon="plus" variant="secondary">
-        {quickAdd}
-      </Button>
+      <div className={styles.actions}>
+        <Button className={styles.quickAdd} disabled icon="plus" variant="secondary">
+          {quickAdd}
+        </Button>
+        {session && (
+          <Typography aria-hidden="true" className={styles.avatar} variant="labelMd">
+            {session.profile?.name.charAt(0).toUpperCase()}
+          </Typography>
+        )}
+      </div>
     </header>
   )
 }
