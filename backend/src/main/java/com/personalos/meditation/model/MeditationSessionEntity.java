@@ -36,6 +36,9 @@ public class MeditationSessionEntity {
     @Column(name = "client_id", updatable = false)
     private UUID clientId;
 
+    @Column(name = "plan_item_id")
+    private UUID planItemId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "time_of_day", nullable = false, length = 16)
     private MeditationTimeOfDay timeOfDay;

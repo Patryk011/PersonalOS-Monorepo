@@ -5354,6 +5354,12 @@
             "description" : "Optional workout note",
             "nullable" : true
           },
+          "planItemId" : {
+            "type" : "string",
+            "description" : "Optional linked plan item identifier",
+            "format" : "uuid",
+            "nullable" : true
+          },
           "repeatFromWorkoutId" : {
             "type" : "string",
             "description" : "Optional previous workout ID whose sets should be copied as uncompleted template sets",
@@ -6956,6 +6962,12 @@
             "description" : "Optional reflection or skip note",
             "nullable" : true
           },
+          "planItemId" : {
+            "type" : "string",
+            "description" : "Optional linked plan item identifier",
+            "format" : "uuid",
+            "nullable" : true
+          },
           "skipped" : {
             "type" : "boolean",
             "description" : "If true, records this slot as skipped rather than completed",
@@ -7079,7 +7091,7 @@
         "description" : "Meditation dashboard summary including today's morning/evening slots, weekly regularity, and totals."
       },
       "MeditationSessionResponse" : {
-        "required" : [ "actualSeconds", "endedAt", "id", "note", "pausedAt", "pausedSeconds", "plannedSeconds", "serverTime", "sessionDate", "startedAt", "status", "timeOfDay" ],
+        "required" : [ "actualSeconds", "endedAt", "id", "note", "pausedAt", "pausedSeconds", "planItemId", "plannedSeconds", "serverTime", "sessionDate", "startedAt", "status", "timeOfDay" ],
         "type" : "object",
         "properties" : {
           "actualSeconds" : {
@@ -7113,6 +7125,12 @@
             "type" : "integer",
             "description" : "Accumulated paused seconds",
             "format" : "int32"
+          },
+          "planItemId" : {
+            "type" : "string",
+            "description" : "Optional linked plan item identifier",
+            "format" : "uuid",
+            "nullable" : true
           },
           "plannedSeconds" : {
             "type" : "integer",
@@ -7774,6 +7792,12 @@
           "clientId" : {
             "type" : "string",
             "description" : "Client-generated UUID for idempotent start",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "planItemId" : {
+            "type" : "string",
+            "description" : "Optional linked plan item identifier",
             "format" : "uuid",
             "nullable" : true
           },
@@ -8600,7 +8624,7 @@
         "enum" : [ "STRENGTH", "OTHER" ]
       },
       "WorkoutResponse" : {
-        "required" : [ "date", "distanceMeters", "durationSeconds", "endedAt", "exerciseCount", "id", "kind", "note", "sets", "startedAt", "status", "title", "totalVolumeKg" ],
+        "required" : [ "date", "distanceMeters", "durationSeconds", "endedAt", "exerciseCount", "id", "kind", "note", "planItemId", "sets", "startedAt", "status", "title", "totalVolumeKg" ],
         "type" : "object",
         "properties" : {
           "date" : {
@@ -8641,6 +8665,12 @@
           "note" : {
             "type" : "string",
             "description" : "Optional workout note",
+            "nullable" : true
+          },
+          "planItemId" : {
+            "type" : "string",
+            "description" : "Optional linked plan item identifier",
+            "format" : "uuid",
             "nullable" : true
           },
           "sets" : {

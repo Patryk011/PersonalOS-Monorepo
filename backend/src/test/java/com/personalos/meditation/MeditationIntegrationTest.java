@@ -200,4 +200,98 @@ class MeditationIntegrationTest {
                         .header("X-XSRF-TOKEN", bob.xsrf().getValue()))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    @DisplayName("Should sync linked plan item status and actualSeconds across meditation timer and manual/skip log")
+    void shouldSyncLinkedPlanItemWithMeditationSessions() throws Exception {
+        AuthSession user = registerUser("MedPlanUser");
+        String date = "2027-02-11";
+
+        MvcResult morningPlan = mockMvc.perform(post("/api/v1/plan-items")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Morning meditation", "type": "MEDITATION", "date": "%s", "startTime": "07:00", "durationSeconds": 1200}
+                                """.formatted(date)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String morningPlanId = jsonMapper.readTree(morningPlan.getResponse().getContentAsString()).path("id").asString();
+
+        MvcResult eveningPlan = mockMvc.perform(post("/api/v1/plan-items")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Evening meditation", "type": "MEDITATION", "date": "%s", "startTime": "21:30", "durationSeconds": 1200}
+                                """.formatted(date)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String eveningPlanId = jsonMapper.readTree(eveningPlan.getResponse().getContentAsString()).path("id").asString();
+
+        // Start morning meditation linked to morningPlanId -> plan item becomes RUNNING
+        MvcResult startRes = mockMvc.perform(post("/api/v1/meditation/sessions")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"timeOfDay": "MORNING", "plannedSeconds": 1200, "planItemId": "%s"}
+                                """.formatted(morningPlanId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.planItemId").value(morningPlanId))
+                .andReturn();
+        String sessionId = jsonMapper.readTree(startRes.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("RUNNING"));
+
+        // Finish -> DONE with actualSeconds=1200
+        mockMvc.perform(post("/api/v1/meditation/sessions/" + sessionId + "/finish")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"actualSeconds": 1200}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.planItemId").value(morningPlanId));
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("DONE"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").value(1200));
+
+        // Log skipped evening meditation linked to eveningPlanId -> plan item becomes SKIPPED
+        mockMvc.perform(post("/api/v1/meditation/sessions/log")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "date": "%s",
+                                  "timeOfDay": "EVENING",
+                                  "skipped": true,
+                                  "planItemId": "%s"
+                                }
+                                """.formatted(date, eveningPlanId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.planItemId").value(eveningPlanId));
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[1].status").value("SKIPPED"))
+                .andExpect(jsonPath("$.items[1].actualSeconds").doesNotExist());
+
+        // Deleting meditation session resets morning plan item to PLANNED
+        mockMvc.perform(delete("/api/v1/meditation/sessions/" + sessionId)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("PLANNED"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").doesNotExist());
+    }
 }
