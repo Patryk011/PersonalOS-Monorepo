@@ -138,6 +138,10 @@ class OpenApiExportTest {
         assertThat(schemas.has("ImportPlanItem")).isTrue();
         assertThat(schemas.has("ImportPlanItemsResponse")).isTrue();
         assertThat(schemas.path("CalendarDayResponse").path("required").size()).isEqualTo(3);
+        assertThat(schemas.has("UpdateRecurringExpenseRequest")).isTrue();
+        assertThat(schemas.has("UpdateIncomeSourceRequest")).isTrue();
+        assertThat(schemas.has("UpdateSavingsGoalRequest")).isTrue();
+        assertThat(schemas.has("UpdateCategoryRequest")).isTrue();
         JsonNode activeSessionProp = schemas.path("DashboardResponse").path("properties").path("activeSession");
         assertThat(activeSessionProp.path("nullable").asBoolean(false)).isTrue();
         assertThat(activeSessionProp.path("allOf").get(0).path("$ref").asString())

@@ -34,4 +34,12 @@ public interface PlannedPaymentRepository extends JpaRepository<PlannedPaymentEn
             UUID sourceId,
             String yearMonth
     );
+
+    List<PlannedPaymentEntity> findByUserIdAndSourceTypeAndSourceIdAndStatusAndYearMonthGreaterThanEqual(
+            UUID userId,
+            TransactionType sourceType,
+            UUID sourceId,
+            PlannedPaymentStatus status,
+            String yearMonth
+    );
 }
