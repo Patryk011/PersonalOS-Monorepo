@@ -1,0 +1,55 @@
+import { useState } from 'react'
+
+import { useDeleteAccount } from '@hooks/useDeleteAccount/useDeleteAccount'
+
+import { Button } from '@ui/Button/Button'
+import { TextField } from '@ui/TextField/TextField'
+import { Typography } from '@ui/Typography/Typography'
+
+import { Dialog } from '@components/Dialog/Dialog'
+import { Form } from '@components/Form/Form'
+
+import { deleteAccountText, deleteConfirmation } from './DeleteAccountDialog.consts'
+import type { IDeleteAccountDialogProps } from './DeleteAccountDialog.types'
+
+export const DeleteAccountDialog = ({ isOpen, onClose }: IDeleteAccountDialogProps) => {
+  const deleteAccount = useDeleteAccount()
+  const [confirmation, setConfirmation] = useState('')
+
+  const handleClose = () => {
+    setConfirmation('')
+    onClose()
+  }
+
+  return (
+    <Dialog id="delete-account" isOpen={isOpen} onClose={handleClose} title={deleteAccountText.title}>
+      <Typography as="p" tone="secondary" variant="bodyMd">
+        {deleteAccountText.description}
+      </Typography>
+      <Form
+        actionsLayout="dialog"
+        isSubmitDisabled={confirmation !== deleteConfirmation}
+        onSubmit={deleteAccount}
+        secondaryAction={
+          <Button onClick={handleClose} variant="secondary">
+            {deleteAccountText.cancel}
+          </Button>
+        }
+        submitLabel={deleteAccountText.submit}
+        submitVariant="destructive"
+      >
+        {(errors) => (
+          <TextField
+            autoComplete="off"
+            error={errors.confirmation}
+            id="confirmation"
+            label={deleteAccountText.confirmation}
+            name="confirmation"
+            onChange={(event) => setConfirmation(event.target.value)}
+            value={confirmation}
+          />
+        )}
+      </Form>
+    </Dialog>
+  )
+}

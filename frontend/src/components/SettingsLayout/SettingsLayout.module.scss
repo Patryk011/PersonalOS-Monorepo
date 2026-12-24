@@ -1,0 +1,27 @@
+@use '@theme/mixins' as *;
+
+.settings {
+  @include from('md') {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 40rem);
+    gap: var(--spacing-32);
+  }
+
+  @include from('xl') {
+    gap: var(--spacing-56);
+  }
+}
+
+.fromTablet {
+  display: none;
+
+  @include from('md') {
+    display: block;
+  }
+}
+
+.page {
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-16);
+}

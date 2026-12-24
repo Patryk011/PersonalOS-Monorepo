@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { findActiveNav } from '@components/AppShell/AppShell.utils'
+import { findActiveNav, findPage } from '@components/AppShell/AppShell.utils'
 
 test('a path opens its module and item', () => {
   const { activeItem, activeModule } = findActiveNav('/dashboard')
@@ -11,4 +11,10 @@ test('a path opens its module and item', () => {
 
 test('an unknown path opens nothing, also while other items have no address yet', () => {
   expect(findActiveNav('/missing')).toEqual({ activeItem: undefined, activeModule: undefined })
+})
+
+test('a settings page has its own title on a phone and leads back to the list', () => {
+  expect(findPage('/settings/profile')).toEqual({ backHref: '/settings', mobileTitle: 'Profile', title: 'Settings' })
+  expect(findPage('/settings')).toEqual({ title: 'Settings' })
+  expect(findPage('/missing')).toBeUndefined()
 })

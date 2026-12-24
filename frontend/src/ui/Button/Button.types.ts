@@ -4,7 +4,7 @@ import type { LinkProps } from 'next/link'
 
 import type { TIconName } from '@ui/Icon/Icon.types'
 
-export type TButtonVariant = 'ghost' | 'primary' | 'secondary'
+export type TButtonVariant = 'destructive' | 'ghost' | 'primary' | 'secondary'
 
 interface IButtonBaseProps {
   children: ReactNode

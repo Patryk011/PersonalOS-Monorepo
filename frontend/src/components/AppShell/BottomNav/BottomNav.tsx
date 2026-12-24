@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation'
 import { Icon } from '@ui/Icon/Icon'
 import { Typography } from '@ui/Typography/Typography'
 
-import { NavLink } from '../NavLink/NavLink'
+import { NavLink } from '@components/NavLink/NavLink'
+
 import { bottomNavItems } from './BottomNav.consts'
 import { bottomNavMessages } from './BottomNav.messages'
 import type { IBottomNavMessages } from './BottomNav.types'
@@ -19,7 +20,7 @@ export const BottomNav = ({ messages }: IBottomNavMessages) => {
 
   return (
     <nav aria-label={mainNavigation} className={styles.bottomNav}>
-      {bottomNavItems.map(({ href, icon, isQuickAdd, label }) => {
+      {bottomNavItems.map(({ childPath, href, icon, isQuickAdd, label }) => {
         if (isQuickAdd) {
           return (
             <button className={styles.quickAdd} disabled key={label} type="button">
@@ -30,7 +31,12 @@ export const BottomNav = ({ messages }: IBottomNavMessages) => {
         }
 
         return (
-          <NavLink className={styles.item} href={href} isCurrent={href === pathname} key={label}>
+          <NavLink
+            className={styles.item}
+            href={href}
+            isCurrent={href === pathname || (childPath !== undefined && pathname.startsWith(childPath))}
+            key={label}
+          >
             <Icon name={icon} />
             <Typography variant="labelSm">{label}</Typography>
           </NavLink>

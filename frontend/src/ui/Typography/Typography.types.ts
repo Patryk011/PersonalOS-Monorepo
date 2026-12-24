@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from 'react'
 
-export type TTypographyElement = 'dd' | 'div' | 'dt' | 'h1' | 'h2' | 'h3' | 'label' | 'p' | 'span' | 'time'
+export type TTypographyElement = 'dd' | 'div' | 'dt' | 'h1' | 'h2' | 'h3' | 'label' | 'output' | 'p' | 'span' | 'time'
 
 export type TTypographyVariant =
   | 'bodyMd'

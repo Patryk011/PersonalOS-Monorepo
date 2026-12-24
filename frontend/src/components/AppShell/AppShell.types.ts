@@ -15,6 +15,12 @@ export interface INavModule {
   tone?: TModuleTone
 }
 
+export interface IPage {
+  backHref?: string
+  mobileTitle?: string
+  title: string
+}
+
 export interface IAppShellMessages {
   messages?: {
     skipToContent?: string

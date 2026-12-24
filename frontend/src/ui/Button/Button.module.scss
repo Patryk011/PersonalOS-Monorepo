@@ -35,10 +35,17 @@
   background: var(--colors-surface);
 }
 
+.destructive {
+  border-color: var(--colors-danger);
+  background: var(--colors-surface);
+  color: var(--colors-danger);
+}
+
 .ghost {
   padding: 0 var(--spacing-12);
 }
 
+.destructive,
 .ghost,
 .secondary {
   @media (hover: hover) {
