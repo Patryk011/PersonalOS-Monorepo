@@ -6,6 +6,7 @@ import com.personalos.common.model.Money;
 import com.personalos.common.model.PlannedPaymentStatus;
 import com.personalos.dashboard.dto.DashboardNextPayment;
 import com.personalos.finance.dto.CategoryBudgetStatusResponse;
+import com.personalos.finance.dto.CategoryTrendRow;
 import com.personalos.finance.dto.ConfirmPlannedPaymentRequest;
 import com.personalos.finance.dto.CreateCategoryRequest;
 import com.personalos.finance.dto.CreateIncomeSourceRequest;
@@ -14,8 +15,11 @@ import com.personalos.finance.dto.CreateSavingsContributionRequest;
 import com.personalos.finance.dto.CreateSavingsGoalRequest;
 import com.personalos.finance.dto.CreateTransactionRequest;
 import com.personalos.finance.dto.FinanceCategoryResponse;
+import com.personalos.finance.dto.FinanceCategoryTrendsResponse;
+import com.personalos.finance.dto.FinanceMonthTotal;
 import com.personalos.finance.dto.FinanceMonthlySummaryResponse;
 import com.personalos.finance.dto.FinanceRangeTotals;
+import com.personalos.finance.dto.FinanceYearlyReportResponse;
 import com.personalos.finance.dto.IncomeSourceResponse;
 import com.personalos.finance.dto.PlannedPaymentResponse;
 import com.personalos.finance.dto.RecurringExpenseResponse;
@@ -259,6 +263,165 @@ public class FinanceServiceImpl implements FinanceService {
                 new Money(expenses, currency),
                 new Money(saved, currency)
         );
+    }
+
+    @Override
+    public FinanceYearlyReportResponse getYearlyReport(UUID userId, Integer requestedYear) {
+        UserSettingsResponse settings = accountService.getSettings(userId);
+        String currency = settings.currency();
+        int year = requestedYear != null
+                ? requestedYear
+                : clock.instant().atZone(ZoneId.of(settings.timezone())).getYear();
+
+        LocalDate from = LocalDate.of(year, 1, 1);
+        LocalDate to = LocalDate.of(year, 12, 31);
+        List<FinanceTransactionEntity> txs = transactionRepository
+                .findByUserIdAndTransactionDateBetweenOrderByTransactionDateDescCreatedAtDesc(userId, from, to);
+        List<SavingsContributionEntity> savings = savingsContributionRepository
+                .findByUserIdAndContributionDateBetweenOrderByContributionDateDesc(userId, from, to);
+
+        long[] incomeByMonth = new long[12];
+        long[] expenseByMonth = new long[12];
+        long[] savingsByMonth = new long[12];
+
+        for (FinanceTransactionEntity tx : txs) {
+            int idx = tx.getTransactionDate().getMonthValue() - 1;
+            if (tx.getType() == TransactionType.INCOME) {
+                incomeByMonth[idx] += tx.getAmountMinor();
+            } else {
+                expenseByMonth[idx] += tx.getAmountMinor();
+            }
+        }
+        for (SavingsContributionEntity sc : savings) {
+            if (sc.isConfirmed()) {
+                int idx = sc.getContributionDate().getMonthValue() - 1;
+                savingsByMonth[idx] += sc.getAmountMinor();
+            }
+        }
+
+        List<FinanceMonthTotal> months = new ArrayList<>(12);
+        long totalIncome = 0;
+        long totalExpenses = 0;
+        long totalSavings = 0;
+        for (int m = 1; m <= 12; m++) {
+            long inc = incomeByMonth[m - 1];
+            long exp = expenseByMonth[m - 1];
+            long sav = savingsByMonth[m - 1];
+            totalIncome += inc;
+            totalExpenses += exp;
+            totalSavings += sav;
+            months.add(new FinanceMonthTotal(
+                    YearMonth.of(year, m).toString(),
+                    new Money(inc, currency),
+                    new Money(exp, currency),
+                    new Money(sav, currency),
+                    new Money(inc - exp - sav, currency)
+            ));
+        }
+
+        return new FinanceYearlyReportResponse(
+                year,
+                new Money(totalIncome, currency),
+                new Money(totalExpenses, currency),
+                new Money(totalSavings, currency),
+                computeSavingsRate(totalSavings, totalIncome),
+                months
+        );
+    }
+
+    @Override
+    public FinanceCategoryTrendsResponse getCategoryTrends(UUID userId, YearMonth requestedEndMonth, int monthsCount) {
+        UserSettingsResponse settings = accountService.getSettings(userId);
+        String currency = settings.currency();
+        YearMonth endMonth = requestedEndMonth != null
+                ? requestedEndMonth
+                : YearMonth.from(clock.instant().atZone(ZoneId.of(settings.timezone())).toLocalDate());
+        int count = Math.max(1, Math.min(monthsCount, 12));
+        YearMonth startMonth = endMonth.minusMonths(count - 1L);
+
+        List<YearMonth> window = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            window.add(startMonth.plusMonths(i));
+        }
+
+        List<FinanceCategoryEntity> categories = categoryRepository.findByUserIdOrderByNameAsc(userId);
+        List<FinanceTransactionEntity> txs = transactionRepository
+                .findByUserIdAndTransactionDateBetweenOrderByTransactionDateDescCreatedAtDesc(
+                        userId, startMonth.atDay(1), endMonth.atEndOfMonth()
+                );
+
+        Map<UUID, Map<YearMonth, Long>> spent = new HashMap<>();
+        for (FinanceTransactionEntity tx : txs) {
+            if (tx.getType() == TransactionType.EXPENSE && tx.getCategoryId() != null) {
+                YearMonth ym = YearMonth.from(tx.getTransactionDate());
+                spent.computeIfAbsent(tx.getCategoryId(), k -> new HashMap<>())
+                        .merge(ym, tx.getAmountMinor(), Long::sum);
+            }
+        }
+
+        List<CategoryTrendRow> rows = categories.stream()
+                .map(cat -> {
+                    Map<YearMonth, Long> byMonth = spent.getOrDefault(cat.getId(), Map.of());
+                    List<Money> totals = window.stream()
+                            .map(ym -> new Money(byMonth.getOrDefault(ym, 0L), currency))
+                            .toList();
+                    return new CategoryTrendRow(cat.getId(), cat.getName(), totals);
+                })
+                .toList();
+
+        return new FinanceCategoryTrendsResponse(
+                window.stream().map(YearMonth::toString).toList(),
+                rows
+        );
+    }
+
+    @Override
+    public List<FinanceMonthTotal> getRecentMonthTotals(UUID userId, YearMonth endMonth, int monthsCount) {
+        String currency = accountService.getSettings(userId).currency();
+        int count = Math.max(1, Math.min(monthsCount, 12));
+        YearMonth startMonth = endMonth.minusMonths(count - 1L);
+
+        List<FinanceTransactionEntity> txs = transactionRepository
+                .findByUserIdAndTransactionDateBetweenOrderByTransactionDateDescCreatedAtDesc(
+                        userId, startMonth.atDay(1), endMonth.atEndOfMonth()
+                );
+        List<SavingsContributionEntity> savings = savingsContributionRepository
+                .findByUserIdAndContributionDateBetweenOrderByContributionDateDesc(
+                        userId, startMonth.atDay(1), endMonth.atEndOfMonth()
+                );
+
+        Map<YearMonth, Long> incomeMap = new HashMap<>();
+        Map<YearMonth, Long> expenseMap = new HashMap<>();
+        Map<YearMonth, Long> savingsMap = new HashMap<>();
+        for (FinanceTransactionEntity tx : txs) {
+            YearMonth ym = YearMonth.from(tx.getTransactionDate());
+            if (tx.getType() == TransactionType.INCOME) {
+                incomeMap.merge(ym, tx.getAmountMinor(), Long::sum);
+            } else {
+                expenseMap.merge(ym, tx.getAmountMinor(), Long::sum);
+            }
+        }
+        for (SavingsContributionEntity sc : savings) {
+            if (sc.isConfirmed()) {
+                savingsMap.merge(YearMonth.from(sc.getContributionDate()), sc.getAmountMinor(), Long::sum);
+            }
+        }
+
+        List<FinanceMonthTotal> result = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            YearMonth ym = startMonth.plusMonths(i);
+            long inc = incomeMap.getOrDefault(ym, 0L);
+            long exp = expenseMap.getOrDefault(ym, 0L);
+            long sav = savingsMap.getOrDefault(ym, 0L);
+            result.add(new FinanceMonthTotal(
+                    ym.toString(),
+                    new Money(inc, currency),
+                    new Money(exp, currency),
+                    new Money(sav, currency),
+                    new Money(inc - exp - sav, currency)
+            ));
+        }
+        return result;
     }
 
     @Override
