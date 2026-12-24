@@ -59,6 +59,20 @@ test('The calendar shows the week, filters it and moves to the next one', async 
   await expect(page).toHaveURL(/\/planner\?date=2027-01-20$/)
 })
 
+test('A phone lists the week from the chosen day', async ({ page }) => {
+  await page.setViewportSize({ height: 640, width: 320 })
+  const main = await openPage(page, '/planner')
+  await page.getByRole('navigation', { name: 'Pages in this module' }).getByRole('link', { name: 'Calendar' }).click()
+
+  await expect(main.getByRole('region', { name: 'Wednesday, 13 January, today' })).toContainText(
+    'Focus sessions 1–3Actual 2 h 30 min',
+  )
+  await expect(main.getByRole('region', { name: 'Tuesday, 12 January' })).toHaveCount(0)
+  await main.getByRole('link', { name: 'Tue 12' }).click()
+  await expect(main.getByRole('region', { name: 'Tuesday, 12 January' })).toContainText('Nothing planned')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
+
 test('A calendar that did not load can be loaded again', async ({ page }) => {
   await page.route('**/api/v1/calendar?*', (route) => route.fulfill({ json: {}, status: 503 }), { times: 1 })
   const main = await openPage(page, '/calendar')

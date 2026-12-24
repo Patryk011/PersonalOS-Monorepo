@@ -1,10 +1,12 @@
 import type { INavModule, IPage } from './AppShell.types'
 
+export const homeHref = '/dashboard'
+
 export const navModules: ReadonlyArray<INavModule> = [
   {
     icon: 'layout-dashboard',
     items: [
-      { href: '/dashboard', label: 'Dashboard', mobileTitle: 'Today' },
+      { href: homeHref, label: 'Dashboard', mobileTitle: 'Today' },
       { href: '/planner', label: 'Daily Planner' },
       { href: '/calendar', label: 'Calendar' },
       { label: 'Weekly Review' },

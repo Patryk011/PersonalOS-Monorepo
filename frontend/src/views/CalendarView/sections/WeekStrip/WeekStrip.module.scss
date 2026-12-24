@@ -1,0 +1,21 @@
+.weekStrip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.day {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-8) 0;
+  border-radius: var(--radii-control);
+
+  &[aria-current='date'] {
+    background: var(--colors-surface-muted);
+  }
+}
+
+.mark {
+  display: flex;
+  height: 0.75rem;
+}

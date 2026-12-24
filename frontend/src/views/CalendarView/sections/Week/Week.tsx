@@ -7,9 +7,11 @@ import { useToday } from '@hooks/useToday/useToday'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 
 import { toCalendarDays } from '../../CalendarView.utils'
+import { Agenda } from '../Agenda/Agenda'
 import { CalendarSkeleton } from '../CalendarSkeleton/CalendarSkeleton'
 import { PeriodBar } from '../PeriodBar/PeriodBar'
 import { WeekGrid } from '../WeekGrid/WeekGrid'
+import { WeekStrip } from '../WeekStrip/WeekStrip'
 import { weekText } from './Week.consts'
 import type { IWeekProps } from './Week.types'
 import { toWeekTitle } from './Week.utils'
@@ -32,10 +34,22 @@ export const Week = ({ filters, from, hiddenTypes, selectedDay }: IWeekProps) =>
         previousLabel={weekText.previous}
         title={toWeekTitle(from, to)}
       />
+      <div className={styles.onPhone}>
+        <WeekStrip days={days} selectedDay={selectedDay} />
+      </div>
       {filters}
       {hasFailed && <LoadFailure onRetry={retry} />}
       {!hasFailed && !calendar && <CalendarSkeleton />}
-      {calendar && <WeekGrid days={days} />}
+      {calendar && (
+        <>
+          <div className={styles.onPhone}>
+            <Agenda days={days.filter(({ day }) => day >= selectedDay)} />
+          </div>
+          <div className={styles.fromTablet}>
+            <WeekGrid days={days} />
+          </div>
+        </>
+      )}
     </div>
   )
 }

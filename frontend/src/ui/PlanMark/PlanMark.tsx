@@ -8,8 +8,10 @@ import styles from './PlanMark.module.scss'
 export const PlanMark = ({ children, kind, tone }: IPlanMarkProps) => (
   <span className={styles.planMark}>
     <span aria-hidden="true" className={swatchVariants({ kind, tone })} />
-    <Typography hasTabularNumbers variant="labelSm">
-      {children}
-    </Typography>
+    {children && (
+      <Typography hasTabularNumbers variant="labelSm">
+        {children}
+      </Typography>
+    )}
   </span>
 )
