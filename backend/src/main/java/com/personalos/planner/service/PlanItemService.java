@@ -7,11 +7,14 @@ import com.personalos.planner.dto.UpdatePlanItemRequest;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface PlanItemService {
 
     DailyPlanResponse getDailyPlan(UUID userId, LocalDate requestedDate);
+
+    Optional<PlanItemResponse> findById(UUID userId, UUID itemId);
 
     List<PlanItemResponse> getPlanItemsForDate(UUID userId, LocalDate date);
 

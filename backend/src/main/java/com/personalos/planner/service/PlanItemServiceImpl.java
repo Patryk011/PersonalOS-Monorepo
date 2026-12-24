@@ -25,6 +25,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -50,6 +51,11 @@ public class PlanItemServiceImpl implements PlanItemService {
         List<PlanItemResponse> items = entities.stream().map(this::toResponse).toList();
         List<PlanOverlapResponse> overlaps = detectOverlaps(entities);
         return new DailyPlanResponse(effectiveDate, items, overlaps);
+    }
+
+    @Override
+    public Optional<PlanItemResponse> findById(UUID userId, UUID itemId) {
+        return planItemRepository.findByIdAndUserId(itemId, userId).map(this::toResponse);
     }
 
     @Override

@@ -18,6 +18,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -48,6 +49,11 @@ public class TaskServiceImpl implements TaskService {
             entities = taskRepository.findByUserIdOrderByCreatedAtDesc(userId);
         }
         return entities.stream().map(this::toResponse).toList();
+    }
+
+    @Override
+    public Optional<TaskResponse> findById(UUID userId, UUID taskId) {
+        return taskRepository.findByIdAndUserId(taskId, userId).map(this::toResponse);
     }
 
     @Override
