@@ -33,6 +33,8 @@ public class UserSettings {
     public static final int DEFAULT_FOCUS_BREAK_SECONDS = 600;
     public static final int DEFAULT_MEDITATION_DURATION_SECONDS = 1200;
     public static final String DEFAULT_CURRENCY = "PLN";
+    public static final String DEFAULT_DAY_START_TIME = "07:00";
+    public static final String DEFAULT_DAY_END_TIME = "22:30";
 
     @Id
     @Column(name = "user_id", nullable = false, updatable = false)
@@ -61,6 +63,27 @@ public class UserSettings {
     @Column(name = "theme", nullable = false, length = 16)
     private ThemeMode theme;
 
+    @Column(name = "day_start_time", nullable = false, length = 5)
+    private String dayStartTime;
+
+    @Column(name = "day_end_time", nullable = false, length = 5)
+    private String dayEndTime;
+
+    @Column(name = "notify_focus_session_ends", nullable = false)
+    private boolean notifyFocusSessionEnds;
+
+    @Column(name = "notify_break_ends", nullable = false)
+    private boolean notifyBreakEnds;
+
+    @Column(name = "notify_meditation_time", nullable = false)
+    private boolean notifyMeditationTime;
+
+    @Column(name = "notify_payment_due", nullable = false)
+    private boolean notifyPaymentDue;
+
+    @Column(name = "notify_weekly_review_ready", nullable = false)
+    private boolean notifyWeeklyReviewReady;
+
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "user_enabled_modules", joinColumns = @JoinColumn(name = "user_id"))
     @Enumerated(EnumType.STRING)
@@ -84,6 +107,13 @@ public class UserSettings {
         settings.weekStartsOn = WeekStartDay.MONDAY;
         settings.currency = DEFAULT_CURRENCY;
         settings.theme = ThemeMode.SYSTEM;
+        settings.dayStartTime = DEFAULT_DAY_START_TIME;
+        settings.dayEndTime = DEFAULT_DAY_END_TIME;
+        settings.notifyFocusSessionEnds = true;
+        settings.notifyBreakEnds = true;
+        settings.notifyMeditationTime = true;
+        settings.notifyPaymentDue = true;
+        settings.notifyWeeklyReviewReady = false;
         settings.enabledModules = EnumSet.allOf(AppModule.class);
         settings.updatedAt = Objects.requireNonNull(now, "now must not be null");
         return settings;

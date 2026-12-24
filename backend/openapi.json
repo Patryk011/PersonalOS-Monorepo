@@ -5320,7 +5320,7 @@
         "description" : "One of the user's top three daily priorities."
       },
       "DashboardResponse" : {
-        "required" : [ "activeSession", "date", "emptyState", "enabledModules", "fitness", "focus", "meditation", "nextPayment", "priorities", "serverTime", "timeline", "timezone", "upcoming" ],
+        "required" : [ "activeSession", "date", "dayEndTime", "dayStartTime", "emptyState", "enabledModules", "fitness", "focus", "meditation", "nextPayment", "priorities", "serverTime", "timeline", "timezone", "upcoming" ],
         "type" : "object",
         "properties" : {
           "activeSession" : {
@@ -5335,6 +5335,18 @@
             "description" : "Selected local date (YYYY-MM-DD) resolved in the user's time zone",
             "format" : "date",
             "example" : "2027-01-13"
+          },
+          "dayEndTime" : {
+            "pattern" : "^\\d{2}:\\d{2}$",
+            "type" : "string",
+            "description" : "User's typical day end time (HH:mm), displayed as End of day on the timeline",
+            "example" : "22:30"
+          },
+          "dayStartTime" : {
+            "pattern" : "^\\d{2}:\\d{2}$",
+            "type" : "string",
+            "description" : "User's typical day start time (HH:mm)",
+            "example" : "07:00"
           },
           "emptyState" : {
             "type" : "boolean",
@@ -6559,6 +6571,38 @@
         },
         "description" : "Monetary amount in minor units (e.g. grosze for PLN) paired with ISO-4217 currency code."
       },
+      "NotificationPreferences" : {
+        "required" : [ "breakEnds", "focusSessionEnds", "meditationTime", "paymentDue", "weeklyReviewReady" ],
+        "type" : "object",
+        "properties" : {
+          "breakEnds" : {
+            "type" : "boolean",
+            "description" : "Notify when a focus break finishes",
+            "example" : true
+          },
+          "focusSessionEnds" : {
+            "type" : "boolean",
+            "description" : "Notify when a focus work session finishes",
+            "example" : true
+          },
+          "meditationTime" : {
+            "type" : "boolean",
+            "description" : "Remind at planned morning and evening meditation times",
+            "example" : true
+          },
+          "paymentDue" : {
+            "type" : "boolean",
+            "description" : "Remind two days before a planned recurring bill is due",
+            "example" : true
+          },
+          "weeklyReviewReady" : {
+            "type" : "boolean",
+            "description" : "Remind when the weekly review is ready",
+            "example" : false
+          }
+        },
+        "description" : "Per-event notification preferences (skipped items never trigger reminders)."
+      },
       "PasswordResetRequest" : {
         "required" : [ "email" ],
         "type" : "object",
@@ -7219,6 +7263,37 @@
         },
         "description" : "Update a meditation session's note or actual duration."
       },
+      "UpdateNotificationPreferencesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "breakEnds" : {
+            "type" : "boolean",
+            "description" : "Notify when a focus break finishes",
+            "nullable" : true
+          },
+          "focusSessionEnds" : {
+            "type" : "boolean",
+            "description" : "Notify when a focus work session finishes",
+            "nullable" : true
+          },
+          "meditationTime" : {
+            "type" : "boolean",
+            "description" : "Remind at planned meditation times",
+            "nullable" : true
+          },
+          "paymentDue" : {
+            "type" : "boolean",
+            "description" : "Remind two days before a planned recurring bill is due",
+            "nullable" : true
+          },
+          "weeklyReviewReady" : {
+            "type" : "boolean",
+            "description" : "Remind when the weekly review is ready",
+            "nullable" : true
+          }
+        },
+        "description" : "Partial update for notification preferences."
+      },
       "UpdatePlanItemRequest" : {
         "type" : "object",
         "properties" : {
@@ -7321,6 +7396,20 @@
             "description" : "ISO-4217 currency code",
             "example" : "PLN"
           },
+          "dayEndTime" : {
+            "pattern" : "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type" : "string",
+            "description" : "Typical day end time in HH:mm format",
+            "nullable" : true,
+            "example" : "22:30"
+          },
+          "dayStartTime" : {
+            "pattern" : "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type" : "string",
+            "description" : "Typical day start time in HH:mm format",
+            "nullable" : true,
+            "example" : "07:00"
+          },
           "enabledModules" : {
             "uniqueItems" : true,
             "type" : "array",
@@ -7355,6 +7444,13 @@
             "format" : "int32",
             "nullable" : true,
             "example" : 1200
+          },
+          "notifications" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/UpdateNotificationPreferencesRequest"
+            } ],
+            "description" : "Partial update of notification preferences",
+            "nullable" : true
           },
           "theme" : {
             "$ref" : "#/components/schemas/ThemeMode"
@@ -7507,13 +7603,25 @@
         "description" : "Authenticated user's account profile."
       },
       "UserSettingsResponse" : {
-        "required" : [ "currency", "enabledModules", "focusBreakSeconds", "focusWorkSeconds", "meditationDurationSeconds", "theme", "timezone", "weekStartsOn" ],
+        "required" : [ "currency", "dayEndTime", "dayStartTime", "enabledModules", "focusBreakSeconds", "focusWorkSeconds", "meditationDurationSeconds", "notifications", "theme", "timezone", "weekStartsOn" ],
         "type" : "object",
         "properties" : {
           "currency" : {
             "type" : "string",
             "description" : "ISO-4217 currency code",
             "example" : "PLN"
+          },
+          "dayEndTime" : {
+            "pattern" : "^\\d{2}:\\d{2}$",
+            "type" : "string",
+            "description" : "Typical day end time in HH:mm format (shown as End of day on the Dashboard timeline)",
+            "example" : "22:30"
+          },
+          "dayStartTime" : {
+            "pattern" : "^\\d{2}:\\d{2}$",
+            "type" : "string",
+            "description" : "Typical day start time in HH:mm format",
+            "example" : "07:00"
           },
           "enabledModules" : {
             "type" : "array",
@@ -7539,6 +7647,9 @@
             "description" : "Default meditation session length in seconds",
             "format" : "int32",
             "example" : 1200
+          },
+          "notifications" : {
+            "$ref" : "#/components/schemas/NotificationPreferences"
           },
           "theme" : {
             "$ref" : "#/components/schemas/ThemeMode"

@@ -4,6 +4,7 @@ import com.personalos.user.model.AppModule;
 import com.personalos.user.model.ThemeMode;
 import com.personalos.user.model.WeekStartDay;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
@@ -43,5 +44,17 @@ public record UpdateSettingsRequest(
         ThemeMode theme,
 
         @Schema(description = "Set of enabled Personal OS modules (Overview is always active)")
-        Set<AppModule> enabledModules
+        Set<AppModule> enabledModules,
+
+        @Pattern(regexp = "^([01]\\d|2[0-3]):[0-5]\\d$", message = "Day start time must be in HH:mm format")
+        @Schema(description = "Typical day start time in HH:mm format", example = "07:00", nullable = true)
+        String dayStartTime,
+
+        @Pattern(regexp = "^([01]\\d|2[0-3]):[0-5]\\d$", message = "Day end time must be in HH:mm format")
+        @Schema(description = "Typical day end time in HH:mm format", example = "22:30", nullable = true)
+        String dayEndTime,
+
+        @Valid
+        @Schema(description = "Partial update of notification preferences", nullable = true)
+        UpdateNotificationPreferencesRequest notifications
 ) {}
