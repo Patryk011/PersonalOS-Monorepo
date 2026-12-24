@@ -8,18 +8,19 @@ import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
 import { pomodoroText } from './PomodoroView.consts'
+import { FocusTask } from './sections/FocusTask/FocusTask'
 import { SessionTimer } from './sections/SessionTimer/SessionTimer'
 
 import styles from './PomodoroView.module.scss'
 
 export const PomodoroView = () => {
-  const { hasFailed, retry, timer, unsaved, ...actions } = useFocusTimer()
+  const { chooseLink, hasFailed, links, retry, task, timer, toggleTask, unsaved, ...actions } = useFocusTimer()
 
   if (hasFailed) {
     return <LoadFailure onRetry={retry} />
   }
 
-  if (!timer) {
+  if (!task || !timer) {
     return (
       <div aria-busy="true" className={styles.loading}>
         <Typography as="p" tone="secondary" variant="bodyMd">
@@ -32,7 +33,10 @@ export const PomodoroView = () => {
 
   return (
     <>
-      <SessionTimer actions={actions} timer={timer} />
+      <div className={styles.pomodoro}>
+        <SessionTimer actions={actions} timer={timer} />
+        <FocusTask links={links} onChoose={chooseLink} onToggle={toggleTask} task={task} />
+      </div>
       {unsaved && <UnsavedToast onRetry={unsaved.retry} />}
     </>
   )

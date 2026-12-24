@@ -20,15 +20,44 @@ const running = {
   taskTitle: null,
 }
 
+const planItem = {
+  actualSeconds: null,
+  date: '2027-01-13',
+  detail: null,
+  durationSeconds: 6000,
+  endTime: '14:40',
+  id: 'block',
+  startTime: '13:00',
+  status: 'PLANNED',
+  taskId: null,
+  title: 'Focus sessions 5–6',
+  type: 'FOCUS',
+}
+
+const task = {
+  createdAt: '2027-01-12T10:00:00Z',
+  estimatedSeconds: null,
+  id: 'task',
+  notes: null,
+  priorityDate: null,
+  priorityRank: null,
+  status: 'OPEN',
+  title: 'Finish client proposal',
+}
+
 const mockFocus = async (page: Page, first: null | object) => {
   const server = { activeSession: first, todayCompletedSessions: 3 }
   const now = async () => new Date(await page.evaluate(() => Date.now())).toISOString()
 
   await page.route('**/api/v1/focus/summary', async (route) => {
-    await route.fulfill({ json: { ...server, serverTime: await now(), todayPlannedSessions: 6 } })
+    await route.fulfill({ json: { ...server, date: '2027-01-13', serverTime: await now(), todayPlannedSessions: 6 } })
   })
+  await page.route('**/api/v1/plan-items?*', (route) => route.fulfill({ json: { items: [planItem], overlaps: [] } }))
+  await page.route('**/api/v1/tasks?*', (route) => route.fulfill({ json: [task] }))
   await page.route('**/api/v1/focus/sessions', async (route) => {
-    server.activeSession = { ...running, ...route.request().postDataJSON(), startedAt: await now() }
+    const input = route.request().postDataJSON()
+    const taskTitle = input.taskId ? task.title : null
+    server.activeSession = { ...running, ...input, startedAt: await now(), taskTitle }
     await route.fulfill({ json: server.activeSession, status: 201 })
   })
   await page.route('**/api/v1/focus/sessions/session/pause', async (route) => {
@@ -96,4 +125,31 @@ test('A session that did not start can be started again', async ({ page }) => {
   await main.getByRole('alert').getByRole('button').click()
   await expect(main.getByRole('button', { name: 'Pause' })).toBeVisible()
   await expect(main.getByRole('alert')).toHaveCount(0)
+})
+
+test('A session is linked to a chosen task, which is checked off at the end', async ({ page }) => {
+  await mockFocus(page, null)
+  const changes: Array<unknown> = []
+  await page.route('**/api/v1/tasks/task', (route) => {
+    changes.push(route.request().postDataJSON())
+    return route.fulfill({ json: task })
+  })
+  const main = await openPage(page, '/focus/pomodoro')
+  const linked = main.getByRole('region', { name: 'Task' })
+  await expect(linked).toContainText('Focus sessions 5–6')
+
+  await linked.getByRole('button', { name: 'Change' }).click()
+  const dialog = page.getByRole('dialog', { name: 'What will you focus on?' })
+  await expect(dialog.getByLabel('Plan item or task')).toHaveValue('block')
+  await dialog.getByLabel('Plan item or task').selectOption('Finish client proposal')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(linked).toContainText('Finish client proposal')
+
+  const started = page.waitForRequest((request) => request.method() === 'POST')
+  await main.getByRole('button', { name: 'Start focus' }).click()
+  expect((await started).postDataJSON()).toEqual({ kind: 'WORK', taskId: 'task' })
+  await main.getByRole('button', { name: 'End session' }).click()
+  await linked.getByRole('checkbox', { name: 'Finish client proposal' }).check()
+  await expect(linked).toContainText('Done')
+  expect(changes).toEqual([{ status: 'DONE' }])
 })
