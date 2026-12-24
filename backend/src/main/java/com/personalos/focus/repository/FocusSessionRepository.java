@@ -19,6 +19,8 @@ public interface FocusSessionRepository extends JpaRepository<FocusSessionEntity
 
     List<FocusSessionEntity> findByUserIdAndSessionDateOrderByStartedAtDesc(UUID userId, LocalDate sessionDate);
 
+    List<FocusSessionEntity> findByUserIdOrderByStartedAtDesc(UUID userId);
+
     List<FocusSessionEntity> findByUserIdAndKindAndSessionDateBetweenOrderByStartedAtDesc(
             UUID userId,
             FocusSessionKind kind,

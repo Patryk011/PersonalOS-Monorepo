@@ -3087,6 +3087,40 @@
         "tags" : [ "Account" ]
       }
     },
+    "/api/v1/me/export" : {
+      "get" : {
+        "description" : "Returns a ZIP archive containing UTF-8 CSV files for tasks, daily plan items, focus sessions, meditation sessions, workouts, workout sets, finance transactions, savings goals & contributions, and weekly reviews.",
+        "operationId" : "exportMyData",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/zip" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "ZIP archive containing CSV files"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Export all account entries as a ZIP archive of CSV files",
+        "tags" : [ "Account" ]
+      }
+    },
     "/api/v1/me/password" : {
       "post" : {
         "operationId" : "changePassword",

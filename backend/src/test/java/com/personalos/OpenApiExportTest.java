@@ -53,6 +53,7 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/me")).isTrue();
         assertThat(paths.has("/api/v1/me/settings")).isTrue();
         assertThat(paths.has("/api/v1/me/password")).isTrue();
+        assertThat(paths.has("/api/v1/me/export")).isTrue();
         assertThat(paths.has("/api/v1/dashboard")).isTrue();
         assertThat(paths.has("/api/v1/tasks")).isTrue();
         assertThat(paths.has("/api/v1/tasks/{id}")).isTrue();
