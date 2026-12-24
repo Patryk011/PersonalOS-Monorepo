@@ -1,0 +1,38 @@
+'use client'
+
+import { useRequestResetLink } from '@hooks/useRequestResetLink/useRequestResetLink'
+
+import { TextField } from '@ui/TextField/TextField'
+import { TextLink } from '@ui/TextLink/TextLink'
+
+import { AuthForm } from '@components/AuthForm/AuthForm'
+
+import { linkSentText, requestLinkText } from './RequestLinkForm.consts'
+
+export const RequestLinkForm = () => {
+  const { requestLink, sentTo } = useRequestResetLink()
+
+  return (
+    <AuthForm
+      footer={<TextLink href="/sign-in">{requestLinkText.backToSignIn}</TextLink>}
+      intro={sentTo ? linkSentText.intro.replace('{email}', () => sentTo) : requestLinkText.intro}
+      onSubmit={requestLink}
+      submitLabel={sentTo ? linkSentText.submit : requestLinkText.submit}
+      submitVariant={sentTo ? 'secondary' : 'primary'}
+      title={sentTo ? linkSentText.title : requestLinkText.title}
+    >
+      {(errors) =>
+        !sentTo && (
+          <TextField
+            autoComplete="username"
+            error={errors.email}
+            id="email"
+            label={requestLinkText.email}
+            name="email"
+            type="email"
+          />
+        )
+      }
+    </AuthForm>
+  )
+}

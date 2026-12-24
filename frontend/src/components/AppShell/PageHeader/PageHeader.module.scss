@@ -1,0 +1,43 @@
+@use '@theme/mixins' as *;
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-24);
+  padding: var(--spacing-12) var(--spacing-16);
+
+  @include from('md') {
+    padding: var(--spacing-24) var(--spacing-24) 0;
+  }
+
+  @include from('xl') {
+    padding-inline: var(--spacing-32);
+  }
+}
+
+.date {
+  min-height: 1.25rem;
+}
+
+.mobileOnly {
+  @include from('md') {
+    display: none;
+  }
+}
+
+.fromTablet {
+  display: none;
+
+  @include from('md') {
+    display: block;
+  }
+}
+
+.quickAdd {
+  display: none;
+
+  @include from('md') {
+    display: inline-flex;
+  }
+}

@@ -1,0 +1,10 @@
+.agents
+.claude
+.next
+out
+pnpm-lock.yaml
+next-env.d.ts
+src/services/api/schema.d.ts
+src/theme/theme.css
+src/theme/_breakpoints.scss
+*.md

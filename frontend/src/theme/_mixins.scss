@@ -1,0 +1,52 @@
+@use 'sass:list';
+@use 'sass:map';
+@use './breakpoints' as *;
+
+@mixin from($breakpoint) {
+  @media (min-width: map.get($breakpoints, $breakpoint)) {
+    @content;
+  }
+}
+
+@mixin responsive-property($property, $token) {
+  #{$property}: var(#{$token}-base);
+
+  @include from('md') {
+    #{$property}: var(#{$token}-md, var(#{$token}-base));
+  }
+
+  @include from('xl') {
+    #{$property}: var(#{$token}-xl, var(#{$token}-md, var(#{$token}-base)));
+  }
+}
+
+@mixin transition($properties...) {
+  $transitions: ();
+
+  @each $property in $properties {
+    $transitions: list.append($transitions, $property var(--transitions-default), $separator: comma);
+  }
+
+  transition: $transitions;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@mixin planned {
+  border: 1px solid var(--accent);
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 50%, transparent) 0 1px,
+    transparent 1px 5px
+  );
+}

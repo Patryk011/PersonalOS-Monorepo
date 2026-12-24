@@ -1,0 +1,30 @@
+@use '@theme/mixins' as *;
+
+.legend {
+  display: flex;
+  gap: var(--spacing-16);
+  color: var(--colors-text-secondary);
+}
+
+.emptyDay {
+  display: grid;
+  grid-template-columns: 3rem 0.875rem 1fr;
+  column-gap: var(--spacing-12);
+  height: 11rem;
+
+  @include from('md') {
+    column-gap: var(--spacing-16);
+    height: 20rem;
+  }
+}
+
+.ends {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.rail {
+  border: 1px dashed var(--colors-border-strong);
+  border-radius: 3px;
+}

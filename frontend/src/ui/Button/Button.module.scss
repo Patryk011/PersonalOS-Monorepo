@@ -1,0 +1,58 @@
+@use '@theme/mixins' as *;
+
+.button {
+  @include responsive-property('height', '--sizes-control');
+  @include transition(background-color, border-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  padding: 0 var(--spacing-16);
+  border: 1px solid transparent;
+  border-radius: var(--radii-control);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: var(--opacities-disabled);
+    cursor: not-allowed;
+  }
+}
+
+.primary {
+  background: var(--colors-text);
+  color: var(--colors-background);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--colors-text) 86%, var(--colors-background));
+    }
+  }
+}
+
+.secondary {
+  border-color: var(--colors-border-strong);
+  background: var(--colors-surface);
+}
+
+.ghost {
+  padding: 0 var(--spacing-12);
+}
+
+.ghost,
+.secondary {
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: var(--colors-surface-muted);
+    }
+  }
+}
+
+.iconOnly {
+  @include responsive-property('width', '--sizes-control');
+  padding: 0;
+}
+
+.hiddenLabel {
+  @include visually-hidden;
+}

@@ -1,0 +1,19 @@
+.form {
+  display: grid;
+  gap: var(--spacing-16);
+
+  > [role='alert']:empty {
+    display: none;
+  }
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  color: var(--colors-danger);
+}
+
+.intro {
+  overflow-wrap: anywhere;
+}

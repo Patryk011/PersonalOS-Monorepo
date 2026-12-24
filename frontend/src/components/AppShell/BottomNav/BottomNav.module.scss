@@ -1,0 +1,52 @@
+@use '@theme/mixins' as *;
+
+.bottomNav {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: var(--spacing-6) var(--spacing-4) max(var(--spacing-6), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--colors-border);
+  background: var(--colors-surface);
+
+  @include from('md') {
+    display: none;
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 3rem;
+  color: var(--colors-text-secondary);
+
+  &[aria-current='page'] {
+    color: var(--colors-text);
+  }
+
+  &:disabled {
+    opacity: var(--opacities-disabled);
+  }
+}
+
+.quickAdd {
+  display: grid;
+  place-items: center;
+  place-self: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radii-card);
+  background: var(--colors-text);
+  color: var(--colors-background);
+
+  &:disabled {
+    opacity: var(--opacities-disabled);
+  }
+}
+
+.hiddenLabel {
+  @include visually-hidden;
+}

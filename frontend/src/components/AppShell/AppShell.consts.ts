@@ -1,0 +1,53 @@
+import type { INavModule } from './AppShell.types'
+
+export const navModules: ReadonlyArray<INavModule> = [
+  {
+    icon: 'layout-dashboard',
+    items: [
+      { href: '/dashboard', label: 'Dashboard', mobileTitle: 'Today' },
+      { label: 'Daily Planner' },
+      { label: 'Calendar' },
+      { label: 'Weekly Review' },
+      { label: 'Monthly Review' },
+    ],
+    label: 'Overview',
+  },
+  {
+    icon: 'timer',
+    items: [
+      { label: 'Dashboard' },
+      { label: 'Pomodoro' },
+      { label: 'Focus Sessions' },
+      { label: 'Statistics' },
+      { label: 'Progression' },
+    ],
+    label: 'Focus OS',
+    tone: 'focus',
+  },
+  {
+    icon: 'flower-2',
+    items: [{ label: 'Dashboard' }, { label: 'Session' }, { label: 'History' }],
+    label: 'Meditation OS',
+    tone: 'meditation',
+  },
+  {
+    icon: 'dumbbell',
+    items: [{ label: 'Dashboard' }, { label: 'Workouts' }, { label: 'Training Calendar' }, { label: 'Progress' }],
+    label: 'Fitness OS',
+    tone: 'fitness',
+  },
+  {
+    icon: 'wallet',
+    items: [
+      { label: 'Dashboard' },
+      { label: 'Transactions' },
+      { label: 'Income' },
+      { label: 'Recurring Expenses' },
+      { label: 'Budgets' },
+      { label: 'Savings Goals' },
+      { label: 'Reports' },
+    ],
+    label: 'Finance OS',
+    tone: 'finance',
+  },
+]

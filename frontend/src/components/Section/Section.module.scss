@@ -1,0 +1,14 @@
+@use '@theme/mixins' as *;
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4) var(--spacing-12);
+  margin-bottom: var(--spacing-12);
+
+  @include from('md') {
+    margin-bottom: var(--spacing-16);
+  }
+}
