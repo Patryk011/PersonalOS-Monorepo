@@ -1,0 +1,46 @@
+@use '@theme/mixins' as *;
+
+.control {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+
+.checkbox {
+  @include transition(background-color, border-color);
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--colors-border-strong);
+  border-radius: 5px;
+  background: var(--colors-surface);
+  appearance: none;
+  cursor: pointer;
+
+  @include from('md') {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--colors-text);
+    }
+  }
+
+  &:checked {
+    border-color: var(--colors-text);
+    background: var(--colors-text);
+  }
+}
+
+.icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--colors-background);
+  pointer-events: none;
+
+  .checkbox:not(:checked) + & {
+    display: none;
+  }
+}

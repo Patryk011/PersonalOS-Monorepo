@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
+
 import type { TIconName, TModuleTone } from '@ui/Icon/Icon.types'
 
 export interface INavItem {
@@ -12,6 +14,7 @@ export interface INavModule {
   icon: TIconName
   items: ReadonlyArray<INavItem>
   label: string
+  module?: TAppModule
   tone?: TModuleTone
 }
 

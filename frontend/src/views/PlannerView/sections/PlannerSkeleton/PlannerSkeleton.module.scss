@@ -1,0 +1,36 @@
+@use '@theme/mixins' as *;
+
+.plannerSkeleton {
+  display: grid;
+  gap: var(--spacing-32);
+
+  @include from('md') {
+    grid-template-columns: minmax(0, 1fr) 16.5rem;
+    gap: var(--spacing-24);
+  }
+
+  @include from('xl') {
+    grid-template-columns: minmax(0, 1fr) 25rem;
+    gap: var(--spacing-56);
+  }
+}
+
+.column {
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-8);
+}
+
+.loading {
+  margin-bottom: var(--spacing-8);
+}
+
+.block {
+  height: 3rem;
+  border-radius: var(--radii-control);
+  background: var(--colors-surface-muted);
+}
+
+.tall {
+  height: 10rem;
+}

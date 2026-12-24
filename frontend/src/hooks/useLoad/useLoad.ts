@@ -15,6 +15,9 @@ export const useLoad = <TData>(load: () => Promise<TData>) => {
 
   const retry = () => setResult({})
 
+  const update = (change: (data: TData) => TData) =>
+    setResult((current) => (current.data ? { data: change(current.data) } : current))
+
   useEffect(() => {
     if (!isPending) {
       return
@@ -41,5 +44,5 @@ export const useLoad = <TData>(load: () => Promise<TData>) => {
     return () => controller.abort()
   }, [isPending, load, router])
 
-  return { ...result, retry, setData: (data: TData) => setResult({ data }) }
+  return { ...result, retry, update }
 }

@@ -1,0 +1,10 @@
+@use '@theme/mixins' as *;
+
+.select {
+  flex: none;
+  width: 10.5rem;
+
+  @include from('md') {
+    width: 12.5rem;
+  }
+}

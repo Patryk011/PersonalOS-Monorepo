@@ -9,9 +9,53 @@ export const profile = {
   onboardingCompleted: true,
 }
 
+export const settings = {
+  currency: 'PLN',
+  enabledModules: ['FOCUS', 'MEDITATION', 'FITNESS', 'FINANCE'],
+  focusBreakSeconds: 600,
+  focusWorkSeconds: 3000,
+  meditationDurationSeconds: 1200,
+  theme: 'SYSTEM',
+  timezone: 'Europe/Warsaw',
+  weekStartsOn: 'MONDAY',
+}
+
+export const emptyDashboard = {
+  activeSession: null,
+  date: '2027-01-13',
+  emptyState: true,
+  enabledModules: settings.enabledModules,
+  fitness: {
+    completedWorkoutId: null,
+    deloadWeek: false,
+    plannedTime: null,
+    recoveryDay: false,
+    status: null,
+    workoutTitle: null,
+  },
+  focus: { actualSeconds: 0, completedSessions: 0, plannedSeconds: 0, plannedSessions: 0 },
+  meditation: {
+    actualSeconds: 0,
+    evening: { actualSeconds: null, plannedTime: null, status: 'PLANNED' },
+    morning: { actualSeconds: null, plannedTime: null, status: 'PLANNED' },
+    plannedSeconds: 0,
+  },
+  nextPayment: null,
+  priorities: [],
+  serverTime: '2027-01-13T10:18:00Z',
+  timeline: [],
+  timezone: settings.timezone,
+  upcoming: [],
+}
+
 export const mockSession = async (page: Page) => {
   await page.route('**/api/v1/auth/csrf', (route) => route.fulfill({ status: 204 }))
   await page.route('**/api/v1/me', (route) => route.fulfill({ json: profile }))
+  await page.route('**/api/v1/dashboard', (route) => route.fulfill({ json: emptyDashboard }))
+  await page.route('**/api/v1/me/settings', async (route) => {
+    const change = route.request().method() === 'PATCH' ? route.request().postDataJSON() : {}
+    await route.fulfill({ json: { ...settings, ...change } })
+  })
 }
 
 export const openPage = async (page: Page, path: string) => {

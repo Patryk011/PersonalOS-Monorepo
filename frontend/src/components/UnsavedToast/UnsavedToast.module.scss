@@ -1,0 +1,35 @@
+@use '@theme/mixins' as *;
+
+.toast {
+  position: fixed;
+  inset: auto var(--spacing-16) 6.25rem;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+  padding: 0.875rem var(--spacing-16);
+  border-radius: var(--radii-control);
+  background: var(--colors-text);
+  color: var(--colors-background);
+
+  @include from('md') {
+    inset: auto 0 var(--spacing-24);
+    width: fit-content;
+    margin-inline: auto;
+  }
+}
+
+.retry {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline-color: var(--colors-background);
+  }
+
+  @include from('md') {
+    margin-left: var(--spacing-8);
+  }
+}

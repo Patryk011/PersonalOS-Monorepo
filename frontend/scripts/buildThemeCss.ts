@@ -15,7 +15,7 @@ const toDeclarations = (value: unknown, path: ReadonlyArray<string>): Array<stri
 }
 
 export const buildThemeCss = ({ breakpoints: _breakpoints, ...tokens }: ITheme) =>
-  `:root {\n${toDeclarations(tokens, []).join('\n')}\n}\n`
+  `:root,\n[data-theme] {\n${toDeclarations(tokens, []).join('\n')}\n}\n`
 
 export const buildBreakpointsScss = ({ breakpoints }: ITheme) =>
   `$breakpoints: (\n${Object.entries(breakpoints)

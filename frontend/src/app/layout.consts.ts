@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 
 export const appName = 'Personal OS'
 
+export const savedThemeScript =
+  "try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}"
+
 export const rootMetadata: Metadata = {
   description: 'Plan your day and track deep work, meditation, training and money in one place.',
   robots: { follow: false, index: false },
@@ -10,11 +13,19 @@ export const rootMetadata: Metadata = {
 
 export const accountMetadata: Metadata = { title: 'Account settings' }
 
+export const appearanceMetadata: Metadata = { title: 'Appearance' }
+
 export const dashboardMetadata: Metadata = { title: 'Dashboard' }
+
+export const modulesMetadata: Metadata = { title: 'Modules' }
 
 export const moreMetadata: Metadata = { title: 'More' }
 
 export const notFoundMetadata: Metadata = { title: 'Not found' }
+
+export const plannerMetadata: Metadata = { title: 'Daily Planner' }
+
+export const preferencesMetadata: Metadata = { title: 'Preferences' }
 
 export const profileMetadata: Metadata = { title: 'Profile settings' }
 

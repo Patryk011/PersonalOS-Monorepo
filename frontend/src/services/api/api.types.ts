@@ -14,8 +14,22 @@ type TOperation<TMethod extends TApiMethod, TPath extends TApiPath<TMethod>> = p
 
 type TJsonContent<TValue> = TValue extends { content: { 'application/json': infer TJson } } ? TJson : never
 
-export type TApiBody<TMethod extends TApiMethod, TPath extends TApiPath<TMethod>> =
-  TOperation<TMethod, TPath> extends { requestBody: infer TRequestBody } ? TJsonContent<TRequestBody> : undefined
+type TQuery<TValue> = TValue extends { parameters: { query?: infer TParameters } } ? TParameters | undefined : undefined
+
+export type TApiInput<TMethod extends TApiMethod, TPath extends TApiPath<TMethod>> = TMethod extends 'get'
+  ? TQuery<TOperation<TMethod, TPath>>
+  : TOperation<TMethod, TPath> extends { requestBody: infer TRequestBody }
+    ? TJsonContent<TRequestBody>
+    : undefined
+
+export type TApiArguments<
+  TMethod extends TApiMethod,
+  TPath extends TApiPath<TMethod>,
+> = TPath extends `${string}{id}${string}`
+  ? [input: TApiInput<TMethod, TPath>, id: string]
+  : undefined extends TApiInput<TMethod, TPath>
+    ? [input?: TApiInput<TMethod, TPath>, id?: undefined]
+    : [input: TApiInput<TMethod, TPath>, id?: undefined]
 
 export type TApiResult<TMethod extends TApiMethod, TPath extends TApiPath<TMethod>> =
   TOperation<TMethod, TPath> extends { responses: infer TResponses }
