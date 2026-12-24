@@ -103,7 +103,7 @@ class OpenApiExportTest {
         } else {
             String committed = Files.readString(outputPath, StandardCharsets.UTF_8);
             assertThat(committed)
-                    .as("Committed JAVA_BACKEND/openapi.json is out of date; run mvn test -Dopenapi.export=true")
+                    .as("Committed backend/openapi.json is out of date; run mvn test -Dopenapi.export=true")
                     .isEqualTo(formatted);
         }
     }

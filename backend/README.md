@@ -15,7 +15,7 @@ Spring Boot 4 modular monolith API for Personal OS.
 3. API runs at `http://localhost:8080/api/v1`.
    - Swagger UI: `http://localhost:8080/swagger-ui.html`
    - OpenAPI JSON: `http://localhost:8080/v3/api-docs`
-   - Committed contract: `JAVA_BACKEND/openapi.json`
+   - Committed contract: `backend/openapi.json`
 
 ## Tests & OpenAPI export
 
@@ -23,4 +23,4 @@ Spring Boot 4 modular monolith API for Personal OS.
 mvn test
 ```
 
-Running tests also validates Flyway migrations, security isolation, and regenerates/verifies `JAVA_BACKEND/openapi.json`.
+Running tests also validates Flyway migrations, security isolation, and regenerates/verifies `backend/openapi.json`.
