@@ -302,6 +302,82 @@
         "tags" : [ "Auth" ]
       }
     },
+    "/api/v1/calendar" : {
+      "get" : {
+        "description" : "Returns every date in the inclusive [from, to] range (max 62 days) with its planned items, optionally filtered by block types.",
+        "operationId" : "getCalendar",
+        "parameters" : [ {
+          "description" : "Inclusive start date (YYYY-MM-DD)",
+          "example" : "2027-01-11",
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "description" : "Inclusive end date (YYYY-MM-DD)",
+          "example" : "2027-01-17",
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "description" : "Optional filter restricting returned blocks to specific types",
+          "in" : "query",
+          "name" : "types",
+          "required" : false,
+          "schema" : {
+            "uniqueItems" : true,
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanItemType"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CalendarResponse"
+                }
+              }
+            },
+            "description" : "Calendar range returned"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid or overly large date range"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Get week or month calendar view",
+        "tags" : [ "Planner" ]
+      }
+    },
     "/api/v1/dashboard" : {
       "get" : {
         "description" : "Returns active session, upcoming items, timeline, top priorities, and summaries for enabled modules. Defaults to today in the user's configured time zone.",
@@ -354,6 +430,325 @@
         } ],
         "summary" : "Get Life Dashboard for a date",
         "tags" : [ "Dashboard" ]
+      }
+    },
+    "/api/v1/day-templates" : {
+      "get" : {
+        "description" : "Returns the authenticated user's reusable day templates ordered with the default template first.",
+        "operationId" : "listDayTemplates",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DayTemplateResponse"
+                  }
+                }
+              }
+            },
+            "description" : "Templates returned"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "List saved day templates",
+        "tags" : [ "Planner" ]
+      },
+      "post" : {
+        "operationId" : "createDayTemplate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveDayTemplateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DayTemplateResponse"
+                }
+              }
+            },
+            "description" : "Day template created"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid CSRF token"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Create day template",
+        "tags" : [ "Planner" ]
+      }
+    },
+    "/api/v1/day-templates/{id}" : {
+      "delete" : {
+        "operationId" : "deleteDayTemplate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Day template deleted"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Day template not found"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Delete day template",
+        "tags" : [ "Planner" ]
+      },
+      "put" : {
+        "operationId" : "replaceDayTemplate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveDayTemplateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DayTemplateResponse"
+                }
+              }
+            },
+            "description" : "Day template updated"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Day template not found"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Replace day template",
+        "tags" : [ "Planner" ]
+      }
+    },
+    "/api/v1/day-templates/{id}/apply" : {
+      "post" : {
+        "description" : "Creates timeline blocks on the target date from the saved template, optionally replacing existing blocks for that day.",
+        "operationId" : "applyDayTemplate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApplyDayTemplateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DailyPlanResponse"
+                }
+              }
+            },
+            "description" : "Template applied and updated daily plan returned"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Day template not found"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Apply day template to a date",
+        "tags" : [ "Planner" ]
       }
     },
     "/api/v1/me" : {
@@ -1275,6 +1670,70 @@
         "description" : "Toggleable Personal OS modules",
         "enum" : [ "FOCUS", "MEDITATION", "FITNESS", "FINANCE" ]
       },
+      "ApplyDayTemplateRequest" : {
+        "required" : [ "date" ],
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "Local date to populate (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-14"
+          },
+          "replaceExisting" : {
+            "type" : "boolean",
+            "description" : "If true, existing planned items on that date are replaced before applying the template",
+            "example" : false
+          }
+        },
+        "description" : "Apply a saved day template to a target date."
+      },
+      "CalendarDayResponse" : {
+        "required" : [ "date", "items" ],
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "Local date (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-13"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "Filtered plan items for this date ordered by start time",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanItemResponse"
+            }
+          }
+        },
+        "description" : "Single day slice inside a week or month calendar range."
+      },
+      "CalendarResponse" : {
+        "required" : [ "days", "from", "to" ],
+        "type" : "object",
+        "properties" : {
+          "days" : {
+            "type" : "array",
+            "description" : "Every day in [from, to] in chronological order",
+            "items" : {
+              "$ref" : "#/components/schemas/CalendarDayResponse"
+            }
+          },
+          "from" : {
+            "type" : "string",
+            "description" : "Start date inclusive (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-11"
+          },
+          "to" : {
+            "type" : "string",
+            "description" : "End date inclusive (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-17"
+          }
+        },
+        "description" : "Week or month calendar view grouped by day."
+      },
       "ChangePasswordRequest" : {
         "required" : [ "currentPassword", "newPassword" ],
         "type" : "object",
@@ -1872,6 +2331,74 @@
         },
         "description" : "Next planned item shown in the Dashboard Next panel."
       },
+      "DayTemplateItem" : {
+        "required" : [ "durationSeconds", "startTime", "title", "type" ],
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Optional secondary detail",
+            "nullable" : true
+          },
+          "durationSeconds" : {
+            "maximum" : 86400,
+            "minimum" : 300,
+            "type" : "integer",
+            "description" : "Planned duration in seconds",
+            "format" : "int32",
+            "example" : 1200
+          },
+          "startTime" : {
+            "minLength" : 1,
+            "pattern" : "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type" : "string",
+            "description" : "Local start time (HH:mm)",
+            "example" : "07:00"
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Block title",
+            "example" : "Morning meditation"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/PlanItemType"
+          }
+        },
+        "description" : "Single block definition inside a reusable day template."
+      },
+      "DayTemplateResponse" : {
+        "required" : [ "defaultTemplate", "id", "items", "name" ],
+        "type" : "object",
+        "properties" : {
+          "defaultTemplate" : {
+            "type" : "boolean",
+            "description" : "Whether this is the user's default template",
+            "example" : true
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Template identifier",
+            "format" : "uuid"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "Blocks ordered by start time",
+            "items" : {
+              "$ref" : "#/components/schemas/DayTemplateItem"
+            }
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Template name",
+            "example" : "Typical workday"
+          }
+        },
+        "description" : "A saved reusable day template."
+      },
       "DeleteAccountRequest" : {
         "required" : [ "confirmation" ],
         "type" : "object",
@@ -2072,6 +2599,34 @@
           }
         },
         "description" : "Payload for creating a new account."
+      },
+      "SaveDayTemplateRequest" : {
+        "required" : [ "items", "name" ],
+        "type" : "object",
+        "properties" : {
+          "defaultTemplate" : {
+            "type" : "boolean",
+            "description" : "Whether this template is the default day template",
+            "example" : true
+          },
+          "items" : {
+            "maxItems" : 50,
+            "minItems" : 0,
+            "type" : "array",
+            "description" : "Blocks included in this template",
+            "items" : {
+              "$ref" : "#/components/schemas/DayTemplateItem"
+            }
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Template name",
+            "example" : "Typical workday"
+          }
+        },
+        "description" : "Create or replace a reusable day template."
       },
       "TaskResponse" : {
         "required" : [ "createdAt", "estimatedSeconds", "id", "notes", "priorityDate", "priorityRank", "status", "title" ],

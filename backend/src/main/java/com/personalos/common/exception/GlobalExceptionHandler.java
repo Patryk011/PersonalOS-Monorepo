@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -67,6 +68,23 @@ public class GlobalExceptionHandler {
                 "VALIDATION_ERROR",
                 request.getRequestURI(),
                 errors
+        );
+        return problemResponse(HttpStatus.BAD_REQUEST, problem);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ProblemDetail> handleMissingParameter(
+            MissingServletRequestParameterException ex,
+            HttpServletRequest request
+    ) {
+        ProblemDetail problem = ApiProblemDetail.toSpringProblemDetail(
+                HttpStatus.BAD_REQUEST,
+                "missing-parameter",
+                "Missing required parameter",
+                "Required parameter '" + ex.getParameterName() + "' is missing",
+                "MISSING_PARAMETER",
+                request.getRequestURI(),
+                List.of(new ValidationFieldError(ex.getParameterName(), "REQUIRED", "Parameter is required"))
         );
         return problemResponse(HttpStatus.BAD_REQUEST, problem);
     }

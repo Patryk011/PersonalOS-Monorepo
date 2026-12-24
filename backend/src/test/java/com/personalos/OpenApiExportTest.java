@@ -58,6 +58,10 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/tasks/{id}")).isTrue();
         assertThat(paths.has("/api/v1/plan-items")).isTrue();
         assertThat(paths.has("/api/v1/plan-items/{id}")).isTrue();
+        assertThat(paths.has("/api/v1/day-templates")).isTrue();
+        assertThat(paths.has("/api/v1/day-templates/{id}")).isTrue();
+        assertThat(paths.has("/api/v1/day-templates/{id}/apply")).isTrue();
+        assertThat(paths.has("/api/v1/calendar")).isTrue();
 
         Set<String> operationIds = new HashSet<>();
         paths.properties().forEach(pathEntry ->
