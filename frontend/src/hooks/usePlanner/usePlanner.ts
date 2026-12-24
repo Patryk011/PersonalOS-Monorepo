@@ -3,7 +3,7 @@ import { apiRequest } from '@services/api/apiRequest'
 import { useLoad } from '../useLoad/useLoad'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import { defaultItemSeconds } from './usePlanner.consts'
-import type { TNewPlanItem, TNewTask, TPlanItem, TPlanItemChange, TTask } from './usePlanner.types'
+import type { TNewPlanImport, TNewPlanItem, TNewTask, TPlanItem, TPlanItemChange, TTask } from './usePlanner.types'
 import { loadPlanner } from './usePlanner.utils'
 
 export const usePlanner = (date: string) => {
@@ -35,6 +35,12 @@ export const usePlanner = (date: string) => {
   const deleteItem = async (itemId: string) => {
     await apiRequest('delete', '/api/v1/plan-items/{id}', undefined, itemId)
     await refresh()
+  }
+
+  const importItems = async (plan: TNewPlanImport) => {
+    const result = await apiRequest('post', '/api/v1/plan-items/import', plan)
+    await refresh()
+    return result
   }
 
   const scheduleTask = (task: TTask, startTime: string) => {
@@ -69,6 +75,7 @@ export const usePlanner = (date: string) => {
     changeItem,
     deleteItem,
     hasFailed,
+    importItems,
     planner: data,
     retry,
     scheduleTask,

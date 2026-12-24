@@ -259,3 +259,48 @@ test('A day is saved as a template and used again', async ({ page }) => {
   await expect(main.getByRole('region', { name: 'Day plan' })).toContainText('Lunch from the template')
   expect(changes).toEqual([{ date: '2027-01-13', replaceExisting: true }])
 })
+
+test('A week planned in Excel is checked first and then imported', async ({ page }) => {
+  const changes = await mockSaving(page)
+  await page.route('**/api/v1/plan-items/import', (route) => {
+    changes.push(route.request().postDataJSON())
+    return route.fulfill({ json: { createdCount: 6, replacedCount: 1 } })
+  })
+  const main = await openPage(page, '/planner')
+  await main.getByRole('button', { name: 'Import from Excel' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Import from Excel' })
+  const file = dialog.getByLabel('Excel file (.xlsx)')
+  await expect(dialog).toContainText(/11\s–\s17 January 2027/)
+  await file.setInputFiles({ buffer: Buffer.from('Date;Start'), mimeType: 'text/csv', name: 'plan.xlsx' })
+  await expect(file).toHaveAccessibleDescription(/We could not read this file/)
+
+  const download = page.waitForEvent('download')
+  await dialog.getByRole('link', { name: 'Download an example file' }).click()
+  await file.setInputFiles(await (await download).path())
+  await expect(dialog.getByRole('status')).toContainText('6 items on 4 days ready to import.')
+  await dialog.getByText('Day', { exact: true }).click()
+  await expect(dialog.getByRole('status')).toContainText('5 rows outside this period will be left out.')
+  await dialog.getByText('Week', { exact: true }).click()
+  await dialog.getByRole('checkbox', { name: 'Replace what is already planned in this period' }).check()
+  await dialog.getByRole('button', { name: 'Import' }).click()
+
+  await expect(dialog.getByRole('status')).toHaveText('6 items added. 1 item replaced.')
+  await dialog.getByRole('button', { name: 'Done' }).click()
+  await expect(dialog).toBeHidden()
+  expect(changes).toMatchObject([
+    {
+      from: '2027-01-11',
+      items: [
+        { date: '2027-01-11', durationSeconds: 1200, startTime: '07:00', type: 'MEDITATION' },
+        {},
+        {},
+        {},
+        {},
+        {},
+      ],
+      replaceExisting: true,
+      to: '2027-01-17',
+    },
+  ])
+})

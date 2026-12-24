@@ -6,6 +6,7 @@ export const dayPlanText = {
   emptyOtherDescription: 'Start from your usual workday, then change what is different that day.',
   emptyOtherTitle: 'Plan this day',
   emptyTitle: 'Plan today',
+  importPlan: 'Import from Excel',
 }
 
 export const usualStart = '09:00'

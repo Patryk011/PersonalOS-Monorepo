@@ -10,4 +10,8 @@ export type TNewPlanItem = TSchemas['CreatePlanItemRequest']
 
 export type TPlanItemChange = TSchemas['UpdatePlanItemRequest']
 
+export type TNewPlanImport = TSchemas['ImportPlanItemsRequest']
+
+export type TPlanImportResult = TSchemas['ImportPlanItemsResponse']
+
 export type TNewTask = TSchemas['CreateTaskRequest']

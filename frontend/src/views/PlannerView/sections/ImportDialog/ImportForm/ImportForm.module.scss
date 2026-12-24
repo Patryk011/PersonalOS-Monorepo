@@ -1,0 +1,34 @@
+.replace {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+}
+
+.file {
+  display: grid;
+  gap: var(--spacing-8);
+  justify-items: start;
+}
+
+.field {
+  width: 100%;
+}
+
+.summary {
+  display: grid;
+  gap: var(--spacing-4);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.done {
+  display: grid;
+  gap: var(--spacing-16);
+  justify-items: end;
+}
+
+.result {
+  justify-self: start;
+}

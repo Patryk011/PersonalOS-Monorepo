@@ -38,7 +38,7 @@ export const TextField = ({
           {...props}
           aria-describedby={message ? messageId : undefined}
           aria-invalid={error ? true : undefined}
-          className={inputVariants({ isPassword })}
+          className={inputVariants({ isFile: type === 'file', isPassword })}
           id={id}
           type={isRevealed ? 'text' : type}
         />

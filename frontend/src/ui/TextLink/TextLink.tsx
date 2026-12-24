@@ -6,8 +6,8 @@ import type { ITextLinkProps } from './TextLink.types'
 
 import styles from './TextLink.module.scss'
 
-export const TextLink = ({ children, href }: ITextLinkProps) => (
-  <Link className={styles.textLink} href={href}>
+export const TextLink = ({ children, href, isDownload }: ITextLinkProps) => (
+  <Link className={styles.textLink} download={isDownload} href={href} prefetch={isDownload ? false : undefined}>
     <Typography variant="labelMd">{children}</Typography>
   </Link>
 )
