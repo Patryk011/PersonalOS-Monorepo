@@ -874,6 +874,47 @@
         } ],
         "summary" : "Delete an expense category",
         "tags" : [ "Finance" ]
+      },
+      "patch" : {
+        "operationId" : "updateFinanceCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceCategoryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Rename an expense category",
+        "tags" : [ "Finance" ]
       }
     },
     "/api/v1/finance/income-sources" : {
@@ -956,6 +997,47 @@
           "csrfToken" : [ ]
         } ],
         "summary" : "Delete a recurring income source",
+        "tags" : [ "Finance" ]
+      },
+      "patch" : {
+        "operationId" : "updateIncomeSource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateIncomeSourceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IncomeSourceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Update a recurring income source and propagate to PLANNED payments from the current month onward",
         "tags" : [ "Finance" ]
       }
     },
@@ -1148,6 +1230,47 @@
         } ],
         "summary" : "Delete a recurring monthly expense",
         "tags" : [ "Finance" ]
+      },
+      "patch" : {
+        "operationId" : "updateRecurringExpense",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateRecurringExpenseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecurringExpenseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Update a recurring monthly expense and propagate to PLANNED payments from the current month onward",
+        "tags" : [ "Finance" ]
       }
     },
     "/api/v1/finance/reports/category-trends" : {
@@ -1330,6 +1453,47 @@
           "csrfToken" : [ ]
         } ],
         "summary" : "Delete a savings goal",
+        "tags" : [ "Finance" ]
+      },
+      "patch" : {
+        "operationId" : "updateSavingsGoal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateSavingsGoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SavingsGoalResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Update a savings goal",
         "tags" : [ "Finance" ]
       }
     },
@@ -7931,6 +8095,20 @@
         "description" : "Whether a financial item represents income or an expense",
         "enum" : [ "INCOME", "EXPENSE" ]
       },
+      "UpdateCategoryRequest" : {
+        "required" : [ "name" ],
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "maxLength" : 80,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Updated category name",
+            "example" : "Food & Groceries"
+          }
+        },
+        "description" : "Rename an expense category."
+      },
       "UpdateFocusSessionRequest" : {
         "type" : "object",
         "properties" : {
@@ -7970,6 +8148,49 @@
           }
         },
         "description" : "Edit a recorded focus session's task, start time, actual duration, or note."
+      },
+      "UpdateIncomeSourceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean",
+            "description" : "Whether this income source is active for future months",
+            "nullable" : true
+          },
+          "dayOfMonth" : {
+            "maximum" : 31,
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Updated expected payday of month (1..31; clamped to month length)",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 10
+          },
+          "expectedAmountMinor" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Updated expected monthly amount in minor units",
+            "format" : "int64",
+            "nullable" : true,
+            "example" : 900000
+          },
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Updated income source name",
+            "nullable" : true,
+            "example" : "Salary"
+          },
+          "note" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Updated note (empty string clears note)",
+            "nullable" : true
+          }
+        },
+        "description" : "Edit a recurring monthly income source. Changes propagate to PLANNED payments from the current month onward; CONFIRMED and SKIPPED payments remain unchanged."
       },
       "UpdateMeditationSessionRequest" : {
         "type" : "object",
@@ -8115,6 +8336,94 @@
           }
         },
         "description" : "Partial update for the authenticated user's profile."
+      },
+      "UpdateRecurringExpenseRequest" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean",
+            "description" : "Whether this recurring expense is active for future months",
+            "nullable" : true
+          },
+          "categoryId" : {
+            "type" : "string",
+            "description" : "Updated category identifier",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "clearCategory" : {
+            "type" : "boolean",
+            "description" : "If true, clears category",
+            "nullable" : true
+          },
+          "dayOfMonth" : {
+            "maximum" : 31,
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Updated due day of month (1..31; clamped to month length)",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 18
+          },
+          "expectedAmountMinor" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Updated expected monthly amount in minor units",
+            "format" : "int64",
+            "nullable" : true,
+            "example" : 23500
+          },
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Updated bill name",
+            "nullable" : true,
+            "example" : "Electricity"
+          }
+        },
+        "description" : "Edit a recurring monthly bill. Changes to amount, title, category, or due day propagate to PLANNED payments from the current month onward; CONFIRMED and SKIPPED payments remain unchanged."
+      },
+      "UpdateSavingsGoalRequest" : {
+        "type" : "object",
+        "properties" : {
+          "clearTargetDate" : {
+            "type" : "boolean",
+            "description" : "If true, clears targetDate",
+            "nullable" : true
+          },
+          "monthlyPlanMinor" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Updated planned monthly contribution in minor units",
+            "format" : "int64",
+            "nullable" : true,
+            "example" : 150000
+          },
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Updated goal name",
+            "nullable" : true,
+            "example" : "Emergency fund"
+          },
+          "targetAmountMinor" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Updated target amount in minor units",
+            "format" : "int64",
+            "nullable" : true,
+            "example" : 2500000
+          },
+          "targetDate" : {
+            "type" : "string",
+            "description" : "Updated target completion date",
+            "format" : "date",
+            "nullable" : true
+          }
+        },
+        "description" : "Edit a savings goal."
       },
       "UpdateSettingsRequest" : {
         "type" : "object",

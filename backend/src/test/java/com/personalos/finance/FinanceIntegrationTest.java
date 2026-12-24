@@ -13,11 +13,13 @@ import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.YearMonth;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -322,6 +324,211 @@ class FinanceIntegrationTest {
         mockMvc.perform(delete("/api/v1/finance/categories/" + catId)
                         .cookie(bob.session(), bob.xsrf())
                         .header("X-XSRF-TOKEN", bob.xsrf().getValue()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Should edit recurring expenses, income sources, savings goals, and categories while preserving confirmed and past planned payments")
+    void shouldEditFinanceResourcesAndPropagateToCurrentAndFuturePlannedPayments() throws Exception {
+        AuthSession alice = registerUser("AliceFinEdit");
+        AuthSession bob = registerUser("BobFinEdit");
+
+        YearMonth currentMonth = YearMonth.now();
+        YearMonth pastMonth = currentMonth.minusMonths(1);
+        YearMonth nextMonth = currentMonth.plusMonths(1);
+
+        // Categories: create two, rename one, reject duplicate
+        MvcResult cat1Res = mockMvc.perform(post("/api/v1/finance/categories")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Utilities"}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String cat1Id = jsonMapper.readTree(cat1Res.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(post("/api/v1/finance/categories")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Transport"}
+                                """))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(patch("/api/v1/finance/categories/" + cat1Id)
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Home Utilities"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Home Utilities"));
+
+        mockMvc.perform(patch("/api/v1/finance/categories/" + cat1Id)
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "transport"}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CATEGORY_ALREADY_EXISTS"));
+
+        // Recurring expense: materialize past, current (confirm it), and next month (keep PLANNED)
+        MvcResult expRes = mockMvc.perform(post("/api/v1/finance/recurring-expenses")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Rent", "categoryId": "%s", "expectedAmountMinor": 240000, "dayOfMonth": 5}
+                                """.formatted(cat1Id)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String expId = jsonMapper.readTree(expRes.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", pastMonth.toString()).cookie(alice.session()))
+                .andExpect(status().isOk());
+        MvcResult curPayRes = mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", currentMonth.toString()).cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andReturn();
+        String curExpPayId = jsonMapper.readTree(curPayRes.getResponse().getContentAsString()).get(0).path("id").asString();
+        mockMvc.perform(post("/api/v1/finance/planned-payments/" + curExpPayId + "/confirm")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", nextMonth.toString()).cookie(alice.session()))
+                .andExpect(status().isOk());
+
+        // PATCH recurring expense: raise amount to 260000, rename to "Apartment Rent", move day to 31
+        mockMvc.perform(patch("/api/v1/finance/recurring-expenses/" + expId)
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Apartment Rent", "expectedAmountMinor": 260000, "dayOfMonth": 31}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Apartment Rent"))
+                .andExpect(jsonPath("$.expectedAmount.amountMinor").value(260000))
+                .andExpect(jsonPath("$.dayOfMonth").value(31));
+
+        // Past month PLANNED stays 240000
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", pastMonth.toString()).cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Rent"))
+                .andExpect(jsonPath("$[0].plannedAmount.amountMinor").value(240000));
+
+        // Current month CONFIRMED stays 240000
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", currentMonth.toString()).cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].status").value("CONFIRMED"))
+                .andExpect(jsonPath("$[0].title").value("Rent"))
+                .andExpect(jsonPath("$[0].plannedAmount.amountMinor").value(240000));
+
+        // Next month PLANNED updated to 260000, "Apartment Rent", clamped day
+        String expectedNextDue = nextMonth.atDay(Math.min(31, nextMonth.lengthOfMonth())).toString();
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", nextMonth.toString()).cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].status").value("PLANNED"))
+                .andExpect(jsonPath("$[0].title").value("Apartment Rent"))
+                .andExpect(jsonPath("$[0].plannedAmount.amountMinor").value(260000))
+                .andExpect(jsonPath("$[0].dueDate").value(expectedNextDue));
+
+        // Income source: create, materialize next month, PATCH and verify propagation
+        MvcResult incRes = mockMvc.perform(post("/api/v1/finance/income-sources")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Salary", "expectedAmountMinor": 800000, "dayOfMonth": 10}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String incId = jsonMapper.readTree(incRes.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", nextMonth.toString()).cookie(alice.session()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/api/v1/finance/income-sources/" + incId)
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Main Salary", "expectedAmountMinor": 920000, "dayOfMonth": 12, "note": "Raise"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Main Salary"))
+                .andExpect(jsonPath("$.expectedAmount.amountMinor").value(920000))
+                .andExpect(jsonPath("$.note").value("Raise"));
+
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", nextMonth.toString()).cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.sourceType=='INCOME')].title").value(org.hamcrest.Matchers.contains("Main Salary")))
+                .andExpect(jsonPath("$[?(@.sourceType=='INCOME')].plannedAmount.amountMinor").value(org.hamcrest.Matchers.contains(920000)));
+
+        // Savings goal: create, PATCH fields, then clearTargetDate
+        MvcResult goalRes = mockMvc.perform(post("/api/v1/finance/savings-goals")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Trip", "targetAmountMinor": 500000, "monthlyPlanMinor": 50000, "targetDate": "2027-08-01"}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String goalId = jsonMapper.readTree(goalRes.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(patch("/api/v1/finance/savings-goals/" + goalId)
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Japan Trip", "targetAmountMinor": 800000, "monthlyPlanMinor": 100000, "clearTargetDate": true}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Japan Trip"))
+                .andExpect(jsonPath("$.targetAmount.amountMinor").value(800000))
+                .andExpect(jsonPath("$.monthlyPlan.amountMinor").value(100000))
+                .andExpect(jsonPath("$.targetDate").doesNotExist());
+
+        // Cross-user 404 isolation for all 4 PATCH endpoints
+        mockMvc.perform(patch("/api/v1/finance/categories/" + cat1Id)
+                        .cookie(bob.session(), bob.xsrf())
+                        .header("X-XSRF-TOKEN", bob.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Stolen"}
+                                """))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(patch("/api/v1/finance/recurring-expenses/" + expId)
+                        .cookie(bob.session(), bob.xsrf())
+                        .header("X-XSRF-TOKEN", bob.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"expectedAmountMinor": 100}
+                                """))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(patch("/api/v1/finance/income-sources/" + incId)
+                        .cookie(bob.session(), bob.xsrf())
+                        .header("X-XSRF-TOKEN", bob.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"expectedAmountMinor": 100}
+                                """))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(patch("/api/v1/finance/savings-goals/" + goalId)
+                        .cookie(bob.session(), bob.xsrf())
+                        .header("X-XSRF-TOKEN", bob.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Stolen"}
+                                """))
                 .andExpect(status().isNotFound());
     }
 }
