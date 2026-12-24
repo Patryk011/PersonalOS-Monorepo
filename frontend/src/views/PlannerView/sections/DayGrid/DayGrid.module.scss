@@ -1,0 +1,59 @@
+@use '@theme/mixins' as *;
+
+.dayGrid {
+  position: relative;
+}
+
+.hour {
+  position: relative;
+  height: 3.75rem;
+
+  &::after {
+    position: absolute;
+    inset: 0 0 auto 3.25rem;
+    height: 1px;
+    background: var(--colors-border);
+    content: '';
+  }
+
+  &:first-child .hourText {
+    transform: none;
+  }
+}
+
+.hourText {
+  position: absolute;
+  font-weight: 400;
+  transform: translateY(-50%);
+}
+
+.lane {
+  position: absolute;
+  inset: 0 0 0 3.25rem;
+}
+
+.now {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  height: 0;
+  pointer-events: none;
+
+  &::after {
+    flex: 1;
+    height: 2px;
+    background: var(--colors-text);
+    content: '';
+  }
+}
+
+.nowText {
+  padding-right: var(--spacing-6);
+  background: var(--colors-background);
+}
+
+.nowLabel {
+  @include visually-hidden;
+}

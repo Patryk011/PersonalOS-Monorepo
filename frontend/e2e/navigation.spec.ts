@@ -41,7 +41,7 @@ test('A phone shows the bottom bar and nothing overflows at 320 px', async ({ pa
   await page.setViewportSize({ height: 640, width: 320 })
   await openPage(page, '/dashboard')
 
-  await expect(page.getByRole('link', { name: 'Today' })).toBeInViewport()
+  await expect(page.getByRole('link', { exact: true, name: 'Today' })).toBeInViewport()
   await expect(page.getByRole('heading', { exact: true, level: 1, name: 'Today' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })

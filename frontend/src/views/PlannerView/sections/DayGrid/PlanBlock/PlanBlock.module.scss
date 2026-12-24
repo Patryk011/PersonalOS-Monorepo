@@ -1,0 +1,102 @@
+@use '@theme/mixins' as *;
+
+.planBlock {
+  --accent: var(--colors-text-secondary);
+
+  position: absolute;
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: var(--colors-surface);
+  container-type: size;
+}
+
+.fitness {
+  --accent: var(--colors-fitness);
+}
+
+.focus {
+  --accent: var(--colors-focus);
+}
+
+.meditation {
+  --accent: var(--colors-meditation);
+}
+
+.done {
+  background: var(--accent);
+  color: var(--colors-background);
+}
+
+.planned {
+  @include planned;
+}
+
+.skipped {
+  border: 1px dashed var(--colors-border-strong);
+  background: var(--colors-background);
+  color: var(--colors-text-secondary);
+}
+
+.actual {
+  position: absolute;
+  inset: 0 0 auto;
+  background: var(--accent);
+}
+
+.content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4);
+
+  .running & {
+    align-items: flex-end;
+    padding-bottom: 2px;
+  }
+
+  @container (max-height: 2rem) {
+    align-items: center;
+    padding-block: 0;
+  }
+}
+
+.text {
+  min-width: 0;
+  padding: 0 var(--spacing-6);
+  border-radius: 3px;
+
+  .planned & {
+    background: var(--colors-surface);
+  }
+
+  .running & {
+    display: flex;
+    gap: var(--spacing-8);
+  }
+
+  @container (max-height: 2rem) {
+    display: flex;
+    gap: var(--spacing-8);
+  }
+}
+
+.line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress {
+  font-weight: 400;
+
+  .planned & {
+    color: var(--colors-text-secondary);
+  }
+}
+
+.time {
+  @include visually-hidden;
+}

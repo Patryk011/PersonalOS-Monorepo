@@ -1,0 +1,18 @@
+.task {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+  min-height: 3rem;
+  padding: var(--spacing-6) 0;
+  border-top: 1px solid var(--colors-border);
+
+  &:last-child {
+    border-bottom: 1px solid var(--colors-border);
+  }
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

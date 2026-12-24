@@ -1,13 +1,16 @@
 import { useDashboard } from '@hooks/useDashboard/useDashboard'
 
+import { Button } from '@ui/Button/Button'
+
 import { DaySkeleton } from '@components/DaySkeleton/DaySkeleton'
+import { FirstStep } from '@components/FirstStep/FirstStep'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
 import { DaySummary } from '../DaySummary/DaySummary'
 import { DayTimeline } from '../DayTimeline/DayTimeline'
-import { FirstStep } from '../FirstStep/FirstStep'
 import { Priorities } from '../Priorities/Priorities'
+import { firstStepText } from './Day.consts'
 
 import styles from './Day.module.scss'
 
@@ -23,7 +26,13 @@ export const Day = () => {
 
   return (
     <div className={styles.day}>
-      {dashboard.emptyState && <FirstStep />}
+      {dashboard.emptyState && (
+        <FirstStep description={firstStepText.description} title={firstStepText.title}>
+          <Button href="/planner" icon="plus">
+            {firstStepText.action}
+          </Button>
+        </FirstStep>
+      )}
       <div className={styles.columns}>
         <DayTimeline items={dashboard.timeline} timezone={dashboard.timezone} />
         <div className={styles.side}>
