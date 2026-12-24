@@ -59,6 +59,7 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/tasks/{id}")).isTrue();
         assertThat(paths.has("/api/v1/plan-items")).isTrue();
         assertThat(paths.has("/api/v1/plan-items/{id}")).isTrue();
+        assertThat(paths.has("/api/v1/plan-items/import")).isTrue();
         assertThat(paths.has("/api/v1/day-templates")).isTrue();
         assertThat(paths.has("/api/v1/day-templates/{id}")).isTrue();
         assertThat(paths.has("/api/v1/day-templates/{id}/apply")).isTrue();
@@ -133,6 +134,14 @@ class OpenApiExportTest {
         assertThat(schemas.path("UserSettingsResponse").path("required").size()).isEqualTo(11);
         assertThat(schemas.path("DashboardResponse").path("required").size()).isEqualTo(15);
         assertThat(schemas.has("NotificationPreferences")).isTrue();
+        assertThat(schemas.has("ImportPlanItemsRequest")).isTrue();
+        assertThat(schemas.has("ImportPlanItem")).isTrue();
+        assertThat(schemas.has("ImportPlanItemsResponse")).isTrue();
+        assertThat(schemas.path("CalendarDayResponse").path("required").size()).isEqualTo(3);
+        assertThat(schemas.has("UpdateRecurringExpenseRequest")).isTrue();
+        assertThat(schemas.has("UpdateIncomeSourceRequest")).isTrue();
+        assertThat(schemas.has("UpdateSavingsGoalRequest")).isTrue();
+        assertThat(schemas.has("UpdateCategoryRequest")).isTrue();
         JsonNode activeSessionProp = schemas.path("DashboardResponse").path("properties").path("activeSession");
         assertThat(activeSessionProp.path("nullable").asBoolean(false)).isTrue();
         assertThat(activeSessionProp.path("allOf").get(0).path("$ref").asString())

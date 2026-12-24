@@ -40,6 +40,9 @@ public record MeditationSessionResponse(
         @Schema(description = "Actual meditated seconds", requiredMode = Schema.RequiredMode.REQUIRED)
         int actualSeconds,
 
+        @Schema(description = "Optional linked plan item identifier", format = "uuid", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
+        UUID planItemId,
+
         @Schema(description = "Optional reflection note", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
         String note,
 

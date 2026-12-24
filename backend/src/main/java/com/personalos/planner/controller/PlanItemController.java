@@ -3,6 +3,8 @@ package com.personalos.planner.controller;
 import com.personalos.common.exception.ApiProblemDetail;
 import com.personalos.planner.dto.CreatePlanItemRequest;
 import com.personalos.planner.dto.DailyPlanResponse;
+import com.personalos.planner.dto.ImportPlanItemsRequest;
+import com.personalos.planner.dto.ImportPlanItemsResponse;
 import com.personalos.planner.dto.PlanItemResponse;
 import com.personalos.planner.dto.UpdatePlanItemRequest;
 import com.personalos.planner.service.PlanItemService;
@@ -150,5 +152,31 @@ public class PlanItemController {
     ) {
         planItemService.deletePlanItem(currentUser.userId(), id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(value = "/import", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "importPlanItems",
+            summary = "Bulk import timeline blocks over a date range",
+            description = "Atomically imports between 1 and 5000 timeline blocks within an inclusive [from, to] range (max 366 days). When replaceExisting is true, removes only PLANNED and SKIPPED items in that range while preserving DONE and RUNNING blocks.",
+            security = {
+                    @SecurityRequirement(name = "sessionCookie"),
+                    @SecurityRequirement(name = "csrfToken")
+            }
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Plan items imported"),
+            @ApiResponse(responseCode = "400", description = "Validation error or date out of range",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class))),
+            @ApiResponse(responseCode = "401", description = "Not authenticated",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class))),
+            @ApiResponse(responseCode = "403", description = "Invalid CSRF token",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class)))
+    })
+    public ResponseEntity<ImportPlanItemsResponse> importPlanItems(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @Valid @RequestBody ImportPlanItemsRequest request
+    ) {
+        return ResponseEntity.ok(planItemService.importPlanItems(currentUser.userId(), request));
     }
 }

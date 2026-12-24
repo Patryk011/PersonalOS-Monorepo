@@ -19,6 +19,10 @@ import com.personalos.finance.dto.SaveBudgetRequest;
 import com.personalos.finance.dto.SavingsContributionResponse;
 import com.personalos.finance.dto.SavingsGoalResponse;
 import com.personalos.finance.dto.TransactionResponse;
+import com.personalos.finance.dto.UpdateCategoryRequest;
+import com.personalos.finance.dto.UpdateIncomeSourceRequest;
+import com.personalos.finance.dto.UpdateRecurringExpenseRequest;
+import com.personalos.finance.dto.UpdateSavingsGoalRequest;
 import com.personalos.finance.dto.UpdateTransactionRequest;
 import com.personalos.finance.model.TransactionType;
 import com.personalos.finance.service.FinanceService;
@@ -123,6 +127,20 @@ public class FinanceController {
         return ResponseEntity.created(location).body(created);
     }
 
+    @PatchMapping(value = "/categories/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "updateFinanceCategory",
+            summary = "Rename an expense category",
+            security = {@SecurityRequirement(name = "sessionCookie"), @SecurityRequirement(name = "csrfToken")}
+    )
+    public ResponseEntity<FinanceCategoryResponse> updateCategory(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateCategoryRequest request
+    ) {
+        return ResponseEntity.ok(financeService.updateCategory(currentUser.userId(), id, request));
+    }
+
     @DeleteMapping("/categories/{id}")
     @Operation(
             operationId = "deleteFinanceCategory",
@@ -172,6 +190,20 @@ public class FinanceController {
         return ResponseEntity.created(location).body(created);
     }
 
+    @PatchMapping(value = "/income-sources/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "updateIncomeSource",
+            summary = "Update a recurring income source and propagate to PLANNED payments from the current month onward",
+            security = {@SecurityRequirement(name = "sessionCookie"), @SecurityRequirement(name = "csrfToken")}
+    )
+    public ResponseEntity<IncomeSourceResponse> updateIncomeSource(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateIncomeSourceRequest request
+    ) {
+        return ResponseEntity.ok(financeService.updateIncomeSource(currentUser.userId(), id, request));
+    }
+
     @DeleteMapping("/income-sources/{id}")
     @Operation(
             operationId = "deleteIncomeSource",
@@ -205,6 +237,20 @@ public class FinanceController {
         RecurringExpenseResponse created = financeService.createRecurringExpense(currentUser.userId(), request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id()).toUri();
         return ResponseEntity.created(location).body(created);
+    }
+
+    @PatchMapping(value = "/recurring-expenses/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "updateRecurringExpense",
+            summary = "Update a recurring monthly expense and propagate to PLANNED payments from the current month onward",
+            security = {@SecurityRequirement(name = "sessionCookie"), @SecurityRequirement(name = "csrfToken")}
+    )
+    public ResponseEntity<RecurringExpenseResponse> updateRecurringExpense(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateRecurringExpenseRequest request
+    ) {
+        return ResponseEntity.ok(financeService.updateRecurringExpense(currentUser.userId(), id, request));
     }
 
     @DeleteMapping("/recurring-expenses/{id}")
@@ -331,6 +377,20 @@ public class FinanceController {
         SavingsGoalResponse created = financeService.createSavingsGoal(currentUser.userId(), request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id()).toUri();
         return ResponseEntity.created(location).body(created);
+    }
+
+    @PatchMapping(value = "/savings-goals/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "updateSavingsGoal",
+            summary = "Update a savings goal",
+            security = {@SecurityRequirement(name = "sessionCookie"), @SecurityRequirement(name = "csrfToken")}
+    )
+    public ResponseEntity<SavingsGoalResponse> updateSavingsGoal(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateSavingsGoalRequest request
+    ) {
+        return ResponseEntity.ok(financeService.updateSavingsGoal(currentUser.userId(), id, request));
     }
 
     @DeleteMapping("/savings-goals/{id}")

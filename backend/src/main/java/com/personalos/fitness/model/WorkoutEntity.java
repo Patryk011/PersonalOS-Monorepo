@@ -39,6 +39,9 @@ public class WorkoutEntity {
     @Column(name = "client_id", updatable = false)
     private UUID clientId;
 
+    @Column(name = "plan_item_id")
+    private UUID planItemId;
+
     @Column(name = "title", nullable = false, length = 160)
     private String title;
 
