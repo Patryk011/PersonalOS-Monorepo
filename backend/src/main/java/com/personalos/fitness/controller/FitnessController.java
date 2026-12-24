@@ -4,6 +4,7 @@ import com.personalos.common.exception.ApiProblemDetail;
 import com.personalos.fitness.dto.CreateExerciseRequest;
 import com.personalos.fitness.dto.CreateWorkoutRequest;
 import com.personalos.fitness.dto.DeloadWeekRequest;
+import com.personalos.fitness.dto.ExerciseProgressResponse;
 import com.personalos.fitness.dto.ExerciseResponse;
 import com.personalos.fitness.dto.FinishWorkoutRequest;
 import com.personalos.fitness.dto.FitnessOverviewResponse;
@@ -109,6 +110,16 @@ public class FitnessController {
             @PathVariable UUID id
     ) {
         return ResponseEntity.ok(fitnessService.getLastSetsForExercise(currentUser.userId(), id));
+    }
+
+    @GetMapping(value = "/exercises/{id}/progress", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "getExerciseProgress", summary = "Get chronological weight and volume progression for an exercise")
+    public ResponseEntity<ExerciseProgressResponse> getExerciseProgress(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @PathVariable UUID id,
+            @RequestParam(defaultValue = "12") int limit
+    ) {
+        return ResponseEntity.ok(fitnessService.getExerciseProgress(currentUser.userId(), id, limit));
     }
 
     @GetMapping(value = "/workouts", produces = MediaType.APPLICATION_JSON_VALUE)

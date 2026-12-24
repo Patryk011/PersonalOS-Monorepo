@@ -1150,6 +1150,80 @@
         "tags" : [ "Finance" ]
       }
     },
+    "/api/v1/finance/reports/category-trends" : {
+      "get" : {
+        "operationId" : "getFinanceCategoryTrends",
+        "parameters" : [ {
+          "description" : "Ending month YYYY-MM (defaults to current month)",
+          "example" : "2027-01",
+          "in" : "query",
+          "name" : "month",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "months",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 4
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceCategoryTrendsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Get multi-month category spending trends",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/reports/yearly" : {
+      "get" : {
+        "operationId" : "getFinanceYearlyReport",
+        "parameters" : [ {
+          "description" : "Calendar year (defaults to current year)",
+          "example" : 2026,
+          "in" : "query",
+          "name" : "year",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceYearlyReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Get 12-month yearly income, expense, and savings report",
+        "tags" : [ "Finance" ]
+      }
+    },
     "/api/v1/finance/savings-contributions/{id}" : {
       "delete" : {
         "operationId" : "deleteSavingsContribution",
@@ -1678,6 +1752,46 @@
         "tags" : [ "Fitness" ]
       }
     },
+    "/api/v1/fitness/exercises/{id}/progress" : {
+      "get" : {
+        "operationId" : "getExerciseProgress",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 12
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseProgressResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Get chronological weight and volume progression for an exercise",
+        "tags" : [ "Fitness" ]
+      }
+    },
     "/api/v1/fitness/summary" : {
       "get" : {
         "operationId" : "getFitnessOverview",
@@ -2081,6 +2195,68 @@
         } ],
         "summary" : "Update a set inside a workout",
         "tags" : [ "Fitness" ]
+      }
+    },
+    "/api/v1/focus/daily-stats" : {
+      "get" : {
+        "operationId" : "getFocusDailyStats",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FocusDayStatResponse"
+                  }
+                }
+              }
+            },
+            "description" : "Daily focus stats returned"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid date range"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Get daily focus stats for a date range (defaults to last 12 weeks / 84 days)",
+        "tags" : [ "Focus" ]
       }
     },
     "/api/v1/focus/sessions" : {
@@ -3719,6 +3895,49 @@
         "tags" : [ "Meditation" ]
       }
     },
+    "/api/v1/monthly-reviews" : {
+      "get" : {
+        "description" : "Aggregates weekly Focus, Meditation, and Fitness totals plus monthly Finance trends for the requested month (defaults to previous completed month).",
+        "operationId" : "getMonthlyReview",
+        "parameters" : [ {
+          "description" : "Month in YYYY-MM format (defaults to previous month)",
+          "example" : "2026-12",
+          "in" : "query",
+          "name" : "month",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MonthlyReviewResponse"
+                }
+              }
+            },
+            "description" : "Monthly review returned"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "Get cross-module monthly review summary",
+        "tags" : [ "Weekly Review" ]
+      }
+    },
     "/api/v1/plan-items" : {
       "get" : {
         "description" : "Returns chronological plan items and any informational time overlaps for the given date (defaults to today in the user's time zone).",
@@ -4577,6 +4796,30 @@
           }
         },
         "description" : "Spending vs effective monthly budget for a category."
+      },
+      "CategoryTrendRow" : {
+        "required" : [ "categoryId", "categoryName", "monthlyTotals" ],
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : "string",
+            "description" : "Category identifier",
+            "format" : "uuid"
+          },
+          "categoryName" : {
+            "type" : "string",
+            "description" : "Category name",
+            "example" : "Groceries"
+          },
+          "monthlyTotals" : {
+            "type" : "array",
+            "description" : "Confirmed spending per month aligned with FinanceCategoryTrendsResponse.months",
+            "items" : {
+              "$ref" : "#/components/schemas/Money"
+            }
+          }
+        },
+        "description" : "Multi-month spending trend for one category."
       },
       "ChangePasswordRequest" : {
         "required" : [ "currentPassword", "newPassword" ],
@@ -5647,6 +5890,81 @@
         },
         "description" : "Mark a week as a deload week with reduced target load."
       },
+      "ExerciseProgressPoint" : {
+        "required" : [ "date", "maxWeightKg", "repsAtMaxWeight", "totalReps", "totalSets", "totalVolumeKg", "workoutId" ],
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "Workout date (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-06"
+          },
+          "maxWeightKg" : {
+            "type" : "number",
+            "description" : "Heaviest completed set weight in kg, or null for bodyweight",
+            "nullable" : true,
+            "example" : 67.5
+          },
+          "repsAtMaxWeight" : {
+            "type" : "integer",
+            "description" : "Reps performed at maxWeightKg (or best set reps for bodyweight)",
+            "format" : "int32",
+            "example" : 6
+          },
+          "totalReps" : {
+            "type" : "integer",
+            "description" : "Sum of completed reps for this exercise",
+            "format" : "int32",
+            "example" : 24
+          },
+          "totalSets" : {
+            "type" : "integer",
+            "description" : "Number of completed sets for this exercise",
+            "format" : "int32",
+            "example" : 4
+          },
+          "totalVolumeKg" : {
+            "type" : "number",
+            "description" : "Total volume (sum of reps * weightKg) in kg",
+            "example" : 1620.0
+          },
+          "workoutId" : {
+            "type" : "string",
+            "description" : "Workout identifier",
+            "format" : "uuid"
+          }
+        },
+        "description" : "Single workout performance point for an exercise progress chart."
+      },
+      "ExerciseProgressResponse" : {
+        "required" : [ "bodyweight", "exerciseId", "exerciseName", "points" ],
+        "type" : "object",
+        "properties" : {
+          "bodyweight" : {
+            "type" : "boolean",
+            "description" : "Whether bodyweight exercise"
+          },
+          "exerciseId" : {
+            "type" : "string",
+            "description" : "Exercise identifier",
+            "format" : "uuid"
+          },
+          "exerciseName" : {
+            "type" : "string",
+            "description" : "Exercise name",
+            "example" : "Bench press"
+          },
+          "points" : {
+            "type" : "array",
+            "description" : "Completed workout points ordered oldest to newest",
+            "items" : {
+              "$ref" : "#/components/schemas/ExerciseProgressPoint"
+            }
+          }
+        },
+        "description" : "Chronological weight and volume progression for one exercise."
+      },
       "ExerciseResponse" : {
         "required" : [ "bodyweight", "id", "name" ],
         "type" : "object",
@@ -5684,6 +6002,52 @@
           }
         },
         "description" : "A user-defined spending category."
+      },
+      "FinanceCategoryTrendsResponse" : {
+        "required" : [ "categories", "months" ],
+        "type" : "object",
+        "properties" : {
+          "categories" : {
+            "type" : "array",
+            "description" : "Per-category monthly spending rows",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryTrendRow"
+            }
+          },
+          "months" : {
+            "type" : "array",
+            "description" : "Ordered list of YYYY-MM month labels",
+            "items" : {
+              "type" : "string",
+              "description" : "Ordered list of YYYY-MM month labels"
+            }
+          }
+        },
+        "description" : "Category spending trends across consecutive months."
+      },
+      "FinanceMonthTotal" : {
+        "required" : [ "balance", "confirmedExpenses", "confirmedIncome", "confirmedSavings", "month" ],
+        "type" : "object",
+        "properties" : {
+          "balance" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "confirmedExpenses" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "confirmedIncome" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "confirmedSavings" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "month" : {
+            "type" : "string",
+            "description" : "Month (YYYY-MM)",
+            "example" : "2026-12"
+          }
+        },
+        "description" : "Confirmed income, expenses, savings, and balance for one calendar month."
       },
       "FinanceMonthlySummaryResponse" : {
         "required" : [ "awaitingRecurringExpenses", "balance", "categories", "confirmedExpenses", "confirmedIncome", "confirmedRecurringExpenses", "confirmedSavings", "month", "plannedExpenses", "plannedIncome", "plannedIncomeItems", "previousMonth", "previousMonthExpensesToSameDay", "previousMonthSavingsRatePercent", "previousMonthTotalExpenses", "recurringBills", "savingsGoals", "savingsRatePercent" ],
@@ -5769,6 +6133,40 @@
           }
         },
         "description" : "Monthly Finance dashboard summary: balance, savings rate, category budgets, awaiting confirmations, and comparison with the previous month."
+      },
+      "FinanceYearlyReportResponse" : {
+        "required" : [ "months", "savingsRatePercent", "totalExpenses", "totalIncome", "totalSavings", "year" ],
+        "type" : "object",
+        "properties" : {
+          "months" : {
+            "type" : "array",
+            "description" : "All 12 months from January to December",
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceMonthTotal"
+            }
+          },
+          "savingsRatePercent" : {
+            "type" : "number",
+            "description" : "Annual savings rate percentage",
+            "example" : 11.9
+          },
+          "totalExpenses" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "totalIncome" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "totalSavings" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "year" : {
+            "type" : "integer",
+            "description" : "Calendar year",
+            "format" : "int32",
+            "example" : 2026
+          }
+        },
+        "description" : "12-month income, expense, and savings breakdown for a calendar year."
       },
       "FinishFocusSessionRequest" : {
         "type" : "object",
@@ -6604,6 +7002,109 @@
           }
         },
         "description" : "Monetary amount in minor units (e.g. grosze for PLN) paired with ISO-4217 currency code."
+      },
+      "MonthlyReviewResponse" : {
+        "required" : [ "confirmedExpenses", "confirmedIncome", "confirmedSavings", "eveningMeditationSessions", "month", "morningMeditationSessions", "recentMonthsFinance", "totalFocusSeconds", "totalMeditationSeconds", "totalMeditationSessions", "weeks", "workoutsCompleted", "workoutsPlanned" ],
+        "type" : "object",
+        "properties" : {
+          "confirmedExpenses" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "confirmedIncome" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "confirmedSavings" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "eveningMeditationSessions" : {
+            "type" : "integer",
+            "description" : "Completed evening meditation sessions in the month",
+            "format" : "int32"
+          },
+          "month" : {
+            "type" : "string",
+            "description" : "Reviewed month (YYYY-MM)",
+            "example" : "2026-12"
+          },
+          "morningMeditationSessions" : {
+            "type" : "integer",
+            "description" : "Completed morning meditation sessions in the month",
+            "format" : "int32"
+          },
+          "recentMonthsFinance" : {
+            "type" : "array",
+            "description" : "Confirmed financial totals for the last 4 months ending at this month",
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceMonthTotal"
+            }
+          },
+          "totalFocusSeconds" : {
+            "type" : "integer",
+            "description" : "Total focused seconds in the month",
+            "format" : "int32"
+          },
+          "totalMeditationSeconds" : {
+            "type" : "integer",
+            "description" : "Total meditated seconds in the month",
+            "format" : "int32"
+          },
+          "totalMeditationSessions" : {
+            "type" : "integer",
+            "description" : "Total completed meditation sessions in the month",
+            "format" : "int32"
+          },
+          "weeks" : {
+            "type" : "array",
+            "description" : "Per-week Focus, Meditation, and Fitness breakdown for the month",
+            "items" : {
+              "$ref" : "#/components/schemas/MonthlyReviewWeekStat"
+            }
+          },
+          "workoutsCompleted" : {
+            "type" : "integer",
+            "description" : "Completed workouts in the month",
+            "format" : "int32"
+          },
+          "workoutsPlanned" : {
+            "type" : "integer",
+            "description" : "Estimated planned workouts across the month based on weekly plan",
+            "format" : "int32"
+          }
+        },
+        "description" : "Cross-module monthly summary across Focus, Meditation, Fitness, and Finance."
+      },
+      "MonthlyReviewWeekStat" : {
+        "required" : [ "focusSeconds", "meditationSeconds", "weekStart", "workoutsCompleted", "workoutsPlanned" ],
+        "type" : "object",
+        "properties" : {
+          "focusSeconds" : {
+            "type" : "integer",
+            "description" : "Actual focused seconds during the portion of this week inside the month",
+            "format" : "int32"
+          },
+          "meditationSeconds" : {
+            "type" : "integer",
+            "description" : "Actual meditated seconds during the portion of this week inside the month",
+            "format" : "int32"
+          },
+          "weekStart" : {
+            "type" : "string",
+            "description" : "Start date of the week (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2026-12-07"
+          },
+          "workoutsCompleted" : {
+            "type" : "integer",
+            "description" : "Completed workouts during the portion of this week inside the month",
+            "format" : "int32"
+          },
+          "workoutsPlanned" : {
+            "type" : "integer",
+            "description" : "Planned workouts for the week",
+            "format" : "int32"
+          }
+        },
+        "description" : "Single week slice inside a Monthly Review."
       },
       "NotificationPreferences" : {
         "required" : [ "breakEnds", "focusSessionEnds", "meditationTime", "paymentDue", "weeklyReviewReady" ],

@@ -9,8 +9,11 @@ import com.personalos.finance.dto.CreateSavingsContributionRequest;
 import com.personalos.finance.dto.CreateSavingsGoalRequest;
 import com.personalos.finance.dto.CreateTransactionRequest;
 import com.personalos.finance.dto.FinanceCategoryResponse;
+import com.personalos.finance.dto.FinanceCategoryTrendsResponse;
+import com.personalos.finance.dto.FinanceMonthTotal;
 import com.personalos.finance.dto.FinanceMonthlySummaryResponse;
 import com.personalos.finance.dto.FinanceRangeTotals;
+import com.personalos.finance.dto.FinanceYearlyReportResponse;
 import com.personalos.finance.dto.IncomeSourceResponse;
 import com.personalos.finance.dto.PlannedPaymentResponse;
 import com.personalos.finance.dto.RecurringExpenseResponse;
@@ -34,6 +37,12 @@ public interface FinanceService {
     Optional<DashboardNextPayment> getNextPayment(UUID userId, LocalDate referenceDate);
 
     FinanceRangeTotals getRangeTotals(UUID userId, LocalDate from, LocalDate to);
+
+    FinanceYearlyReportResponse getYearlyReport(UUID userId, Integer year);
+
+    FinanceCategoryTrendsResponse getCategoryTrends(UUID userId, YearMonth endMonth, int monthsCount);
+
+    List<FinanceMonthTotal> getRecentMonthTotals(UUID userId, YearMonth endMonth, int monthsCount);
 
     List<FinanceCategoryResponse> listCategories(UUID userId);
 

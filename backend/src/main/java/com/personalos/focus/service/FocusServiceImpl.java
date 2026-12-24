@@ -498,7 +498,19 @@ public class FocusServiceImpl implements FocusService {
 
     @Override
     public List<FocusDayStatResponse> getDailyStats(UUID userId, LocalDate from, LocalDate to) {
-        return computeDailyStats(userId, from, to, clock.instant());
+        Instant now = clock.instant();
+        ZoneId zone = ZoneId.of(accountService.getSettings(userId).timezone());
+        LocalDate today = now.atZone(zone).toLocalDate();
+        LocalDate effectiveTo = to != null ? to : today;
+        LocalDate effectiveFrom = from != null ? from : effectiveTo.minusDays(83);
+
+        if (effectiveTo.isBefore(effectiveFrom)) {
+            throw new InvalidRequestException("INVALID_DATE_RANGE", "'to' date must be on or after 'from' date");
+        }
+        if (ChronoUnit.DAYS.between(effectiveFrom, effectiveTo) + 1 > 186) {
+            throw new InvalidRequestException("DATE_RANGE_TOO_LARGE", "Date range cannot exceed 186 days");
+        }
+        return computeDailyStats(userId, effectiveFrom, effectiveTo, now);
     }
 
     private List<FocusDayStatResponse> computeDailyStats(UUID userId, LocalDate from, LocalDate to, Instant now) {
