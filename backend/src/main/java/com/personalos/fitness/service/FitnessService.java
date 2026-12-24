@@ -4,6 +4,7 @@ import com.personalos.dashboard.dto.DashboardFitnessSummary;
 import com.personalos.fitness.dto.CreateExerciseRequest;
 import com.personalos.fitness.dto.CreateWorkoutRequest;
 import com.personalos.fitness.dto.DeloadWeekRequest;
+import com.personalos.fitness.dto.ExerciseProgressResponse;
 import com.personalos.fitness.dto.ExerciseResponse;
 import com.personalos.fitness.dto.FinishWorkoutRequest;
 import com.personalos.fitness.dto.FitnessOverviewResponse;
@@ -30,6 +31,8 @@ public interface FitnessService {
     void deleteExercise(UUID userId, UUID exerciseId);
 
     List<WorkoutSetResponse> getLastSetsForExercise(UUID userId, UUID exerciseId);
+
+    ExerciseProgressResponse getExerciseProgress(UUID userId, UUID exerciseId, int limit);
 
     List<WorkoutResponse> listWorkouts(UUID userId, LocalDate from, LocalDate to);
 

@@ -17,6 +17,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -151,7 +152,7 @@ class DayTemplateAndCalendarIntegrationTest {
                 .andExpect(jsonPath("$.items[0].title").value("Morning meditation"))
                 .andExpect(jsonPath("$.items[2].title").value("Upper body"));
 
-        // Apply weekend template with replaceExisting=true -> replaces the 3 items with 1
+        // Apply weekend template with replaceExisting=true -> replaces the 3 planned items with 1
         mockMvc.perform(post("/api/v1/day-templates/" + weekendId + "/apply")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
@@ -162,6 +163,78 @@ class DayTemplateAndCalendarIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0].title").value("Long run"));
+
+        // Mark existing item DONE and add a RUNNING + SKIPPED item on 2027-01-16
+        MvcResult doneItem = mockMvc.perform(post("/api/v1/plan-items")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Already finished", "type": "MEDITATION", "date": "2027-01-16", "startTime": "07:00", "durationSeconds": 1200}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String doneId = jsonMapper.readTree(doneItem.getResponse().getContentAsString()).path("id").asString();
+        mockMvc.perform(patch("/api/v1/plan-items/" + doneId)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"status": "DONE"}
+                                """))
+                .andExpect(status().isOk());
+
+        MvcResult runningItem = mockMvc.perform(post("/api/v1/plan-items")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Currently running", "type": "FOCUS", "date": "2027-01-16", "startTime": "09:00", "durationSeconds": 3000}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String runningId = jsonMapper.readTree(runningItem.getResponse().getContentAsString()).path("id").asString();
+        mockMvc.perform(patch("/api/v1/plan-items/" + runningId)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"status": "RUNNING"}
+                                """))
+                .andExpect(status().isOk());
+
+        MvcResult skippedItem = mockMvc.perform(post("/api/v1/plan-items")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Skipped block", "type": "TASK", "date": "2027-01-16", "startTime": "11:00", "durationSeconds": 1800}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String skippedId = jsonMapper.readTree(skippedItem.getResponse().getContentAsString()).path("id").asString();
+        mockMvc.perform(patch("/api/v1/plan-items/" + skippedId)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"status": "SKIPPED"}
+                                """))
+                .andExpect(status().isOk());
+
+        // Apply weekend template with replaceExisting=true -> removes SKIPPED, keeps DONE and RUNNING, adds "Long run"
+        mockMvc.perform(post("/api/v1/day-templates/" + weekendId + "/apply")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"date": "2027-01-16", "replaceExisting": true}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(3))
+                .andExpect(jsonPath("$.items[0].title").value("Already finished"))
+                .andExpect(jsonPath("$.items[1].title").value("Long run"))
+                .andExpect(jsonPath("$.items[2].title").value("Currently running"));
 
         // Delete weekend template
         mockMvc.perform(delete("/api/v1/day-templates/" + weekendId)

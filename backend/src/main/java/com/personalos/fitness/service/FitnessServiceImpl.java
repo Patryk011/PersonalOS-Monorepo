@@ -8,6 +8,8 @@ import com.personalos.dashboard.dto.DashboardFitnessSummary;
 import com.personalos.fitness.dto.CreateExerciseRequest;
 import com.personalos.fitness.dto.CreateWorkoutRequest;
 import com.personalos.fitness.dto.DeloadWeekRequest;
+import com.personalos.fitness.dto.ExerciseProgressPoint;
+import com.personalos.fitness.dto.ExerciseProgressResponse;
 import com.personalos.fitness.dto.ExerciseResponse;
 import com.personalos.fitness.dto.FinishWorkoutRequest;
 import com.personalos.fitness.dto.FitnessDayScheduleResponse;
@@ -46,8 +48,10 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -213,6 +217,61 @@ public class FitnessServiceImpl implements FitnessService {
                         s.getReps()
                 ))
                 .toList();
+    }
+
+    @Override
+    public ExerciseProgressResponse getExerciseProgress(UUID userId, UUID exerciseId, int limit) {
+        ExerciseEntity exercise = exerciseRepository.findByIdAndUserId(exerciseId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("EXERCISE_NOT_FOUND", "Exercise not found"));
+        int effectiveLimit = Math.max(1, Math.min(limit, 52));
+
+        List<WorkoutSetEntity> recentSets = workoutSetRepository.findRecentCompletedSetsForExercise(
+                userId, WorkoutStatus.COMPLETED, exercise.getId(), exercise.getName()
+        );
+
+        Map<UUID, List<WorkoutSetEntity>> setsByWorkoutDesc = new LinkedHashMap<>();
+        for (WorkoutSetEntity set : recentSets) {
+            UUID workoutId = set.getWorkout().getId();
+            if (!setsByWorkoutDesc.containsKey(workoutId) && setsByWorkoutDesc.size() >= effectiveLimit) {
+                continue;
+            }
+            setsByWorkoutDesc.computeIfAbsent(workoutId, k -> new ArrayList<>()).add(set);
+        }
+
+        List<ExerciseProgressPoint> points = new ArrayList<>(setsByWorkoutDesc.size());
+        for (List<WorkoutSetEntity> workoutSets : setsByWorkoutDesc.values()) {
+            WorkoutEntity workout = workoutSets.getFirst().getWorkout();
+            BigDecimal maxWeight = null;
+            int repsAtMax = 0;
+            int totalReps = 0;
+            BigDecimal volume = BigDecimal.ZERO;
+
+            for (WorkoutSetEntity s : workoutSets) {
+                totalReps += s.getReps();
+                if (!s.isBodyweight() && s.getWeightKg() != null) {
+                    volume = volume.add(s.getWeightKg().multiply(BigDecimal.valueOf(s.getReps())));
+                    if (maxWeight == null || s.getWeightKg().compareTo(maxWeight) > 0
+                            || (s.getWeightKg().compareTo(maxWeight) == 0 && s.getReps() > repsAtMax)) {
+                        maxWeight = s.getWeightKg();
+                        repsAtMax = s.getReps();
+                    }
+                } else if (maxWeight == null && s.getReps() > repsAtMax) {
+                    repsAtMax = s.getReps();
+                }
+            }
+
+            points.add(new ExerciseProgressPoint(
+                    workout.getId(),
+                    workout.getWorkoutDate(),
+                    maxWeight != null ? maxWeight.setScale(2, RoundingMode.HALF_UP) : null,
+                    repsAtMax,
+                    workoutSets.size(),
+                    totalReps,
+                    volume.setScale(2, RoundingMode.HALF_UP)
+            ));
+        }
+        Collections.reverse(points);
+        return new ExerciseProgressResponse(exercise.getId(), exercise.getName(), exercise.isBodyweight(), points);
     }
 
     @Override

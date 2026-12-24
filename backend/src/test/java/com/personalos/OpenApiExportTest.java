@@ -53,6 +53,7 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/me")).isTrue();
         assertThat(paths.has("/api/v1/me/settings")).isTrue();
         assertThat(paths.has("/api/v1/me/password")).isTrue();
+        assertThat(paths.has("/api/v1/me/export")).isTrue();
         assertThat(paths.has("/api/v1/dashboard")).isTrue();
         assertThat(paths.has("/api/v1/tasks")).isTrue();
         assertThat(paths.has("/api/v1/tasks/{id}")).isTrue();
@@ -86,6 +87,11 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/weekly-reviews")).isTrue();
         assertThat(paths.has("/api/v1/weekly-reviews/{weekStart}")).isTrue();
         assertThat(paths.has("/api/v1/weekly-reviews/history")).isTrue();
+        assertThat(paths.has("/api/v1/focus/daily-stats")).isTrue();
+        assertThat(paths.has("/api/v1/fitness/exercises/{id}/progress")).isTrue();
+        assertThat(paths.has("/api/v1/finance/reports/yearly")).isTrue();
+        assertThat(paths.has("/api/v1/finance/reports/category-trends")).isTrue();
+        assertThat(paths.has("/api/v1/monthly-reviews")).isTrue();
 
         Set<String> operationIds = new HashSet<>();
         paths.properties().forEach(pathEntry ->
@@ -124,8 +130,9 @@ class OpenApiExportTest {
         assertThat(schemas.has("UserSettingsResponse")).isTrue();
         assertThat(schemas.has("ApiProblemDetail")).isTrue();
         assertThat(schemas.path("UserProfileResponse").path("required").size()).isEqualTo(5);
-        assertThat(schemas.path("UserSettingsResponse").path("required").size()).isEqualTo(8);
-        assertThat(schemas.path("DashboardResponse").path("required").size()).isEqualTo(13);
+        assertThat(schemas.path("UserSettingsResponse").path("required").size()).isEqualTo(11);
+        assertThat(schemas.path("DashboardResponse").path("required").size()).isEqualTo(15);
+        assertThat(schemas.has("NotificationPreferences")).isTrue();
         JsonNode activeSessionProp = schemas.path("DashboardResponse").path("properties").path("activeSession");
         assertThat(activeSessionProp.path("nullable").asBoolean(false)).isTrue();
         assertThat(activeSessionProp.path("allOf").get(0).path("$ref").asString())

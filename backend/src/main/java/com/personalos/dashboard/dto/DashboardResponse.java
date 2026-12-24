@@ -18,6 +18,12 @@ public record DashboardResponse(
         @Schema(description = "User's active IANA time zone", example = "Europe/Warsaw", requiredMode = Schema.RequiredMode.REQUIRED)
         String timezone,
 
+        @Schema(description = "User's typical day start time (HH:mm)", example = "07:00", pattern = "^\\d{2}:\\d{2}$", requiredMode = Schema.RequiredMode.REQUIRED)
+        String dayStartTime,
+
+        @Schema(description = "User's typical day end time (HH:mm), displayed as End of day on the timeline", example = "22:30", pattern = "^\\d{2}:\\d{2}$", requiredMode = Schema.RequiredMode.REQUIRED)
+        String dayEndTime,
+
         @Schema(description = "Currently enabled Personal OS modules", requiredMode = Schema.RequiredMode.REQUIRED)
         List<AppModule> enabledModules,
 

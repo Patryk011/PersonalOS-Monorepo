@@ -19,4 +19,6 @@ public interface FinanceTransactionRepository extends JpaRepository<FinanceTrans
             LocalDate from,
             LocalDate to
     );
+
+    List<FinanceTransactionEntity> findByUserIdOrderByTransactionDateDescCreatedAtDesc(UUID userId);
 }

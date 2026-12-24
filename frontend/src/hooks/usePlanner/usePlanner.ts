@@ -17,6 +17,21 @@ export const usePlanner = (date: string) => {
     await refresh()
   }
 
+  const addItems = async (
+    items: ReadonlyArray<Omit<TNewPlanItem, 'date'>>,
+    onSaved: (left: ReadonlyArray<Omit<TNewPlanItem, 'date'>>) => void,
+  ) => {
+    try {
+      // TODO: send one request when the API can save many items at once.
+      for (const [index, item] of items.entries()) {
+        await apiRequest('post', '/api/v1/plan-items', { ...item, date })
+        onSaved(items.slice(index + 1))
+      }
+    } finally {
+      await refresh()
+    }
+  }
+
   const addTask = async (task: TNewTask) => {
     await apiRequest('post', '/api/v1/tasks', task)
     await refresh()
@@ -70,6 +85,7 @@ export const usePlanner = (date: string) => {
 
   return {
     addItem,
+    addItems,
     addTask,
     applyTemplate,
     changeItem,

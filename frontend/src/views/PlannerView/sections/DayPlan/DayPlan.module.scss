@@ -5,6 +5,12 @@
   gap: var(--spacing-24);
 }
 
+.day {
+  display: grid;
+  gap: var(--spacing-24);
+  min-width: 0;
+}
+
 .columns {
   display: grid;
   align-items: start;

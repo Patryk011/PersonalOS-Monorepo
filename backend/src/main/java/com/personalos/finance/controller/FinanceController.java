@@ -9,7 +9,9 @@ import com.personalos.finance.dto.CreateSavingsContributionRequest;
 import com.personalos.finance.dto.CreateSavingsGoalRequest;
 import com.personalos.finance.dto.CreateTransactionRequest;
 import com.personalos.finance.dto.FinanceCategoryResponse;
+import com.personalos.finance.dto.FinanceCategoryTrendsResponse;
 import com.personalos.finance.dto.FinanceMonthlySummaryResponse;
+import com.personalos.finance.dto.FinanceYearlyReportResponse;
 import com.personalos.finance.dto.IncomeSourceResponse;
 import com.personalos.finance.dto.PlannedPaymentResponse;
 import com.personalos.finance.dto.RecurringExpenseResponse;
@@ -77,6 +79,27 @@ public class FinanceController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate asOfDate
     ) {
         return ResponseEntity.ok(financeService.getMonthlySummary(currentUser.userId(), month, asOfDate));
+    }
+
+    @GetMapping(value = "/reports/yearly", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "getFinanceYearlyReport", summary = "Get 12-month yearly income, expense, and savings report")
+    public ResponseEntity<FinanceYearlyReportResponse> getYearlyReport(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @Parameter(description = "Calendar year (defaults to current year)", example = "2026")
+            @RequestParam(required = false) Integer year
+    ) {
+        return ResponseEntity.ok(financeService.getYearlyReport(currentUser.userId(), year));
+    }
+
+    @GetMapping(value = "/reports/category-trends", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "getFinanceCategoryTrends", summary = "Get multi-month category spending trends")
+    public ResponseEntity<FinanceCategoryTrendsResponse> getCategoryTrends(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @Parameter(description = "Ending month YYYY-MM (defaults to current month)", example = "2027-01")
+            @RequestParam(required = false) YearMonth month,
+            @RequestParam(defaultValue = "4") int months
+    ) {
+        return ResponseEntity.ok(financeService.getCategoryTrends(currentUser.userId(), month, months));
     }
 
     @GetMapping(value = "/categories", produces = MediaType.APPLICATION_JSON_VALUE)

@@ -31,5 +31,14 @@ public record UserSettingsResponse(
         ThemeMode theme,
 
         @Schema(description = "Enabled Personal OS modules in canonical order", requiredMode = Schema.RequiredMode.REQUIRED)
-        List<AppModule> enabledModules
+        List<AppModule> enabledModules,
+
+        @Schema(description = "Typical day start time in HH:mm format", example = "07:00", pattern = "^\\d{2}:\\d{2}$", requiredMode = Schema.RequiredMode.REQUIRED)
+        String dayStartTime,
+
+        @Schema(description = "Typical day end time in HH:mm format (shown as End of day on the Dashboard timeline)", example = "22:30", pattern = "^\\d{2}:\\d{2}$", requiredMode = Schema.RequiredMode.REQUIRED)
+        String dayEndTime,
+
+        @Schema(description = "Notification preferences", requiredMode = Schema.RequiredMode.REQUIRED)
+        NotificationPreferences notifications
 ) {}

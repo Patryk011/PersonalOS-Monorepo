@@ -229,6 +229,7 @@ test('A skipped item can be planned again, and goes back when it was not saved',
 })
 
 test('A task dragged into the day starts where it was dropped', async ({ page }) => {
+  await page.setViewportSize({ height: 1400, width: 1280 })
   const changes = await mockSaving(page)
   const main = await openPage(page, '/planner')
   const plan = main.getByRole('region', { name: 'Day plan' })
@@ -252,7 +253,7 @@ test('A day is saved as a template and used again', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Save template' }).click()
 
   await expect(dialog.getByRole('radio', { name: 'Workday' })).toBeChecked()
-  await dialog.getByRole('checkbox', { name: 'Replace everything already in this day' }).check()
+  await dialog.getByRole('checkbox', { name: 'Replace what is still planned in this day' }).check()
   await dialog.getByRole('button', { name: 'Apply template' }).click()
 
   await expect(dialog).toBeHidden()
@@ -302,5 +303,36 @@ test('A week planned in Excel is checked first and then imported', async ({ page
       replaceExisting: true,
       to: '2027-01-17',
     },
+  ])
+})
+
+test('A day written as text becomes a plan, also after a failed save', async ({ page }) => {
+  const changes = await mockSaving(page)
+  const main = await openPage(page, '/planner')
+  const writer = main.getByRole('region', { name: 'Write your day' })
+  const text = writer.getByLabel('Write your day')
+  await text.fill('pobudka 14:00, później praca, siłownia 17:30')
+  await expect(writer.getByRole('listitem')).toHaveText([
+    '14:00–14:15Pobudka',
+    '14:15–17:30Praca',
+    '17:30–18:30SiłowniaWorkout',
+  ])
+
+  await page.route(
+    '**/api/v1/plan-items',
+    (route) => (route.request().postDataJSON().title === 'Praca' ? route.fulfill({ status: 500 }) : route.fallback()),
+    { times: 2 },
+  )
+  await writer.getByRole('button', { name: 'Add to the day' }).click()
+  await expect(writer.getByRole('alert')).toHaveText('Something went wrong on our side. Try again in a moment.')
+  await expect(text).toHaveValue('14:15–17:30 Praca\n17:30–18:30 Siłownia')
+
+  await writer.getByRole('button', { name: 'Add to the day' }).click()
+  await expect(text).toHaveValue('')
+  await expect(main.getByRole('region', { name: 'Day plan' })).toContainText('Siłownia')
+  expect(changes).toMatchObject([
+    { date: '2027-01-13', durationSeconds: 900, startTime: '14:00', title: 'Pobudka' },
+    { durationSeconds: 11700, startTime: '14:15', title: 'Praca' },
+    { durationSeconds: 3600, startTime: '17:30', title: 'Siłownia', type: 'WORKOUT' },
   ])
 })
