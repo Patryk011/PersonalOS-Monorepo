@@ -11,3 +11,6 @@ export const getCsrfToken = async () => {
   }
   return readCsrfToken() ?? ''
 }
+
+export const toQuery = (input: object) =>
+  new URLSearchParams(Object.entries(input).map(([name, value]) => [name, String(value)])).toString()
