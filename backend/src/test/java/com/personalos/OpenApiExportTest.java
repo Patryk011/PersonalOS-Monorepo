@@ -71,6 +71,10 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/focus/sessions/{id}/finish")).isTrue();
         assertThat(paths.has("/api/v1/focus/sessions/{id}/cancel")).isTrue();
         assertThat(paths.has("/api/v1/focus/targets")).isTrue();
+        assertThat(paths.has("/api/v1/meditation/summary")).isTrue();
+        assertThat(paths.has("/api/v1/meditation/sessions")).isTrue();
+        assertThat(paths.has("/api/v1/meditation/sessions/log")).isTrue();
+        assertThat(paths.has("/api/v1/meditation/sessions/{id}/finish")).isTrue();
 
         Set<String> operationIds = new HashSet<>();
         paths.properties().forEach(pathEntry ->
@@ -94,6 +98,8 @@ class OpenApiExportTest {
         assertThat(schemas.has("PlannedPaymentStatus")).isTrue();
         assertThat(schemas.has("FocusSessionKind")).isTrue();
         assertThat(schemas.has("FocusSessionStatus")).isTrue();
+        assertThat(schemas.has("MeditationTimeOfDay")).isTrue();
+        assertThat(schemas.has("MeditationSessionStatus")).isTrue();
         assertThat(schemas.has("DashboardResponse")).isTrue();
         schemas.properties().forEach(entry ->
                 assertThat(entry.getValue().path("nullable").asBoolean(false))

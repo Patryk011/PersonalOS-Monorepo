@@ -65,6 +65,9 @@ public class DashboardServiceImpl implements DashboardService {
         DashboardActiveSession activeSession = enabled.contains(AppModule.FOCUS)
                 ? focusDashboardPort.getActiveSession(userId, now).orElse(null)
                 : null;
+        if (activeSession == null && enabled.contains(AppModule.MEDITATION)) {
+            activeSession = meditationDashboardPort.getActiveSession(userId, now).orElse(null);
+        }
         DashboardFocusSummary focus = enabled.contains(AppModule.FOCUS)
                 ? focusDashboardPort.getSummary(userId, effectiveDate, now)
                 : null;
