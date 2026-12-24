@@ -1,4 +1,4 @@
-import type { TApiBody, TApiMethod, TApiPath, TApiResult } from './api.types'
+import type { TApiArguments, TApiMethod, TApiPath, TApiResult } from './api.types'
 import { baseUrl } from './apiRequest.consts'
 import { getCsrfToken } from './apiRequest.utils'
 import { CApiError } from './CApiError'
@@ -6,7 +6,7 @@ import { CApiError } from './CApiError'
 export const apiRequest = async <TMethod extends TApiMethod, TPath extends TApiPath<TMethod>>(
   method: TMethod,
   path: TPath,
-  ...[body]: TApiBody<TMethod, TPath> extends undefined ? [] : [body: TApiBody<TMethod, TPath>]
+  ...[body, id = '']: TApiArguments<TMethod, TPath>
 ): Promise<TApiResult<TMethod, TPath>> => {
   const headers = new Headers({ Accept: 'application/json, application/problem+json' })
   if (body) {
@@ -16,7 +16,7 @@ export const apiRequest = async <TMethod extends TApiMethod, TPath extends TApiP
     headers.set('X-XSRF-TOKEN', await getCsrfToken())
   }
 
-  const response = await fetch(`${baseUrl}${path}`, {
+  const response = await fetch(`${baseUrl}${path.replace('{id}', id)}`, {
     body: body && JSON.stringify(body),
     credentials: 'include',
     headers,

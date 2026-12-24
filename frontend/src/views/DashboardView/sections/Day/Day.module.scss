@@ -1,6 +1,6 @@
 @use '@theme/mixins' as *;
 
-.dashboard,
+.day,
 .side {
   display: grid;
   gap: var(--spacing-32);

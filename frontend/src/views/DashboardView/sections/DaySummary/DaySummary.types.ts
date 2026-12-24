@@ -1,8 +1,5 @@
-import type { TIconName, TModuleTone } from '@ui/Icon/Icon.types'
+import type { TDashboard } from '@hooks/useDashboard/useDashboard.types'
 
-export interface IDaySummaryRow {
-  emptyText: string
-  icon: TIconName
-  label: string
-  tone: TModuleTone
+export interface IDaySummaryProps {
+  dashboard: TDashboard
 }

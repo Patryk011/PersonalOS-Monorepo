@@ -1,0 +1,46 @@
+@use '@theme/mixins' as *;
+
+.planBar {
+  @include planned;
+  --accent: var(--colors-text-secondary);
+
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.finance {
+  --accent: var(--colors-finance);
+}
+
+.fitness {
+  --accent: var(--colors-fitness);
+}
+
+.focus {
+  --accent: var(--colors-focus);
+}
+
+.meditation {
+  --accent: var(--colors-meditation);
+}
+
+.horizontal {
+  height: 0.75rem;
+
+  .actual {
+    height: 100%;
+  }
+}
+
+.vertical {
+  width: 0.875rem;
+}
+
+.actual {
+  background: var(--accent);
+}
+
+.skipped {
+  border: 1px dashed var(--colors-border-strong);
+  background: none;
+}

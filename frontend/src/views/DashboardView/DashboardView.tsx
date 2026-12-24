@@ -1,19 +1,11 @@
-import { DaySummary } from './sections/DaySummary/DaySummary'
-import { DayTimeline } from './sections/DayTimeline/DayTimeline'
-import { FirstStep } from './sections/FirstStep/FirstStep'
-import { Priorities } from './sections/Priorities/Priorities'
+'use client'
 
-import styles from './DashboardView.module.scss'
+import { useToday } from '@hooks/useToday/useToday'
 
-export const DashboardView = () => (
-  <div className={styles.dashboard}>
-    <FirstStep />
-    <div className={styles.columns}>
-      <DayTimeline />
-      <div className={styles.side}>
-        <Priorities />
-        <DaySummary />
-      </div>
-    </div>
-  </div>
-)
+import { Day } from './sections/Day/Day'
+
+export const DashboardView = () => {
+  const today = useToday()
+
+  return <Day key={today?.toDateString()} />
+}

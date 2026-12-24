@@ -4,6 +4,7 @@ export type TIconName =
   | 'bell'
   | 'calendar-check'
   | 'calendar-days'
+  | 'check'
   | 'chevron-down'
   | 'chevron-left'
   | 'chevron-right'
