@@ -2,18 +2,20 @@
 
 import { useState } from 'react'
 
-import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
-
+import { useCalendarView } from '@hooks/useCalendarView/useCalendarView'
 import { useSelectedDay } from '@hooks/useSelectedDay/useSelectedDay'
 import { useSettings } from '@hooks/useSettings/useSettings'
 
 import type { TItemTypes } from './CalendarView.types'
-import { findWeekStart } from './CalendarView.utils'
+import { findWeekStart, toCalendarHref } from './CalendarView.utils'
 import { CalendarFilters } from './sections/CalendarFilters/CalendarFilters'
+import { Month } from './sections/Month/Month'
+import { findMonthStart } from './sections/Month/Month.utils'
 import { Week } from './sections/Week/Week'
 
 export const CalendarView = () => {
   const { day } = useSelectedDay()
+  const view = useCalendarView()
   const { settings } = useSettings()
   const [hiddenTypes, setHiddenTypes] = useState<TItemTypes>([])
 
@@ -21,14 +23,15 @@ export const CalendarView = () => {
     return null
   }
 
-  const from = findWeekStart(day, settings.weekStartsOn)
+  const Period = view === 'month' ? Month : Week
+  const from = findWeekStart(view === 'month' ? findMonthStart(day) : day, settings.weekStartsOn)
 
   return (
-    <Week
+    <Period
       filters={<CalendarFilters hiddenTypes={hiddenTypes} onChange={setHiddenTypes} />}
       from={from}
       hiddenTypes={hiddenTypes}
-      key={toIsoDay(from)}
+      key={toCalendarHref(from, view)}
       selectedDay={day}
     />
   )

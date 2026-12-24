@@ -1,6 +1,8 @@
 import { addDays } from '@utils/addDays/addDays'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
+import type { TCalendarView } from '@hooks/useCalendarView/useCalendarView.types'
+
 import type { TSettings } from '@providers/SessionProvider/SessionProvider.types'
 
 import { dayMilliseconds } from './CalendarView.consts'
@@ -32,4 +34,5 @@ export const toCalendarDays = ({
   })
 }
 
-export const toCalendarHref = (day: Date) => `/calendar?date=${toIsoDay(day)}`
+export const toCalendarHref = (day: Date, view: TCalendarView = 'week') =>
+  `/calendar?date=${toIsoDay(day)}${view === 'month' ? '&view=month' : ''}`

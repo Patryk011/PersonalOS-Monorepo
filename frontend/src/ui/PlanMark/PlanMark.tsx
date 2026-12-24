@@ -9,7 +9,7 @@ export const PlanMark = ({ children, kind, tone }: IPlanMarkProps) => (
   <span className={styles.planMark}>
     <span aria-hidden="true" className={swatchVariants({ kind, tone })} />
     {children && (
-      <Typography hasTabularNumbers variant="labelSm">
+      <Typography className={styles.text} hasTabularNumbers variant="labelSm">
         {children}
       </Typography>
     )}

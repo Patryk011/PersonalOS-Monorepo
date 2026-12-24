@@ -4,7 +4,13 @@
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-6);
+  max-width: 100%;
   white-space: nowrap;
+}
+
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .swatch {
