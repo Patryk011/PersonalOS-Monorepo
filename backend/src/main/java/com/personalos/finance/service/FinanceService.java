@@ -66,6 +66,8 @@ public interface FinanceService {
 
     List<PlannedPaymentResponse> listPlannedPayments(UUID userId, YearMonth month);
 
+    List<PlannedPaymentResponse> listPlannedPaymentsInRange(UUID userId, LocalDate from, LocalDate to);
+
     TransactionResponse confirmPlannedPayment(UUID userId, UUID paymentId, ConfirmPlannedPaymentRequest request);
 
     PlannedPaymentResponse skipPlannedPayment(UUID userId, UUID paymentId);

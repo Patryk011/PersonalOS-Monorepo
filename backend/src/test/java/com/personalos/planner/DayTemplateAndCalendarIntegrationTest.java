@@ -373,6 +373,101 @@ class DayTemplateAndCalendarIntegrationTest {
                         .param("to", "2027-01-15")
                         .cookie(bob.session()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.days[0].items").isEmpty());
+                .andExpect(jsonPath("$.days[0].items").isEmpty())
+                .andExpect(jsonPath("$.days[0].payments").isEmpty());
+    }
+
+    @Test
+    @DisplayName("Should include planned finance payments across multi-month ranges, keep skipped, ignore types filter, and respect enabledModules")
+    void shouldIncludeFinancePaymentsInCalendar() throws Exception {
+        AuthSession alice = registerUser("AliceCalPay");
+        AuthSession bob = registerUser("BobCalPay");
+
+        // Recurring bill on day 30 (appears Dec 30, Jan 30) and recurring income on day 1 (appears Jan 1, Feb 1)
+        mockMvc.perform(post("/api/v1/finance/recurring-expenses")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Internet", "expectedAmountMinor": 9900, "dayOfMonth": 30}
+                                """))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/v1/finance/income-sources")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Salary", "expectedAmountMinor": 900000, "dayOfMonth": 1}
+                                """))
+                .andExpect(status().isCreated());
+
+        // Range spanning 3 months: 2026-12-28 .. 2027-02-01 (36 days)
+        MvcResult firstCal = mockMvc.perform(get("/api/v1/calendar")
+                        .param("from", "2026-12-28")
+                        .param("to", "2027-02-01")
+                        .param("types", "FOCUS")
+                        .cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.days.length()").value(36))
+                // 2026-12-30 (index 2) -> Internet
+                .andExpect(jsonPath("$.days[2].date").value("2026-12-30"))
+                .andExpect(jsonPath("$.days[2].payments.length()").value(1))
+                .andExpect(jsonPath("$.days[2].payments[0].title").value("Internet"))
+                .andExpect(jsonPath("$.days[2].payments[0].status").value("PLANNED"))
+                // 2027-01-01 (index 4) -> Salary
+                .andExpect(jsonPath("$.days[4].date").value("2027-01-01"))
+                .andExpect(jsonPath("$.days[4].payments.length()").value(1))
+                .andExpect(jsonPath("$.days[4].payments[0].title").value("Salary"))
+                // 2027-01-30 (index 33) -> Internet
+                .andExpect(jsonPath("$.days[33].date").value("2027-01-30"))
+                .andExpect(jsonPath("$.days[33].payments[0].title").value("Internet"))
+                // 2027-02-01 (index 35) -> Salary
+                .andExpect(jsonPath("$.days[35].date").value("2027-02-01"))
+                .andExpect(jsonPath("$.days[35].payments[0].title").value("Salary"))
+                .andReturn();
+
+        String decInternetId = jsonMapper.readTree(firstCal.getResponse().getContentAsString())
+                .path("days").get(2).path("payments").get(0).path("id").asString();
+
+        // Skip Dec 30 payment -> calendar still returns it with status SKIPPED
+        mockMvc.perform(post("/api/v1/finance/planned-payments/" + decInternetId + "/skip")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/calendar")
+                        .param("from", "2026-12-30")
+                        .param("to", "2026-12-30")
+                        .cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.days[0].payments.length()").value(1))
+                .andExpect(jsonPath("$.days[0].payments[0].status").value("SKIPPED"));
+
+        // Bob sees zero payments on 2026-12-30 (cross-user isolation)
+        mockMvc.perform(get("/api/v1/calendar")
+                        .param("from", "2026-12-30")
+                        .param("to", "2026-12-30")
+                        .cookie(bob.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.days[0].payments").isEmpty());
+
+        // Disable FINANCE module for Alice -> calendar returns empty payments array
+        mockMvc.perform(patch("/api/v1/me/settings")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"enabledModules": ["FOCUS", "MEDITATION", "FITNESS"]}
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/calendar")
+                        .param("from", "2026-12-30")
+                        .param("to", "2026-12-30")
+                        .cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.days[0].payments").isArray())
+                .andExpect(jsonPath("$.days[0].payments").isEmpty());
     }
 }
