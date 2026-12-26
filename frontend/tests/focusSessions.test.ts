@@ -2,6 +2,14 @@ import { expect, test } from 'vitest'
 
 import type { TFocusSession } from '@hooks/useFocusSessions/useFocusSessions.types'
 
+import {
+  toFirstDraft,
+  toNewSession,
+  toSessionChange,
+  toSessionLinks,
+  toSessionNote,
+  validateSession,
+} from '@views/FocusSessionsView/sections/SessionForm/SessionForm.utils'
 import { toSessionDays, toWeekSummary } from '@views/FocusSessionsView/sections/SessionWeek/SessionWeek.utils'
 
 const session: TFocusSession = {
@@ -58,4 +66,48 @@ test('sessions are listed by day, the newest day first, days without sessions ar
 test('the summary counts completed sessions', () => {
   expect(toWeekSummary([session, { status: 'ENDED_EARLY' }])).toBe('2 sessions, 1 completed.')
   expect(toWeekSummary([session])).toBe('1 session, 1 completed.')
+})
+
+test('saving an edited session sends only what was changed', () => {
+  const row = { session: { ...session, actualSeconds: 1834, note: 'Phone call' }, title: 'Client proposal' }
+  const first = toFirstDraft({
+    from: new Date(2027, 0, 11),
+    row,
+    timeZone: 'Europe/Warsaw',
+    today: null,
+    workSeconds: 0,
+  })
+  const links = toSessionLinks({ planItems: [], tasks: [] }, row)
+
+  expect(first).toEqual({ date: '2027-01-12', linkId: 'block', minutes: 30, note: 'Phone call', startTime: '09:00' })
+  expect(links).toEqual([{ id: 'block', planItemId: 'block', taskId: undefined, title: 'Client proposal' }])
+  expect(toSessionChange(first, first, links)).toEqual({})
+  expect(toSessionChange({ ...first, linkId: '', minutes: 45, note: ' ' }, first, links)).toEqual({
+    actualSeconds: 2700,
+    clearPlanItem: true,
+    clearTask: true,
+    note: '',
+    planItemId: undefined,
+    taskId: undefined,
+  })
+  expect(toSessionNote({ ...session, actualSeconds: 1834, status: 'ENDED_EARLY' })).toBe(
+    'Tuesday, 12 January. Ended early after 30 min.',
+  )
+})
+
+test('a past session starts in the shown week and has to end before now', () => {
+  const input = { today: new Date(2027, 0, 13), workSeconds: 3000 }
+  const draft = toFirstDraft({ ...input, from: new Date(2027, 0, 11) })
+
+  expect(draft).toMatchObject({ date: '2027-01-13', minutes: 50 })
+  expect(toFirstDraft({ ...input, from: new Date(2027, 0, 4) }).date).toBe('2027-01-04')
+  expect(validateSession(draft, '2027-01-13T11:00')).toEqual({ startTime: 'Choose a time' })
+  expect(validateSession({ ...draft, startTime: '10:10' }, '2027-01-13T11:00')).toBeUndefined()
+  expect(validateSession({ ...draft, startTime: '10:11' }, '2027-01-13T11:00')).toEqual({
+    startTime: 'The session has to end before now',
+  })
+  expect(toNewSession({ ...draft, startTime: '10:10' }, [])).toMatchObject({
+    actualSeconds: 3000,
+    plannedSeconds: 3000,
+  })
 })

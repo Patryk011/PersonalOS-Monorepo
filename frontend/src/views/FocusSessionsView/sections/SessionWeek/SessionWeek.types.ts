@@ -4,7 +4,7 @@ export interface ISessionWeekProps {
   from: Date
 }
 
-export interface ISessionDaysInput extends IFocusSessions {
+export interface ISessionDaysInput extends Omit<IFocusSessions, 'tasks'> {
   today: Date | null
 }
 
@@ -12,6 +12,8 @@ export interface ISessionRow {
   session: TFocusSession
   title?: string
 }
+
+export type TSessionEditor = { kind: 'add'; row?: undefined } | { kind: 'delete' | 'edit'; row: ISessionRow }
 
 export interface ISessionDay extends Pick<TFocusDay, 'actualSeconds' | 'date' | 'plannedSeconds'> {
   rows: ReadonlyArray<ISessionRow>
