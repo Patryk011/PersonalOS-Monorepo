@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { useClock } from '@hooks/useClock/useClock'
 
 import { Button } from '@ui/Button/Button'
-import { PlanMark } from '@ui/PlanMark/PlanMark'
 
+import { PlanLegend } from '@components/PlanLegend/PlanLegend'
 import { Section } from '@components/Section/Section'
 
 import { dayTimelineText } from './DayTimeline.consts'
@@ -22,16 +22,7 @@ export const DayTimeline = ({ items, timezone }: IDayTimelineProps) => {
   const earlierCount = items.filter((item) => findMoment(item, now) === 'earlier').length
 
   return (
-    <Section
-      aside={
-        <div className={styles.legend}>
-          <PlanMark kind="actual">{dayTimelineText.actual}</PlanMark>
-          <PlanMark kind="planned">{dayTimelineText.planned}</PlanMark>
-        </div>
-      }
-      id="timeline"
-      title={dayTimelineText.title}
-    >
+    <Section aside={<PlanLegend />} id="timeline" title={dayTimelineText.title}>
       {items.length === 0 && <EmptyDay />}
       {earlierCount > 0 && !isEarlierShown && (
         <Button

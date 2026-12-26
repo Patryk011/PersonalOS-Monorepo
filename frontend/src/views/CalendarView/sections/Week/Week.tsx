@@ -1,0 +1,41 @@
+import { addDays } from '@utils/addDays/addDays'
+import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
+
+import { useCalendar } from '@hooks/useCalendar/useCalendar'
+import { useToday } from '@hooks/useToday/useToday'
+
+import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+
+import { toCalendarDays } from '../../CalendarView.utils'
+import { CalendarSkeleton } from '../CalendarSkeleton/CalendarSkeleton'
+import { PeriodBar } from '../PeriodBar/PeriodBar'
+import { WeekGrid } from '../WeekGrid/WeekGrid'
+import { weekText } from './Week.consts'
+import type { IWeekProps } from './Week.types'
+import { toWeekTitle } from './Week.utils'
+
+import styles from './Week.module.scss'
+
+export const Week = ({ filters, from, hiddenTypes, selectedDay }: IWeekProps) => {
+  const to = addDays(from, 6)
+  const { calendar, hasFailed, retry } = useCalendar(toIsoDay(from), toIsoDay(to))
+  const today = useToday()
+
+  const days = toCalendarDays({ calendar, from, hiddenTypes, to, today })
+
+  return (
+    <div className={styles.week}>
+      <PeriodBar
+        next={addDays(selectedDay, 7)}
+        nextLabel={weekText.next}
+        previous={addDays(selectedDay, -7)}
+        previousLabel={weekText.previous}
+        title={toWeekTitle(from, to)}
+      />
+      {filters}
+      {hasFailed && <LoadFailure onRetry={retry} />}
+      {!hasFailed && !calendar && <CalendarSkeleton />}
+      {calendar && <WeekGrid days={days} />}
+    </div>
+  )
+}

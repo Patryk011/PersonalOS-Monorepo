@@ -62,7 +62,7 @@
     padding-bottom: 2px;
   }
 
-  @container (max-height: 2rem) {
+  @container (max-height: 2.4rem) {
     align-items: center;
     padding-block: 0;
   }
@@ -82,7 +82,7 @@
     gap: var(--spacing-8);
   }
 
-  @container (max-height: 2rem) {
+  @container (max-height: 2.4rem) {
     display: flex;
     gap: var(--spacing-8);
   }
@@ -96,6 +96,10 @@
 
 .progress {
   font-weight: 400;
+
+  @container (max-width: 10rem) and (max-height: 2.4rem) {
+    @include visually-hidden;
+  }
 
   .planned & {
     color: var(--colors-text-secondary);
