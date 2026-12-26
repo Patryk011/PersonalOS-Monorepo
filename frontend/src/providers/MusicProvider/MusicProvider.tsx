@@ -2,6 +2,8 @@
 
 import { createContext, useEffect, useEffectEvent, useRef, useState } from 'react'
 
+import { useNoise } from '@hooks/useNoise/useNoise'
+
 import { mostTracks } from './MusicProvider.consts'
 import type { IMusicContextValue, IMusicProviderProps, ITrack } from './MusicProvider.types'
 import { describeRejected, isPlayableFile, toTrack } from './MusicProvider.utils'
@@ -10,6 +12,7 @@ export const MusicContext = createContext<IMusicContextValue | null>(null)
 
 export const MusicProvider = ({ children }: IMusicProviderProps) => {
   const audio = useRef<HTMLAudioElement>(null)
+  const { isNoisePlaying, pauseNoise, playNoise, ...noiseChoice } = useNoise()
 
   const [tracks, setTracks] = useState<ReadonlyArray<ITrack>>([])
   const [currentUrl, setCurrentUrl] = useState<string>()
@@ -40,13 +43,19 @@ export const MusicProvider = ({ children }: IMusicProviderProps) => {
   }
 
   const play = () => {
+    playNoise()
     const track = tracks[currentIndex] ?? tracks[0]
     if (track) {
       playTrack(track)
     }
   }
 
-  const pause = () => audio.current?.pause()
+  const pauseTrack = () => audio.current?.pause()
+
+  const pause = () => {
+    pauseNoise()
+    pauseTrack()
+  }
 
   const removeTrack = (removedUrl: string) => {
     if (removedUrl === currentUrl) {
@@ -92,10 +101,14 @@ export const MusicProvider = ({ children }: IMusicProviderProps) => {
   return (
     <MusicContext
       value={{
+        ...noiseChoice,
         addFiles,
         currentUrl,
+        hasSound: tracks.length > 0 || noiseChoice.noise !== undefined,
+        isHeard: isPlaying || isNoisePlaying,
         isPlaying,
         pause,
+        pauseTrack,
         play,
         playTrack,
         problem,

@@ -59,15 +59,15 @@ export const PageHeader = ({ messages }: IPageHeaderMessages) => {
         </div>
       </div>
       <div className={actionsVariants({ isSubpage })}>
-        {music && music.tracks.length > 0 && pathname !== musicHref && (
+        {music?.hasSound && pathname !== musicHref && (
           <Button
-            icon={music.isPlaying ? 'pause' : 'play'}
+            icon={music.isHeard ? 'pause' : 'play'}
             isIconOnly
-            onClick={music.isPlaying ? music.pause : music.play}
-            title={music.isPlaying ? pauseMusic : playMusic}
+            onClick={music.isHeard ? music.pause : music.play}
+            title={music.isHeard ? pauseMusic : playMusic}
             variant="ghost"
           >
-            {music.isPlaying ? pauseMusic : playMusic}
+            {music.isHeard ? pauseMusic : playMusic}
           </Button>
         )}
         <Button className={styles.quickAdd} disabled icon="plus" variant="secondary">
