@@ -28,6 +28,20 @@ const readLoudness = (page: Page) =>
     return Math.max(...samples)
   })
 
+const fakeYouTubeApi = `
+  window.calls = []
+  window.YT = {
+    Player: class {
+      constructor(frame, { events }) { setTimeout(events.onReady) }
+      pauseVideo() { calls.push('pause') }
+      playVideo() { calls.push('play') }
+    },
+  }
+  onYouTubeIframeAPIReady()
+`
+
+const readCalls = (page: Page) => page.evaluate(() => (globalThis as unknown as { calls: Array<string> }).calls)
+
 const isSilent = (page: Page) => page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.paused)
 
 test.beforeEach(async ({ page }) => {
@@ -135,9 +149,12 @@ test('A damaged file is removed and the next one plays', async ({ page }) => {
   await expect.poll(() => isSilent(page)).toBe(true)
 })
 
-test('A YouTube link opens a visible player next to the timer, other links do not', async ({ page }) => {
+test('A YouTube link opens a visible player that follows the timer, other links do not', async ({ page }) => {
   await page.route('https://www.youtube-nocookie.com/**', (route) =>
     route.fulfill({ body: '<p>Player</p>', contentType: 'text/html' }),
+  )
+  await page.route('https://www.youtube.com/iframe_api', (route) =>
+    route.fulfill({ body: fakeYouTubeApi, contentType: 'text/javascript' }),
   )
   await page.setViewportSize({ height: 800, width: 320 })
   const main = await openPage(page, '/focus/pomodoro')
@@ -159,6 +176,9 @@ test('A YouTube link opens a visible player next to the timer, other links do no
   await page.setViewportSize({ height: 800, width: 1280 })
   await expect(player).toBeInViewport({ ratio: 1 })
   await expect(main.getByRole('button', { name: 'Start focus' })).toBeInViewport({ ratio: 1 })
+  await main.getByRole('button', { name: 'Start focus' }).click()
+  await main.getByRole('button', { exact: true, name: 'Pause' }).click()
+  await expect.poll(() => readCalls(page)).toEqual(['play', 'pause'])
   await youTube.getByRole('button', { name: 'Close player' }).click()
   await expect(link).toHaveValue('')
 })

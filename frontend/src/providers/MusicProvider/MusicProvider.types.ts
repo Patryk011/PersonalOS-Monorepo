@@ -7,11 +7,17 @@ export interface ITrack {
   url: string
 }
 
+export interface IConnectedPlayer {
+  pause: () => void
+  play: () => void
+}
+
 export interface IMusicContextValue extends Omit<
   ReturnType<typeof useNoise>,
   'isNoisePlaying' | 'pauseNoise' | 'playNoise'
 > {
   addFiles: (files: ReadonlyArray<File>) => Promise<void>
+  connectPlayer: (player?: IConnectedPlayer) => void
   currentUrl?: string
   hasSound: boolean
   isHeard: boolean

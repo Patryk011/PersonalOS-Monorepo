@@ -12,7 +12,7 @@ export const termsHref = 'https://www.youtube.com/t/terms'
 
 export const youTubeText = {
   close: 'Close player',
-  hint: 'The player stays on this page and stops when you leave it. Nothing loads from YouTube before you open it.',
+  hint: 'Plays and pauses with the timer while the player is on screen, and stops when you leave this page. Nothing loads from YouTube before you open it.',
   link: 'YouTube link',
   linkInvalid: 'Paste a link to a YouTube video or playlist.',
   open: 'Open player',

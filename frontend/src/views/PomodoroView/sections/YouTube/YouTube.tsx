@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { useYouTubePlayer } from '@hooks/useYouTubePlayer/useYouTubePlayer'
+
 import { Button } from '@ui/Button/Button'
 import { TextField } from '@ui/TextField/TextField'
 import { TextLink } from '@ui/TextLink/TextLink'
@@ -14,9 +16,10 @@ import styles from './YouTube.module.scss'
 
 export const YouTube = () => {
   const [playerUrl, setPlayerUrl] = useState<string>()
+  const frame = useYouTubePlayer(playerUrl)
 
   const handleSubmit = async (data: FormData) => {
-    const nextUrl = toPlayerUrl(String(data.get('link')).trim())
+    const nextUrl = toPlayerUrl(String(data.get('link')).trim(), location.origin)
     if (!nextUrl) {
       return { link: youTubeText.linkInvalid }
     }
@@ -53,8 +56,9 @@ export const YouTube = () => {
       title={youTubeText.title}
     >
       <iframe
-        allow="encrypted-media; fullscreen; picture-in-picture"
+        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
         className={styles.player}
+        ref={frame}
         referrerPolicy="strict-origin-when-cross-origin"
         // oxlint-disable-next-line react/iframe-missing-sandbox -- YouTube needs both, and another origin cannot lift its sandbox
         sandbox="allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts"
