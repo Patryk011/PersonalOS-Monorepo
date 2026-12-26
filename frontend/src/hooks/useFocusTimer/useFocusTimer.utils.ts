@@ -1,11 +1,70 @@
+import { toMinutes } from '@utils/toMinutes/toMinutes'
+
 import { apiRequest } from '@services/api/apiRequest'
 import { CApiError } from '@services/api/CApiError'
 
-import type { IFocusData, IFocusTimer, ITimerInput, TFocusSession } from './useFocusTimer.types'
+import { chosenFirstTypes, linkableTypes, noLinkId } from './useFocusTimer.consts'
+import type {
+  IFocusData,
+  IFocusLink,
+  IFocusTask,
+  IFocusTimer,
+  ITaskInput,
+  ITimerInput,
+  TFocusSession,
+} from './useFocusTimer.types'
 
 export const loadFocus = async (): Promise<IFocusData> => {
   const overview = await apiRequest('get', '/api/v1/focus/summary')
-  return { clockOffset: Date.parse(overview.serverTime) - Date.now(), overview }
+  const clockOffset = Date.parse(overview.serverTime) - Date.now()
+  const [{ items: planItems }, tasks] = await Promise.all([
+    apiRequest('get', '/api/v1/plan-items', { date: overview.date }),
+    apiRequest('get', '/api/v1/tasks', { unscheduledOnly: true }),
+  ])
+  return { clockOffset, overview, planItems, tasks }
+}
+
+export const toLinks = ({ planItems, tasks }: Pick<IFocusData, 'planItems' | 'tasks'>): Array<IFocusLink> => [
+  ...planItems
+    .filter(({ status, type }) => linkableTypes.includes(type) && (status === 'PLANNED' || status === 'RUNNING'))
+    .map(({ durationSeconds, id, startTime, taskId, title, type }) => ({
+      endMinute: toMinutes(startTime) + durationSeconds / 60,
+      id,
+      isChosenFirst: chosenFirstTypes.includes(type),
+      planItemId: id,
+      startTime,
+      taskId: taskId ?? undefined,
+      title,
+    })),
+  ...tasks
+    .filter(({ status }) => status === 'OPEN' || status === 'IN_PROGRESS')
+    .map(({ id, title }) => ({ id, isChosenFirst: false, taskId: id, title })),
+]
+
+export const findNextLink = (links: ReadonlyArray<IFocusLink>, minute: number, chosenId?: string) => {
+  if (chosenId === noLinkId) {
+    return
+  }
+  return (
+    links.find(({ id }) => id === chosenId) ??
+    links.find(({ endMinute = 0, isChosenFirst }) => isChosenFirst && endMinute > minute)
+  )
+}
+
+export const toTask = ({ finished, nextLink, overview, planItems }: ITaskInput): IFocusTask => {
+  const session = finished?.session ?? overview.activeSession
+  const linkId = nextLink?.id ?? noLinkId
+
+  if (session?.kind !== 'WORK') {
+    return { isDone: false, linkId, stage: 'next', title: nextLink?.title }
+  }
+
+  return {
+    isDone: finished?.isTaskDone ?? false,
+    linkId,
+    stage: finished ? 'worked' : 'running',
+    title: session.taskTitle ?? planItems.find(({ id }) => id === session.planItemId)?.title,
+  }
 }
 
 export const ignoreConflict = (error: unknown) => {

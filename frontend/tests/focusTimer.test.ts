@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
-import type { ITimerInput, TFocusSession } from '@hooks/useFocusTimer/useFocusTimer.types'
-import { toTimer } from '@hooks/useFocusTimer/useFocusTimer.utils'
+import type { IFocusData, ITimerInput, TFocusSession } from '@hooks/useFocusTimer/useFocusTimer.types'
+import { findNextLink, toLinks, toTask, toTimer } from '@hooks/useFocusTimer/useFocusTimer.utils'
 
 import {
   toCountdown,
@@ -60,7 +60,11 @@ test('a session left open stops at its planned time', () => {
 })
 
 test('a finished session, a break and the next session are named', () => {
-  const finished = { number: 4, session: { ...session, actualSeconds: 1080, status: 'ENDED_EARLY' as const } }
+  const finished = {
+    isTaskDone: false,
+    number: 4,
+    session: { ...session, actualSeconds: 1080, status: 'ENDED_EARLY' as const },
+  }
 
   expect(toStatusText(timerAt('10:18:00', null, { finished }))).toBe('Session 4 of 6 ended early')
   expect(toStatusText(timerAt('10:02:00', { ...session, kind: 'BREAK' }))).toBe('Break, sessions done: 3 of 6')
@@ -70,4 +74,65 @@ test('a finished session, a break and the next session are named', () => {
 
 test('the scale under the bar is in minutes', () => {
   expect(toTicks(3000)).toEqual([0, 10, 20, 30, 40, 50])
+})
+
+const planItem: IFocusData['planItems'][number] = {
+  actualSeconds: null,
+  date: '2027-01-13',
+  detail: null,
+  durationSeconds: 6000,
+  endTime: '14:40',
+  id: 'afternoon',
+  startTime: '13:00',
+  status: 'PLANNED',
+  taskId: null,
+  title: 'Client proposal',
+  type: 'FOCUS',
+}
+
+const links = toLinks({
+  planItems: [
+    { ...planItem, id: 'done', status: 'DONE' },
+    { ...planItem, durationSeconds: 3600, id: 'morning', startTime: '08:00' },
+    { ...planItem, id: 'lunch', startTime: '12:00', type: 'BREAK' },
+    { ...planItem, id: 'meeting', startTime: '12:30', type: 'EVENT' },
+    planItem,
+  ],
+  tasks: [
+    {
+      createdAt: '2027-01-12T10:00:00Z',
+      estimatedSeconds: null,
+      id: 'task',
+      notes: null,
+      priorityDate: null,
+      priorityRank: null,
+      status: 'OPEN',
+      title: 'Reply to the landlord',
+    },
+  ],
+})
+
+test('the next session gets the current or next focus block, unless something else is chosen', () => {
+  expect(links.map(({ id }) => id)).toEqual(['morning', 'meeting', 'afternoon', 'task'])
+  expect(findNextLink(links, 8 * 60 + 59)?.id).toBe('morning')
+  expect(findNextLink(links, 9 * 60)?.id).toBe('afternoon')
+  expect(findNextLink(links, 18 * 60)).toBeUndefined()
+  expect(findNextLink(links, 9 * 60, 'task')).toMatchObject({ taskId: 'task', title: 'Reply to the landlord' })
+  expect(findNextLink(links, 9 * 60, '')).toBeUndefined()
+})
+
+test('a session keeps the name of its plan item, a break shows what comes next', () => {
+  const overview = {
+    activeSession: { ...session, planItemId: 'afternoon' },
+    todayCompletedSessions: 3,
+    todayPlannedSessions: 6,
+  }
+  const input = { nextLink: links[0], overview, planItems: [{ ...planItem, title: 'Proposal' }] }
+
+  expect(toTask(input)).toMatchObject({ stage: 'running', title: 'Proposal' })
+  expect(toTask({ ...input, overview: { ...overview, activeSession: { ...session, kind: 'BREAK' } } })).toMatchObject({
+    linkId: 'morning',
+    stage: 'next',
+    title: 'Client proposal',
+  })
 })

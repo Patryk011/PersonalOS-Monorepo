@@ -17,6 +17,7 @@ export type TIconName =
   | 'flower-2'
   | 'grip-vertical'
   | 'layout-dashboard'
+  | 'list-todo'
   | 'loader-circle'
   | 'log-out'
   | 'panel-left'
