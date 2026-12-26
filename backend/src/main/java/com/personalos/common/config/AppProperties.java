@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotEmpty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @ConfigurationProperties(prefix = "app")
@@ -14,7 +15,8 @@ import java.util.List;
 public record AppProperties(
         @Valid CorsProperties cors,
         @Valid SecurityProperties security,
-        @Valid MailProperties mail
+        @Valid MailProperties mail,
+        AudioProperties audio
 ) {
 
     public record CorsProperties(
@@ -32,4 +34,43 @@ public record AppProperties(
             @NotBlank String from,
             @NotBlank String frontendBaseUrl
     ) {}
+
+    public record AudioProperties(
+            String r2AccountId,
+            String r2Bucket,
+            String r2AccessKeyId,
+            String r2SecretAccessKey
+    ) {
+        public boolean isConfigured() {
+            return hasText(r2AccountId)
+                    && hasText(r2Bucket)
+                    && hasText(r2AccessKeyId)
+                    && hasText(r2SecretAccessKey);
+        }
+
+        public boolean isCompletelyEmpty() {
+            return !hasText(r2AccountId)
+                    && !hasText(r2Bucket)
+                    && !hasText(r2AccessKeyId)
+                    && !hasText(r2SecretAccessKey);
+        }
+
+        public List<String> missingEnvironmentVariables() {
+            List<String> missing = new ArrayList<>();
+            if (!hasText(r2AccountId)) missing.add("R2_ACCOUNT_ID");
+            if (!hasText(r2Bucket)) missing.add("R2_BUCKET");
+            if (!hasText(r2AccessKeyId)) missing.add("R2_ACCESS_KEY_ID");
+            if (!hasText(r2SecretAccessKey)) missing.add("R2_SECRET_ACCESS_KEY");
+            return missing;
+        }
+
+        private static boolean hasText(String value) {
+            return value != null && !value.isBlank();
+        }
+
+        @Override
+        public String toString() {
+            return "AudioProperties{configured=" + isConfigured() + "}";
+        }
+    }
 }

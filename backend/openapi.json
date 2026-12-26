@@ -13,6 +13,9 @@
     "description" : "Profile, preferences, modules, password, and account deletion for the current user",
     "name" : "Account"
   }, {
+    "description" : "Curated focus/meditation audio library served via 6-hour presigned Cloudflare R2 URLs",
+    "name" : "Audio"
+  }, {
     "description" : "Session-based authentication, CSRF bootstrapping, and password reset",
     "name" : "Auth"
   }, {
@@ -38,6 +41,38 @@
     "name" : "Finance"
   } ],
   "paths" : {
+    "/api/v1/audio-tracks" : {
+      "get" : {
+        "operationId" : "listAudioTracks",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AudioLibraryResponse"
+                }
+              }
+            },
+            "description" : "Audio tracks returned with Cache-Control: no-store"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "List curated audio tracks with 6-hour presigned R2 playback URLs",
+        "tags" : [ "Audio" ]
+      }
+    },
     "/api/v1/auth/csrf" : {
       "get" : {
         "description" : "Sets the XSRF-TOKEN cookie for subsequent state-changing requests.",
@@ -4994,6 +5029,72 @@
           }
         },
         "description" : "Apply a saved day template to a target date."
+      },
+      "AudioLibraryResponse" : {
+        "required" : [ "expiresAt", "tracks" ],
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "description" : "UTC timestamp when the presigned playback URLs expire",
+            "format" : "date-time"
+          },
+          "tracks" : {
+            "type" : "array",
+            "description" : "Ordered list of curated audio tracks (empty when R2 audio storage is not configured or catalog is empty)",
+            "items" : {
+              "$ref" : "#/components/schemas/AudioTrackResponse"
+            }
+          }
+        },
+        "description" : "Curated audio tracks with short-lived presigned URLs."
+      },
+      "AudioTrackResponse" : {
+        "required" : [ "artist", "durationSeconds", "id", "licenseName", "licenseUrl", "sourceUrl", "title", "url" ],
+        "type" : "object",
+        "properties" : {
+          "artist" : {
+            "type" : "string",
+            "description" : "Track artist or creator name",
+            "example" : "Nature Sound Archive"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "description" : "Track duration in seconds",
+            "format" : "int32",
+            "example" : 1800
+          },
+          "id" : {
+            "type" : "string",
+            "description" : "Stable unique track identifier",
+            "example" : "rain-forest-01"
+          },
+          "licenseName" : {
+            "type" : "string",
+            "description" : "Human-readable license name",
+            "example" : "CC BY 4.0"
+          },
+          "licenseUrl" : {
+            "type" : "string",
+            "description" : "HTTPS URL to the license text",
+            "example" : "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "sourceUrl" : {
+            "type" : "string",
+            "description" : "HTTPS URL to the original track source",
+            "example" : "https://example.org/tracks/rain-forest-01"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Track title",
+            "example" : "Gentle Forest Rain"
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "Short-lived presigned HTTPS GET URL for direct playback"
+          }
+        },
+        "description" : "Curated focus/meditation audio track with a short-lived presigned playback URL and license attribution."
       },
       "CalendarDayResponse" : {
         "required" : [ "date", "items", "payments" ],
