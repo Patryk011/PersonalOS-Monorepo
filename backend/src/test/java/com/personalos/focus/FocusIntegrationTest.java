@@ -792,4 +792,66 @@ class FocusIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
+
+    @Test
+    @DisplayName("Should allow 371-day range on daily-stats and hourly-stats with exact sum parity and cross-hour splitting")
+    void shouldReturnHourlyStatsMatchingDailyStatsAndSupport371DayRange() throws Exception {
+        AuthSession user = registerUser("StatsFocusUser");
+
+        // Log a cross-hour WORK session on 2026-12-10: 09:40..10:30 (3000s = 1200s @ 09 + 1800s @ 10)
+        mockMvc.perform(post("/api/v1/focus/sessions/manual")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"date": "2026-12-10", "startTime": "09:40", "plannedSeconds": 3000, "actualSeconds": 3000}
+                                """))
+                .andExpect(status().isCreated());
+
+        // 371-day range succeeds on both daily-stats and hourly-stats
+        MvcResult dailyRes = mockMvc.perform(get("/api/v1/focus/daily-stats")
+                        .param("from", "2025-12-20")
+                        .param("to", "2026-12-25")
+                        .cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(371))
+                .andReturn();
+
+        MvcResult hourlyRes = mockMvc.perform(get("/api/v1/focus/hourly-stats")
+                        .param("from", "2025-12-20")
+                        .param("to", "2026-12-25")
+                        .cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(24))
+                .andExpect(jsonPath("$[0].hour").value(0))
+                .andExpect(jsonPath("$[9].actualSeconds").value(1200))
+                .andExpect(jsonPath("$[10].actualSeconds").value(1800))
+                .andExpect(jsonPath("$[23].hour").value(23))
+                .andReturn();
+
+        int dailySum = 0;
+        for (var node : jsonMapper.readTree(dailyRes.getResponse().getContentAsString())) {
+            dailySum += node.path("actualSeconds").asInt();
+        }
+        int hourlySum = 0;
+        for (var node : jsonMapper.readTree(hourlyRes.getResponse().getContentAsString())) {
+            hourlySum += node.path("actualSeconds").asInt();
+        }
+        assertThat(hourlySum).isEqualTo(dailySum).isEqualTo(3000);
+
+        // 372-day range rejected with 400 DATE_RANGE_TOO_LARGE
+        mockMvc.perform(get("/api/v1/focus/daily-stats")
+                        .param("from", "2025-12-19")
+                        .param("to", "2026-12-25")
+                        .cookie(user.session()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("DATE_RANGE_TOO_LARGE"));
+
+        mockMvc.perform(get("/api/v1/focus/hourly-stats")
+                        .param("from", "2025-12-19")
+                        .param("to", "2026-12-25")
+                        .cookie(user.session()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("DATE_RANGE_TOO_LARGE"));
+    }
 }

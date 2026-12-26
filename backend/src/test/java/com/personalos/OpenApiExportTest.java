@@ -89,6 +89,7 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/weekly-reviews/{weekStart}")).isTrue();
         assertThat(paths.has("/api/v1/weekly-reviews/history")).isTrue();
         assertThat(paths.has("/api/v1/focus/daily-stats")).isTrue();
+        assertThat(paths.has("/api/v1/focus/hourly-stats")).isTrue();
         assertThat(paths.has("/api/v1/fitness/exercises/{id}/progress")).isTrue();
         assertThat(paths.has("/api/v1/finance/reports/yearly")).isTrue();
         assertThat(paths.has("/api/v1/finance/reports/category-trends")).isTrue();
@@ -146,6 +147,7 @@ class OpenApiExportTest {
         assertThat(schemas.has("UpdateWorkoutRequest")).isTrue();
         assertThat(schemas.has("AudioLibraryResponse")).isTrue();
         assertThat(schemas.has("AudioTrackResponse")).isTrue();
+        assertThat(schemas.has("FocusHourStatResponse")).isTrue();
         assertThat(schemas.path("AudioLibraryResponse").path("required").size()).isEqualTo(2);
         assertThat(schemas.path("AudioTrackResponse").path("required").size()).isEqualTo(8);
         JsonNode activeSessionProp = schemas.path("DashboardResponse").path("properties").path("activeSession");

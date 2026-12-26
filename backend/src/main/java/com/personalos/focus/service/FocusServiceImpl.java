@@ -9,6 +9,7 @@ import com.personalos.common.model.PlanItemType;
 import com.personalos.focus.dto.ActiveFocusSessionResponse;
 import com.personalos.focus.dto.FinishFocusSessionRequest;
 import com.personalos.focus.dto.FocusDayStatResponse;
+import com.personalos.focus.dto.FocusHourStatResponse;
 import com.personalos.focus.dto.FocusOverviewResponse;
 import com.personalos.focus.dto.FocusSessionResponse;
 import com.personalos.focus.dto.FocusTargetRequest;
@@ -42,6 +43,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
@@ -60,6 +62,7 @@ public class FocusServiceImpl implements FocusService {
 
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
     private static final long MAX_HISTORY_DAYS = 93;
+    private static final long MAX_STATS_DAYS = 371;
     private static final int RECENT_LIMIT = 10;
 
     private final FocusSessionRepository sessionRepository;
@@ -612,17 +615,130 @@ public class FocusServiceImpl implements FocusService {
     public List<FocusDayStatResponse> getDailyStats(UUID userId, LocalDate from, LocalDate to) {
         Instant now = clock.instant();
         ZoneId zone = ZoneId.of(accountService.getSettings(userId).timezone());
-        LocalDate today = now.atZone(zone).toLocalDate();
+        LocalDate[] range = resolveStatsRange(from, to, now.atZone(zone).toLocalDate());
+        return computeDailyStats(userId, range[0], range[1], now);
+    }
+
+    @Override
+    public List<FocusHourStatResponse> getHourlyStats(UUID userId, LocalDate from, LocalDate to) {
+        Instant now = clock.instant();
+        ZoneId zone = ZoneId.of(accountService.getSettings(userId).timezone());
+        LocalDate[] range = resolveStatsRange(from, to, now.atZone(zone).toLocalDate());
+
+        List<FocusSessionEntity> workSessions = sessionRepository
+                .findByUserIdAndKindAndSessionDateBetweenOrderByStartedAtDesc(
+                        userId, FocusSessionKind.WORK, range[0], range[1]
+                );
+
+        int[] buckets = new int[24];
+        for (FocusSessionEntity session : workSessions) {
+            if (session.getStatus() == FocusSessionStatus.CANCELLED) {
+                continue;
+            }
+            int actualSeconds = session.isActive()
+                    ? computeElapsedSeconds(session, now)
+                    : session.getActualSeconds();
+            Instant wallStart = session.getStartedAt();
+            Instant wallEnd = resolveWallEnd(session, now, actualSeconds);
+            distributeSessionAcrossHours(wallStart, wallEnd, actualSeconds, zone, buckets);
+        }
+
+        List<FocusHourStatResponse> result = new ArrayList<>(24);
+        for (int hour = 0; hour < 24; hour++) {
+            result.add(new FocusHourStatResponse(hour, buckets[hour]));
+        }
+        return result;
+    }
+
+    private LocalDate[] resolveStatsRange(LocalDate from, LocalDate to, LocalDate today) {
         LocalDate effectiveTo = to != null ? to : today;
         LocalDate effectiveFrom = from != null ? from : effectiveTo.minusDays(83);
-
         if (effectiveTo.isBefore(effectiveFrom)) {
             throw new InvalidRequestException("INVALID_DATE_RANGE", "'to' date must be on or after 'from' date");
         }
-        if (ChronoUnit.DAYS.between(effectiveFrom, effectiveTo) + 1 > 186) {
-            throw new InvalidRequestException("DATE_RANGE_TOO_LARGE", "Date range cannot exceed 186 days");
+        if (ChronoUnit.DAYS.between(effectiveFrom, effectiveTo) + 1 > MAX_STATS_DAYS) {
+            throw new InvalidRequestException("DATE_RANGE_TOO_LARGE", "Date range cannot exceed " + MAX_STATS_DAYS + " days");
         }
-        return computeDailyStats(userId, effectiveFrom, effectiveTo, now);
+        return new LocalDate[]{effectiveFrom, effectiveTo};
+    }
+
+    private Instant resolveWallEnd(FocusSessionEntity session, Instant now, int actualSeconds) {
+        if (session.getStatus() == FocusSessionStatus.PAUSED && session.getPausedAt() != null) {
+            return session.getPausedAt();
+        }
+        if (session.isActive()) {
+            return now;
+        }
+        if (session.getEndedAt() != null) {
+            return session.getEndedAt();
+        }
+        return session.getStartedAt().plusSeconds(actualSeconds);
+    }
+
+    public static void distributeSessionAcrossHours(
+            Instant wallStart,
+            Instant wallEnd,
+            int actualSeconds,
+            ZoneId zone,
+            int[] hourlyBuckets
+    ) {
+        if (actualSeconds <= 0) {
+            return;
+        }
+        long wallDuration = Duration.between(wallStart, wallEnd).getSeconds();
+        if (wallDuration <= 0) {
+            hourlyBuckets[wallStart.atZone(zone).getHour()] += actualSeconds;
+            return;
+        }
+
+        record HourSlice(int hour, long wallSeconds) {}
+        List<HourSlice> slices = new ArrayList<>();
+        Instant cursor = wallStart;
+        while (cursor.isBefore(wallEnd)) {
+            ZonedDateTime zdt = cursor.atZone(zone);
+            Instant nextBoundary = zdt.truncatedTo(ChronoUnit.HOURS).plusHours(1).toInstant();
+            if (!nextBoundary.isAfter(cursor)) {
+                nextBoundary = cursor.plusSeconds(3600);
+            }
+            Instant segEnd = nextBoundary.isBefore(wallEnd) ? nextBoundary : wallEnd;
+            long segSeconds = Duration.between(cursor, segEnd).getSeconds();
+            if (segSeconds > 0) {
+                slices.add(new HourSlice(zdt.getHour(), segSeconds));
+            }
+            cursor = segEnd;
+        }
+
+        if (slices.isEmpty()) {
+            hourlyBuckets[wallStart.atZone(zone).getHour()] += actualSeconds;
+            return;
+        }
+
+        long totalWall = slices.stream().mapToLong(HourSlice::wallSeconds).sum();
+        long[] floors = new long[slices.size()];
+        long[] remainders = new long[slices.size()];
+        long allocated = 0;
+        for (int i = 0; i < slices.size(); i++) {
+            long numerator = (long) actualSeconds * slices.get(i).wallSeconds();
+            floors[i] = numerator / totalWall;
+            remainders[i] = numerator % totalWall;
+            allocated += floors[i];
+        }
+
+        int remaining = (int) (actualSeconds - allocated);
+        if (remaining > 0) {
+            List<Integer> order = new ArrayList<>(slices.size());
+            for (int i = 0; i < slices.size(); i++) {
+                order.add(i);
+            }
+            order.sort((a, b) -> Long.compare(remainders[b], remainders[a]));
+            for (int i = 0; i < remaining; i++) {
+                floors[order.get(i)]++;
+            }
+        }
+
+        for (int i = 0; i < slices.size(); i++) {
+            hourlyBuckets[slices.get(i).hour()] += (int) floors[i];
+        }
     }
 
     private List<FocusDayStatResponse> computeDailyStats(UUID userId, LocalDate from, LocalDate to, Instant now) {

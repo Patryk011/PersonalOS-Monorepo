@@ -3,6 +3,7 @@ package com.personalos.focus.service;
 import com.personalos.focus.dto.ActiveFocusSessionResponse;
 import com.personalos.focus.dto.FinishFocusSessionRequest;
 import com.personalos.focus.dto.FocusDayStatResponse;
+import com.personalos.focus.dto.FocusHourStatResponse;
 import com.personalos.focus.dto.FocusOverviewResponse;
 import com.personalos.focus.dto.FocusSessionResponse;
 import com.personalos.focus.dto.FocusTargetRequest;
@@ -44,4 +45,6 @@ public interface FocusService {
     FocusTargetResponse saveTargets(UUID userId, FocusTargetRequest request);
 
     List<FocusDayStatResponse> getDailyStats(UUID userId, LocalDate from, LocalDate to);
+
+    List<FocusHourStatResponse> getHourlyStats(UUID userId, LocalDate from, LocalDate to);
 }
