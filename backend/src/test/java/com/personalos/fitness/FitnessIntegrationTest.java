@@ -218,4 +218,66 @@ class FitnessIntegrationTest {
                         .header("X-XSRF-TOKEN", bob.xsrf().getValue()))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    @DisplayName("Should sync linked plan item status and actualSeconds across workout lifecycle")
+    void shouldSyncLinkedPlanItemWithWorkouts() throws Exception {
+        AuthSession user = registerUser("FitPlanUser");
+        String date = "2027-02-12";
+
+        MvcResult planRes = mockMvc.perform(post("/api/v1/plan-items")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Upper body", "type": "WORKOUT", "date": "%s", "startTime": "17:30", "durationSeconds": 3600}
+                                """.formatted(date)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String planItemId = jsonMapper.readTree(planRes.getResponse().getContentAsString()).path("id").asString();
+
+        // Start in-progress workout linked to plan item -> RUNNING
+        MvcResult startRes = mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Upper body", "kind": "STRENGTH", "date": "%s", "completed": false, "planItemId": "%s"}
+                                """.formatted(date, planItemId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.planItemId").value(planItemId))
+                .andReturn();
+        String workoutId = jsonMapper.readTree(startRes.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("RUNNING"));
+
+        // Finish workout -> DONE with actualSeconds=3420
+        mockMvc.perform(post("/api/v1/fitness/workouts/" + workoutId + "/finish")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"durationSeconds": 3420}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.planItemId").value(planItemId));
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("DONE"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").value(3420));
+
+        // Delete workout -> reverts plan item to PLANNED, actualSeconds null
+        mockMvc.perform(delete("/api/v1/fitness/workouts/" + workoutId)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/plan-items").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].status").value("PLANNED"))
+                .andExpect(jsonPath("$.items[0].actualSeconds").doesNotExist());
+    }
 }

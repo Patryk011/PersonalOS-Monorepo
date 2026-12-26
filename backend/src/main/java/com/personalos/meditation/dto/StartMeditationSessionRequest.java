@@ -20,5 +20,8 @@ public record StartMeditationSessionRequest(
         @Min(value = 60, message = "Planned duration must be at least 1 minute")
         @Max(value = 14400, message = "Planned duration must be at most 4 hours")
         @Schema(description = "Planned duration in seconds; defaults to user settings", example = "1200", nullable = true)
-        Integer plannedSeconds
+        Integer plannedSeconds,
+
+        @Schema(description = "Optional linked plan item identifier", format = "uuid", nullable = true)
+        UUID planItemId
 ) {}

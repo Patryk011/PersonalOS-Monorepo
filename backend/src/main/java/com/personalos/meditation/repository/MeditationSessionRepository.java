@@ -27,6 +27,8 @@ public interface MeditationSessionRepository extends JpaRepository<MeditationSes
 
     List<MeditationSessionEntity> findByUserIdOrderByStartedAtDesc(UUID userId);
 
+    List<MeditationSessionEntity> findByUserIdAndPlanItemId(UUID userId, UUID planItemId);
+
     long countByUserIdAndStatus(UUID userId, MeditationSessionStatus status);
 
     @Query("SELECT COALESCE(SUM(m.actualSeconds), 0) FROM MeditationSessionEntity m WHERE m.userId = :userId AND m.status = :status")

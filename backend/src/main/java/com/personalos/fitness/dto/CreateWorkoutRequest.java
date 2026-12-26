@@ -51,6 +51,9 @@ public record CreateWorkoutRequest(
         @Schema(description = "Optional workout note", nullable = true)
         String note,
 
+        @Schema(description = "Optional linked plan item identifier", format = "uuid", nullable = true)
+        UUID planItemId,
+
         @Schema(description = "Optional initial sets", nullable = true)
         List<@Valid WorkoutSetInput> sets
 ) {}

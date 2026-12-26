@@ -45,6 +45,9 @@ public record WorkoutResponse(
         @Schema(description = "Number of distinct exercises logged", requiredMode = Schema.RequiredMode.REQUIRED)
         int exerciseCount,
 
+        @Schema(description = "Optional linked plan item identifier", format = "uuid", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
+        UUID planItemId,
+
         @Schema(description = "Optional workout note", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
         String note,
 
