@@ -1,0 +1,90 @@
+@use '@theme/mixins' as *;
+
+$cell: 0.6875rem;
+$gap: 3px;
+
+.tracker {
+  display: grid;
+  grid-template: '. months' 1.25rem 'weekdays days' auto / 2.25rem auto;
+  justify-content: start;
+  margin-top: var(--spacing-8);
+}
+
+.months,
+.days {
+  display: grid;
+  grid-auto-columns: $cell;
+  gap: $gap;
+}
+
+.months {
+  grid-area: months;
+  white-space: nowrap;
+
+  > * {
+    width: 0;
+  }
+}
+
+.weekdays {
+  grid-area: weekdays;
+  display: grid;
+  grid-template-rows: repeat(7, $cell);
+  gap: $gap;
+}
+
+.weekday {
+  display: flex;
+  align-items: center;
+  height: $cell;
+}
+
+.days {
+  grid-area: days;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, $cell);
+}
+
+.cell {
+  --accent: var(--colors-focus);
+
+  flex: none;
+  width: $cell;
+  height: $cell;
+  border-radius: 2px;
+}
+
+.level0 {
+  border: 1px solid var(--colors-border);
+  background: var(--colors-surface);
+}
+
+@each $level, $share in (1: 28%, 2: 52%, 3: 76%) {
+  .level#{$level} {
+    background: color-mix(in srgb, var(--colors-focus) #{$share}, var(--colors-background));
+  }
+}
+
+.level4 {
+  background: var(--colors-focus);
+}
+
+.planned {
+  @include planned;
+}
+
+.today {
+  outline: 2px solid var(--colors-text);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-12);
+  white-space: nowrap;
+}
+
+.most {
+  margin-right: var(--spacing-12);
+}

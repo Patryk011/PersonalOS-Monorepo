@@ -155,7 +155,9 @@ test('today shows what was done, what runs now and what is left of the plan', ()
     weekTo: '2027-01-17',
     weekTotalSessions: 5,
   }
+  const day = { actualSeconds: 0, completedSessions: 0, date: '2027-01-12', plannedSeconds: 9000 }
   const progress = toProgress({
+    days: [day, { ...day, date: '2027-01-13' }],
     overview,
     sessions: [
       loaded,
@@ -173,5 +175,6 @@ test('today shows what was done, what runs now and what is left of the plan', ()
     ['session', 2, 1080],
     ['planned-0', 3, 0],
   ])
+  expect(progress.days.map(({ actualSeconds }) => actualSeconds)).toEqual([0, 4680])
   expect(progress).toMatchObject({ todayActualSeconds: 4680, weekActualSeconds: 11_880 })
 })

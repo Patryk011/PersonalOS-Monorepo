@@ -52,7 +52,9 @@ const mockFocus = async (page: Page, first: null | object) => {
     todayActualSeconds: 9000,
     todayPlannedSeconds: 18_000,
     weekActualSeconds: 42_000,
+    weekFrom: '2027-01-11',
     weekPlannedSeconds: 108_000,
+    weekTo: '2027-01-17',
   }
   const now = async () => new Date(await page.evaluate(() => Date.now())).toISOString()
 
@@ -61,6 +63,14 @@ const mockFocus = async (page: Page, first: null | object) => {
       json: { ...server, ...totals, date: '2027-01-13', serverTime: await now(), todayPlannedSessions: 6 },
     })
   })
+  await page.route('**/api/v1/focus/daily-stats?*', (route) =>
+    route.fulfill({
+      json: [
+        { actualSeconds: 6000, completedSessions: 2, date: '2027-01-12', plannedSeconds: 18_000 },
+        { actualSeconds: 0, completedSessions: 0, date: '2027-01-13', plannedSeconds: 18_000 },
+      ],
+    }),
+  )
   await page.route('**/api/v1/focus/sessions?*', (route) =>
     route.fulfill({ json: server.activeSession ? [server.activeSession, ...ended] : ended }),
   )
@@ -119,6 +129,7 @@ test('A focus session is started, paused and ended early', async ({ page }) => {
   await expect(main.getByRole('status')).toHaveText('Session 4 of 6 ended early')
   await expect(today.getByRole('listitem').first()).toContainText('Ended early11:00–11:10Actual 10 min')
   await expect(today).toContainText('Actual 2 h 40 min')
+  await expect(main.getByRole('region', { name: 'Last 12 weeks' })).toContainText('4 h 20 min of focus on 2 of 2 days.')
   await main.getByRole('button', { name: 'Skip break' }).click()
   await expect(main.getByRole('button', { name: 'Start focus' })).toBeVisible()
 })

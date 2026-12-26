@@ -8,6 +8,7 @@ import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
 import { pomodoroText } from './PomodoroView.consts'
+import { FocusHistory } from './sections/FocusHistory/FocusHistory'
 import { FocusTask } from './sections/FocusTask/FocusTask'
 import { Music } from './sections/Music/Music'
 import { SessionTimer } from './sections/SessionTimer/SessionTimer'
@@ -49,8 +50,11 @@ export const PomodoroView = () => {
         </div>
       </div>
       <div className={styles.progress}>
-        <TodayFocus progress={progress} />
-        <WeekFocus progress={progress} />
+        <div className={styles.recent}>
+          <TodayFocus progress={progress} />
+          <WeekFocus progress={progress} />
+        </div>
+        <FocusHistory progress={progress} />
       </div>
       {unsaved && <UnsavedToast onRetry={unsaved.retry} />}
     </>

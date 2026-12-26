@@ -1,9 +1,11 @@
+import { addDays } from '@utils/addDays/addDays'
+import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
 import { apiRequest } from '@services/api/apiRequest'
 import { CApiError } from '@services/api/CApiError'
 
-import { chosenFirstTypes, linkableTypes, noLinkId } from './useFocusTimer.consts'
+import { chosenFirstTypes, historyWeeks, linkableTypes, noLinkId } from './useFocusTimer.consts'
 import type {
   IFocusData,
   IFocusLink,
@@ -19,12 +21,14 @@ import type {
 export const loadFocus = async (): Promise<IFocusData> => {
   const overview = await apiRequest('get', '/api/v1/focus/summary')
   const clockOffset = Date.parse(overview.serverTime) - Date.now()
-  const [{ items: planItems }, sessions, tasks] = await Promise.all([
+  const historyStart = addDays(new Date(`${overview.weekFrom}T00:00`), -7 * (historyWeeks - 1))
+  const [days, { items: planItems }, sessions, tasks] = await Promise.all([
+    apiRequest('get', '/api/v1/focus/daily-stats', { from: toIsoDay(historyStart), to: overview.weekTo }),
     apiRequest('get', '/api/v1/plan-items', { date: overview.date }),
     apiRequest('get', '/api/v1/focus/sessions', { from: overview.date, to: overview.date }),
     apiRequest('get', '/api/v1/tasks', { unscheduledOnly: true }),
   ])
-  return { clockOffset, overview, planItems, sessions, tasks }
+  return { clockOffset, days, overview, planItems, sessions, tasks }
 }
 
 export const toLinks = ({ planItems, tasks }: Pick<IFocusData, 'planItems' | 'tasks'>): Array<IFocusLink> => [
@@ -133,11 +137,12 @@ export const toTimer = ({ clockOffset, finished, now, overview, workSeconds }: I
   }
 }
 
-export const toProgress = ({ overview, sessions, timer, workSeconds }: IProgressInput): IFocusProgress => {
+export const toProgress = ({ days, overview, sessions, timer, workSeconds }: IProgressInput): IFocusProgress => {
   const { activeSession, todayCompletedSessions, todayPlannedSessions } = overview
   const worked = sessions.filter(({ kind }) => kind === 'WORK').toReversed()
   const running = worked.find(({ id }) => id === activeSession?.id)
   const liveSeconds = activeSession && running ? timer.elapsedSeconds - activeSession.actualSeconds : 0
+  const todayActualSeconds = overview.todayActualSeconds + liveSeconds
   const startedCount = todayCompletedSessions + (running ? 1 : 0)
 
   const startedSlots = worked.map(({ actualSeconds, endedAt, id, plannedSeconds, startedAt, status }, index) => ({
@@ -160,8 +165,10 @@ export const toProgress = ({ overview, sessions, timer, workSeconds }: IProgress
   }))
 
   return {
+    days: days.map((day) => (day.date === overview.date ? { ...day, actualSeconds: todayActualSeconds } : day)),
     slots: [...startedSlots, ...plannedSlots],
-    todayActualSeconds: overview.todayActualSeconds + liveSeconds,
+    today: overview.date,
+    todayActualSeconds,
     todayPlannedSeconds: overview.todayPlannedSeconds,
     weekActualSeconds: overview.weekActualSeconds + liveSeconds,
     weekPlannedSeconds: overview.weekPlannedSeconds,
