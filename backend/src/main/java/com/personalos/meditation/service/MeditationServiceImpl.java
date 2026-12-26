@@ -530,23 +530,21 @@ public class MeditationServiceImpl implements MeditationService {
                 ? null
                 : completed.stream().mapToInt(MeditationSessionEntity::getActualSeconds).sum();
 
-        PlanItemStatus nextStatus;
-        Integer nextActual;
-        if (hasActive) {
-            nextStatus = PlanItemStatus.RUNNING;
-            nextActual = totalActual;
-        } else if (!completed.isEmpty()) {
-            nextStatus = PlanItemStatus.DONE;
-            nextActual = totalActual;
-        } else if (hasSkipped) {
-            nextStatus = PlanItemStatus.SKIPPED;
-            nextActual = null;
-        } else {
-            nextStatus = PlanItemStatus.PLANNED;
-            nextActual = null;
-        }
+        PlanItemStatus nextStatus = resolvePlanItemStatus(hasActive, !completed.isEmpty(), hasSkipped);
+        planItemService.syncExecutionProgress(userId, planItemId, nextStatus, totalActual);
+    }
 
-        planItemService.syncExecutionProgress(userId, planItemId, nextStatus, nextActual);
+    private PlanItemStatus resolvePlanItemStatus(boolean hasActive, boolean hasCompleted, boolean hasSkipped) {
+        if (hasActive) {
+            return PlanItemStatus.RUNNING;
+        }
+        if (hasCompleted) {
+            return PlanItemStatus.DONE;
+        }
+        if (hasSkipped) {
+            return PlanItemStatus.SKIPPED;
+        }
+        return PlanItemStatus.PLANNED;
     }
 
     private MeditationSessionResponse toResponse(MeditationSessionEntity entity, Instant serverTime) {

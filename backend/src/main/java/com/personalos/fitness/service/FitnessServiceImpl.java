@@ -697,15 +697,18 @@ public class FitnessServiceImpl implements FitnessService {
                 ? null
                 : completed.stream().mapToInt(WorkoutEntity::getDurationSeconds).sum();
 
-        PlanItemStatus nextStatus;
-        if (hasInProgress) {
-            nextStatus = PlanItemStatus.RUNNING;
-        } else if (!completed.isEmpty()) {
-            nextStatus = PlanItemStatus.DONE;
-        } else {
-            nextStatus = PlanItemStatus.PLANNED;
-        }
+        PlanItemStatus nextStatus = resolvePlanItemStatus(hasInProgress, !completed.isEmpty());
         planItemService.syncExecutionProgress(userId, planItemId, nextStatus, totalActual);
+    }
+
+    private PlanItemStatus resolvePlanItemStatus(boolean hasInProgress, boolean hasCompleted) {
+        if (hasInProgress) {
+            return PlanItemStatus.RUNNING;
+        }
+        if (hasCompleted) {
+            return PlanItemStatus.DONE;
+        }
+        return PlanItemStatus.PLANNED;
     }
 
     private ExerciseResponse toExerciseResponse(ExerciseEntity entity) {

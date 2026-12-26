@@ -678,16 +678,18 @@ public class FocusServiceImpl implements FocusService {
                 ? null
                 : recorded.stream().mapToInt(FocusSessionEntity::getActualSeconds).sum();
 
-        PlanItemStatus nextStatus;
-        if (hasActive) {
-            nextStatus = PlanItemStatus.RUNNING;
-        } else if (totalActual != null && totalActual >= item.durationSeconds()) {
-            nextStatus = PlanItemStatus.DONE;
-        } else {
-            nextStatus = PlanItemStatus.PLANNED;
-        }
-
+        PlanItemStatus nextStatus = resolvePlanItemStatus(hasActive, totalActual, item.durationSeconds());
         planItemService.syncExecutionProgress(userId, planItemId, nextStatus, totalActual);
+    }
+
+    private PlanItemStatus resolvePlanItemStatus(boolean hasActive, Integer totalActual, int plannedDurationSeconds) {
+        if (hasActive) {
+            return PlanItemStatus.RUNNING;
+        }
+        if (totalActual != null && totalActual >= plannedDurationSeconds) {
+            return PlanItemStatus.DONE;
+        }
+        return PlanItemStatus.PLANNED;
     }
 
     private String trimToNull(String value) {
