@@ -1,0 +1,10 @@
+.player {
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  margin-bottom: var(--spacing-12);
+  border: 0;
+  border-radius: var(--radii-control);
+  background: var(--colors-surface-muted);
+  aspect-ratio: 16 / 9;
+}

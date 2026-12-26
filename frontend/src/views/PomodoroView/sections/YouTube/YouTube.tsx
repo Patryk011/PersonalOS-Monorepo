@@ -1,0 +1,64 @@
+import { Button } from '@ui/Button/Button'
+import { TextField } from '@ui/TextField/TextField'
+import { TextLink } from '@ui/TextLink/TextLink'
+
+import { Form } from '@components/Form/Form'
+import { Section } from '@components/Section/Section'
+
+import { termsHref, youTubeText } from './YouTube.consts'
+import type { IYouTubeProps } from './YouTube.types'
+import { toPlayerUrl } from './YouTube.utils'
+
+import styles from './YouTube.module.scss'
+
+export const YouTube = ({ onChange, playerUrl }: IYouTubeProps) => {
+  const handleSubmit = async (data: FormData) => {
+    const nextUrl = toPlayerUrl(String(data.get('link')).trim())
+    if (!nextUrl) {
+      return { link: youTubeText.linkInvalid }
+    }
+    onChange(nextUrl)
+  }
+
+  if (!playerUrl) {
+    return (
+      <Section id="youtube" title={youTubeText.title}>
+        <Form actionsLayout="start" onSubmit={handleSubmit} submitLabel={youTubeText.open} submitVariant="secondary">
+          {(errors) => (
+            <TextField
+              autoComplete="off"
+              error={errors.link}
+              hint={youTubeText.hint}
+              id="youtube-link"
+              label={youTubeText.link}
+              name="link"
+            />
+          )}
+        </Form>
+      </Section>
+    )
+  }
+
+  return (
+    <Section
+      aside={
+        <Button icon="x" onClick={() => onChange()} variant="ghost">
+          {youTubeText.close}
+        </Button>
+      }
+      id="youtube"
+      title={youTubeText.title}
+    >
+      <iframe
+        allow="encrypted-media; fullscreen; picture-in-picture"
+        className={styles.player}
+        referrerPolicy="strict-origin-when-cross-origin"
+        // oxlint-disable-next-line react/iframe-missing-sandbox -- YouTube needs both, and another origin cannot lift its sandbox
+        sandbox="allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts"
+        src={playerUrl}
+        title={youTubeText.player}
+      />
+      <TextLink href={termsHref}>{youTubeText.terms}</TextLink>
+    </Section>
+  )
+}
