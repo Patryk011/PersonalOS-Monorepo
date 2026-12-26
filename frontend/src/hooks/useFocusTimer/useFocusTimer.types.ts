@@ -32,6 +32,7 @@ export interface IFocusTask {
 
 export interface ITaskInput extends Pick<IFocusData, 'planItems'> {
   finished?: IFinishedSession
+  links: ReadonlyArray<IFocusLink>
   nextLink?: IFocusLink
   overview: Pick<IFocusData['overview'], 'activeSession'>
 }

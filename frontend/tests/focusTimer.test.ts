@@ -1,7 +1,14 @@
 import { expect, test } from 'vitest'
 
 import type { IFocusData, ITimerInput, TFocusSession } from '@hooks/useFocusTimer/useFocusTimer.types'
-import { findNextLink, toLinks, toProgress, toTask, toTimer } from '@hooks/useFocusTimer/useFocusTimer.utils'
+import {
+  findNextLink,
+  toLinkChange,
+  toLinks,
+  toProgress,
+  toTask,
+  toTimer,
+} from '@hooks/useFocusTimer/useFocusTimer.utils'
 
 import {
   toCountdown,
@@ -127,14 +134,20 @@ test('a session keeps the name of its plan item, a break shows what comes next',
     todayCompletedSessions: 3,
     todayPlannedSessions: 6,
   }
-  const input = { nextLink: links[0], overview, planItems: [{ ...planItem, title: 'Proposal' }] }
+  const input = { links, nextLink: links[0], overview, planItems: [{ ...planItem, title: 'Proposal' }] }
 
-  expect(toTask(input)).toMatchObject({ stage: 'running', title: 'Proposal' })
+  expect(toTask(input)).toMatchObject({ linkId: 'afternoon', stage: 'running', title: 'Proposal' })
   expect(toTask({ ...input, overview: { ...overview, activeSession: { ...session, kind: 'BREAK' } } })).toMatchObject({
     linkId: 'morning',
     stage: 'next',
     title: 'Client proposal',
   })
+})
+
+test('changing the task of a running session clears the link that is not used any more', () => {
+  expect(toLinkChange(links[0])).toMatchObject({ clearPlanItem: false, planItemId: 'morning' })
+  expect(toLinkChange(links.at(-1))).toMatchObject({ clearPlanItem: true, clearTask: false, taskId: 'task' })
+  expect(toLinkChange()).toMatchObject({ clearPlanItem: true, clearTask: true })
 })
 
 test('today shows what was done, what runs now and what is left of the plan', () => {
