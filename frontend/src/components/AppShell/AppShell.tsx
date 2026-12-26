@@ -3,6 +3,7 @@ import { Typography } from '@ui/Typography/Typography'
 import { appShellMessages } from './AppShell.messages'
 import type { IAppShellProps } from './AppShell.types'
 import { BottomNav } from './BottomNav/BottomNav'
+import { ModuleTabs } from './ModuleTabs/ModuleTabs'
 import { PageHeader } from './PageHeader/PageHeader'
 import { Sidebar } from './Sidebar/Sidebar'
 
@@ -19,6 +20,7 @@ export const AppShell = ({ children, messages }: IAppShellProps) => {
       <Sidebar />
       <div className={styles.page}>
         <PageHeader />
+        <ModuleTabs />
         <main className={styles.content} id="content" tabIndex={-1}>
           {children}
         </main>

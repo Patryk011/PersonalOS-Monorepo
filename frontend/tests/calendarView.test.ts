@@ -2,6 +2,8 @@ import { expect, test } from 'vitest'
 
 import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
 
+import { findTabs } from '@components/AppShell/AppShell.utils'
+
 import { findWeekStart, toCalendarDays } from '@views/CalendarView/CalendarView.utils'
 import { toggleTypes } from '@views/CalendarView/sections/CalendarFilters/CalendarFilters.utils'
 import { toWeekTitle } from '@views/CalendarView/sections/Week/Week.utils'
@@ -51,4 +53,10 @@ test('the week of a clock change has seven days, and hidden types are left out',
 test('a filter hides its types and shows them again', () => {
   expect(toggleTypes(['TASK', 'BREAK'], ['FOCUS'])).toEqual(['FOCUS', 'TASK', 'BREAK'])
   expect(toggleTypes(['TASK', 'BREAK'], ['FOCUS', 'TASK', 'BREAK'])).toEqual(['FOCUS'])
+})
+
+test('pages of a module get tabs, the Dashboard and a single page do not', () => {
+  expect(findTabs('/calendar').map(({ label }) => label)).toEqual(['Daily Planner', 'Calendar'])
+  expect(findTabs('/dashboard')).toEqual([])
+  expect(findTabs('/settings')).toEqual([])
 })

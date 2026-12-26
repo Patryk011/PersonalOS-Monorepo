@@ -1,0 +1,39 @@
+@use '@theme/mixins' as *;
+
+.tabLinks {
+  display: flex;
+  gap: var(--spacing-20);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--colors-border);
+
+  @include from('md') {
+    gap: var(--spacing-24);
+  }
+}
+
+.tab {
+  @include transition(color);
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 2.75rem;
+  border-bottom: 2px solid transparent;
+  color: var(--colors-text-secondary);
+
+  &:hover,
+  &[aria-current='page'] {
+    color: var(--colors-text);
+  }
+
+  &[aria-current='page'] {
+    border-color: currentcolor;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @include from('md') {
+    height: 2.5rem;
+  }
+}

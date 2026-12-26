@@ -1,4 +1,20 @@
+@use '@theme/mixins' as *;
+
 .week {
   display: grid;
   gap: var(--spacing-16);
+}
+
+.onPhone {
+  @include from('md') {
+    display: none;
+  }
+}
+
+.fromTablet {
+  display: none;
+
+  @include from('md') {
+    display: block;
+  }
 }

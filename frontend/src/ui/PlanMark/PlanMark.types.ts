@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { TModuleTone } from '@ui/Icon/Icon.types'
 
 export interface IPlanMarkProps {
-  children: ReactNode
+  children?: ReactNode
   kind: 'actual' | 'planned'
   tone?: TModuleTone
 }
