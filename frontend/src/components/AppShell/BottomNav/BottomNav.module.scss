@@ -33,6 +33,10 @@
   }
 }
 
+.focus[aria-current='page'] {
+  color: var(--colors-focus);
+}
+
 .quickAdd {
   display: grid;
   place-items: center;

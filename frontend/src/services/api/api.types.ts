@@ -20,7 +20,9 @@ export type TApiInput<TMethod extends TApiMethod, TPath extends TApiPath<TMethod
   ? TQuery<TOperation<TMethod, TPath>>
   : TOperation<TMethod, TPath> extends { requestBody: infer TRequestBody }
     ? TJsonContent<TRequestBody>
-    : undefined
+    : TOperation<TMethod, TPath> extends { requestBody?: infer TOptionalBody }
+      ? TJsonContent<NonNullable<TOptionalBody>> | undefined
+      : undefined
 
 export type TApiArguments<
   TMethod extends TApiMethod,

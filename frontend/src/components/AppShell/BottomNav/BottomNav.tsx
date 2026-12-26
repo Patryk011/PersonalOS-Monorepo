@@ -12,6 +12,7 @@ import { NavLink } from '@components/NavLink/NavLink'
 import { bottomNavItems } from './BottomNav.consts'
 import { bottomNavMessages } from './BottomNav.messages'
 import type { IBottomNavMessages } from './BottomNav.types'
+import { bottomNavItemVariants } from './BottomNav.variants'
 
 import styles from './BottomNav.module.scss'
 
@@ -25,7 +26,7 @@ export const BottomNav = ({ messages }: IBottomNavMessages) => {
     <nav aria-label={mainNavigation} className={styles.bottomNav}>
       {bottomNavItems
         .filter(({ module }) => isEnabled(module))
-        .map(({ childPath, href, icon, isQuickAdd, label }) => {
+        .map(({ childPath, href, icon, isQuickAdd, label, module }) => {
           if (isQuickAdd) {
             return (
               <button className={styles.quickAdd} disabled key={label} type="button">
@@ -37,7 +38,7 @@ export const BottomNav = ({ messages }: IBottomNavMessages) => {
 
           return (
             <NavLink
-              className={styles.item}
+              className={bottomNavItemVariants({ isFocus: module === 'FOCUS' })}
               href={href}
               isCurrent={href === pathname || (childPath !== undefined && pathname.startsWith(childPath))}
               key={label}

@@ -9,6 +9,7 @@ export const sidebarVariants = cva(styles.sidebar, {
 export const sidebarItemVariants = cva(styles.item, {
   variants: {
     isActive: { true: styles.activeModule },
+    isFocus: { true: styles.focus },
     kind: { page: styles.subItem, settings: styles.settings },
   },
 })

@@ -118,6 +118,10 @@
   }
 }
 
+.focus[aria-current='page'] {
+  color: var(--colors-focus);
+}
+
 .chevron {
   margin-left: auto;
   color: var(--colors-text-secondary);

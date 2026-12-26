@@ -18,7 +18,7 @@ export const navModules: ReadonlyArray<INavModule> = [
     icon: 'timer',
     items: [
       { label: 'Dashboard' },
-      { label: 'Pomodoro' },
+      { href: '/focus/pomodoro', label: 'Pomodoro' },
       { label: 'Focus Sessions' },
       { label: 'Statistics' },
       { label: 'Progression' },

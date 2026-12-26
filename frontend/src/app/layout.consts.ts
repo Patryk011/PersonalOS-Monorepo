@@ -27,6 +27,8 @@ export const notFoundMetadata: Metadata = { title: 'Not found' }
 
 export const plannerMetadata: Metadata = { title: 'Daily Planner' }
 
+export const pomodoroMetadata: Metadata = { title: 'Pomodoro' }
+
 export const preferencesMetadata: Metadata = { title: 'Preferences' }
 
 export const profileMetadata: Metadata = { title: 'Profile settings' }
