@@ -6,6 +6,8 @@ import { findTabs } from '@components/AppShell/AppShell.utils'
 
 import { findWeekStart, toCalendarDays } from '@views/CalendarView/CalendarView.utils'
 import { toggleTypes } from '@views/CalendarView/sections/CalendarFilters/CalendarFilters.utils'
+import { findGridEnd } from '@views/CalendarView/sections/Month/Month.utils'
+import { toDayMarks } from '@views/CalendarView/sections/MonthGrid/MonthGrid.utils'
 import { toWeekTitle } from '@views/CalendarView/sections/Week/Week.utils'
 
 const planItem = (type: TPlanItem['type']): TPlanItem => ({
@@ -23,6 +25,8 @@ const planItem = (type: TPlanItem['type']): TPlanItem => ({
 })
 
 const toPlainTitle = (from: Date, to: Date) => toWeekTitle(from, to).replace(/\s/g, ' ')
+
+const toTexts = (items: ReadonlyArray<TPlanItem>) => toDayMarks(items).marks.map(({ kind, text }) => [kind, text])
 
 test('a week starts on the day from the settings', () => {
   const sunday = new Date(2027, 0, 17)
@@ -59,4 +63,22 @@ test('pages of a module get tabs, the Dashboard and a single page do not', () =>
   expect(findTabs('/calendar').map(({ label }) => label)).toEqual(['Daily Planner', 'Calendar'])
   expect(findTabs('/dashboard')).toEqual([])
   expect(findTabs('/settings')).toEqual([])
+})
+
+test('a month ends with the last day of its last week', () => {
+  expect(findGridEnd(new Date(2026, 11, 28), new Date(2027, 0, 13))).toEqual(new Date(2027, 0, 31))
+  expect(findGridEnd(new Date(2027, 1, 1), new Date(2027, 1, 13))).toEqual(new Date(2027, 1, 28))
+  expect(findGridEnd(new Date(2027, 1, 28), new Date(2027, 2, 13))).toEqual(new Date(2027, 3, 3))
+})
+
+test('a day in the month adds up focus, names the rest and cuts a long list', () => {
+  const focus = planItem('FOCUS')
+
+  expect(toTexts([focus, focus, planItem('BREAK')])).toEqual([['planned', '2 h']])
+  expect(toTexts([{ ...focus, actualSeconds: 3000, status: 'DONE' }, focus])).toEqual([['actual', '50 min']])
+  expect(toTexts([{ ...focus, status: 'SKIPPED' }, planItem('WORKOUT')])).toEqual([['planned', 'WORKOUT']])
+  expect(toDayMarks([focus, ...Array.from({ length: 4 }, () => planItem('TASK'))])).toMatchObject({
+    marks: [{ text: '1 h' }, { text: 'TASK' }, { text: 'TASK' }],
+    moreCount: 2,
+  })
 })

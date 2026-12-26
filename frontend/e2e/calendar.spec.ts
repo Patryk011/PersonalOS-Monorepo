@@ -73,6 +73,25 @@ test('A phone lists the week from the chosen day', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
 
+test('The month adds up each day and opens it in the planner', async ({ page }) => {
+  await page.route('**/api/v1/calendar?from=2026-12-28&to=2027-01-31', (route) =>
+    route.fulfill({
+      json: { days: [{ date: '2027-01-13', items: [focus] }], from: '2026-12-28', to: '2027-01-31' },
+    }),
+  )
+  const main = await openPage(page, '/calendar')
+  await main.getByRole('link', { name: 'Month' }).click()
+  const today = main.getByRole('listitem').filter({ has: page.getByRole('link', { name: 'Wednesday 13 January' }) })
+
+  await expect(main.getByRole('heading', { name: 'January 2027' })).toBeVisible()
+  await expect(today).toContainText('Focus, Actual 2 h 30 min')
+  await main.getByRole('link', { name: 'Next month' }).click()
+  await expect(main.getByRole('heading', { name: 'February 2027' })).toBeVisible()
+  await main.getByRole('link', { name: 'Previous month' }).click()
+  await main.getByRole('link', { name: 'Wednesday 13 January' }).click()
+  await expect(page).toHaveURL(/\/planner\?date=2027-01-13$/)
+})
+
 test('A calendar that did not load can be loaded again', async ({ page }) => {
   await page.route('**/api/v1/calendar?*', (route) => route.fulfill({ json: {}, status: 503 }), { times: 1 })
   const main = await openPage(page, '/calendar')

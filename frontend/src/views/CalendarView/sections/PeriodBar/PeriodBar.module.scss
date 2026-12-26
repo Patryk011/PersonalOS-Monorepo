@@ -1,5 +1,13 @@
 .periodBar {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8) var(--spacing-24);
+}
+
+.period {
+  display: flex;
   align-items: center;
   gap: var(--spacing-8);
 }

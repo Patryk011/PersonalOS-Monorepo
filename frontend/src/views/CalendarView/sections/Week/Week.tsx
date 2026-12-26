@@ -32,7 +32,9 @@ export const Week = ({ filters, from, hiddenTypes, selectedDay }: IWeekProps) =>
         nextLabel={weekText.next}
         previous={addDays(selectedDay, -7)}
         previousLabel={weekText.previous}
+        selectedDay={selectedDay}
         title={toWeekTitle(from, to)}
+        view="week"
       />
       <div className={styles.onPhone}>
         <WeekStrip days={days} selectedDay={selectedDay} />
