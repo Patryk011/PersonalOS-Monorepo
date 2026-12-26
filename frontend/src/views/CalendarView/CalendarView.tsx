@@ -2,12 +2,14 @@
 
 import { useState } from 'react'
 
+import { findWeekStart } from '@utils/findWeekStart/findWeekStart'
+
 import { useCalendarView } from '@hooks/useCalendarView/useCalendarView'
 import { useSelectedDay } from '@hooks/useSelectedDay/useSelectedDay'
 import { useSettings } from '@hooks/useSettings/useSettings'
 
 import type { TItemTypes } from './CalendarView.types'
-import { findWeekStart, toCalendarHref } from './CalendarView.utils'
+import { toCalendarHref } from './CalendarView.utils'
 import { CalendarFilters } from './sections/CalendarFilters/CalendarFilters'
 import { Month } from './sections/Month/Month'
 import { findMonthStart } from './sections/Month/Month.utils'
