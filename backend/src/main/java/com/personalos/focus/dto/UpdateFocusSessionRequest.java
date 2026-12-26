@@ -8,13 +8,19 @@ import jakarta.validation.constraints.Size;
 
 import java.util.UUID;
 
-@Schema(name = "UpdateFocusSessionRequest", description = "Edit a recorded focus session's task, start time, actual duration, or note.")
+@Schema(name = "UpdateFocusSessionRequest", description = "Edit a focus session's linked task, linked plan item, start time, actual duration, or note.")
 public record UpdateFocusSessionRequest(
         @Schema(description = "Updated linked task identifier", format = "uuid", nullable = true)
         UUID taskId,
 
         @Schema(description = "If true, unlinks any task from this session", nullable = true)
         Boolean clearTask,
+
+        @Schema(description = "Updated linked plan item identifier (allowed also while session is active)", format = "uuid", nullable = true)
+        UUID planItemId,
+
+        @Schema(description = "If true, unlinks any plan item from this session (allowed also while session is active)", nullable = true)
+        Boolean clearPlanItem,
 
         @Pattern(regexp = "^([01]\\d|2[0-3]):[0-5]\\d$", message = "Start time must be in HH:mm format")
         @Schema(description = "Updated local start time (HH:mm)", example = "13:00", nullable = true)

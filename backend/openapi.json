@@ -8162,6 +8162,11 @@
             "nullable" : true,
             "example" : 1800
           },
+          "clearPlanItem" : {
+            "type" : "boolean",
+            "description" : "If true, unlinks any plan item from this session (allowed also while session is active)",
+            "nullable" : true
+          },
           "clearTask" : {
             "type" : "boolean",
             "description" : "If true, unlinks any task from this session",
@@ -8172,6 +8177,12 @@
             "minLength" : 0,
             "type" : "string",
             "description" : "Updated note (empty string clears)",
+            "nullable" : true
+          },
+          "planItemId" : {
+            "type" : "string",
+            "description" : "Updated linked plan item identifier (allowed also while session is active)",
+            "format" : "uuid",
             "nullable" : true
           },
           "startTime" : {
@@ -8188,7 +8199,7 @@
             "nullable" : true
           }
         },
-        "description" : "Edit a recorded focus session's task, start time, actual duration, or note."
+        "description" : "Edit a focus session's linked task, linked plan item, start time, actual duration, or note."
       },
       "UpdateIncomeSourceRequest" : {
         "type" : "object",
