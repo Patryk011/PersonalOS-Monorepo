@@ -3,13 +3,13 @@ import { toProgressText } from '@utils/toProgressText/toProgressText'
 
 import { Typography } from '@ui/Typography/Typography'
 
+import { AgendaRow } from '@components/AgendaRow/AgendaRow'
 import { Section } from '@components/Section/Section'
 
 import { toPaymentKind } from '../../CalendarView.utils'
 import { agendaText } from './Agenda.consts'
 import type { IAgendaProps } from './Agenda.types'
 import { toAgendaTitle, toPaymentTexts } from './Agenda.utils'
-import { AgendaRow } from './AgendaRow/AgendaRow'
 
 import styles from './Agenda.module.scss'
 

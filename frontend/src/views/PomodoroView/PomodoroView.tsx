@@ -4,12 +4,12 @@ import { useFocusTimer } from '@hooks/useFocusTimer/useFocusTimer'
 
 import { Typography } from '@ui/Typography/Typography'
 
+import { FocusHistory } from '@components/FocusHistory/FocusHistory'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
 import { pomodoroText } from './PomodoroView.consts'
 import { BackgroundNoise } from './sections/BackgroundNoise/BackgroundNoise'
-import { FocusHistory } from './sections/FocusHistory/FocusHistory'
 import { FocusTask } from './sections/FocusTask/FocusTask'
 import { Music } from './sections/Music/Music'
 import { SessionTimer } from './sections/SessionTimer/SessionTimer'

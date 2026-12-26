@@ -156,6 +156,7 @@ test('today shows what was done, what runs now and what is left of the plan', ()
   const overview = {
     activeSession: loaded,
     date: '2027-01-13',
+    recentSessions: [loaded, { ...done, planItemId: 'afternoon' }],
     todayActualSeconds: 3660,
     todayCompletedSessions: 1,
     todayPlannedSeconds: 9000,
@@ -172,6 +173,7 @@ test('today shows what was done, what runs now and what is left of the plan', ()
   const progress = toProgress({
     days: [day, { ...day, date: '2027-01-13' }],
     overview,
+    planItems: [{ ...planItem, id: 'afternoon', title: 'Proposal' }],
     sessions: [
       loaded,
       { ...session, id: 'pause', kind: 'BREAK' },
@@ -182,6 +184,10 @@ test('today shows what was done, what runs now and what is left of the plan', ()
     workSeconds: 3000,
   })
 
+  expect(progress.recent.map(({ actualSeconds, title }) => [title, actualSeconds])).toEqual([
+    [undefined, 1080],
+    ['Proposal', 3000],
+  ])
   expect(progress.slots.map(({ actualSeconds, id, number }) => [id, number, actualSeconds])).toEqual([
     ['first', 1, 3000],
     ['stopped', undefined, 600],

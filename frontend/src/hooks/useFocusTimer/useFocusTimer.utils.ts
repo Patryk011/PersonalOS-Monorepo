@@ -5,7 +5,7 @@ import { toMinutes } from '@utils/toMinutes/toMinutes'
 import { apiRequest } from '@services/api/apiRequest'
 import { CApiError } from '@services/api/CApiError'
 
-import { chosenFirstTypes, historyWeeks, linkableTypes, noLinkId } from './useFocusTimer.consts'
+import { chosenFirstTypes, historyWeeks, linkableTypes, mostRecent, noLinkId } from './useFocusTimer.consts'
 import type {
   IFocusData,
   IFocusLink,
@@ -58,6 +58,9 @@ export const findNextLink = (links: ReadonlyArray<IFocusLink>, minute: number, c
   )
 }
 
+const findTitle = ({ planItemId, taskTitle }: TFocusSession, planItems: IFocusData['planItems']) =>
+  taskTitle ?? planItems.find(({ id }) => id === planItemId)?.title
+
 const findSessionLink = (links: ReadonlyArray<IFocusLink>, { planItemId, taskId }: TFocusSession) =>
   links.find((link) => (planItemId ? link.planItemId === planItemId : !link.planItemId && link.taskId === taskId))
 
@@ -78,7 +81,7 @@ export const toTask = ({ finished, links, nextLink, overview, planItems }: ITask
     isDone: finished?.isTaskDone ?? false,
     linkId: findSessionLink(links, session)?.id ?? noLinkId,
     stage: finished ? 'worked' : 'running',
-    title: session.taskTitle ?? planItems.find(({ id }) => id === session.planItemId)?.title,
+    title: findTitle(session, planItems),
   }
 }
 
@@ -145,7 +148,14 @@ export const toTimer = ({ clockOffset, finished, now, overview, workSeconds }: I
   }
 }
 
-export const toProgress = ({ days, overview, sessions, timer, workSeconds }: IProgressInput): IFocusProgress => {
+export const toProgress = ({
+  days,
+  overview,
+  planItems,
+  sessions,
+  timer,
+  workSeconds,
+}: IProgressInput): IFocusProgress => {
   const { activeSession, todayCompletedSessions, todayPlannedSessions } = overview
   const worked = sessions.filter(({ kind }) => kind === 'WORK').toReversed()
   const running = worked.find(({ id }) => id === activeSession?.id)
@@ -174,6 +184,17 @@ export const toProgress = ({ days, overview, sessions, timer, workSeconds }: IPr
 
   return {
     days: days.map((day) => (day.date === overview.date ? { ...day, actualSeconds: todayActualSeconds } : day)),
+    recent: overview.recentSessions
+      .filter(({ kind }) => kind === 'WORK')
+      .slice(0, mostRecent)
+      .map((session) => ({
+        actualSeconds: session.id === running?.id ? timer.elapsedSeconds : session.actualSeconds,
+        date: session.sessionDate,
+        id: session.id,
+        startsAt: Date.parse(session.startedAt),
+        status: session.status,
+        title: findTitle(session, planItems),
+      })),
     slots: [...startedSlots, ...plannedSlots],
     today: overview.date,
     todayActualSeconds,

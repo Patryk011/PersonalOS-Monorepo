@@ -7,7 +7,7 @@ export const PlanBar = ({ actualPercent, direction = 'horizontal', isSkipped, si
   <div aria-hidden="true" className={planBarVariants({ direction, isSkipped, size, tone })}>
     <div
       className={styles.actual}
-      style={{ [direction === 'vertical' ? 'height' : 'width']: `${Math.min(actualPercent, 100)}%` }}
+      style={{ [direction === 'horizontal' ? 'width' : 'height']: `${Math.min(actualPercent, 100)}%` }}
     />
   </div>
 )
