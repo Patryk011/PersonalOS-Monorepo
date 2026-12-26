@@ -27,4 +27,11 @@ public interface PlanItemRepository extends JpaRepository<PlanItemEntity, UUID> 
     void deleteByUserIdAndPlanDate(UUID userId, LocalDate planDate);
 
     void deleteByUserIdAndPlanDateAndStatusIn(UUID userId, LocalDate planDate, Collection<PlanItemStatus> statuses);
+
+    long deleteByUserIdAndPlanDateBetweenAndStatusIn(
+            UUID userId,
+            LocalDate from,
+            LocalDate to,
+            Collection<PlanItemStatus> statuses
+    );
 }

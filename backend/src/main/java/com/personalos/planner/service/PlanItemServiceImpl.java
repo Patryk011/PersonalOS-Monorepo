@@ -6,6 +6,9 @@ import com.personalos.common.exception.ValidationFieldError;
 import com.personalos.common.model.PlanItemStatus;
 import com.personalos.planner.dto.CreatePlanItemRequest;
 import com.personalos.planner.dto.DailyPlanResponse;
+import com.personalos.planner.dto.ImportPlanItemDto;
+import com.personalos.planner.dto.ImportPlanItemsRequest;
+import com.personalos.planner.dto.ImportPlanItemsResponse;
 import com.personalos.planner.dto.PlanItemResponse;
 import com.personalos.planner.dto.PlanOverlapResponse;
 import com.personalos.planner.dto.UpdatePlanItemRequest;
@@ -19,10 +22,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -35,6 +40,7 @@ public class PlanItemServiceImpl implements PlanItemService {
 
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
     private static final int SECONDS_PER_DAY = 86_400;
+    private static final long MAX_IMPORT_RANGE_DAYS = 366;
 
     private final PlanItemRepository planItemRepository;
     private final TaskRepository taskRepository;
@@ -152,6 +158,73 @@ public class PlanItemServiceImpl implements PlanItemService {
         PlanItemEntity entity = planItemRepository.findByIdAndUserId(itemId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("PLAN_ITEM_NOT_FOUND", "Plan item not found"));
         planItemRepository.delete(entity);
+    }
+
+    @Override
+    @Transactional
+    public ImportPlanItemsResponse importPlanItems(UUID userId, ImportPlanItemsRequest request) {
+        LocalDate from = request.from();
+        LocalDate to = request.to();
+        if (to.isBefore(from)) {
+            throw new InvalidRequestException("INVALID_DATE_RANGE", "'to' date must be on or after 'from' date");
+        }
+        long spanDays = ChronoUnit.DAYS.between(from, to) + 1;
+        if (spanDays > MAX_IMPORT_RANGE_DAYS) {
+            throw new InvalidRequestException(
+                    "DATE_RANGE_TOO_LARGE",
+                    "Import range cannot exceed " + MAX_IMPORT_RANGE_DAYS + " days"
+            );
+        }
+
+        List<ValidationFieldError> outOfRangeErrors = new ArrayList<>();
+        List<ImportPlanItemDto> items = request.items();
+        for (int i = 0; i < items.size(); i++) {
+            LocalDate itemDate = items.get(i).date();
+            if (itemDate.isBefore(from) || itemDate.isAfter(to)) {
+                outOfRangeErrors.add(new ValidationFieldError(
+                        "items[" + i + "].date",
+                        "DATE_OUT_OF_RANGE",
+                        "Item date " + itemDate + " must be between " + from + " and " + to
+                ));
+            }
+        }
+        if (!outOfRangeErrors.isEmpty()) {
+            throw new InvalidRequestException(
+                    "ITEM_DATE_OUT_OF_RANGE",
+                    "One or more imported items fall outside the requested date range",
+                    outOfRangeErrors
+            );
+        }
+
+        int replacedCount = 0;
+        if (Boolean.TRUE.equals(request.replaceExisting())) {
+            replacedCount = (int) planItemRepository.deleteByUserIdAndPlanDateBetweenAndStatusIn(
+                    userId,
+                    from,
+                    to,
+                    List.of(PlanItemStatus.PLANNED, PlanItemStatus.SKIPPED)
+            );
+        }
+
+        Instant now = clock.instant();
+        List<PlanItemEntity> toSave = new ArrayList<>(items.size());
+        for (ImportPlanItemDto dto : items) {
+            PlanItemEntity entity = new PlanItemEntity(
+                    UUID.randomUUID(),
+                    userId,
+                    dto.title().trim(),
+                    dto.type(),
+                    dto.date(),
+                    dto.startTime(),
+                    dto.durationSeconds(),
+                    now
+            );
+            entity.setDetail(trimToNull(dto.detail()));
+            toSave.add(entity);
+        }
+        planItemRepository.saveAll(toSave);
+
+        return new ImportPlanItemsResponse(toSave.size(), replacedCount);
     }
 
     private LocalDate resolveUserToday(UUID userId) {
