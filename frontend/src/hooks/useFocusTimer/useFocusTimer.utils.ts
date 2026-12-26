@@ -7,8 +7,10 @@ import { chosenFirstTypes, linkableTypes, noLinkId } from './useFocusTimer.const
 import type {
   IFocusData,
   IFocusLink,
+  IFocusProgress,
   IFocusTask,
   IFocusTimer,
+  IProgressInput,
   ITaskInput,
   ITimerInput,
   TFocusSession,
@@ -17,11 +19,12 @@ import type {
 export const loadFocus = async (): Promise<IFocusData> => {
   const overview = await apiRequest('get', '/api/v1/focus/summary')
   const clockOffset = Date.parse(overview.serverTime) - Date.now()
-  const [{ items: planItems }, tasks] = await Promise.all([
+  const [{ items: planItems }, sessions, tasks] = await Promise.all([
     apiRequest('get', '/api/v1/plan-items', { date: overview.date }),
+    apiRequest('get', '/api/v1/focus/sessions', { from: overview.date, to: overview.date }),
     apiRequest('get', '/api/v1/tasks', { unscheduledOnly: true }),
   ])
-  return { clockOffset, overview, planItems, tasks }
+  return { clockOffset, overview, planItems, sessions, tasks }
 }
 
 export const toLinks = ({ planItems, tasks }: Pick<IFocusData, 'planItems' | 'tasks'>): Array<IFocusLink> => [
@@ -127,5 +130,40 @@ export const toTimer = ({ clockOffset, finished, now, overview, workSeconds }: I
     remainingSeconds,
     sessionNumber: kind === 'BREAK' ? todayCompletedSessions : todayCompletedSessions + 1,
     stage: findStage(activeSession),
+  }
+}
+
+export const toProgress = ({ overview, sessions, timer, workSeconds }: IProgressInput): IFocusProgress => {
+  const { activeSession, todayCompletedSessions, todayPlannedSessions } = overview
+  const worked = sessions.filter(({ kind }) => kind === 'WORK').toReversed()
+  const running = worked.find(({ id }) => id === activeSession?.id)
+  const liveSeconds = activeSession && running ? timer.elapsedSeconds - activeSession.actualSeconds : 0
+  const startedCount = todayCompletedSessions + (running ? 1 : 0)
+
+  const startedSlots = worked.map(({ actualSeconds, endedAt, id, plannedSeconds, startedAt, status }, index) => ({
+    actualSeconds: id === running?.id ? timer.elapsedSeconds : actualSeconds,
+    endsAt: endedAt ? Date.parse(endedAt) : timer.endsAt,
+    id,
+    number:
+      status === 'ENDED_EARLY'
+        ? undefined
+        : worked.slice(0, index).filter((earlier) => earlier.status === 'COMPLETED').length + 1,
+    plannedSeconds,
+    startsAt: Date.parse(startedAt),
+  }))
+
+  const plannedSlots = Array.from({ length: Math.max(todayPlannedSessions - startedCount, 0) }, (_, index) => ({
+    actualSeconds: 0,
+    id: `planned-${index}`,
+    number: startedCount + index + 1,
+    plannedSeconds: workSeconds,
+  }))
+
+  return {
+    slots: [...startedSlots, ...plannedSlots],
+    todayActualSeconds: overview.todayActualSeconds + liveSeconds,
+    todayPlannedSeconds: overview.todayPlannedSeconds,
+    weekActualSeconds: overview.weekActualSeconds + liveSeconds,
+    weekPlannedSeconds: overview.weekPlannedSeconds,
   }
 }

@@ -11,7 +11,7 @@ import { useNow } from '../useNow/useNow'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import { useSettings } from '../useSettings/useSettings'
 import type { IFinishedSession, IFocusLink, TFocusSession } from './useFocusTimer.types'
-import { findNextLink, ignoreConflict, loadFocus, toLinks, toTask, toTimer } from './useFocusTimer.utils'
+import { findNextLink, ignoreConflict, loadFocus, toLinks, toProgress, toTask, toTimer } from './useFocusTimer.utils'
 
 export const useFocusTimer = () => {
   const { data, hasFailed, retry, update } = useLoad(loadFocus)
@@ -111,6 +111,7 @@ export const useFocusTimer = () => {
     hasFailed,
     links,
     pause: () => change('pause'),
+    progress: data && timer && toProgress({ ...data, timer, workSeconds: settings.focusWorkSeconds }),
     resume: () => change('resume'),
     retry,
     skipBreak,

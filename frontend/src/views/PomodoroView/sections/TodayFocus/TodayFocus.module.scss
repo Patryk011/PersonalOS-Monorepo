@@ -1,0 +1,38 @@
+@use '@theme/mixins' as *;
+
+$narrow: 36rem;
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4) var(--spacing-16);
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--spacing-16);
+  container-type: inline-size;
+}
+
+.slot {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+
+.name {
+  margin-top: var(--spacing-6);
+
+  @container (max-width: #{$narrow}) {
+    color: var(--colors-text-secondary);
+    text-align: center;
+  }
+}
+
+.detail {
+  @container (max-width: #{$narrow}) {
+    @include visually-hidden;
+  }
+}

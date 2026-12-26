@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { Button } from '@ui/Button/Button'
 import { TextField } from '@ui/TextField/TextField'
 import { TextLink } from '@ui/TextLink/TextLink'
@@ -6,18 +8,19 @@ import { Form } from '@components/Form/Form'
 import { Section } from '@components/Section/Section'
 
 import { termsHref, youTubeText } from './YouTube.consts'
-import type { IYouTubeProps } from './YouTube.types'
 import { toPlayerUrl } from './YouTube.utils'
 
 import styles from './YouTube.module.scss'
 
-export const YouTube = ({ onChange, playerUrl }: IYouTubeProps) => {
+export const YouTube = () => {
+  const [playerUrl, setPlayerUrl] = useState<string>()
+
   const handleSubmit = async (data: FormData) => {
     const nextUrl = toPlayerUrl(String(data.get('link')).trim())
     if (!nextUrl) {
       return { link: youTubeText.linkInvalid }
     }
-    onChange(nextUrl)
+    setPlayerUrl(nextUrl)
   }
 
   if (!playerUrl) {
@@ -42,7 +45,7 @@ export const YouTube = ({ onChange, playerUrl }: IYouTubeProps) => {
   return (
     <Section
       aside={
-        <Button icon="x" onClick={() => onChange()} variant="ghost">
+        <Button icon="x" onClick={() => setPlayerUrl(undefined)} variant="ghost">
           {youTubeText.close}
         </Button>
       }

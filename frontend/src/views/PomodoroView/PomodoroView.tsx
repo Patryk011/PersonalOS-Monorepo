@@ -1,7 +1,5 @@
 'use client'
 
-import { useState } from 'react'
-
 import { useFocusTimer } from '@hooks/useFocusTimer/useFocusTimer'
 
 import { Typography } from '@ui/Typography/Typography'
@@ -10,23 +8,24 @@ import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
 import { pomodoroText } from './PomodoroView.consts'
-import { pomodoroVariants } from './PomodoroView.variants'
 import { FocusTask } from './sections/FocusTask/FocusTask'
 import { Music } from './sections/Music/Music'
 import { SessionTimer } from './sections/SessionTimer/SessionTimer'
+import { TodayFocus } from './sections/TodayFocus/TodayFocus'
+import { WeekFocus } from './sections/WeekFocus/WeekFocus'
 import { YouTube } from './sections/YouTube/YouTube'
 
 import styles from './PomodoroView.module.scss'
 
 export const PomodoroView = () => {
-  const { chooseLink, hasFailed, links, retry, task, timer, toggleTask, unsaved, ...actions } = useFocusTimer()
-  const [playerUrl, setPlayerUrl] = useState<string>()
+  const { chooseLink, hasFailed, links, progress, retry, task, timer, toggleTask, unsaved, ...actions } =
+    useFocusTimer()
 
   if (hasFailed) {
     return <LoadFailure onRetry={retry} />
   }
 
-  if (!task || !timer) {
+  if (!progress || !task || !timer) {
     return (
       <div aria-busy="true" className={styles.loading}>
         <Typography as="p" tone="secondary" variant="bodyMd">
@@ -39,15 +38,19 @@ export const PomodoroView = () => {
 
   return (
     <>
-      <div className={pomodoroVariants({ hasPlayer: Boolean(playerUrl) })}>
+      <div className={styles.pomodoro}>
         <div className={styles.column}>
           <SessionTimer actions={actions} timer={timer} />
           <FocusTask links={links} onChoose={chooseLink} onToggle={toggleTask} task={task} />
         </div>
         <div className={styles.column}>
           <Music />
-          <YouTube onChange={setPlayerUrl} playerUrl={playerUrl} />
+          <YouTube />
         </div>
+      </div>
+      <div className={styles.progress}>
+        <TodayFocus progress={progress} />
+        <WeekFocus progress={progress} />
       </div>
       {unsaved && <UnsavedToast onRetry={unsaved.retry} />}
     </>
