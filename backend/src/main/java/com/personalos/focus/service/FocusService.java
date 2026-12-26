@@ -3,12 +3,15 @@ package com.personalos.focus.service;
 import com.personalos.focus.dto.ActiveFocusSessionResponse;
 import com.personalos.focus.dto.FinishFocusSessionRequest;
 import com.personalos.focus.dto.FocusDayStatResponse;
+import com.personalos.focus.dto.FocusDeloadWeekResponse;
 import com.personalos.focus.dto.FocusHourStatResponse;
 import com.personalos.focus.dto.FocusOverviewResponse;
+import com.personalos.focus.dto.FocusProgressionResponse;
 import com.personalos.focus.dto.FocusSessionResponse;
 import com.personalos.focus.dto.FocusTargetRequest;
 import com.personalos.focus.dto.FocusTargetResponse;
 import com.personalos.focus.dto.LogManualFocusSessionRequest;
+import com.personalos.focus.dto.ScheduleFocusDeloadWeekRequest;
 import com.personalos.focus.dto.StartFocusSessionRequest;
 import com.personalos.focus.dto.UpdateFocusSessionRequest;
 
@@ -47,4 +50,12 @@ public interface FocusService {
     List<FocusDayStatResponse> getDailyStats(UUID userId, LocalDate from, LocalDate to);
 
     List<FocusHourStatResponse> getHourlyStats(UUID userId, LocalDate from, LocalDate to);
+
+    FocusProgressionResponse getProgression(UUID userId);
+
+    FocusTargetResponse acceptProgressionSuggestion(UUID userId, UUID suggestionId);
+
+    void dismissProgressionSuggestion(UUID userId, UUID suggestionId);
+
+    FocusDeloadWeekResponse scheduleDeloadWeek(UUID userId, ScheduleFocusDeloadWeekRequest request);
 }

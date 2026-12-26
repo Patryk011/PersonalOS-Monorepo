@@ -9,18 +9,29 @@ import com.personalos.common.model.PlanItemType;
 import com.personalos.focus.dto.ActiveFocusSessionResponse;
 import com.personalos.focus.dto.FinishFocusSessionRequest;
 import com.personalos.focus.dto.FocusDayStatResponse;
+import com.personalos.focus.dto.FocusDeloadWeekResponse;
 import com.personalos.focus.dto.FocusHourStatResponse;
 import com.personalos.focus.dto.FocusOverviewResponse;
+import com.personalos.focus.dto.FocusProgressionLastWeekResponse;
+import com.personalos.focus.dto.FocusProgressionResponse;
+import com.personalos.focus.dto.FocusProgressionSuggestionResponse;
 import com.personalos.focus.dto.FocusSessionResponse;
 import com.personalos.focus.dto.FocusTargetRequest;
 import com.personalos.focus.dto.FocusTargetResponse;
 import com.personalos.focus.dto.LogManualFocusSessionRequest;
+import com.personalos.focus.dto.ScheduleFocusDeloadWeekRequest;
 import com.personalos.focus.dto.StartFocusSessionRequest;
 import com.personalos.focus.dto.UpdateFocusSessionRequest;
+import com.personalos.focus.model.FocusDeloadWeekEntity;
+import com.personalos.focus.model.FocusProgressionDecisionEntity;
+import com.personalos.focus.model.FocusProgressionDecisionType;
+import com.personalos.focus.model.FocusProgressionSuggestionKind;
 import com.personalos.focus.model.FocusSessionEntity;
 import com.personalos.focus.model.FocusSessionKind;
 import com.personalos.focus.model.FocusSessionStatus;
 import com.personalos.focus.model.FocusTargetEntity;
+import com.personalos.focus.repository.FocusDeloadWeekRepository;
+import com.personalos.focus.repository.FocusProgressionDecisionRepository;
 import com.personalos.focus.repository.FocusSessionRepository;
 import com.personalos.focus.repository.FocusTargetRepository;
 import com.personalos.planner.dto.PlanItemResponse;
@@ -49,9 +60,11 @@ import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 @Slf4j
@@ -67,6 +80,8 @@ public class FocusServiceImpl implements FocusService {
 
     private final FocusSessionRepository sessionRepository;
     private final FocusTargetRepository targetRepository;
+    private final FocusDeloadWeekRepository deloadWeekRepository;
+    private final FocusProgressionDecisionRepository progressionDecisionRepository;
     private final AccountService accountService;
     private final TaskService taskService;
     private final PlanItemService planItemService;
@@ -579,22 +594,52 @@ public class FocusServiceImpl implements FocusService {
 
     @Override
     public FocusTargetResponse getTargets(UUID userId, LocalDate requestedDate) {
+        UserSettingsResponse settings = accountService.getSettings(userId);
         LocalDate effectiveDate = requestedDate != null
                 ? requestedDate
-                : clock.instant().atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate();
-        return targetRepository
-                .findFirstByUserIdAndEffectiveFromLessThanEqualOrderByEffectiveFromDesc(userId, effectiveDate)
-                .map(this::toTargetResponse)
-                .orElseGet(FocusTargetResponse::empty);
+                : clock.instant().atZone(ZoneId.of(settings.timezone())).toLocalDate();
+        Optional<FocusTargetEntity> targetOpt = targetRepository
+                .findFirstByUserIdAndEffectiveFromLessThanEqualOrderByEffectiveFromDesc(userId, effectiveDate);
+        if (targetOpt.isEmpty()) {
+            return FocusTargetResponse.empty();
+        }
+        FocusTargetEntity entity = targetOpt.get();
+        LocalDate weekStart = resolveWeekStart(effectiveDate, settings.weekStartsOn());
+        Optional<FocusDeloadWeekEntity> deloadOpt = deloadWeekRepository
+                .findByUserIdAndWeekStartDate(userId, weekStart);
+        if (deloadOpt.isEmpty()) {
+            return toTargetResponse(entity, false);
+        }
+        int[] scaled = FocusProgressionCalculator.scaleWeekForDeload(
+                toDayArray(entity),
+                deloadOpt.get().getLoadPercent(),
+                settings.focusWorkSeconds()
+        );
+        return new FocusTargetResponse(
+                entity.getId(),
+                entity.getEffectiveFrom(),
+                true,
+                scaled[0],
+                scaled[1],
+                scaled[2],
+                scaled[3],
+                scaled[4],
+                scaled[5],
+                scaled[6],
+                FocusProgressionCalculator.sum(scaled),
+                entity.getPeakDaySeconds(),
+                true
+        );
     }
 
     @Override
     @Transactional
     public FocusTargetResponse saveTargets(UUID userId, FocusTargetRequest request) {
         Instant now = clock.instant();
+        UserSettingsResponse settings = accountService.getSettings(userId);
         LocalDate effectiveFrom = request.effectiveFrom() != null
                 ? request.effectiveFrom()
-                : now.atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate();
+                : now.atZone(ZoneId.of(settings.timezone())).toLocalDate();
 
         FocusTargetEntity entity = targetRepository.findByUserIdAndEffectiveFrom(userId, effectiveFrom)
                 .orElseGet(() -> new FocusTargetEntity(UUID.randomUUID(), userId, effectiveFrom, now));
@@ -606,9 +651,154 @@ public class FocusServiceImpl implements FocusService {
         entity.setFridaySeconds(request.fridaySeconds());
         entity.setSaturdaySeconds(request.saturdaySeconds());
         entity.setSundaySeconds(request.sundaySeconds());
+        entity.setPeakDaySeconds(request.peakDaySeconds());
         entity.setUpdatedAt(now);
 
-        return toTargetResponse(targetRepository.save(entity));
+        FocusTargetEntity saved = targetRepository.save(entity);
+        LocalDate weekStart = resolveWeekStart(effectiveFrom, settings.weekStartsOn());
+        boolean isDeload = deloadWeekRepository.findByUserIdAndWeekStartDate(userId, weekStart).isPresent();
+        return toTargetResponse(saved, isDeload);
+    }
+
+    @Override
+    public FocusProgressionResponse getProgression(UUID userId) {
+        Instant now = clock.instant();
+        UserSettingsResponse settings = accountService.getSettings(userId);
+        LocalDate today = now.atZone(ZoneId.of(settings.timezone())).toLocalDate();
+        LocalDate currentWeekStart = resolveWeekStart(today, settings.weekStartsOn());
+        LocalDate lastWeekStart = currentWeekStart.minusWeeks(1);
+        LocalDate lastWeekEnd = lastWeekStart.plusDays(6);
+
+        List<FocusDayStatResponse> lastWeekStats = computeDailyStats(userId, lastWeekStart, lastWeekEnd, now);
+        int lastWeekActual = lastWeekStats.stream().mapToInt(FocusDayStatResponse::actualSeconds).sum();
+        int lastWeekTarget = lastWeekStats.stream().mapToInt(FocusDayStatResponse::plannedSeconds).sum();
+        FocusProgressionLastWeekResponse lastWeek = new FocusProgressionLastWeekResponse(lastWeekActual, lastWeekTarget);
+
+        List<FocusTargetEntity> allTargetsAsc = targetRepository.findByUserIdOrderByEffectiveFromAsc(userId);
+        List<FocusDeloadWeekEntity> scheduledDeloads = deloadWeekRepository.findByUserIdOrderByWeekStartDateAsc(userId);
+
+        FocusProgressionSuggestionResponse suggestion = computePendingSuggestion(
+                userId, settings, currentWeekStart, allTargetsAsc, scheduledDeloads, now
+        );
+        FocusDeloadWeekResponse deloadWeek = computeUpcomingDeloadWeek(
+                settings, currentWeekStart, allTargetsAsc, scheduledDeloads
+        );
+
+        return new FocusProgressionResponse(lastWeek, suggestion, deloadWeek);
+    }
+
+    @Override
+    @Transactional
+    public FocusTargetResponse acceptProgressionSuggestion(UUID userId, UUID suggestionId) {
+        Instant now = clock.instant();
+        UserSettingsResponse settings = accountService.getSettings(userId);
+        LocalDate today = now.atZone(ZoneId.of(settings.timezone())).toLocalDate();
+        LocalDate currentWeekStart = resolveWeekStart(today, settings.weekStartsOn());
+
+        List<FocusTargetEntity> allTargetsAsc = targetRepository.findByUserIdOrderByEffectiveFromAsc(userId);
+        List<FocusDeloadWeekEntity> scheduledDeloads = deloadWeekRepository.findByUserIdOrderByWeekStartDateAsc(userId);
+        FocusProgressionSuggestionResponse suggestion = computePendingSuggestion(
+                userId, settings, currentWeekStart, allTargetsAsc, scheduledDeloads, now
+        );
+
+        if (suggestion == null || !suggestion.id().equals(suggestionId)) {
+            throw new ResourceNotFoundException("PROGRESSION_SUGGESTION_NOT_FOUND", "Progression suggestion not found");
+        }
+
+        Integer existingPeakDay = allTargetsAsc.isEmpty()
+                ? null
+                : allTargetsAsc.getLast().getPeakDaySeconds();
+
+        FocusTargetRequest targetReq = new FocusTargetRequest(
+                suggestion.weekStart(),
+                suggestion.mondaySeconds(),
+                suggestion.tuesdaySeconds(),
+                suggestion.wednesdaySeconds(),
+                suggestion.thursdaySeconds(),
+                suggestion.fridaySeconds(),
+                suggestion.saturdaySeconds(),
+                suggestion.sundaySeconds(),
+                existingPeakDay
+        );
+        FocusTargetResponse savedTargets = saveTargets(userId, targetReq);
+
+        progressionDecisionRepository.save(new FocusProgressionDecisionEntity(
+                UUID.randomUUID(),
+                userId,
+                currentWeekStart,
+                suggestion.id(),
+                suggestion.kind(),
+                FocusProgressionDecisionType.ACCEPTED,
+                now
+        ));
+
+        return savedTargets;
+    }
+
+    @Override
+    @Transactional
+    public void dismissProgressionSuggestion(UUID userId, UUID suggestionId) {
+        Instant now = clock.instant();
+        UserSettingsResponse settings = accountService.getSettings(userId);
+        LocalDate today = now.atZone(ZoneId.of(settings.timezone())).toLocalDate();
+        LocalDate currentWeekStart = resolveWeekStart(today, settings.weekStartsOn());
+
+        List<FocusTargetEntity> allTargetsAsc = targetRepository.findByUserIdOrderByEffectiveFromAsc(userId);
+        List<FocusDeloadWeekEntity> scheduledDeloads = deloadWeekRepository.findByUserIdOrderByWeekStartDateAsc(userId);
+        FocusProgressionSuggestionResponse suggestion = computePendingSuggestion(
+                userId, settings, currentWeekStart, allTargetsAsc, scheduledDeloads, now
+        );
+
+        if (suggestion == null || !suggestion.id().equals(suggestionId)) {
+            throw new ResourceNotFoundException("PROGRESSION_SUGGESTION_NOT_FOUND", "Progression suggestion not found");
+        }
+
+        progressionDecisionRepository.save(new FocusProgressionDecisionEntity(
+                UUID.randomUUID(),
+                userId,
+                currentWeekStart,
+                suggestion.id(),
+                suggestion.kind(),
+                FocusProgressionDecisionType.DISMISSED,
+                now
+        ));
+    }
+
+    @Override
+    @Transactional
+    public FocusDeloadWeekResponse scheduleDeloadWeek(UUID userId, ScheduleFocusDeloadWeekRequest request) {
+        Instant now = clock.instant();
+        UserSettingsResponse settings = accountService.getSettings(userId);
+        LocalDate today = now.atZone(ZoneId.of(settings.timezone())).toLocalDate();
+        LocalDate currentWeekStart = resolveWeekStart(today, settings.weekStartsOn());
+        LocalDate normalizedWeekStart = resolveWeekStart(request.weekStart(), settings.weekStartsOn());
+
+        if (!normalizedWeekStart.isBefore(currentWeekStart)) {
+            deloadWeekRepository.deleteByUserIdAndWeekStartDateGreaterThanEqual(userId, currentWeekStart);
+            deloadWeekRepository.flush();
+        }
+
+        FocusDeloadWeekEntity entity = deloadWeekRepository
+                .findByUserIdAndWeekStartDate(userId, normalizedWeekStart)
+                .orElseGet(() -> new FocusDeloadWeekEntity(
+                        UUID.randomUUID(),
+                        userId,
+                        normalizedWeekStart,
+                        FocusProgressionCalculator.DEFAULT_DELOAD_LOAD_PERCENT,
+                        now
+                ));
+        entity.setLoadPercent(FocusProgressionCalculator.DEFAULT_DELOAD_LOAD_PERCENT);
+        entity.setUpdatedAt(now);
+        FocusDeloadWeekEntity saved = deloadWeekRepository.save(entity);
+
+        Optional<FocusTargetEntity> effectiveTarget = targetRepository
+                .findFirstByUserIdAndEffectiveFromLessThanEqualOrderByEffectiveFromDesc(userId, normalizedWeekStart.plusDays(6));
+        int deloadTargetTotal = effectiveTarget
+                .map(t -> FocusProgressionCalculator.sum(FocusProgressionCalculator.scaleWeekForDeload(
+                        toDayArray(t), saved.getLoadPercent(), settings.focusWorkSeconds())))
+                .orElse(0);
+
+        return new FocusDeloadWeekResponse(saved.getWeekStartDate(), deloadTargetTotal, true);
     }
 
     @Override
@@ -742,8 +932,17 @@ public class FocusServiceImpl implements FocusService {
     }
 
     private List<FocusDayStatResponse> computeDailyStats(UUID userId, LocalDate from, LocalDate to, Instant now) {
+        UserSettingsResponse settings = accountService.getSettings(userId);
         List<FocusTargetEntity> targets = targetRepository
                 .findByUserIdAndEffectiveFromLessThanEqualOrderByEffectiveFromDesc(userId, to);
+
+        LocalDate firstWeekStart = resolveWeekStart(from, settings.weekStartsOn());
+        LocalDate lastWeekStart = resolveWeekStart(to, settings.weekStartsOn());
+        Map<LocalDate, Integer> deloadByWeekStart = new HashMap<>();
+        for (FocusDeloadWeekEntity deload : deloadWeekRepository
+                .findByUserIdAndWeekStartDateBetween(userId, firstWeekStart, lastWeekStart)) {
+            deloadByWeekStart.put(deload.getWeekStartDate(), deload.getLoadPercent());
+        }
 
         List<FocusSessionEntity> workSessions = sessionRepository
                 .findByUserIdAndKindAndSessionDateBetweenOrderByStartedAtDesc(
@@ -776,6 +975,13 @@ public class FocusServiceImpl implements FocusService {
         List<FocusDayStatResponse> result = new ArrayList<>();
         for (LocalDate cursor = from; !cursor.isAfter(to); cursor = cursor.plusDays(1)) {
             int planned = resolvePlannedSecondsForDate(cursor, targets, plannedFocusFromBlocks);
+            LocalDate weekStart = resolveWeekStart(cursor, settings.weekStartsOn());
+            Integer deloadPercent = deloadByWeekStart.get(weekStart);
+            if (deloadPercent != null && planned > 0) {
+                planned = FocusProgressionCalculator.scaleDayForDeload(
+                        planned, deloadPercent, settings.focusWorkSeconds()
+                );
+            }
             result.add(new FocusDayStatResponse(
                     cursor,
                     planned,
@@ -784,6 +990,231 @@ public class FocusServiceImpl implements FocusService {
             ));
         }
         return result;
+    }
+
+    private FocusProgressionSuggestionResponse computePendingSuggestion(
+            UUID userId,
+            UserSettingsResponse settings,
+            LocalDate currentWeekStart,
+            List<FocusTargetEntity> allTargetsAsc,
+            List<FocusDeloadWeekEntity> scheduledDeloads,
+            Instant now
+    ) {
+        if (progressionDecisionRepository.findByUserIdAndWeekStartDate(userId, currentWeekStart).isPresent()) {
+            return null;
+        }
+
+        DayOfWeek startOfWeek = settings.weekStartsOn() == WeekStartDay.SUNDAY
+                ? DayOfWeek.SUNDAY
+                : DayOfWeek.MONDAY;
+        int sessionSeconds = Math.max(60, settings.focusWorkSeconds());
+
+        if (allTargetsAsc.isEmpty()) {
+            return computeStartSuggestion(userId, currentWeekStart, startOfWeek, sessionSeconds, now);
+        }
+
+        Set<LocalDate> deloadWeekStarts = new HashSet<>();
+        for (FocusDeloadWeekEntity deload : scheduledDeloads) {
+            deloadWeekStarts.add(deload.getWeekStartDate());
+        }
+
+        FocusTargetEntity currentBase = findEffectiveTarget(allTargetsAsc, currentWeekStart.plusDays(6));
+        if (currentBase == null) {
+            return null;
+        }
+
+        List<LocalDate> evaluatedWeeks = new ArrayList<>(2);
+        for (int back = 1; back <= 8 && evaluatedWeeks.size() < 2; back++) {
+            LocalDate candidateWeek = currentWeekStart.minusWeeks(back);
+            if (!deloadWeekStarts.contains(candidateWeek)) {
+                evaluatedWeeks.add(candidateWeek);
+            }
+        }
+        if (evaluatedWeeks.isEmpty()) {
+            return null;
+        }
+
+        LocalDate latestWeek = evaluatedWeeks.getFirst();
+        int[] latestSummary = computeWeekActualAndTarget(userId, latestWeek, allTargetsAsc, now);
+        if (latestSummary[1] <= 0) {
+            return null;
+        }
+
+        double latestRatio = (double) latestSummary[0] / latestSummary[1];
+        int[] baseDays = toDayArray(currentBase);
+
+        if (latestRatio >= FocusProgressionCalculator.INCREASE_THRESHOLD) {
+            int[] increased = FocusProgressionCalculator.proposeIncrease(
+                    baseDays, currentBase.getPeakDaySeconds(), sessionSeconds
+            );
+            if (increased == null) {
+                return null;
+            }
+            return buildSuggestion(userId, currentWeekStart, FocusProgressionSuggestionKind.INCREASE, increased);
+        }
+
+        if (latestRatio < FocusProgressionCalculator.DECREASE_THRESHOLD && evaluatedWeeks.size() >= 2) {
+            int[] prevSummary = computeWeekActualAndTarget(userId, evaluatedWeeks.get(1), allTargetsAsc, now);
+            if (prevSummary[1] > 0 && (double) prevSummary[0] / prevSummary[1] < FocusProgressionCalculator.DECREASE_THRESHOLD) {
+                int[] decreased = FocusProgressionCalculator.proposeDecrease(baseDays, sessionSeconds);
+                if (decreased == null) {
+                    return null;
+                }
+                return buildSuggestion(userId, currentWeekStart, FocusProgressionSuggestionKind.DECREASE, decreased);
+            }
+        }
+
+        return null;
+    }
+
+    private FocusProgressionSuggestionResponse computeStartSuggestion(
+            UUID userId,
+            LocalDate currentWeekStart,
+            DayOfWeek startOfWeek,
+            int sessionSeconds,
+            Instant now
+    ) {
+        List<FocusSessionEntity> workSessions = sessionRepository
+                .findByUserIdAndKindOrderBySessionDateAscStartedAtAsc(userId, FocusSessionKind.WORK);
+        Map<LocalDate, Integer> actualByDate = new HashMap<>();
+        for (FocusSessionEntity session : workSessions) {
+            if (session.getStatus() == FocusSessionStatus.CANCELLED) {
+                continue;
+            }
+            int seconds = session.isActive()
+                    ? computeElapsedSeconds(session, now)
+                    : session.getActualSeconds();
+            actualByDate.merge(session.getSessionDate(), seconds, Integer::sum);
+        }
+
+        int[] startDays = FocusProgressionCalculator.proposeStartFromFirstTwoWeeks(
+                actualByDate, currentWeekStart, startOfWeek, sessionSeconds
+        );
+        if (startDays == null) {
+            return null;
+        }
+        return buildSuggestion(userId, currentWeekStart, FocusProgressionSuggestionKind.START, startDays);
+    }
+
+    private FocusDeloadWeekResponse computeUpcomingDeloadWeek(
+            UserSettingsResponse settings,
+            LocalDate currentWeekStart,
+            List<FocusTargetEntity> allTargetsAsc,
+            List<FocusDeloadWeekEntity> scheduledDeloads
+    ) {
+        if (allTargetsAsc.isEmpty()) {
+            return null;
+        }
+        FocusTargetEntity latestTarget = allTargetsAsc.getLast();
+        int[] baseDays = toDayArray(latestTarget);
+        if (FocusProgressionCalculator.sum(baseDays) <= 0) {
+            return null;
+        }
+
+        Optional<FocusDeloadWeekEntity> upcomingScheduled = scheduledDeloads.stream()
+                .filter(d -> !d.getWeekStartDate().isBefore(currentWeekStart))
+                .findFirst();
+        if (upcomingScheduled.isPresent()) {
+            FocusDeloadWeekEntity deload = upcomingScheduled.get();
+            FocusTargetEntity effective = findEffectiveTarget(allTargetsAsc, deload.getWeekStartDate().plusDays(6));
+            int[] effectiveDays = effective != null ? toDayArray(effective) : baseDays;
+            int targetSeconds = FocusProgressionCalculator.sum(
+                    FocusProgressionCalculator.scaleWeekForDeload(
+                            effectiveDays, deload.getLoadPercent(), settings.focusWorkSeconds()
+                    )
+            );
+            return new FocusDeloadWeekResponse(deload.getWeekStartDate(), targetSeconds, true);
+        }
+
+        DayOfWeek startOfWeek = settings.weekStartsOn() == WeekStartDay.SUNDAY
+                ? DayOfWeek.SUNDAY
+                : DayOfWeek.MONDAY;
+        LocalDate proposedWeekStart = FocusProgressionCalculator.nextEveryFourthWeekDeload(
+                allTargetsAsc.getFirst().getEffectiveFrom(), currentWeekStart, startOfWeek
+        );
+        int targetSeconds = FocusProgressionCalculator.sum(
+                FocusProgressionCalculator.scaleWeekForDeload(
+                        baseDays, FocusProgressionCalculator.DEFAULT_DELOAD_LOAD_PERCENT, settings.focusWorkSeconds()
+                )
+        );
+        return new FocusDeloadWeekResponse(proposedWeekStart, targetSeconds, false);
+    }
+
+    private int[] computeWeekActualAndTarget(
+            UUID userId,
+            LocalDate weekStart,
+            List<FocusTargetEntity> allTargetsAsc,
+            Instant now
+    ) {
+        LocalDate weekEnd = weekStart.plusDays(6);
+        List<FocusSessionEntity> workSessions = sessionRepository
+                .findByUserIdAndKindAndSessionDateBetweenOrderByStartedAtDesc(
+                        userId, FocusSessionKind.WORK, weekStart, weekEnd
+                );
+        int actual = 0;
+        for (FocusSessionEntity session : workSessions) {
+            if (session.getStatus() == FocusSessionStatus.CANCELLED) {
+                continue;
+            }
+            actual += session.isActive() ? computeElapsedSeconds(session, now) : session.getActualSeconds();
+        }
+
+        int target = 0;
+        for (LocalDate cursor = weekStart; !cursor.isAfter(weekEnd); cursor = cursor.plusDays(1)) {
+            FocusTargetEntity effective = findEffectiveTarget(allTargetsAsc, cursor);
+            if (effective != null) {
+                target += effective.secondsFor(cursor.getDayOfWeek());
+            }
+        }
+        return new int[]{actual, target};
+    }
+
+    private FocusTargetEntity findEffectiveTarget(List<FocusTargetEntity> targetsAsc, LocalDate date) {
+        FocusTargetEntity match = null;
+        for (FocusTargetEntity target : targetsAsc) {
+            if (!target.getEffectiveFrom().isAfter(date)) {
+                match = target;
+            }
+        }
+        return match;
+    }
+
+    private FocusProgressionSuggestionResponse buildSuggestion(
+            UUID userId,
+            LocalDate weekStart,
+            FocusProgressionSuggestionKind kind,
+            int[] days
+    ) {
+        return new FocusProgressionSuggestionResponse(
+                FocusProgressionCalculator.suggestionId(userId, weekStart, kind),
+                kind,
+                weekStart,
+                days[0],
+                days[1],
+                days[2],
+                days[3],
+                days[4],
+                days[5],
+                days[6],
+                FocusProgressionCalculator.sum(days)
+        );
+    }
+
+    private int[] toDayArray(FocusTargetEntity entity) {
+        return new int[]{
+                entity.getMondaySeconds(),
+                entity.getTuesdaySeconds(),
+                entity.getWednesdaySeconds(),
+                entity.getThursdaySeconds(),
+                entity.getFridaySeconds(),
+                entity.getSaturdaySeconds(),
+                entity.getSundaySeconds()
+        };
+    }
+
+    private LocalDate resolveWeekStart(LocalDate date, WeekStartDay weekStartDay) {
+        DayOfWeek startOfWeek = weekStartDay == WeekStartDay.SUNDAY ? DayOfWeek.SUNDAY : DayOfWeek.MONDAY;
+        return date.with(TemporalAdjusters.previousOrSame(startOfWeek));
     }
 
     private int resolvePlannedSecondsForDate(
@@ -886,7 +1317,7 @@ public class FocusServiceImpl implements FocusService {
         );
     }
 
-    private FocusTargetResponse toTargetResponse(FocusTargetEntity entity) {
+    private FocusTargetResponse toTargetResponse(FocusTargetEntity entity, boolean deloadWeek) {
         return new FocusTargetResponse(
                 entity.getId(),
                 entity.getEffectiveFrom(),
@@ -898,7 +1329,9 @@ public class FocusServiceImpl implements FocusService {
                 entity.getFridaySeconds(),
                 entity.getSaturdaySeconds(),
                 entity.getSundaySeconds(),
-                entity.weeklyTotalSeconds()
+                entity.weeklyTotalSeconds(),
+                entity.getPeakDaySeconds(),
+                deloadWeek
         );
     }
 
