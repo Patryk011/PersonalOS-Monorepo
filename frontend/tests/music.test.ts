@@ -20,7 +20,7 @@ test('only files that start like an mp3 are accepted, whatever their name says',
 
 test('a file over the limit is refused without being read', async () => {
   const file = new File([frame], 'long.mp3')
-  Object.defineProperty(file, 'size', { value: 201 * 1024 * 1024 })
+  Object.defineProperty(file, 'size', { value: 101 * 1024 * 1024 })
 
   expect(await isPlayableFile(file)).toBe(false)
 })

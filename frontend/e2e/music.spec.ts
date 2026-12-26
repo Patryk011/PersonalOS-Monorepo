@@ -134,6 +134,45 @@ test('Rain plays with the timer and can be stopped on other pages', async ({ pag
   await expect(noise.getByLabel('Noise volume')).toHaveCount(0)
 })
 
+test('Free music shows its license, and an expired link is fetched again', async ({ page }) => {
+  const host = 'https://music.account.r2.cloudflarestorage.com'
+  const links = [
+    { expiresAt: '2020-01-01T00:00:00Z', url: `${host}/old.mp3` },
+    { expiresAt: '2099-01-01T00:00:00Z', url: `${host}/new.mp3` },
+  ]
+  const track = {
+    artist: 'Ann Artist',
+    durationSeconds: 1800,
+    id: 'dawn',
+    licenseName: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    sourceUrl: 'https://example.org/dawn',
+    title: 'Dawn',
+  }
+  await page.route('**/api/v1/audio-tracks', (route) => {
+    const { expiresAt, url } = links.shift() ?? { expiresAt: '', url: '' }
+    return route.fulfill({ json: { expiresAt, tracks: [{ ...track, url }] } })
+  })
+  await page.route(`${host}/*`, (route) =>
+    route.request().url().endsWith('new.mp3')
+      ? route.fulfill({ body: toSong('Dawn.mp3').buffer, contentType: 'audio/mpeg' })
+      : route.fulfill({ status: 403 }),
+  )
+  await page.setViewportSize({ height: 800, width: 320 })
+  const main = await openPage(page, '/focus/pomodoro')
+  const music = main.getByRole('list', { name: 'Free music' })
+  await expect(music.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute('href', track.licenseUrl)
+  await expect(music.getByRole('link', { name: 'Ann Artist' })).toHaveAttribute('target', '_blank')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+
+  await music.getByRole('button', { name: 'Play Dawn' }).click()
+  await expect
+    .poll(() => page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.currentTime))
+    .toBeGreaterThan(0)
+  await expect(music.getByRole('button', { name: 'Pause Dawn' })).toBeVisible()
+  await expect(page.locator('audio')).toHaveAttribute('src', `${host}/new.mp3`)
+})
+
 test('A damaged file is removed and the next one plays', async ({ page }) => {
   const main = await openPage(page, '/focus/pomodoro')
   const music = main.getByRole('region', { name: 'Music' })
