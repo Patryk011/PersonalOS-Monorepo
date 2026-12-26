@@ -1,6 +1,6 @@
 export const applyTemplateText = {
   cancel: 'Cancel',
   legend: 'Template',
-  replace: 'Replace everything already in this day',
+  replace: 'Replace what is still planned in this day',
   submit: 'Apply template',
 }

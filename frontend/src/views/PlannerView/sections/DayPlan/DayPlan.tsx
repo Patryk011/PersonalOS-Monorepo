@@ -7,7 +7,6 @@ import { useSettings } from '@hooks/useSettings/useSettings'
 
 import { Button } from '@ui/Button/Button'
 
-import { FirstStep } from '@components/FirstStep/FirstStep'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
@@ -15,6 +14,7 @@ import type { TItemAction, TItemEditor } from '../../PlannerView.types'
 import { AddTaskDialog } from '../AddTaskDialog/AddTaskDialog'
 import { DayBar } from '../DayBar/DayBar'
 import { DayGrid } from '../DayGrid/DayGrid'
+import { DayWriter } from '../DayWriter/DayWriter'
 import { DeleteItemDialog } from '../DeleteItemDialog/DeleteItemDialog'
 import { ItemDialog } from '../ItemDialog/ItemDialog'
 import { OverlapNotice } from '../OverlapNotice/OverlapNotice'
@@ -30,6 +30,7 @@ import styles from './DayPlan.module.scss'
 export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
   const {
     addItem,
+    addItems,
     addTask,
     applyTemplate,
     changeItem,
@@ -50,6 +51,8 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
   const [isTemplateOpen, setIsTemplateOpen] = useState(false)
 
   const isEmpty = planner?.items.length === 0
+  const defaultStart = isToday ? toNextQuarter(now) : usualStart
+  const emptyTitle = isToday ? dayPlanText.emptyTitle : dayPlanText.emptyOtherTitle
 
   const handleAdd = () => setEditor({ kind: 'add' })
 
@@ -90,29 +93,32 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
         <>
           <OverlapNotice items={planner.items} overlaps={planner.overlaps} />
           <div className={styles.columns}>
-            {isEmpty && !draggedTask && (
-              <FirstStep
-                description={isToday ? dayPlanText.emptyDescription : dayPlanText.emptyOtherDescription}
-                title={isToday ? dayPlanText.emptyTitle : dayPlanText.emptyOtherTitle}
-              >
-                <Button icon="copy-plus" onClick={() => setIsTemplateOpen(true)}>
-                  {dayPlanText.applyTemplate}
-                </Button>
-                <Button icon="plus" onClick={handleAdd} variant="secondary">
-                  {dayPlanText.addOneItem}
-                </Button>
-              </FirstStep>
-            )}
-            {(!isEmpty || draggedTask) && (
-              <DayGrid
-                draggedTask={draggedTask}
-                isToday={isToday}
-                items={planner.items}
-                now={now}
-                onDropTask={scheduleTask}
-                onItemAction={handleItemAction}
-              />
-            )}
+            <div className={styles.day}>
+              <div hidden={isEmpty && draggedTask !== undefined}>
+                <DayWriter defaultStart={defaultStart} onAdd={addItems} title={isEmpty ? emptyTitle : undefined}>
+                  {isEmpty && (
+                    <>
+                      <Button icon="copy-plus" onClick={() => setIsTemplateOpen(true)} variant="secondary">
+                        {dayPlanText.applyTemplate}
+                      </Button>
+                      <Button icon="plus" onClick={handleAdd} variant="ghost">
+                        {dayPlanText.addOneItem}
+                      </Button>
+                    </>
+                  )}
+                </DayWriter>
+              </div>
+              {(!isEmpty || draggedTask) && (
+                <DayGrid
+                  draggedTask={draggedTask}
+                  isToday={isToday}
+                  items={planner.items}
+                  now={now}
+                  onDropTask={scheduleTask}
+                  onItemAction={handleItemAction}
+                />
+              )}
+            </div>
             <TaskList
               draggedTask={draggedTask}
               onAdd={() => setIsTaskAdded(true)}
@@ -125,7 +131,7 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
       )}
       <ItemDialog
         date={date}
-        defaultStart={isToday ? toNextQuarter(now) : usualStart}
+        defaultStart={defaultStart}
         editor={editor}
         onAdd={addItem}
         onChange={changeItem}
