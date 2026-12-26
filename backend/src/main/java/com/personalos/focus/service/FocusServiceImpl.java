@@ -3,6 +3,7 @@ package com.personalos.focus.service;
 import com.personalos.common.exception.ConflictException;
 import com.personalos.common.exception.InvalidRequestException;
 import com.personalos.common.exception.ResourceNotFoundException;
+import com.personalos.common.exception.ValidationFieldError;
 import com.personalos.common.model.PlanItemStatus;
 import com.personalos.common.model.PlanItemType;
 import com.personalos.focus.dto.ActiveFocusSessionResponse;
@@ -106,14 +107,20 @@ public class FocusServiceImpl implements FocusService {
         int todayRemaining = Math.max(0, todayStat.plannedSeconds() - todayStat.actualSeconds());
 
         Map<UUID, String> taskTitles = resolveTaskTitles(userId, weekWorkSessions);
+        Map<UUID, String> planItemTitles = resolvePlanItemTitles(userId, weekWorkSessions);
         FocusSessionResponse activeResponse = sessionRepository.findByActiveUserId(userId)
-                .map(s -> toResponse(s, resolveTaskTitle(userId, s.getTaskId(), taskTitles), now))
+                .map(s -> toResponse(
+                        s,
+                        resolveTaskTitle(userId, s.getTaskId(), taskTitles),
+                        resolvePlanItemTitle(userId, s.getPlanItemId(), planItemTitles),
+                        now
+                ))
                 .orElse(null);
 
         List<FocusSessionResponse> recent = weekWorkSessions.stream()
                 .filter(s -> s.getStatus() != FocusSessionStatus.CANCELLED)
                 .limit(RECENT_LIMIT)
-                .map(s -> toResponse(s, taskTitles.get(s.getTaskId()), now))
+                .map(s -> toResponse(s, taskTitles.get(s.getTaskId()), planItemTitles.get(s.getPlanItemId()), now))
                 .toList();
 
         return new FocusOverviewResponse(
@@ -140,7 +147,12 @@ public class FocusServiceImpl implements FocusService {
     public ActiveFocusSessionResponse getActiveSession(UUID userId) {
         Instant now = clock.instant();
         FocusSessionResponse active = sessionRepository.findByActiveUserId(userId)
-                .map(s -> toResponse(s, resolveTaskTitle(userId, s.getTaskId(), Map.of()), now))
+                .map(s -> toResponse(
+                        s,
+                        resolveTaskTitle(userId, s.getTaskId(), Map.of()),
+                        resolvePlanItemTitle(userId, s.getPlanItemId(), Map.of()),
+                        now
+                ))
                 .orElse(null);
         return new ActiveFocusSessionResponse(active, now);
     }
@@ -154,7 +166,12 @@ public class FocusServiceImpl implements FocusService {
             Optional<FocusSessionEntity> existing = sessionRepository.findByUserIdAndClientId(userId, request.clientId());
             if (existing.isPresent()) {
                 FocusSessionEntity found = existing.get();
-                return toResponse(found, resolveTaskTitle(userId, found.getTaskId(), Map.of()), now);
+                return toResponse(
+                        found,
+                        resolveTaskTitle(userId, found.getTaskId(), Map.of()),
+                        resolvePlanItemTitle(userId, found.getPlanItemId(), Map.of()),
+                        now
+                );
             }
         }
 
@@ -172,8 +189,11 @@ public class FocusServiceImpl implements FocusService {
             taskTitle = task.title();
         }
 
-        if (request.planItemId() != null && planItemService.findById(userId, request.planItemId()).isEmpty()) {
-            throw new ResourceNotFoundException("PLAN_ITEM_NOT_FOUND", "Linked plan item not found");
+        String planItemTitle = null;
+        if (request.planItemId() != null) {
+            PlanItemResponse planItem = planItemService.findById(userId, request.planItemId())
+                    .orElseThrow(() -> new ResourceNotFoundException("PLAN_ITEM_NOT_FOUND", "Linked plan item not found"));
+            planItemTitle = planItem.title();
         }
 
         UserSettingsResponse settings = accountService.getSettings(userId);
@@ -209,13 +229,18 @@ public class FocusServiceImpl implements FocusService {
                     .addKeyValue("sessionId", saved.getId())
                     .addKeyValue("kind", saved.getKind())
                     .log("Focus session started");
-            return toResponse(saved, taskTitle, now);
+            return toResponse(saved, taskTitle, planItemTitle, now);
         } catch (DataIntegrityViolationException ex) {
             if (request.clientId() != null) {
                 Optional<FocusSessionEntity> replay = sessionRepository.findByUserIdAndClientId(userId, request.clientId());
                 if (replay.isPresent()) {
                     FocusSessionEntity found = replay.get();
-                    return toResponse(found, resolveTaskTitle(userId, found.getTaskId(), Map.of()), now);
+                    return toResponse(
+                            found,
+                            resolveTaskTitle(userId, found.getTaskId(), Map.of()),
+                            resolvePlanItemTitle(userId, found.getPlanItemId(), Map.of()),
+                            now
+                    );
                 }
             }
             throw new ConflictException(
@@ -233,7 +258,12 @@ public class FocusServiceImpl implements FocusService {
         Instant now = clock.instant();
 
         if (entity.getStatus() == FocusSessionStatus.PAUSED) {
-            return toResponse(entity, resolveTaskTitle(userId, entity.getTaskId(), Map.of()), now);
+            return toResponse(
+                    entity,
+                    resolveTaskTitle(userId, entity.getTaskId(), Map.of()),
+                    resolvePlanItemTitle(userId, entity.getPlanItemId(), Map.of()),
+                    now
+            );
         }
         if (entity.getStatus() != FocusSessionStatus.RUNNING) {
             throw new ConflictException("INVALID_SESSION_STATE", "Only a running focus session can be paused");
@@ -243,7 +273,12 @@ public class FocusServiceImpl implements FocusService {
         entity.setPausedAt(now);
         entity.setUpdatedAt(now);
         FocusSessionEntity saved = sessionRepository.save(entity);
-        return toResponse(saved, resolveTaskTitle(userId, saved.getTaskId(), Map.of()), now);
+        return toResponse(
+                saved,
+                resolveTaskTitle(userId, saved.getTaskId(), Map.of()),
+                resolvePlanItemTitle(userId, saved.getPlanItemId(), Map.of()),
+                now
+        );
     }
 
     @Override
@@ -254,7 +289,12 @@ public class FocusServiceImpl implements FocusService {
         Instant now = clock.instant();
 
         if (entity.getStatus() == FocusSessionStatus.RUNNING) {
-            return toResponse(entity, resolveTaskTitle(userId, entity.getTaskId(), Map.of()), now);
+            return toResponse(
+                    entity,
+                    resolveTaskTitle(userId, entity.getTaskId(), Map.of()),
+                    resolvePlanItemTitle(userId, entity.getPlanItemId(), Map.of()),
+                    now
+            );
         }
         if (entity.getStatus() != FocusSessionStatus.PAUSED) {
             throw new ConflictException("INVALID_SESSION_STATE", "Only a paused focus session can be resumed");
@@ -268,7 +308,12 @@ public class FocusServiceImpl implements FocusService {
         entity.setStatus(FocusSessionStatus.RUNNING);
         entity.setUpdatedAt(now);
         FocusSessionEntity saved = sessionRepository.save(entity);
-        return toResponse(saved, resolveTaskTitle(userId, saved.getTaskId(), Map.of()), now);
+        return toResponse(
+                saved,
+                resolveTaskTitle(userId, saved.getTaskId(), Map.of()),
+                resolvePlanItemTitle(userId, saved.getPlanItemId(), Map.of()),
+                now
+        );
     }
 
     @Override
@@ -316,7 +361,12 @@ public class FocusServiceImpl implements FocusService {
                 .addKeyValue("status", saved.getStatus())
                 .addKeyValue("actualSeconds", saved.getActualSeconds())
                 .log("Focus session finished");
-        return toResponse(saved, resolveTaskTitle(userId, saved.getTaskId(), Map.of()), now);
+        return toResponse(
+                saved,
+                resolveTaskTitle(userId, saved.getTaskId(), Map.of()),
+                resolvePlanItemTitle(userId, saved.getPlanItemId(), Map.of()),
+                now
+        );
     }
 
     @Override
@@ -341,7 +391,12 @@ public class FocusServiceImpl implements FocusService {
         if (saved.getKind() == FocusSessionKind.WORK) {
             recalculateLinkedPlanItem(userId, saved.getPlanItemId());
         }
-        return toResponse(saved, resolveTaskTitle(userId, saved.getTaskId(), Map.of()), now);
+        return toResponse(
+                saved,
+                resolveTaskTitle(userId, saved.getTaskId(), Map.of()),
+                resolvePlanItemTitle(userId, saved.getPlanItemId(), Map.of()),
+                now
+        );
     }
 
     @Override
@@ -353,7 +408,12 @@ public class FocusServiceImpl implements FocusService {
             Optional<FocusSessionEntity> existing = sessionRepository.findByUserIdAndClientId(userId, request.clientId());
             if (existing.isPresent()) {
                 FocusSessionEntity found = existing.get();
-                return toResponse(found, resolveTaskTitle(userId, found.getTaskId(), Map.of()), now);
+                return toResponse(
+                        found,
+                        resolveTaskTitle(userId, found.getTaskId(), Map.of()),
+                        resolvePlanItemTitle(userId, found.getPlanItemId(), Map.of()),
+                        now
+                );
             }
         }
 
@@ -364,11 +424,19 @@ public class FocusServiceImpl implements FocusService {
             taskTitle = task.title();
         }
 
+        String planItemTitle = null;
+        if (request.planItemId() != null) {
+            PlanItemResponse planItem = planItemService.findById(userId, request.planItemId())
+                    .orElseThrow(() -> new ResourceNotFoundException("PLAN_ITEM_NOT_FOUND", "Linked plan item not found"));
+            planItemTitle = planItem.title();
+        }
+
         UserSettingsResponse settings = accountService.getSettings(userId);
         ZoneId zone = ZoneId.of(settings.timezone());
         LocalTime startLocal = LocalTime.parse(request.startTime(), HH_MM);
         Instant startedAt = request.date().atTime(startLocal).atZone(zone).toInstant();
         Instant endedAt = startedAt.plusSeconds(request.actualSeconds());
+        ensureNotEndingInFuture(endedAt, now);
 
         FocusSessionStatus status = request.actualSeconds() >= request.plannedSeconds()
                 ? FocusSessionStatus.COMPLETED
@@ -388,10 +456,12 @@ public class FocusServiceImpl implements FocusService {
         entity.setEndedAt(endedAt);
         entity.setActualSeconds(request.actualSeconds());
         entity.setTaskId(request.taskId());
+        entity.setPlanItemId(request.planItemId());
         entity.setNote(trimToNull(request.note()));
 
-        FocusSessionEntity saved = sessionRepository.save(entity);
-        return toResponse(saved, taskTitle, now);
+        FocusSessionEntity saved = sessionRepository.saveAndFlush(entity);
+        recalculateLinkedPlanItem(userId, saved.getPlanItemId());
+        return toResponse(saved, taskTitle, planItemTitle, now);
     }
 
     @Override
@@ -416,8 +486,9 @@ public class FocusServiceImpl implements FocusService {
                 .toList();
 
         Map<UUID, String> titles = resolveTaskTitles(userId, entities);
+        Map<UUID, String> planItemTitles = resolvePlanItemTitles(userId, entities);
         return entities.stream()
-                .map(s -> toResponse(s, titles.get(s.getTaskId()), now))
+                .map(s -> toResponse(s, titles.get(s.getTaskId()), planItemTitles.get(s.getPlanItemId()), now))
                 .toList();
     }
 
@@ -447,22 +518,26 @@ public class FocusServiceImpl implements FocusService {
             entity.setPlanItemId(request.planItemId());
         }
 
-        if (request.startTime() != null && !entity.isActive()) {
-            ZoneId zone = ZoneId.of(accountService.getSettings(userId).timezone());
-            LocalTime startLocal = LocalTime.parse(request.startTime(), HH_MM);
-            Instant newStart = entity.getSessionDate().atTime(startLocal).atZone(zone).toInstant();
-            entity.setStartedAt(newStart);
-            entity.setEndedAt(newStart.plusSeconds(entity.getActualSeconds()));
-        }
+        if (!entity.isActive() && (request.startTime() != null || request.actualSeconds() != null)) {
+            Instant candidateStart = entity.getStartedAt();
+            if (request.startTime() != null) {
+                ZoneId zone = ZoneId.of(accountService.getSettings(userId).timezone());
+                LocalTime startLocal = LocalTime.parse(request.startTime(), HH_MM);
+                candidateStart = entity.getSessionDate().atTime(startLocal).atZone(zone).toInstant();
+            }
+            int candidateActual = request.actualSeconds() != null ? request.actualSeconds() : entity.getActualSeconds();
+            Instant candidateEnd = candidateStart.plusSeconds(candidateActual);
+            ensureNotEndingInFuture(candidateEnd, now);
 
-        if (request.actualSeconds() != null && !entity.isActive()) {
-            entity.setActualSeconds(request.actualSeconds());
-            if (entity.getStatus() == FocusSessionStatus.COMPLETED || entity.getStatus() == FocusSessionStatus.ENDED_EARLY) {
-                entity.setStatus(request.actualSeconds() >= entity.getPlannedSeconds()
+            entity.setStartedAt(candidateStart);
+            entity.setActualSeconds(candidateActual);
+            entity.setEndedAt(candidateEnd);
+            if (request.actualSeconds() != null
+                    && (entity.getStatus() == FocusSessionStatus.COMPLETED || entity.getStatus() == FocusSessionStatus.ENDED_EARLY)) {
+                entity.setStatus(candidateActual >= entity.getPlannedSeconds()
                         ? FocusSessionStatus.COMPLETED
                         : FocusSessionStatus.ENDED_EARLY);
             }
-            entity.setEndedAt(entity.getStartedAt().plusSeconds(request.actualSeconds()));
         }
 
         if (request.note() != null) {
@@ -477,7 +552,12 @@ public class FocusServiceImpl implements FocusService {
             }
             recalculateLinkedPlanItem(userId, saved.getPlanItemId());
         }
-        return toResponse(saved, resolveTaskTitle(userId, saved.getTaskId(), Map.of()), now);
+        return toResponse(
+                saved,
+                resolveTaskTitle(userId, saved.getTaskId(), Map.of()),
+                resolvePlanItemTitle(userId, saved.getPlanItemId(), Map.of()),
+                now
+        );
     }
 
     @Override
@@ -632,7 +712,43 @@ public class FocusServiceImpl implements FocusService {
         return taskService.findById(userId, taskId).map(TaskResponse::title).orElse(null);
     }
 
-    private FocusSessionResponse toResponse(FocusSessionEntity entity, String taskTitle, Instant serverTime) {
+    private Map<UUID, String> resolvePlanItemTitles(UUID userId, List<FocusSessionEntity> sessions) {
+        Map<UUID, String> map = new HashMap<>();
+        for (FocusSessionEntity session : sessions) {
+            UUID planItemId = session.getPlanItemId();
+            if (planItemId != null && !map.containsKey(planItemId)) {
+                planItemService.findById(userId, planItemId).ifPresent(p -> map.put(planItemId, p.title()));
+            }
+        }
+        return map;
+    }
+
+    private String resolvePlanItemTitle(UUID userId, UUID planItemId, Map<UUID, String> cache) {
+        if (planItemId == null) {
+            return null;
+        }
+        if (cache.containsKey(planItemId)) {
+            return cache.get(planItemId);
+        }
+        return planItemService.findById(userId, planItemId).map(PlanItemResponse::title).orElse(null);
+    }
+
+    private void ensureNotEndingInFuture(Instant endedAt, Instant now) {
+        if (endedAt.isAfter(now)) {
+            throw new InvalidRequestException(
+                    "SESSION_IN_FUTURE",
+                    "Focus session cannot end in the future",
+                    List.of(new ValidationFieldError("startTime", "SESSION_IN_FUTURE", "Focus session cannot end in the future"))
+            );
+        }
+    }
+
+    private FocusSessionResponse toResponse(
+            FocusSessionEntity entity,
+            String taskTitle,
+            String planItemTitle,
+            Instant serverTime
+    ) {
         int actual = entity.isActive() ? computeElapsedSeconds(entity, serverTime) : entity.getActualSeconds();
         return new FocusSessionResponse(
                 entity.getId(),
@@ -648,6 +764,7 @@ public class FocusServiceImpl implements FocusService {
                 entity.getTaskId(),
                 taskTitle,
                 entity.getPlanItemId(),
+                planItemTitle,
                 entity.getNote(),
                 serverTime
         );

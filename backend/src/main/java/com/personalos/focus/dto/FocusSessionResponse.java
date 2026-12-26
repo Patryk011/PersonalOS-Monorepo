@@ -49,6 +49,9 @@ public record FocusSessionResponse(
         @Schema(description = "Linked plan item identifier, or null", format = "uuid", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
         UUID planItemId,
 
+        @Schema(description = "Linked plan item title, or null", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
+        String planItemTitle,
+
         @Schema(description = "Optional session note", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
         String note,
 
