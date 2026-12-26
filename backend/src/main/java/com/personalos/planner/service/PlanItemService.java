@@ -1,5 +1,6 @@
 package com.personalos.planner.service;
 
+import com.personalos.common.model.PlanItemStatus;
 import com.personalos.planner.dto.CreatePlanItemRequest;
 import com.personalos.planner.dto.DailyPlanResponse;
 import com.personalos.planner.dto.ImportPlanItemsRequest;
@@ -29,4 +30,6 @@ public interface PlanItemService {
     void deletePlanItem(UUID userId, UUID itemId);
 
     ImportPlanItemsResponse importPlanItems(UUID userId, ImportPlanItemsRequest request);
+
+    void syncExecutionProgress(UUID userId, UUID planItemId, PlanItemStatus status, Integer actualSeconds);
 }
