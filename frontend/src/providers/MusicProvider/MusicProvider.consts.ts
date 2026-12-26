@@ -1,4 +1,4 @@
-export const largestFileMegabytes = 200
+export const largestFileMegabytes = 100
 
 export const mostTracks = 50
 
