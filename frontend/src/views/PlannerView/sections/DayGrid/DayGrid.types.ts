@@ -10,11 +10,3 @@ export interface IDayGridProps {
   onDropTask: (task: TTask, startTime: string) => void
   onItemAction: THandleItemAction
 }
-
-export interface IPlacedItem {
-  column: number
-  columns: number
-  endMinute: number
-  item: TPlanItem
-  startMinute: number
-}

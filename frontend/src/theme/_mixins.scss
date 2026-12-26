@@ -50,3 +50,7 @@
     transparent 1px 5px
   );
 }
+
+@mixin hour-lines {
+  background: repeating-linear-gradient(var(--colors-border) 0 1px, transparent 1px var(--hour-height));
+}

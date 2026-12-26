@@ -1,11 +1,15 @@
 import { expect, test } from 'vitest'
 
+import { findHours } from '@utils/findHours/findHours'
+import { placeItems } from '@utils/placeItems/placeItems'
+import { toProgressText } from '@utils/toProgressText/toProgressText'
+
 import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
 import { parseDay } from '@hooks/useSelectedDay/useSelectedDay.utils'
 
+import { toBlockStyle } from '@components/PlanBlock/PlanBlock.utils'
+
 import { toDayHref } from '@views/PlannerView/sections/DayBar/DayBar.utils'
-import { findHours, placeItems, toBlockStyle } from '@views/PlannerView/sections/DayGrid/DayGrid.utils'
-import { toProgressText } from '@views/PlannerView/sections/DayGrid/PlanBlock/PlanBlock.utils'
 import { toOverlapText } from '@views/PlannerView/sections/OverlapNotice/OverlapNotice.utils'
 
 const planItem = (startTime: string, minutes: number): TPlanItem => ({
@@ -23,7 +27,7 @@ const planItem = (startTime: string, minutes: number): TPlanItem => ({
 })
 
 const place = (...items: ReadonlyArray<TPlanItem>) =>
-  placeItems(items).map(({ column, columns }) => `${column + 1} of ${columns}`)
+  placeItems(items, 20).map(({ column, columns }) => `${column + 1} of ${columns}`)
 
 test('blocks that follow each other use the full width', () => {
   expect(place(planItem('07:00', 20), planItem('07:20', 40), planItem('08:00', 60))).toEqual([
@@ -47,17 +51,17 @@ test('a very short block is drawn tall enough to read, so the next one moves asi
 })
 
 test('the day grows for early and late blocks and ends at midnight', () => {
-  expect(findHours(placeItems([])).length).toBe(16)
-  const hours = findHours(placeItems([planItem('05:30', 30), planItem('23:30', 120)]))
+  expect(findHours(placeItems([], 20)).length).toBe(16)
+  const hours = findHours(placeItems([planItem('05:30', 30), planItem('23:30', 120)], 20))
   expect([hours[0], hours.at(-1)]).toEqual([5, 23])
 })
 
 test('a block is placed by its time', () => {
-  const [placed] = placeItems([planItem('08:00', 90)])
+  const [placed] = placeItems([planItem('08:00', 90)], 20)
   expect(placed && toBlockStyle(placed, 7 * 60)).toEqual({
-    height: 'calc(5.625rem - 2px)',
+    height: 'calc(calc(var(--hour-height) * 1.5) - 2px)',
     left: '0%',
-    top: '3.75rem',
+    top: 'calc(var(--hour-height) * 1)',
     width: '100%',
   })
 })
