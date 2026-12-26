@@ -6,6 +6,7 @@ import { apiRequest } from '@services/api/apiRequest'
 
 import { useClock } from '../useClock/useClock'
 import { useLoad } from '../useLoad/useLoad'
+import { useMusic } from '../useMusic/useMusic'
 import { useNow } from '../useNow/useNow'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import { useSettings } from '../useSettings/useSettings'
@@ -16,6 +17,7 @@ export const useFocusTimer = () => {
   const { data, hasFailed, retry, update } = useLoad(loadFocus)
   const { save, unsaved } = useOptimisticSave()
   const { settings } = useSettings()
+  const music = useMusic()
   const now = useNow()
   const time = useClock(settings?.timezone)
   const [finished, setFinished] = useState<IFinishedSession>()
@@ -45,21 +47,30 @@ export const useFocusTimer = () => {
       await apiRequest('post', '/api/v1/focus/sessions', { kind, planItemId: link?.planItemId, taskId: link?.taskId })
     })
 
-  const change = (action: 'pause' | 'resume') =>
-    send(async () => {
+  const change = (action: 'pause' | 'resume') => {
+    music?.[action === 'pause' ? 'pause' : 'play']()
+    return send(async () => {
       if (session) {
         await apiRequest('post', `/api/v1/focus/sessions/{id}/${action}`, undefined, session.id)
       }
     })
+  }
 
-  const finish = (actualSeconds?: number) =>
-    send(async () => {
+  const finish = (actualSeconds?: number) => {
+    music?.pause()
+    return send(async () => {
       if (!session || !timer) {
         return
       }
       const ended = await apiRequest('post', '/api/v1/focus/sessions/{id}/finish', { actualSeconds }, session.id)
       return ended.kind === 'WORK' ? { isTaskDone: false, number: timer.sessionNumber, session: ended } : undefined
     })
+  }
+
+  const startFocus = () => {
+    music?.play()
+    return start('WORK', nextLink)
+  }
 
   const skipBreak = () => (finished ? setFinished(undefined) : finish())
 
@@ -104,7 +115,7 @@ export const useFocusTimer = () => {
     retry,
     skipBreak,
     startBreak: () => start('BREAK'),
-    startFocus: () => start('WORK', nextLink),
+    startFocus,
     task: data && toTask({ ...data, finished, nextLink }),
     timer,
     toggleTask,

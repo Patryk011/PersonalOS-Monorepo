@@ -1,0 +1,82 @@
+import { expect, type Page, test } from '@playwright/test'
+
+import { mockSession, openPage, saveVideo } from './helpers'
+
+const silentFrame = Buffer.concat([Buffer.from([0xff, 0xfb, 0x90, 0]), Buffer.alloc(413)])
+const toSong = (name: string) => ({
+  buffer: Buffer.concat(Array.from({ length: 2000 }, () => silentFrame)),
+  mimeType: 'audio/mpeg',
+  name,
+})
+
+const isSilent = (page: Page) => page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.paused)
+
+test.beforeEach(async ({ page }) => {
+  await mockSession(page)
+  const serverTime = new Date().toISOString()
+  const overview = { activeSession: null, date: '2027-01-13', serverTime, todayCompletedSessions: 0 }
+  const session = { id: 'session', kind: 'WORK', pausedAt: null, pausedSeconds: 0, plannedSeconds: 3000 }
+  const server = { activeSession: null as null | object }
+  await page.route('**/api/v1/focus/summary', (route) =>
+    route.fulfill({ json: { ...overview, ...server, todayPlannedSessions: 1 } }),
+  )
+  await page.route('**/api/v1/plan-items?*', (route) => route.fulfill({ json: { items: [], overlaps: [] } }))
+  await page.route('**/api/v1/tasks?*', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/v1/focus/sessions', async (route) => {
+    server.activeSession = { ...session, startedAt: serverTime, status: 'RUNNING' }
+    await route.fulfill({ json: server.activeSession, status: 201 })
+  })
+  await page.route('**/api/v1/focus/sessions/session/pause', async (route) => {
+    server.activeSession = { ...session, pausedAt: serverTime, startedAt: serverTime, status: 'PAUSED' }
+    await route.fulfill({ json: server.activeSession })
+  })
+})
+
+test.afterEach(saveVideo)
+
+test('Music starts and pauses with the timer and keeps playing on other pages', async ({ page }) => {
+  await page.setViewportSize({ height: 800, width: 320 })
+  const main = await openPage(page, '/focus/pomodoro')
+  const music = main.getByRole('region', { name: 'Music' })
+  await music
+    .getByLabel('Add mp3 files')
+    .setInputFiles([
+      toSong('Rain.mp3'),
+      toSong(`Lofi ${'beats '.repeat(20)}.mp3`),
+      { ...toSong('page.mp3'), buffer: Buffer.from('<script>') },
+    ])
+  await expect(music.getByLabel('Add mp3 files')).toHaveAccessibleDescription(/Not added: page\./)
+  await expect(music.getByRole('listitem')).toHaveCount(2)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+
+  await main.getByRole('button', { name: 'Start focus' }).click()
+  await expect(music.getByRole('button', { name: 'Pause Rain' })).toBeVisible()
+  expect(await isSilent(page)).toBe(false)
+
+  await page.getByRole('link', { name: 'Today' }).click()
+  await page.getByRole('button', { name: 'Pause music' }).click()
+  await expect(page.getByRole('button', { name: 'Play music' })).toBeVisible()
+  expect(await isSilent(page)).toBe(true)
+
+  await page.getByRole('link', { name: 'Focus' }).click()
+  await music.getByRole('button', { name: /^Play Lofi/ }).click()
+  await expect(music.getByRole('button', { name: /^Pause Lofi/ })).toBeVisible()
+  await main.getByRole('button', { exact: true, name: 'Pause' }).click()
+  await expect(music.getByRole('button', { name: /^Play Lofi/ })).toBeVisible()
+  expect(await isSilent(page)).toBe(true)
+})
+
+test('A damaged file is removed and the next one plays', async ({ page }) => {
+  const main = await openPage(page, '/focus/pomodoro')
+  const music = main.getByRole('region', { name: 'Music' })
+  const damaged = { ...toSong('Damaged.mp3'), buffer: Buffer.from('ID3 <script>alert(1)</script>') }
+  await music.getByLabel('Add mp3 files').setInputFiles([damaged, toSong('Rain.mp3')])
+  await music.getByRole('button', { name: 'Play Damaged' }).click()
+
+  await expect(music.getByRole('button', { name: 'Pause Rain' })).toBeVisible()
+  await expect(music.getByRole('listitem')).toHaveCount(1)
+  await expect(music).toContainText('Damaged could not be played, so it was removed.')
+  await music.getByRole('button', { name: 'Remove Rain' }).click()
+  await expect(music.getByRole('listitem')).toHaveCount(0)
+  await expect.poll(() => isSilent(page)).toBe(true)
+})

@@ -2,6 +2,8 @@ import type { INavModule, IPage } from './AppShell.types'
 
 export const homeHref = '/dashboard'
 
+export const musicHref = '/focus/pomodoro'
+
 export const navModules: ReadonlyArray<INavModule> = [
   {
     icon: 'layout-dashboard',
@@ -18,7 +20,7 @@ export const navModules: ReadonlyArray<INavModule> = [
     icon: 'timer',
     items: [
       { label: 'Dashboard' },
-      { href: '/focus/pomodoro', label: 'Pomodoro' },
+      { href: musicHref, label: 'Pomodoro' },
       { label: 'Focus Sessions' },
       { label: 'Statistics' },
       { label: 'Progression' },

@@ -1,0 +1,14 @@
+.slider {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+}
+
+.range {
+  flex: 1;
+  min-width: 0;
+  max-width: 15rem;
+  height: 1.5rem;
+  accent-color: var(--colors-text);
+  cursor: pointer;
+}

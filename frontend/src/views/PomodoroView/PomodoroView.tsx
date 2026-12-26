@@ -9,6 +9,7 @@ import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
 import { pomodoroText } from './PomodoroView.consts'
 import { FocusTask } from './sections/FocusTask/FocusTask'
+import { Music } from './sections/Music/Music'
 import { SessionTimer } from './sections/SessionTimer/SessionTimer'
 
 import styles from './PomodoroView.module.scss'
@@ -36,6 +37,7 @@ export const PomodoroView = () => {
       <div className={styles.pomodoro}>
         <SessionTimer actions={actions} timer={timer} />
         <FocusTask links={links} onChoose={chooseLink} onToggle={toggleTask} task={task} />
+        <Music />
       </div>
       {unsaved && <UnsavedToast onRetry={unsaved.retry} />}
     </>

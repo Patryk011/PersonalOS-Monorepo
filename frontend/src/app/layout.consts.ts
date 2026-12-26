@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 
 export const appName = 'Personal OS'
 
+export const contentPolicy = "base-uri 'none'; frame-src 'none'; media-src blob:; object-src 'none'"
+
 export const savedThemeScript =
   "try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}"
 
