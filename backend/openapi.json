@@ -2184,6 +2184,47 @@
         } ],
         "summary" : "Get workout details with sets and last-weight hints",
         "tags" : [ "Fitness" ]
+      },
+      "patch" : {
+        "operationId" : "updateWorkout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateWorkoutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Update workout metadata (title, date, duration, distance, note)",
+        "tags" : [ "Fitness" ]
       }
     },
     "/api/v1/fitness/workouts/{id}/finish" : {
@@ -8605,6 +8646,57 @@
           }
         },
         "description" : "Edit an existing expense or income transaction."
+      },
+      "UpdateWorkoutRequest" : {
+        "type" : "object",
+        "properties" : {
+          "clearDistance" : {
+            "type" : "boolean",
+            "description" : "If true, clears distanceMeters",
+            "nullable" : true
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "Updated local date (YYYY-MM-DD)",
+            "format" : "date",
+            "nullable" : true,
+            "example" : "2027-01-14"
+          },
+          "distanceMeters" : {
+            "maximum" : 1000000,
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Updated distance in meters",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 5200
+          },
+          "durationSeconds" : {
+            "maximum" : 86400,
+            "minimum" : 0,
+            "type" : "integer",
+            "description" : "Updated duration in seconds",
+            "format" : "int32",
+            "nullable" : true,
+            "example" : 3600
+          },
+          "note" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Updated workout note (empty string clears note)",
+            "nullable" : true
+          },
+          "title" : {
+            "maxLength" : 160,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Updated workout title",
+            "nullable" : true,
+            "example" : "Upper body A"
+          }
+        },
+        "description" : "Edit metadata of an existing workout."
       },
       "UserProfileResponse" : {
         "required" : [ "createdAt", "email", "id", "name", "onboardingCompleted" ],
