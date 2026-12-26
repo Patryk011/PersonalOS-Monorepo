@@ -33,6 +33,7 @@ export type TIconName =
   | 'timer'
   | 'trash-2'
   | 'undo-2'
+  | 'upload'
   | 'user'
   | 'wallet'
   | 'x'

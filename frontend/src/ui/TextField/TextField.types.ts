@@ -12,5 +12,5 @@ export interface ITextFieldProps extends ITextFieldMessages, InputHTMLAttributes
   id: string
   label: string
   name: string
-  type?: 'date' | 'email' | 'password' | 'text' | 'time'
+  type?: 'date' | 'email' | 'file' | 'password' | 'text' | 'time'
 }

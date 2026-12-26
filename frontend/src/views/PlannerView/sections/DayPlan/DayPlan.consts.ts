@@ -4,6 +4,7 @@ export const dayPlanText = {
   applyTemplate: 'Apply day template',
   emptyOtherTitle: 'Plan this day',
   emptyTitle: 'Plan today',
+  importPlan: 'Import from Excel',
 }
 
 export const usualStart = '09:00'

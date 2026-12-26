@@ -1227,6 +1227,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plan-items/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk import timeline blocks over a date range
+         * @description Atomically imports between 1 and 5000 timeline blocks within an inclusive [from, to] range (max 366 days). When replaceExisting is true, removes only PLANNED and SKIPPED items in that range while preserving DONE and RUNNING blocks.
+         */
+        post: operations["importPlanItems"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plan-items/{id}": {
         parameters: {
             query?: never;
@@ -2721,6 +2741,74 @@ export interface components {
              * @description Sum of all seven days in seconds
              */
             weeklyTotalSeconds: number;
+        };
+        /** @description Single timeline block entry in a bulk plan import. */
+        ImportPlanItem: {
+            /**
+             * Format: date
+             * @description Local date (YYYY-MM-DD)
+             * @example 2027-01-13
+             */
+            date: string;
+            /**
+             * @description Optional secondary label shown on timeline
+             * @example Finish client proposal
+             */
+            detail?: string | null;
+            /**
+             * Format: int32
+             * @description Planned duration in seconds
+             * @example 1200
+             */
+            durationSeconds: number;
+            /**
+             * @description Planned local start time (HH:mm)
+             * @example 16:00
+             */
+            startTime: string;
+            /**
+             * @description Block title
+             * @example Reply to the landlord
+             */
+            title: string;
+            type: components["schemas"]["PlanItemType"];
+        };
+        /** @description Atomically import timeline blocks over a date range (up to 366 days, 1 to 5000 items). */
+        ImportPlanItemsRequest: {
+            /**
+             * Format: date
+             * @description Inclusive range start date (YYYY-MM-DD)
+             * @example 2027-01-01
+             */
+            from: string;
+            /** @description Timeline blocks to create within [from, to] */
+            items: components["schemas"]["ImportPlanItem"][];
+            /**
+             * @description If true, existing PLANNED and SKIPPED items in [from, to] are removed before importing (DONE and RUNNING items are kept)
+             * @example true
+             */
+            replaceExisting: boolean;
+            /**
+             * Format: date
+             * @description Inclusive range end date (YYYY-MM-DD, at most 366 days from start)
+             * @example 2027-01-31
+             */
+            to: string;
+        };
+        /** @description Summary of a completed bulk plan import. */
+        ImportPlanItemsResponse: {
+            /**
+             * Format: int32
+             * @description Number of new plan items created
+             * @example 42
+             */
+            createdCount: number;
+            /**
+             * Format: int32
+             * @description Number of existing PLANNED or SKIPPED items replaced in the range
+             * @example 10
+             */
+            replacedCount: number;
         };
         /** @description A recurring monthly income source. */
         IncomeSourceResponse: {
@@ -7125,6 +7213,57 @@ export interface operations {
             };
             /** @description Linked task not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    importPlanItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportPlanItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description Plan items imported */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPlanItemsResponse"];
+                };
+            };
+            /** @description Validation error or date out of range */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

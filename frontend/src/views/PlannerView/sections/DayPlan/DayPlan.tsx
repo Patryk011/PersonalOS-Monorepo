@@ -16,6 +16,7 @@ import { DayBar } from '../DayBar/DayBar'
 import { DayGrid } from '../DayGrid/DayGrid'
 import { DayWriter } from '../DayWriter/DayWriter'
 import { DeleteItemDialog } from '../DeleteItemDialog/DeleteItemDialog'
+import { ImportDialog } from '../ImportDialog/ImportDialog'
 import { ItemDialog } from '../ItemDialog/ItemDialog'
 import { OverlapNotice } from '../OverlapNotice/OverlapNotice'
 import { PlannerSkeleton } from '../PlannerSkeleton/PlannerSkeleton'
@@ -36,6 +37,7 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
     changeItem,
     deleteItem,
     hasFailed,
+    importItems,
     planner,
     retry,
     scheduleTask,
@@ -47,6 +49,7 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
   const [editor, setEditor] = useState<TItemEditor>()
   const [deletedItem, setDeletedItem] = useState<TPlanItem>()
   const [draggedTask, setDraggedTask] = useState<TTask>()
+  const [isImportOpen, setIsImportOpen] = useState(false)
   const [isTaskAdded, setIsTaskAdded] = useState(false)
   const [isTemplateOpen, setIsTemplateOpen] = useState(false)
 
@@ -79,6 +82,9 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
       <DayBar day={day}>
         {planner && !isEmpty && (
           <>
+            <Button icon="upload" onClick={() => setIsImportOpen(true)} variant="ghost">
+              {dayPlanText.importPlan}
+            </Button>
             <Button icon="copy-plus" onClick={() => setIsTemplateOpen(true)} variant="secondary">
               {dayPlanText.applyTemplate}
             </Button>
@@ -103,6 +109,9 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
                       </Button>
                       <Button icon="plus" onClick={handleAdd} variant="ghost">
                         {dayPlanText.addOneItem}
+                      </Button>
+                      <Button icon="upload" onClick={() => setIsImportOpen(true)} variant="ghost">
+                        {dayPlanText.importPlan}
                       </Button>
                     </>
                   )}
@@ -139,6 +148,13 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
       />
       <DeleteItemDialog item={deletedItem} onClose={() => setDeletedItem(undefined)} onDelete={deleteItem} />
       <AddTaskDialog isOpen={isTaskAdded} onAdd={addTask} onClose={() => setIsTaskAdded(false)} />
+      <ImportDialog
+        day={day}
+        isOpen={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+        onImport={importItems}
+        weekStartsOn={settings?.weekStartsOn ?? 'MONDAY'}
+      />
       <TemplateDialog
         isOpen={isTemplateOpen}
         items={planner?.items ?? []}
