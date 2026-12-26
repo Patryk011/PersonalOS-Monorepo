@@ -28,13 +28,28 @@ const lunch = {
   type: 'BREAK',
 }
 
+const electricity = {
+  confirmedTransactionId: null,
+  dueDate: '2027-01-13',
+  id: 'electricity',
+  plannedAmount: { amountMinor: 21_000, currency: 'PLN' },
+  sourceId: 'bill',
+  sourceType: 'EXPENSE',
+  status: 'PLANNED',
+  title: 'Electricity',
+  yearMonth: '2027-01',
+}
+
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime('2027-01-13T10:18:00Z')
   await mockSession(page)
   await page.route('**/api/v1/calendar?*', (route) => {
     const query = new URL(route.request().url()).searchParams
     const [from, to] = [query.get('from'), query.get('to')]
-    const days = from === '2027-01-11' && to === '2027-01-17' ? [{ date: '2027-01-13', items: [focus, lunch] }] : []
+    const days =
+      from === '2027-01-11' && to === '2027-01-17'
+        ? [{ date: '2027-01-13', items: [focus, lunch], payments: [electricity] }]
+        : []
     return route.fulfill({ json: { days, from, to } })
   })
 })
@@ -48,6 +63,10 @@ test('The calendar shows the week, filters it and moves to the next one', async 
   const today = main.getByRole('region', { name: 'Wed 13' })
 
   await expect(main.getByRole('heading', { name: /11\s?–\s?17 January 2027/ })).toBeVisible()
+  const payments = today.getByRole('list', { name: 'Payments' })
+  await expect(payments).toContainText('Planned Electricity')
+  await main.getByRole('checkbox', { name: 'Payments' }).uncheck()
+  await expect(payments).toHaveCount(0)
   await expect(today.getByRole('listitem')).toContainText(['Actual 2 h 30 min', 'Planned 1 h'])
   await main.getByRole('checkbox', { name: 'Tasks' }).uncheck()
   await expect(today.getByRole('listitem')).toContainText(['Focus sessions 1–3'])
@@ -65,7 +84,7 @@ test('A phone lists the week from the chosen day', async ({ page }) => {
   await page.getByRole('navigation', { name: 'Pages in this module' }).getByRole('link', { name: 'Calendar' }).click()
 
   await expect(main.getByRole('region', { name: 'Wednesday, 13 January, today' })).toContainText(
-    'Focus sessions 1–3Actual 2 h 30 min',
+    'All dayElectricity, 210.00 PLNPlanned08:00Focus sessions 1–3Actual 2 h 30 min',
   )
   await expect(main.getByRole('region', { name: 'Tuesday, 12 January' })).toHaveCount(0)
   await main.getByRole('link', { name: 'Tue 12' }).click()
@@ -76,7 +95,11 @@ test('A phone lists the week from the chosen day', async ({ page }) => {
 test('The month adds up each day and opens it in the planner', async ({ page }) => {
   await page.route('**/api/v1/calendar?from=2026-12-28&to=2027-01-31', (route) =>
     route.fulfill({
-      json: { days: [{ date: '2027-01-13', items: [focus] }], from: '2026-12-28', to: '2027-01-31' },
+      json: {
+        days: [{ date: '2027-01-13', items: [focus], payments: [electricity] }],
+        from: '2026-12-28',
+        to: '2027-01-31',
+      },
     }),
   )
   const main = await openPage(page, '/calendar')
@@ -85,6 +108,7 @@ test('The month adds up each day and opens it in the planner', async ({ page }) 
 
   await expect(main.getByRole('heading', { name: 'January 2027' })).toBeVisible()
   await expect(today).toContainText('Focus, Actual 2 h 30 min')
+  await expect(today).toContainText('Planned Electricity')
   await main.getByRole('link', { name: 'Next month' }).click()
   await expect(main.getByRole('heading', { name: 'February 2027' })).toBeVisible()
   await main.getByRole('link', { name: 'Previous month' }).click()

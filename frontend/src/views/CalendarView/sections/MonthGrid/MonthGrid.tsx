@@ -19,8 +19,8 @@ export const MonthGrid = ({ days, month }: IMonthGridProps) => (
       ))}
     </div>
     <ol className={styles.columns}>
-      {days.map(({ date, day, isToday, items }) => {
-        const { marks, moreCount } = toDayMarks(items)
+      {days.map(({ date, day, isToday, items, payments }) => {
+        const { marks, moreCount } = toDayMarks({ items, payments })
 
         return (
           <li className={dayVariants({ isOutside: day.getMonth() !== month, isToday })} key={date}>

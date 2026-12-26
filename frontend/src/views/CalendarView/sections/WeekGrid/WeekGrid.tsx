@@ -8,12 +8,14 @@ import { toMinutes } from '@utils/toMinutes/toMinutes'
 import { useClock } from '@hooks/useClock/useClock'
 import { useSettings } from '@hooks/useSettings/useSettings'
 
+import { PlanMark } from '@ui/PlanMark/PlanMark'
 import { Typography } from '@ui/Typography/Typography'
 
 import { HourScale } from '@components/HourScale/HourScale'
 import { PlanBlock } from '@components/PlanBlock/PlanBlock'
 
-import { shortestBlockMinutes } from './WeekGrid.consts'
+import { toPaymentKind } from '../../CalendarView.utils'
+import { shortestBlockMinutes, weekGridText } from './WeekGrid.consts'
 import type { IWeekGridProps } from './WeekGrid.types'
 import { dayLinkVariants } from './WeekGrid.variants'
 
@@ -33,17 +35,31 @@ export const WeekGrid = ({ days }: IWeekGridProps) => {
       <div className={styles.scale}>
         <HourScale hours={hours} />
       </div>
-      {placedDays.map(({ date, day, isToday, placedItems }) => (
-        <section aria-labelledby={`day-${date}`} key={date}>
-          <Typography as="h3" className={styles.heading} hasTabularNumbers id={`day-${date}`} variant="labelMd">
-            <Link
-              aria-current={isToday ? 'date' : undefined}
-              className={dayLinkVariants({ isToday })}
-              href={`/planner?date=${date}`}
-            >
-              {day.toLocaleDateString('en-GB', { day: 'numeric', weekday: 'short' })}
-            </Link>
-          </Typography>
+      {placedDays.map(({ date, day, isToday, payments, placedItems }) => (
+        <section aria-labelledby={`day-${date}`} className={styles.day} key={date}>
+          <div className={styles.heading}>
+            <Typography as="h3" hasTabularNumbers id={`day-${date}`} variant="labelMd">
+              <Link
+                aria-current={isToday ? 'date' : undefined}
+                className={dayLinkVariants({ isToday })}
+                href={`/planner?date=${date}`}
+              >
+                {day.toLocaleDateString('en-GB', { day: 'numeric', weekday: 'short' })}
+              </Link>
+            </Typography>
+            {payments.length > 0 && (
+              <ul aria-label={weekGridText.payments}>
+                {payments.map((payment) => (
+                  <li className={styles.payment} key={payment.id}>
+                    <PlanMark kind={toPaymentKind(payment)} tone="finance">
+                      <span className={styles.hidden}>{weekGridText[toPaymentKind(payment)]} </span>
+                      {payment.title}
+                    </PlanMark>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           <div className={styles.lane} style={{ height: toGridLength(hours.length * 60) }}>
             <ol>
               {placedItems.map((placed) => (

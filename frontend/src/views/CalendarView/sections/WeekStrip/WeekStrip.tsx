@@ -12,7 +12,7 @@ import styles from './WeekStrip.module.scss'
 
 export const WeekStrip = ({ days, selectedDay }: IWeekStripProps) => (
   <nav aria-label={weekStripText.title} className={styles.weekStrip}>
-    {days.map(({ date, day, items }) => (
+    {days.map(({ date, day, items, payments }) => (
       <Link
         aria-current={day.getTime() === selectedDay.getTime() ? 'date' : undefined}
         className={styles.day}
@@ -23,7 +23,9 @@ export const WeekStrip = ({ days, selectedDay }: IWeekStripProps) => (
         <Typography hasTabularNumbers variant="labelMd">
           {day.getDate()}
         </Typography>
-        <span className={styles.mark}>{items.length > 0 && <PlanMark kind={findDayKind({ items })} />}</span>
+        <span className={styles.mark}>
+          {items.length + payments.length > 0 && <PlanMark kind={findDayKind({ items, payments })} />}
+        </span>
       </Link>
     ))}
   </nav>

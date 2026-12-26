@@ -4,6 +4,7 @@ export const calendarFilters: ReadonlyArray<ICalendarFilter> = [
   { label: 'Focus', module: 'FOCUS', types: ['FOCUS'] },
   { label: 'Meditation', module: 'MEDITATION', types: ['MEDITATION'] },
   { label: 'Workouts', module: 'FITNESS', types: ['WORKOUT'] },
+  { label: 'Payments', module: 'FINANCE', types: ['PAYMENT'] },
   { label: 'Tasks', types: ['TASK', 'EVENT', 'BREAK'] },
 ]
 
