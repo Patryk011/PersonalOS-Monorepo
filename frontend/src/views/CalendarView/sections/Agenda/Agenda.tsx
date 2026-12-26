@@ -1,42 +1,46 @@
 import { toneByType } from '@utils/toneByType/toneByType'
 import { toProgressText } from '@utils/toProgressText/toProgressText'
 
-import { PlanMark } from '@ui/PlanMark/PlanMark'
 import { Typography } from '@ui/Typography/Typography'
 
 import { Section } from '@components/Section/Section'
 
+import { toPaymentKind } from '../../CalendarView.utils'
 import { agendaText } from './Agenda.consts'
 import type { IAgendaProps } from './Agenda.types'
-import { toAgendaTitle } from './Agenda.utils'
+import { toAgendaTitle, toPaymentTexts } from './Agenda.utils'
+import { AgendaRow } from './AgendaRow/AgendaRow'
 
 import styles from './Agenda.module.scss'
 
 export const Agenda = ({ days }: IAgendaProps) => (
   <div className={styles.agenda}>
-    {days.map(({ date, day, isToday, items }) => (
+    {days.map(({ date, day, isToday, items, payments }) => (
       <Section id={`agenda-${date}`} key={date} title={toAgendaTitle({ day, isToday })}>
-        {items.length === 0 && (
+        {items.length + payments.length === 0 && (
           <Typography as="p" tone="secondary" variant="bodyMd">
             {agendaText.empty}
           </Typography>
         )}
         <ol>
+          {payments.map((payment) => (
+            <AgendaRow
+              key={payment.id}
+              kind={toPaymentKind(payment)}
+              time={agendaText.allDay}
+              tone="finance"
+              {...toPaymentTexts(payment)}
+            />
+          ))}
           {items.map((item) => (
-            <li className={styles.item} key={item.id}>
-              <Typography as="time" hasTabularNumbers tone="secondary" variant="bodyMd">
-                {item.startTime}
-              </Typography>
-              <PlanMark kind={item.status === 'DONE' ? 'actual' : 'planned'} tone={toneByType[item.type]} />
-              <div>
-                <Typography as="p" variant="labelMd">
-                  {item.title}
-                </Typography>
-                <Typography as="p" hasTabularNumbers tone="secondary" variant="bodySm">
-                  {toProgressText(item)}
-                </Typography>
-              </div>
-            </li>
+            <AgendaRow
+              detail={toProgressText(item)}
+              key={item.id}
+              kind={item.status === 'DONE' ? 'actual' : 'planned'}
+              time={item.startTime}
+              title={item.title}
+              tone={toneByType[item.type]}
+            />
           ))}
         </ol>
       </Section>

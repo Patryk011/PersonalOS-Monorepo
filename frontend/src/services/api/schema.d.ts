@@ -272,7 +272,8 @@ export interface paths {
         delete: operations["deleteFinanceCategory"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Rename an expense category */
+        patch: operations["updateFinanceCategory"];
         trace?: never;
     };
     "/api/v1/finance/income-sources": {
@@ -307,7 +308,8 @@ export interface paths {
         delete: operations["deleteIncomeSource"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update a recurring income source and propagate to PLANNED payments from the current month onward */
+        patch: operations["updateIncomeSource"];
         trace?: never;
     };
     "/api/v1/finance/planned-payments": {
@@ -393,7 +395,8 @@ export interface paths {
         delete: operations["deleteRecurringExpense"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update a recurring monthly expense and propagate to PLANNED payments from the current month onward */
+        patch: operations["updateRecurringExpense"];
         trace?: never;
     };
     "/api/v1/finance/reports/category-trends": {
@@ -479,7 +482,8 @@ export interface paths {
         delete: operations["deleteSavingsGoal"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update a savings goal */
+        patch: operations["updateSavingsGoal"];
         trace?: never;
     };
     "/api/v1/finance/savings-goals/{id}/contributions": {
@@ -723,7 +727,8 @@ export interface paths {
         delete: operations["deleteWorkout"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update workout metadata (title, date, duration, distance, note) */
+        patch: operations["updateWorkout"];
         trace?: never;
     };
     "/api/v1/fitness/workouts/{id}/finish": {
@@ -1447,6 +1452,8 @@ export interface components {
             date: string;
             /** @description Filtered plan items for this date ordered by start time */
             items: components["schemas"]["PlanItemResponse"][];
+            /** @description Planned finance payments due on this date (empty when none or when Finance module is disabled) */
+            payments: components["schemas"]["PlannedPaymentResponse"][];
         };
         /** @description Week or month calendar view grouped by day. */
         CalendarResponse: {
@@ -1800,6 +1807,11 @@ export interface components {
             kind: components["schemas"]["WorkoutKind"];
             /** @description Optional workout note */
             note?: string | null;
+            /**
+             * Format: uuid
+             * @description Optional linked plan item identifier
+             */
+            planItemId?: string | null;
             /**
              * Format: uuid
              * @description Optional previous workout ID whose sets should be copied as uncompleted template sets
@@ -2894,6 +2906,11 @@ export interface components {
             /** @description Optional reflection or skip note */
             note?: string | null;
             /**
+             * Format: uuid
+             * @description Optional linked plan item identifier
+             */
+            planItemId?: string | null;
+            /**
              * @description If true, records this slot as skipped rather than completed
              * @example false
              */
@@ -3006,6 +3023,11 @@ export interface components {
              * @description Accumulated paused seconds
              */
             pausedSeconds: number;
+            /**
+             * Format: uuid
+             * @description Optional linked plan item identifier
+             */
+            planItemId: string | null;
             /**
              * Format: int32
              * @description Planned duration in seconds
@@ -3471,6 +3493,11 @@ export interface components {
              */
             clientId?: string | null;
             /**
+             * Format: uuid
+             * @description Optional linked plan item identifier
+             */
+            planItemId?: string | null;
+            /**
              * Format: int32
              * @description Planned duration in seconds; defaults to user settings
              * @example 1200
@@ -3566,6 +3593,14 @@ export interface components {
          * @enum {string}
          */
         TransactionType: "INCOME" | "EXPENSE";
+        /** @description Rename an expense category. */
+        UpdateCategoryRequest: {
+            /**
+             * @description Updated category name
+             * @example Food & Groceries
+             */
+            name: string;
+        };
         /** @description Edit a recorded focus session's task, start time, actual duration, or note. */
         UpdateFocusSessionRequest: {
             /**
@@ -3588,6 +3623,30 @@ export interface components {
              * @description Updated linked task identifier
              */
             taskId?: string | null;
+        };
+        /** @description Edit a recurring monthly income source. Changes propagate to PLANNED payments from the current month onward; CONFIRMED and SKIPPED payments remain unchanged. */
+        UpdateIncomeSourceRequest: {
+            /** @description Whether this income source is active for future months */
+            active?: boolean | null;
+            /**
+             * Format: int32
+             * @description Updated expected payday of month (1..31; clamped to month length)
+             * @example 10
+             */
+            dayOfMonth?: number | null;
+            /**
+             * Format: int64
+             * @description Updated expected monthly amount in minor units
+             * @example 900000
+             */
+            expectedAmountMinor?: number | null;
+            /**
+             * @description Updated income source name
+             * @example Salary
+             */
+            name?: string | null;
+            /** @description Updated note (empty string clears note) */
+            note?: string | null;
         };
         /** @description Update a meditation session's note or actual duration. */
         UpdateMeditationSessionRequest: {
@@ -3667,6 +3726,62 @@ export interface components {
              * @example true
              */
             onboardingCompleted?: boolean | null;
+        };
+        /** @description Edit a recurring monthly bill. Changes to amount, title, category, or due day propagate to PLANNED payments from the current month onward; CONFIRMED and SKIPPED payments remain unchanged. */
+        UpdateRecurringExpenseRequest: {
+            /** @description Whether this recurring expense is active for future months */
+            active?: boolean | null;
+            /**
+             * Format: uuid
+             * @description Updated category identifier
+             */
+            categoryId?: string | null;
+            /** @description If true, clears category */
+            clearCategory?: boolean | null;
+            /**
+             * Format: int32
+             * @description Updated due day of month (1..31; clamped to month length)
+             * @example 18
+             */
+            dayOfMonth?: number | null;
+            /**
+             * Format: int64
+             * @description Updated expected monthly amount in minor units
+             * @example 23500
+             */
+            expectedAmountMinor?: number | null;
+            /**
+             * @description Updated bill name
+             * @example Electricity
+             */
+            name?: string | null;
+        };
+        /** @description Edit a savings goal. */
+        UpdateSavingsGoalRequest: {
+            /** @description If true, clears targetDate */
+            clearTargetDate?: boolean | null;
+            /**
+             * Format: int64
+             * @description Updated planned monthly contribution in minor units
+             * @example 150000
+             */
+            monthlyPlanMinor?: number | null;
+            /**
+             * @description Updated goal name
+             * @example Emergency fund
+             */
+            name?: string | null;
+            /**
+             * Format: int64
+             * @description Updated target amount in minor units
+             * @example 2500000
+             */
+            targetAmountMinor?: number | null;
+            /**
+             * Format: date
+             * @description Updated target completion date
+             */
+            targetDate?: string | null;
         };
         /** @description Partial update for the authenticated user's settings. */
         UpdateSettingsRequest: {
@@ -3771,6 +3886,36 @@ export interface components {
             /** @description Updated note */
             note?: string | null;
             /** @description Updated title */
+            title?: string | null;
+        };
+        /** @description Edit metadata of an existing workout. */
+        UpdateWorkoutRequest: {
+            /** @description If true, clears distanceMeters */
+            clearDistance?: boolean | null;
+            /**
+             * Format: date
+             * @description Updated local date (YYYY-MM-DD)
+             * @example 2027-01-14
+             */
+            date?: string | null;
+            /**
+             * Format: int32
+             * @description Updated distance in meters
+             * @example 5200
+             */
+            distanceMeters?: number | null;
+            /**
+             * Format: int32
+             * @description Updated duration in seconds
+             * @example 3600
+             */
+            durationSeconds?: number | null;
+            /** @description Updated workout note (empty string clears note) */
+            note?: string | null;
+            /**
+             * @description Updated workout title
+             * @example Upper body A
+             */
             title?: string | null;
         };
         /** @description Authenticated user's account profile. */
@@ -4048,6 +4193,11 @@ export interface components {
             kind: components["schemas"]["WorkoutKind"];
             /** @description Optional workout note */
             note: string | null;
+            /**
+             * Format: uuid
+             * @description Optional linked plan item identifier
+             */
+            planItemId: string | null;
             /** @description Sets ordered by exercise and set number */
             sets: components["schemas"]["WorkoutSetResponse"][];
             /**
@@ -4844,6 +4994,32 @@ export interface operations {
             };
         };
     };
+    updateFinanceCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceCategoryResponse"];
+                };
+            };
+        };
+    };
     listIncomeSources: {
         parameters: {
             query?: never;
@@ -4905,6 +5081,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    updateIncomeSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateIncomeSourceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeSourceResponse"];
+                };
             };
         };
     };
@@ -5042,6 +5244,32 @@ export interface operations {
             };
         };
     };
+    updateRecurringExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRecurringExpenseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringExpenseResponse"];
+                };
+            };
+        };
+    };
     getFinanceCategoryTrends: {
         parameters: {
             query?: {
@@ -5176,6 +5404,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    updateSavingsGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSavingsGoalRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsGoalResponse"];
+                };
             };
         };
     };
@@ -5653,6 +5907,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    updateWorkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWorkoutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutResponse"];
+                };
             };
         };
     };

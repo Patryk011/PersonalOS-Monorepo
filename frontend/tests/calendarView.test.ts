@@ -1,10 +1,12 @@
 import { expect, test } from 'vitest'
 
+import type { TPayment } from '@hooks/useCalendar/useCalendar.types'
 import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
 
 import { findTabs } from '@components/AppShell/AppShell.utils'
 
 import { findWeekStart, toCalendarDays } from '@views/CalendarView/CalendarView.utils'
+import { toPaymentTexts } from '@views/CalendarView/sections/Agenda/Agenda.utils'
 import { toggleTypes } from '@views/CalendarView/sections/CalendarFilters/CalendarFilters.utils'
 import { findGridEnd } from '@views/CalendarView/sections/Month/Month.utils'
 import { toDayMarks } from '@views/CalendarView/sections/MonthGrid/MonthGrid.utils'
@@ -24,9 +26,22 @@ const planItem = (type: TPlanItem['type']): TPlanItem => ({
   type,
 })
 
+const payment = (status: TPayment['status'], sourceType: TPayment['sourceType'] = 'EXPENSE'): TPayment => ({
+  confirmedTransactionId: null,
+  dueDate: '2027-03-28',
+  id: status,
+  plannedAmount: { amountMinor: 21_000, currency: 'PLN' },
+  sourceId: 'source',
+  sourceType,
+  status,
+  title: 'Electricity',
+  yearMonth: '2027-03',
+})
+
 const toPlainTitle = (from: Date, to: Date) => toWeekTitle(from, to).replace(/\s/g, ' ')
 
-const toTexts = (items: ReadonlyArray<TPlanItem>) => toDayMarks(items).marks.map(({ kind, text }) => [kind, text])
+const toTexts = (items: ReadonlyArray<TPlanItem>) =>
+  toDayMarks({ items, payments: [] }).marks.map(({ kind, text }) => [kind, text])
 
 test('a week starts on the day from the settings', () => {
   const sunday = new Date(2027, 0, 17)
@@ -42,8 +57,9 @@ test('a week title names the months and years only when they differ', () => {
 
 test('the week of a clock change has seven days, and hidden types are left out', () => {
   const items = [planItem('FOCUS'), planItem('BREAK')]
+  const payments = [payment('PLANNED'), payment('SKIPPED')]
   const days = toCalendarDays({
-    calendar: { days: [{ date: '2027-03-28', items }], from: '2027-03-22', to: '2027-03-28' },
+    calendar: { days: [{ date: '2027-03-28', items, payments }], from: '2027-03-22', to: '2027-03-28' },
     from: new Date(2027, 2, 22),
     hiddenTypes: ['BREAK'],
     to: new Date(2027, 2, 28),
@@ -51,7 +67,12 @@ test('the week of a clock change has seven days, and hidden types are left out',
   })
 
   expect(days.map(({ date }) => date)).toHaveLength(7)
-  expect(days.at(-1)).toMatchObject({ date: '2027-03-28', isToday: true, items: [{ id: 'FOCUS' }] })
+  expect(days.at(-1)).toMatchObject({
+    date: '2027-03-28',
+    isToday: true,
+    items: [{ id: 'FOCUS' }],
+    payments: [{ id: 'PLANNED' }],
+  })
 })
 
 test('a filter hides its types and shows them again', () => {
@@ -77,8 +98,19 @@ test('a day in the month adds up focus, names the rest and cuts a long list', ()
   expect(toTexts([focus, focus, planItem('BREAK')])).toEqual([['planned', '2 h']])
   expect(toTexts([{ ...focus, actualSeconds: 3000, status: 'DONE' }, focus])).toEqual([['actual', '50 min']])
   expect(toTexts([{ ...focus, status: 'SKIPPED' }, planItem('WORKOUT')])).toEqual([['planned', 'WORKOUT']])
-  expect(toDayMarks([focus, ...Array.from({ length: 4 }, () => planItem('TASK'))])).toMatchObject({
-    marks: [{ text: '1 h' }, { text: 'TASK' }, { text: 'TASK' }],
+  expect(
+    toDayMarks({
+      items: [focus, ...Array.from({ length: 3 }, () => planItem('TASK'))],
+      payments: [payment('CONFIRMED')],
+    }),
+  ).toMatchObject({
+    marks: [{ text: '1 h' }, { kind: 'actual', text: 'Electricity' }, { text: 'TASK' }],
     moreCount: 2,
   })
+})
+
+test('a payment shows its planned amount until it is confirmed', () => {
+  expect(toPaymentTexts(payment('PLANNED'))).toEqual({ detail: 'Planned', title: 'Electricity, 210.00 PLN' })
+  expect(toPaymentTexts(payment('PLANNED', 'INCOME')).detail).toBe('Planned income')
+  expect(toPaymentTexts(payment('CONFIRMED'))).toEqual({ detail: 'Confirmed', title: 'Electricity' })
 })

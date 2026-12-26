@@ -1,4 +1,7 @@
 import type { ICalendarDay } from '../../CalendarView.types'
 
-export const findDayKind = ({ items }: Pick<ICalendarDay, 'items'>) =>
-  items.some(({ status }) => status === 'DONE' || status === 'RUNNING') ? 'actual' : 'planned'
+export const findDayKind = ({ items, payments }: Pick<ICalendarDay, 'items' | 'payments'>) =>
+  items.some(({ status }) => status === 'DONE' || status === 'RUNNING') ||
+  payments.some(({ status }) => status === 'CONFIRMED')
+    ? 'actual'
+    : 'planned'
