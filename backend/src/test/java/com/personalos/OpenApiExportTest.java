@@ -93,6 +93,7 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/finance/reports/yearly")).isTrue();
         assertThat(paths.has("/api/v1/finance/reports/category-trends")).isTrue();
         assertThat(paths.has("/api/v1/monthly-reviews")).isTrue();
+        assertThat(paths.has("/api/v1/audio-tracks")).isTrue();
 
         Set<String> operationIds = new HashSet<>();
         paths.properties().forEach(pathEntry ->
@@ -143,6 +144,10 @@ class OpenApiExportTest {
         assertThat(schemas.has("UpdateSavingsGoalRequest")).isTrue();
         assertThat(schemas.has("UpdateCategoryRequest")).isTrue();
         assertThat(schemas.has("UpdateWorkoutRequest")).isTrue();
+        assertThat(schemas.has("AudioLibraryResponse")).isTrue();
+        assertThat(schemas.has("AudioTrackResponse")).isTrue();
+        assertThat(schemas.path("AudioLibraryResponse").path("required").size()).isEqualTo(2);
+        assertThat(schemas.path("AudioTrackResponse").path("required").size()).isEqualTo(8);
         JsonNode activeSessionProp = schemas.path("DashboardResponse").path("properties").path("activeSession");
         assertThat(activeSessionProp.path("nullable").asBoolean(false)).isTrue();
         assertThat(activeSessionProp.path("allOf").get(0).path("$ref").asString())
