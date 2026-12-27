@@ -1,8 +1,12 @@
 package com.personalos.finance.model;
 
+import com.personalos.common.encryption.EncryptedLongConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -32,7 +36,8 @@ public class FinanceBudgetEntity {
     @Column(name = "effective_from_month", nullable = false, length = 7)
     private String effectiveFromMonth;
 
-    @Column(name = "limit_minor", nullable = false)
+    @Convert(converter = EncryptedLongConverter.class)
+    @Column(name = "limit_minor", nullable = false, columnDefinition = "TEXT")
     private long limitMinor;
 
     @Column(name = "currency", nullable = false, length = 3)
@@ -57,10 +62,25 @@ public class FinanceBudgetEntity {
         this.userId = Objects.requireNonNull(userId);
         this.categoryId = Objects.requireNonNull(categoryId);
         this.effectiveFromMonth = Objects.requireNonNull(effectiveFromMonth);
-        this.limitMinor = limitMinor;
+        setLimitMinor(limitMinor);
         this.currency = Objects.requireNonNull(currency);
         this.createdAt = Objects.requireNonNull(now);
         this.updatedAt = now;
+    }
+
+    public void setLimitMinor(long limitMinor) {
+        if (limitMinor < 0) {
+            throw new IllegalArgumentException("Budget limit must not be negative");
+        }
+        this.limitMinor = limitMinor;
+    }
+
+    @PrePersist
+    @PreUpdate
+    void validateInvariants() {
+        if (limitMinor < 0) {
+            throw new IllegalArgumentException("Budget limit must not be negative");
+        }
     }
 
     @Override

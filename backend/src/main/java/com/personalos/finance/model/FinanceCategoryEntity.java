@@ -1,6 +1,8 @@
 package com.personalos.finance.model;
 
+import com.personalos.common.encryption.EncryptedStringConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -26,16 +28,21 @@ public class FinanceCategoryEntity {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    @Column(name = "name", nullable = false, length = 80)
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "name", nullable = false, columnDefinition = "TEXT")
     private String name;
+
+    @Column(name = "name_key", nullable = false, length = 64)
+    private String nameKey;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    public FinanceCategoryEntity(UUID id, UUID userId, String name, Instant createdAt) {
+    public FinanceCategoryEntity(UUID id, UUID userId, String name, String nameKey, Instant createdAt) {
         this.id = Objects.requireNonNull(id);
         this.userId = Objects.requireNonNull(userId);
         this.name = Objects.requireNonNull(name);
+        this.nameKey = Objects.requireNonNull(nameKey);
         this.createdAt = Objects.requireNonNull(createdAt);
     }
 

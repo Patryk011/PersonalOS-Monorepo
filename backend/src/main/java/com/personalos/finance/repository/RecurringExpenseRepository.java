@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface RecurringExpenseRepository extends JpaRepository<RecurringExpenseEntity, UUID> {
 
-    List<RecurringExpenseEntity> findByUserIdOrderByDayOfMonthAscNameAsc(UUID userId);
+    List<RecurringExpenseEntity> findByUserIdOrderByDayOfMonthAsc(UUID userId);
 
     List<RecurringExpenseEntity> findByUserIdAndActiveTrueOrderByDayOfMonthAsc(UUID userId);
 

@@ -9,9 +9,9 @@ import java.util.UUID;
 
 public interface FinanceCategoryRepository extends JpaRepository<FinanceCategoryEntity, UUID> {
 
-    List<FinanceCategoryEntity> findByUserIdOrderByNameAsc(UUID userId);
+    List<FinanceCategoryEntity> findByUserId(UUID userId);
 
     Optional<FinanceCategoryEntity> findByIdAndUserId(UUID id, UUID userId);
 
-    Optional<FinanceCategoryEntity> findByUserIdAndNameIgnoreCase(UUID userId, String name);
+    Optional<FinanceCategoryEntity> findByUserIdAndNameKey(UUID userId, String nameKey);
 }

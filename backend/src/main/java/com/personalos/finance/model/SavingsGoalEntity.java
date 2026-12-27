@@ -1,8 +1,13 @@
 package com.personalos.finance.model;
 
+import com.personalos.common.encryption.EncryptedLongConverter;
+import com.personalos.common.encryption.EncryptedStringConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import lombok.Getter;
@@ -28,13 +33,16 @@ public class SavingsGoalEntity {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    @Column(name = "name", nullable = false, length = 120)
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "name", nullable = false, columnDefinition = "TEXT")
     private String name;
 
-    @Column(name = "target_amount_minor", nullable = false)
+    @Convert(converter = EncryptedLongConverter.class)
+    @Column(name = "target_amount_minor", nullable = false, columnDefinition = "TEXT")
     private long targetAmountMinor;
 
-    @Column(name = "monthly_plan_minor", nullable = false)
+    @Convert(converter = EncryptedLongConverter.class)
+    @Column(name = "monthly_plan_minor", nullable = false, columnDefinition = "TEXT")
     private long monthlyPlanMinor;
 
     @Column(name = "currency", nullable = false, length = 3)
@@ -66,12 +74,37 @@ public class SavingsGoalEntity {
         this.id = Objects.requireNonNull(id);
         this.userId = Objects.requireNonNull(userId);
         this.name = Objects.requireNonNull(name);
-        this.targetAmountMinor = targetAmountMinor;
-        this.monthlyPlanMinor = monthlyPlanMinor;
+        setTargetAmountMinor(targetAmountMinor);
+        setMonthlyPlanMinor(monthlyPlanMinor);
         this.currency = Objects.requireNonNull(currency);
         this.targetDate = targetDate;
         this.createdAt = Objects.requireNonNull(now);
         this.updatedAt = now;
+    }
+
+    public void setTargetAmountMinor(long targetAmountMinor) {
+        if (targetAmountMinor <= 0) {
+            throw new IllegalArgumentException("Savings goal target amount must be positive");
+        }
+        this.targetAmountMinor = targetAmountMinor;
+    }
+
+    public void setMonthlyPlanMinor(long monthlyPlanMinor) {
+        if (monthlyPlanMinor < 0) {
+            throw new IllegalArgumentException("Savings goal monthly plan must not be negative");
+        }
+        this.monthlyPlanMinor = monthlyPlanMinor;
+    }
+
+    @PrePersist
+    @PreUpdate
+    void validateInvariants() {
+        if (targetAmountMinor <= 0) {
+            throw new IllegalArgumentException("Savings goal target amount must be positive");
+        }
+        if (monthlyPlanMinor < 0) {
+            throw new IllegalArgumentException("Savings goal monthly plan must not be negative");
+        }
     }
 
     @Override

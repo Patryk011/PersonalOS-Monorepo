@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface IncomeSourceRepository extends JpaRepository<IncomeSourceEntity, UUID> {
 
-    List<IncomeSourceEntity> findByUserIdOrderByDayOfMonthAscNameAsc(UUID userId);
+    List<IncomeSourceEntity> findByUserIdOrderByDayOfMonthAsc(UUID userId);
 
     List<IncomeSourceEntity> findByUserIdAndActiveTrueOrderByDayOfMonthAsc(UUID userId);
 
