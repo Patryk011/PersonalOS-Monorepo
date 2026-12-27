@@ -252,7 +252,7 @@ const mockFinance = async (page: Page, start = usedData) => {
     const { pathname, searchParams } = new URL(request.url())
     const path = pathname.replace('/api/v1/finance/', '')
     const method = request.method()
-    const [resource = '', id = '', action] = path.split('/')
+    const [resource = '', id = '', action, changedId] = path.split('/')
     const key = resource as TResource
 
     if (resource === 'reports') {
@@ -293,8 +293,8 @@ const mockFinance = async (page: Page, start = usedData) => {
     }
     if (action === 'contributions') {
       const { amountMinor, clientId, confirmed, date } = body
-      const added = { amount: toMoney(amountMinor), confirmed, date, goalId: id, id: clientId, note: null }
-      changeContributions(data, id, (list) => [added, ...list])
+      const added = { amount: toMoney(amountMinor), confirmed, date, goalId: id, id: clientId ?? changedId, note: null }
+      changeContributions(data, id, (list) => [added, ...list.filter((item) => item.id !== changedId)])
       await route.fulfill({ json: added, status: 201 })
       return
     }
@@ -613,8 +613,7 @@ test('adds the first savings goal, plans a contribution and confirms it', async 
   expect(sent.map(({ path }) => path.replace(/contributions\/.+/, 'contributions/planned'))).toEqual([
     'POST savings-goals',
     'POST savings-goals/added/contributions',
-    'POST savings-goals/added/contributions',
-    'DELETE savings-contributions/planned',
+    'PATCH savings-goals/added/contributions/planned',
   ])
 
   await goal.getByRole('button', { name: 'Delete the contribution of 13 January 2027' }).click()

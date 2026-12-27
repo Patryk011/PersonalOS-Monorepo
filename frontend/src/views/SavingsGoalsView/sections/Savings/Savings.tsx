@@ -28,6 +28,7 @@ export const Savings = ({ currency, today }: ISavingsProps) => {
   const {
     addContribution,
     addGoal,
+    changeContribution,
     changeGoal,
     changeMonthlyPlan,
     deleteContribution,
@@ -141,7 +142,7 @@ export const Savings = ({ currency, today }: ISavingsProps) => {
               contribution={contribution}
               goal={chosen}
               onSave={async (values) => {
-                await addContribution(chosen.id, values, contribution?.id)
+                await (contribution ? changeContribution(contribution, values) : addContribution(chosen.id, values))
                 closeDialog()
               }}
               secondaryAction={
