@@ -2,7 +2,7 @@ import { Button } from '@atoms/Button/Button'
 
 import { TextArea } from '@molecules/TextArea/TextArea'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { longestReflection, reflectionFields, reflectionText } from './Reflection.consts'
 import type { IReflectionProps } from './Reflection.types'

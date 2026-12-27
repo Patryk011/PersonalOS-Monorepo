@@ -9,7 +9,7 @@ import { Typography } from '@atoms/Typography/Typography'
 import { Dialog } from '@molecules/Dialog/Dialog'
 import { Section } from '@molecules/Section/Section'
 
-import { WorkoutForm } from '@components/WorkoutForm/WorkoutForm'
+import { WorkoutForm } from '@organisms/WorkoutForm/WorkoutForm'
 
 import { logStartText } from './LogStart.consts'
 import type { ILogOption, ILogStartProps } from './LogStart.types'

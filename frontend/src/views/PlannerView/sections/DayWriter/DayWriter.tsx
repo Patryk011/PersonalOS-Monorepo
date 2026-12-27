@@ -4,7 +4,7 @@ import { Typography } from '@atoms/Typography/Typography'
 
 import { TextArea } from '@molecules/TextArea/TextArea'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { dayWriterText, longestText } from './DayWriter.consts'
 import type { IDayWriterProps } from './DayWriter.types'

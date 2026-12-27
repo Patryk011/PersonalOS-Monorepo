@@ -7,7 +7,7 @@ import { Typography } from '@atoms/Typography/Typography'
 import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
-import { FocusHistory } from '@components/FocusHistory/FocusHistory'
+import { FocusHistory } from '@organisms/FocusHistory/FocusHistory'
 
 import { pomodoroText } from './PomodoroView.consts'
 import { BackgroundNoise } from './sections/BackgroundNoise/BackgroundNoise'

@@ -11,7 +11,7 @@ import { Typography } from '@atoms/Typography/Typography'
 import { FirstStep } from '@molecules/FirstStep/FirstStep'
 import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 
-import { PaymentDialog } from '@components/PaymentDialog/PaymentDialog'
+import { PaymentDialog } from '@organisms/PaymentDialog/PaymentDialog'
 
 import { AwaitingBills } from '../AwaitingBills/AwaitingBills'
 import { CategorySpending } from '../CategorySpending/CategorySpending'

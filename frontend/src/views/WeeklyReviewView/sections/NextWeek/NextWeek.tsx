@@ -2,7 +2,7 @@ import { Button } from '@atoms/Button/Button'
 
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { longestPriority, nextWeekText, priorityNames } from './NextWeek.consts'
 import type { INextWeekProps } from './NextWeek.types'

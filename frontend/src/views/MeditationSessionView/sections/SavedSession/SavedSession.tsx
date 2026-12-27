@@ -3,7 +3,7 @@ import { Typography } from '@atoms/Typography/Typography'
 
 import { TextArea } from '@molecules/TextArea/TextArea'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { longestNote, savedSessionText } from './SavedSession.consts'
 import type { ISavedSessionProps } from './SavedSession.types'

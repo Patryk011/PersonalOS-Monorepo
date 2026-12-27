@@ -9,7 +9,7 @@ import { groupSets } from '@hooks/useWorkouts/useWorkouts.utils'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
+import { DeleteDialog } from '@organisms/DeleteDialog/DeleteDialog'
 
 import { AddExerciseDialog } from '../AddExerciseDialog/AddExerciseDialog'
 import { ExerciseSets } from '../ExerciseSets/ExerciseSets'

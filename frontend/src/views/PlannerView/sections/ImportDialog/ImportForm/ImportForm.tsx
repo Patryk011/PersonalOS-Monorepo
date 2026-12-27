@@ -14,7 +14,7 @@ import { Typography } from '@atoms/Typography/Typography'
 import { Choices } from '@molecules/Choices/Choices'
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import type { IImportFormProps } from '../ImportDialog.types'
 import {

@@ -13,9 +13,9 @@ import { FirstStep } from '@molecules/FirstStep/FirstStep'
 import { LeadBar } from '@molecules/LeadBar/LeadBar'
 import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 
-import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
-import { PaymentDialog } from '@components/PaymentDialog/PaymentDialog'
-import { SourceForm } from '@components/SourceForm/SourceForm'
+import { DeleteDialog } from '@organisms/DeleteDialog/DeleteDialog'
+import { PaymentDialog } from '@organisms/PaymentDialog/PaymentDialog'
+import { SourceForm } from '@organisms/SourceForm/SourceForm'
 
 import { BillLedger } from '../BillLedger/BillLedger'
 import { billsText } from './Bills.consts'

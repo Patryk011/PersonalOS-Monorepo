@@ -4,7 +4,7 @@ import { Button } from '@atoms/Button/Button'
 
 import { SelectField } from '@molecules/SelectField/SelectField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { filterFormText } from './FilterForm.consts'
 import type { IFilterFormProps } from './FilterForm.types'

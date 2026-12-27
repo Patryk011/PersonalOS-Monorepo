@@ -12,7 +12,7 @@ import { FirstStep } from '@molecules/FirstStep/FirstStep'
 import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
-import { WeeklyPlanDialog } from '@components/WeeklyPlanDialog/WeeklyPlanDialog'
+import { WeeklyPlanDialog } from '@organisms/WeeklyPlanDialog/WeeklyPlanDialog'
 
 import { MoveDialog } from '../MoveDialog/MoveDialog'
 import { NextWorkout } from '../NextWorkout/NextWorkout'

@@ -1,6 +1,6 @@
 import type { TDashboard } from '@hooks/useDashboard/useDashboard.types'
 
-import type { TPlannedPayment } from '@components/PaymentDialog/PaymentDialog.types'
+import type { TPlannedPayment } from '@organisms/PaymentDialog/PaymentDialog.types'
 
 export const toDueText = (daysUntilDue: number) => {
   if (daysUntilDue < 0) {

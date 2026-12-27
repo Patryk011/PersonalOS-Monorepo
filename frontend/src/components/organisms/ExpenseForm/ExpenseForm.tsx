@@ -7,7 +7,7 @@ import { AmountField } from '@molecules/AmountField/AmountField'
 import { Choices } from '@molecules/Choices/Choices'
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { longestCategory, longestNote, newCategory } from './ExpenseForm.consts'
 import { expenseFormMessages } from './ExpenseForm.messages'

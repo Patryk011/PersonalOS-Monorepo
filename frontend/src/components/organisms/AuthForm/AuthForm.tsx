@@ -1,6 +1,6 @@
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import type { IAuthFormProps } from './AuthForm.types'
 

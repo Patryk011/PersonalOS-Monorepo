@@ -9,7 +9,7 @@ import { Choices } from '@molecules/Choices/Choices'
 import { SelectField } from '@molecules/SelectField/SelectField'
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { itemFormText, longestTitle, typeOptions } from './ItemForm.consts'
 import type { IItemFormProps, TItemDraft } from './ItemForm.types'

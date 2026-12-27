@@ -25,6 +25,7 @@
       "@components/*": ["./src/components/*"],
       "@hooks/*": ["./src/hooks/*"],
       "@molecules/*": ["./src/components/molecules/*"],
+      "@organisms/*": ["./src/components/organisms/*"],
       "@providers/*": ["./src/providers/*"],
       "@services/*": ["./src/services/*"],
       "@theme/*": ["./src/theme/*"],

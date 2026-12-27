@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { IFormProps } from '@components/Form/Form.types'
+import type { IFormProps } from '@organisms/Form/Form.types'
 
 export interface IAuthFormProps extends Pick<IFormProps, 'children' | 'onSubmit' | 'submitLabel' | 'submitVariant'> {
   footer?: ReactNode

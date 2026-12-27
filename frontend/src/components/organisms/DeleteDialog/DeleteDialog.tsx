@@ -3,7 +3,7 @@ import { Typography } from '@atoms/Typography/Typography'
 
 import { Dialog } from '@molecules/Dialog/Dialog'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { deleteDialogMessages } from './DeleteDialog.messages'
 import type { IDeleteDialogProps } from './DeleteDialog.types'

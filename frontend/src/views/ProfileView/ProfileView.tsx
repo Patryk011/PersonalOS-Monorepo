@@ -4,7 +4,7 @@ import { useProfile } from '@hooks/useProfile/useProfile'
 
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { profileText } from './ProfileView.consts'
 

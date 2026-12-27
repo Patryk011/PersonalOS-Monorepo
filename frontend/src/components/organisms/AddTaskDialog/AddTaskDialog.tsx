@@ -7,7 +7,7 @@ import { Dialog } from '@molecules/Dialog/Dialog'
 import { SelectField } from '@molecules/SelectField/SelectField'
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { defaultEstimate, longestTitle } from './AddTaskDialog.consts'
 import { addTaskMessages } from './AddTaskDialog.messages'

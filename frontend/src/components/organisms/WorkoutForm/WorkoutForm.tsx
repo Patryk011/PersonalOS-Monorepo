@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { SelectField } from '@molecules/SelectField/SelectField'
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { longestName, longestNote } from './WorkoutForm.consts'
 import { workoutFormMessages } from './WorkoutForm.messages'

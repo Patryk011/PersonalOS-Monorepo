@@ -8,7 +8,7 @@ import { TextLink } from '@atoms/TextLink/TextLink'
 import { Section } from '@molecules/Section/Section'
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { termsHref, youTubeText } from './YouTube.consts'
 import { toPlayerUrl } from './YouTube.utils'

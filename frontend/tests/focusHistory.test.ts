@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { addDays } from '@utils/addDays/addDays'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { toSummary } from '@components/FocusHistory/FocusHistory.utils'
+import { toSummary } from '@organisms/FocusHistory/FocusHistory.utils'
 
 const days = Array.from({ length: 84 }, (_, index) => ({
   actualSeconds: index < 2 ? 5400 : 0,

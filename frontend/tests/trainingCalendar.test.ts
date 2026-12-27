@@ -3,14 +3,14 @@ import { expect, test } from 'vitest'
 import type { TTrainingWeek } from '@hooks/useTrainingCalendar/useTrainingCalendar.types'
 import { countWorkouts, toDayState } from '@hooks/useTrainingCalendar/useTrainingCalendar.utils'
 
-import { weeklyPlanDialogMessages as text } from '@components/WeeklyPlanDialog/WeeklyPlanDialog.messages'
+import { weeklyPlanDialogMessages as text } from '@organisms/WeeklyPlanDialog/WeeklyPlanDialog.messages'
 import {
   toDayName,
   toNewExercise,
   toTrainingDay,
   toWeekDraft,
   validateWeek,
-} from '@components/WeeklyPlanDialog/WeeklyPlanDialog.utils'
+} from '@organisms/WeeklyPlanDialog/WeeklyPlanDialog.utils'
 
 import { toWeekHeading, toWeekNote } from '@views/TrainingCalendarView/sections/TrainingWeek/TrainingWeek.utils'
 

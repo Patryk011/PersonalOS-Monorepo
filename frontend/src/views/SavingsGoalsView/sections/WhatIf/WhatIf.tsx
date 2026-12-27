@@ -12,7 +12,7 @@ import { Typography } from '@atoms/Typography/Typography'
 import { SelectField } from '@molecules/SelectField/SelectField'
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { MonthsBar } from '../MonthsBar/MonthsBar'
 import { whatIfText } from './WhatIf.consts'

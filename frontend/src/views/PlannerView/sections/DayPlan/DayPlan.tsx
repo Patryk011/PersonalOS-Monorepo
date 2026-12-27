@@ -10,7 +10,7 @@ import { Button } from '@atoms/Button/Button'
 import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
-import { AddTaskDialog } from '@components/AddTaskDialog/AddTaskDialog'
+import { AddTaskDialog } from '@organisms/AddTaskDialog/AddTaskDialog'
 
 import type { TItemAction, TItemEditor } from '../../PlannerView.types'
 import { DayBar } from '../DayBar/DayBar'

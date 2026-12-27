@@ -17,7 +17,7 @@ import { Dialog } from '@molecules/Dialog/Dialog'
 import { Toast } from '@molecules/Toast/Toast'
 import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
-import { AddTaskDialog } from '@components/AddTaskDialog/AddTaskDialog'
+import { AddTaskDialog } from '@organisms/AddTaskDialog/AddTaskDialog'
 
 import { noticeSeconds, quickAddId } from './QuickAdd.consts'
 import { quickAddMessages } from './QuickAdd.messages'

@@ -7,7 +7,7 @@ import { Dialog } from '@molecules/Dialog/Dialog'
 import { Section } from '@molecules/Section/Section'
 import { SelectField } from '@molecules/SelectField/SelectField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { lighterWeekText } from './LighterWeek.consts'
 import type { ILighterWeekProps } from './LighterWeek.types'

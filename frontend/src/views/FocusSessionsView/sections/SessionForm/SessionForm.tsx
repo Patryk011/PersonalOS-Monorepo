@@ -14,7 +14,7 @@ import { Typography } from '@atoms/Typography/Typography'
 import { SelectField } from '@molecules/SelectField/SelectField'
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { longestNote, noLinkId, sessionFormText } from './SessionForm.consts'
 import type { ISessionDraft, ISessionFormProps } from './SessionForm.types'

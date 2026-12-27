@@ -6,7 +6,7 @@ import { Typography } from '@atoms/Typography/Typography'
 
 import { Choices } from '@molecules/Choices/Choices'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { applyTemplateText } from './ApplyTemplateForm.consts'
 import type { IApplyTemplateFormProps } from './ApplyTemplateForm.types'

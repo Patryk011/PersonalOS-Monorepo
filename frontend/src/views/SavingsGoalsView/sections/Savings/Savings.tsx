@@ -14,7 +14,7 @@ import { Dialog } from '@molecules/Dialog/Dialog'
 import { FirstStep } from '@molecules/FirstStep/FirstStep'
 import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 
-import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
+import { DeleteDialog } from '@organisms/DeleteDialog/DeleteDialog'
 
 import { ContributionForm } from '../ContributionForm/ContributionForm'
 import { GoalCard } from '../GoalCard/GoalCard'

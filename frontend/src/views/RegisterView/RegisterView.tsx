@@ -7,7 +7,7 @@ import { Typography } from '@atoms/Typography/Typography'
 
 import { TextField } from '@molecules/TextField/TextField'
 
-import { AuthForm } from '@components/AuthForm/AuthForm'
+import { AuthForm } from '@organisms/AuthForm/AuthForm'
 
 import { registerText } from './RegisterView.consts'
 

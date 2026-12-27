@@ -18,9 +18,9 @@ import { SearchField } from '@molecules/SearchField/SearchField'
 import { Toast } from '@molecules/Toast/Toast'
 import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
-import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
-import { ExpenseForm } from '@components/ExpenseForm/ExpenseForm'
-import { TransactionForm } from '@components/TransactionForm/TransactionForm'
+import { DeleteDialog } from '@organisms/DeleteDialog/DeleteDialog'
+import { ExpenseForm } from '@organisms/ExpenseForm/ExpenseForm'
+import { TransactionForm } from '@organisms/TransactionForm/TransactionForm'
 
 import { FilterForm } from '../FilterForm/FilterForm'
 import { TransactionLedger } from '../TransactionLedger/TransactionLedger'

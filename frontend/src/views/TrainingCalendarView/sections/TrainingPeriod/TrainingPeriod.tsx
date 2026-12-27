@@ -14,7 +14,7 @@ import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 import { PeriodSwitch } from '@molecules/PeriodSwitch/PeriodSwitch'
 import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
-import { WeeklyPlanDialog } from '@components/WeeklyPlanDialog/WeeklyPlanDialog'
+import { WeeklyPlanDialog } from '@organisms/WeeklyPlanDialog/WeeklyPlanDialog'
 
 import { TrainingWeek } from '../TrainingWeek/TrainingWeek'
 import { firstPlanText, shownWeeks, trainingPeriodText } from './TrainingPeriod.consts'

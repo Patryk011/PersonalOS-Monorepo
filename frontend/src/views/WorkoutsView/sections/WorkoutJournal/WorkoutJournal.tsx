@@ -12,8 +12,8 @@ import { Typography } from '@atoms/Typography/Typography'
 import { Dialog } from '@molecules/Dialog/Dialog'
 import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 
-import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
-import { WorkoutForm } from '@components/WorkoutForm/WorkoutForm'
+import { DeleteDialog } from '@organisms/DeleteDialog/DeleteDialog'
+import { WorkoutForm } from '@organisms/WorkoutForm/WorkoutForm'
 
 import { WorkoutDetail } from '../WorkoutDetail/WorkoutDetail'
 import { WorkoutLedger } from '../WorkoutLedger/WorkoutLedger'

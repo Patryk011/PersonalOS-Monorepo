@@ -5,7 +5,7 @@ import { Typography } from '@atoms/Typography/Typography'
 
 import { StepField } from '@molecules/StepField/StepField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { largest, setCardText, weightStep } from './SetCard.consts'
 import type { ISetCardProps } from './SetCard.types'

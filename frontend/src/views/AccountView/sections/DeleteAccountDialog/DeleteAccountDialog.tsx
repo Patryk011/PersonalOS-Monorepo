@@ -8,7 +8,7 @@ import { Typography } from '@atoms/Typography/Typography'
 import { Dialog } from '@molecules/Dialog/Dialog'
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { deleteAccountText, deleteConfirmation } from './DeleteAccountDialog.consts'
 import type { IDeleteAccountDialogProps } from './DeleteAccountDialog.types'

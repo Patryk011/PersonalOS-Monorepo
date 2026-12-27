@@ -3,7 +3,7 @@ import { toAmountText } from '@utils/toAmountText/toAmountText'
 import { SelectField } from '@molecules/SelectField/SelectField'
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { longestTitle } from './TransactionForm.consts'
 import { transactionFormMessages } from './TransactionForm.messages'

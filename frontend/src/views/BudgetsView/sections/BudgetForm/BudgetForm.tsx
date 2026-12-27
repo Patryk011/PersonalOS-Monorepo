@@ -2,7 +2,7 @@ import { toAmountText } from '@utils/toAmountText/toAmountText'
 
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { budgetFormText, longestCategory } from './BudgetForm.consts'
 import type { IBudgetFormProps } from './BudgetForm.types'

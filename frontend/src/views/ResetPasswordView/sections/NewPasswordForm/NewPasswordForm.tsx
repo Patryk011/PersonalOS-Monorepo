@@ -6,7 +6,7 @@ import { TextLink } from '@atoms/TextLink/TextLink'
 
 import { TextField } from '@molecules/TextField/TextField'
 
-import { AuthForm } from '@components/AuthForm/AuthForm'
+import { AuthForm } from '@organisms/AuthForm/AuthForm'
 
 import { newPasswordText } from './NewPasswordForm.consts'
 import type { INewPasswordFormProps } from './NewPasswordForm.types'

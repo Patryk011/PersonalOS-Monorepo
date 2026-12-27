@@ -8,7 +8,7 @@ import { Typography } from '@atoms/Typography/Typography'
 
 import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 
-import { ExpenseForm } from '@components/ExpenseForm/ExpenseForm'
+import { ExpenseForm } from '@organisms/ExpenseForm/ExpenseForm'
 
 import { quickExpenseMessages } from './QuickExpense.messages'
 import type { IQuickExpenseProps } from './QuickExpense.types'

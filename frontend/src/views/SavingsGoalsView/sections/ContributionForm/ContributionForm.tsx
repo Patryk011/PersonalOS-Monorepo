@@ -7,7 +7,7 @@ import { Typography } from '@atoms/Typography/Typography'
 
 import { TextField } from '@molecules/TextField/TextField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { contributionFormText } from './ContributionForm.consts'
 import type { IContributionFormProps } from './ContributionForm.types'

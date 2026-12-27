@@ -24,6 +24,7 @@
           { "groupName": "providers", "elementNamePattern": "^@providers/" },
           { "groupName": "atoms", "elementNamePattern": "^@atoms/" },
           { "groupName": "molecules", "elementNamePattern": "^@molecules/" },
+          { "groupName": "organisms", "elementNamePattern": "^@organisms/" },
           { "groupName": "components", "elementNamePattern": "^@components/" },
           { "groupName": "views", "elementNamePattern": "^@views/" }
         ],
@@ -40,6 +41,7 @@
           "providers",
           "atoms",
           "molecules",
+          "organisms",
           "components",
           "views",
           ["parent", "sibling", "index"],

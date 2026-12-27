@@ -10,7 +10,7 @@ import { FirstStep } from '@molecules/FirstStep/FirstStep'
 import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 import { Section } from '@molecules/Section/Section'
 
-import { FocusHistory } from '@components/FocusHistory/FocusHistory'
+import { FocusHistory } from '@organisms/FocusHistory/FocusHistory'
 
 import { firstSessionText, focusDashboardText } from './FocusDashboardView.consts'
 import { toFirstSessionHint } from './FocusDashboardView.utils'

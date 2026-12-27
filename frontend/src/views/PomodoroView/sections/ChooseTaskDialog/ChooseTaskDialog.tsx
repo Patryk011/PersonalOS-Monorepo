@@ -5,7 +5,7 @@ import { Button } from '@atoms/Button/Button'
 import { Dialog } from '@molecules/Dialog/Dialog'
 import { SelectField } from '@molecules/SelectField/SelectField'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { chooseTaskText } from './ChooseTaskDialog.consts'
 import type { IChooseTaskDialogProps } from './ChooseTaskDialog.types'

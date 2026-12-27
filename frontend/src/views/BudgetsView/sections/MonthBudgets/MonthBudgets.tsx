@@ -13,7 +13,7 @@ import { FirstStep } from '@molecules/FirstStep/FirstStep'
 import { LeadBar } from '@molecules/LeadBar/LeadBar'
 import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 
-import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
+import { DeleteDialog } from '@organisms/DeleteDialog/DeleteDialog'
 
 import { BudgetForm } from '../BudgetForm/BudgetForm'
 import { BudgetRow } from '../BudgetRow/BudgetRow'

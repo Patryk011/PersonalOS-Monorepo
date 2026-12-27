@@ -5,7 +5,7 @@ import { Typography } from '@atoms/Typography/Typography'
 
 import { Dialog } from '@molecules/Dialog/Dialog'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { paymentDialogMessages } from './PaymentDialog.messages'
 import type { IPaymentDialogProps } from './PaymentDialog.types'
