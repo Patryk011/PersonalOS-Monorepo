@@ -17,5 +17,8 @@ public record ExerciseProgressResponse(
         boolean bodyweight,
 
         @Schema(description = "Completed workout points ordered oldest to newest", requiredMode = Schema.RequiredMode.REQUIRED)
-        List<ExerciseProgressPoint> points
+        List<ExerciseProgressPoint> points,
+
+        @Schema(description = "Planned prescription for today if scheduled and not yet completed today, or null", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
+        ExercisePlannedPoint plannedToday
 ) {}

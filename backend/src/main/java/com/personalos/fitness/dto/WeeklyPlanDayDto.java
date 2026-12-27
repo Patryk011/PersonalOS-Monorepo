@@ -2,11 +2,14 @@ package com.personalos.fitness.dto;
 
 import com.personalos.fitness.model.WorkoutKind;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+
+import java.util.List;
 
 @Schema(name = "WeeklyPlanDayDto", description = "Single day inside a user's recurring weekly training plan.")
 public record WeeklyPlanDayDto(
@@ -27,5 +30,15 @@ public record WeeklyPlanDayDto(
         String plannedTime,
 
         @Schema(description = "True if this weekday is a recovery day", example = "false", requiredMode = Schema.RequiredMode.REQUIRED)
-        boolean recoveryDay
-) {}
+        boolean recoveryDay,
+
+        @Size(max = 30, message = "A planned workout day can contain at most 30 exercises")
+        @Schema(description = "Optional planned exercises (sets, reps, weight) for this workout day")
+        List<@Valid PlannedExerciseDto> exercises
+) {
+    public WeeklyPlanDayDto {
+        if (exercises == null) {
+            exercises = List.of();
+        }
+    }
+}

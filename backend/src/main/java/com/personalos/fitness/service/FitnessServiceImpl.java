@@ -8,6 +8,7 @@ import com.personalos.dashboard.dto.DashboardFitnessSummary;
 import com.personalos.fitness.dto.CreateExerciseRequest;
 import com.personalos.fitness.dto.CreateWorkoutRequest;
 import com.personalos.fitness.dto.DeloadWeekRequest;
+import com.personalos.fitness.dto.ExercisePlannedPoint;
 import com.personalos.fitness.dto.ExerciseProgressPoint;
 import com.personalos.fitness.dto.ExerciseProgressResponse;
 import com.personalos.fitness.dto.ExerciseResponse;
@@ -15,6 +16,7 @@ import com.personalos.fitness.dto.FinishWorkoutRequest;
 import com.personalos.fitness.dto.FitnessDayScheduleResponse;
 import com.personalos.fitness.dto.FitnessOverviewResponse;
 import com.personalos.fitness.dto.MovePlannedWorkoutRequest;
+import com.personalos.fitness.dto.PlannedExerciseDto;
 import com.personalos.fitness.dto.SaveWeeklyPlanRequest;
 import com.personalos.fitness.dto.UpdateWorkoutRequest;
 import com.personalos.fitness.dto.WeeklyPlanDayDto;
@@ -25,6 +27,7 @@ import com.personalos.fitness.model.ExerciseEntity;
 import com.personalos.fitness.model.FitnessDeloadWeekEntity;
 import com.personalos.fitness.model.FitnessScheduleOverrideEntity;
 import com.personalos.fitness.model.FitnessWeeklyPlanEntity;
+import com.personalos.fitness.model.FitnessWeeklyPlanExerciseEntity;
 import com.personalos.fitness.model.WorkoutEntity;
 import com.personalos.fitness.model.WorkoutKind;
 import com.personalos.fitness.model.WorkoutSetEntity;
@@ -123,8 +126,11 @@ public class FitnessServiceImpl implements FitnessService {
             ResolvedPlanDay planDay = resolveEffectivePlanDay(planVersionsDesc, overridesByDate.get(cursor), cursor);
             List<WorkoutEntity> dayWorkouts = workoutsByDate.getOrDefault(cursor, List.of());
             DashboardFitnessSummary daySummary = buildDaySummary(planDay, dayWorkouts, isDeload);
+            List<PlannedExerciseDto> plannedExercises = planDay != null && !planDay.recoveryDay() && planDay.workoutTitle() != null
+                    ? toPlannedExerciseDtos(planDay.exercises(), isDeload ? loadPercent : null)
+                    : List.of();
 
-            schedule.add(new FitnessDayScheduleResponse(cursor, daySummary));
+            schedule.add(new FitnessDayScheduleResponse(cursor, daySummary, plannedExercises));
             if (cursor.equals(effectiveDate)) {
                 todaySummary = daySummary;
             }
@@ -291,7 +297,64 @@ public class FitnessServiceImpl implements FitnessService {
             ));
         }
         Collections.reverse(points);
-        return new ExerciseProgressResponse(exercise.getId(), exercise.getName(), exercise.isBodyweight(), points);
+        ExercisePlannedPoint plannedToday = computePlannedPointForToday(userId, exercise, points);
+        return new ExerciseProgressResponse(exercise.getId(), exercise.getName(), exercise.isBodyweight(), points, plannedToday);
+    }
+
+    private ExercisePlannedPoint computePlannedPointForToday(
+            UUID userId,
+            ExerciseEntity exercise,
+            List<ExerciseProgressPoint> completedPoints
+    ) {
+        UserSettingsResponse settings = accountService.getSettings(userId);
+        LocalDate today = clock.instant().atZone(ZoneId.of(settings.timezone())).toLocalDate();
+
+        boolean alreadyDoneToday = completedPoints.stream().anyMatch(p -> today.equals(p.date()));
+        if (alreadyDoneToday) {
+            return null;
+        }
+
+        FitnessScheduleOverrideEntity override = scheduleOverrideRepository
+                .findByUserIdAndOverrideDate(userId, today)
+                .orElse(null);
+        ResolvedPlanDay planDay = resolveEffectivePlanDay(loadPlanVersionsUpTo(userId, today), override, today);
+        if (planDay == null || planDay.recoveryDay() || planDay.workoutTitle() == null || planDay.exercises().isEmpty()) {
+            return null;
+        }
+
+        FitnessWeeklyPlanExerciseEntity matched = planDay.exercises().stream()
+                .filter(e -> (e.getExerciseId() != null && e.getExerciseId().equals(exercise.getId()))
+                        || e.getExerciseName().equalsIgnoreCase(exercise.getName()))
+                .findFirst()
+                .orElse(null);
+        if (matched == null) {
+            return null;
+        }
+
+        LocalDate weekStart = resolveWeekStart(today, settings.weekStartsOn());
+        Integer loadPercent = deloadWeekRepository.findByUserIdAndWeekStartDate(userId, weekStart)
+                .map(FitnessDeloadWeekEntity::getLoadPercent)
+                .orElse(null);
+
+        boolean isBodyweight = matched.isBodyweight() || exercise.isBodyweight();
+        BigDecimal weightKg = isBodyweight
+                ? null
+                : scaleDeloadWeight(matched.getWeightKg(), loadPercent);
+        int totalSets = matched.getSetsCount();
+        int reps = matched.getReps();
+        int totalReps = totalSets * reps;
+        BigDecimal volume = (weightKg != null)
+                ? weightKg.multiply(BigDecimal.valueOf(totalReps)).setScale(2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+
+        return new ExercisePlannedPoint(
+                today,
+                weightKg != null ? weightKg.setScale(2, RoundingMode.HALF_UP) : null,
+                reps,
+                totalSets,
+                totalReps,
+                volume
+        );
     }
 
     @Override
@@ -553,7 +616,8 @@ public class FitnessServiceImpl implements FitnessService {
                         p.getWorkoutTitle(),
                         p.getKind(),
                         p.getPlannedTime(),
-                        p.isRecoveryDay()
+                        p.isRecoveryDay(),
+                        toPlannedExerciseDtos(p.getExercises(), null)
                 ))
                 .toList();
     }
@@ -565,6 +629,13 @@ public class FitnessServiceImpl implements FitnessService {
         for (WeeklyPlanDayDto day : request.days()) {
             if (byDow.put(day.dayOfWeek(), day) != null) {
                 throw new InvalidRequestException("DUPLICATE_WEEKDAY", "Duplicate dayOfWeek in weekly plan");
+            }
+            if (!day.recoveryDay() && day.exercises() != null) {
+                for (PlannedExerciseDto ex : day.exercises()) {
+                    if (ex.exerciseId() != null && exerciseRepository.findByIdAndUserId(ex.exerciseId(), userId).isEmpty()) {
+                        throw new ResourceNotFoundException("EXERCISE_NOT_FOUND", "Exercise not found");
+                    }
+                }
             }
         }
 
@@ -579,7 +650,7 @@ public class FitnessServiceImpl implements FitnessService {
         for (int dow = 1; dow <= 7; dow++) {
             WeeklyPlanDayDto day = byDow.get(dow);
             if (day != null) {
-                entities.add(new FitnessWeeklyPlanEntity(
+                FitnessWeeklyPlanEntity planEntity = new FitnessWeeklyPlanEntity(
                         UUID.randomUUID(),
                         userId,
                         effectiveFrom,
@@ -589,7 +660,24 @@ public class FitnessServiceImpl implements FitnessService {
                         day.recoveryDay() ? null : day.plannedTime(),
                         day.recoveryDay(),
                         now
-                ));
+                );
+                if (!day.recoveryDay() && day.exercises() != null) {
+                    int order = 0;
+                    for (PlannedExerciseDto ex : day.exercises()) {
+                        boolean isBw = Boolean.TRUE.equals(ex.bodyweight());
+                        planEntity.addExercise(new FitnessWeeklyPlanExerciseEntity(
+                                UUID.randomUUID(),
+                                ex.exerciseId(),
+                                ex.exerciseName().trim(),
+                                ex.sets(),
+                                ex.reps(),
+                                isBw ? null : ex.weightKg(),
+                                isBw,
+                                order++
+                        ));
+                    }
+                }
+                entities.add(planEntity);
             } else {
                 entities.add(new FitnessWeeklyPlanEntity(
                         UUID.randomUUID(),
@@ -705,7 +793,14 @@ public class FitnessServiceImpl implements FitnessService {
                 now
         );
 
-        return new FitnessDayScheduleResponse(toDate, getDailySummary(userId, toDate));
+        UserSettingsResponse settings = accountService.getSettings(userId);
+        LocalDate toWeekStart = resolveWeekStart(toDate, settings.weekStartsOn());
+        Integer loadPercent = deloadWeekRepository.findByUserIdAndWeekStartDate(userId, toWeekStart)
+                .map(FitnessDeloadWeekEntity::getLoadPercent)
+                .orElse(null);
+        List<PlannedExerciseDto> movedExercises = toPlannedExerciseDtos(source.exercises(), loadPercent);
+
+        return new FitnessDayScheduleResponse(toDate, getDailySummary(userId, toDate), movedExercises);
     }
 
     @Override
@@ -751,7 +846,8 @@ public class FitnessServiceImpl implements FitnessService {
             WorkoutKind kind,
             String plannedTime,
             boolean recoveryDay,
-            Short sourceDayOfWeek
+            Short sourceDayOfWeek,
+            List<FitnessWeeklyPlanExerciseEntity> exercises
     ) {}
 
     private ResolvedPlanDay resolveEffectivePlanDay(
@@ -760,12 +856,20 @@ public class FitnessServiceImpl implements FitnessService {
             LocalDate date
     ) {
         if (override != null) {
+            List<FitnessWeeklyPlanExerciseEntity> exercises = List.of();
+            if (!override.isRecoveryDay() && override.getWorkoutTitle() != null && override.getSourceDayOfWeek() != null) {
+                FitnessWeeklyPlanEntity sourcePlan = resolvePlanDayByDow(versionsDesc, date, override.getSourceDayOfWeek());
+                if (sourcePlan != null) {
+                    exercises = sourcePlan.getExercises();
+                }
+            }
             return new ResolvedPlanDay(
                     override.getWorkoutTitle(),
                     override.getKind(),
                     override.getPlannedTime(),
                     override.isRecoveryDay(),
-                    override.getSourceDayOfWeek()
+                    override.getSourceDayOfWeek(),
+                    exercises
             );
         }
         FitnessWeeklyPlanEntity plan = resolvePlanDay(versionsDesc, date);
@@ -777,8 +881,42 @@ public class FitnessServiceImpl implements FitnessService {
                 plan.getKind(),
                 plan.getPlannedTime(),
                 plan.isRecoveryDay(),
-                plan.getDayOfWeek()
+                plan.getDayOfWeek(),
+                plan.getExercises()
         );
+    }
+
+    private FitnessWeeklyPlanEntity resolvePlanDayByDow(List<PlanVersion> versionsDesc, LocalDate date, int dow) {
+        for (PlanVersion version : versionsDesc) {
+            if (!version.effectiveFrom().isAfter(date)) {
+                return version.byDow().get(dow);
+            }
+        }
+        return null;
+    }
+
+    private List<PlannedExerciseDto> toPlannedExerciseDtos(
+            List<FitnessWeeklyPlanExerciseEntity> entities,
+            Integer loadPercent
+    ) {
+        if (entities == null || entities.isEmpty()) {
+            return List.of();
+        }
+        return entities.stream()
+                .map(e -> {
+                    BigDecimal weight = e.isBodyweight()
+                            ? null
+                            : scaleDeloadWeight(e.getWeightKg(), loadPercent);
+                    return new PlannedExerciseDto(
+                            e.getExerciseId(),
+                            e.getExerciseName(),
+                            e.getSetsCount(),
+                            e.getReps(),
+                            weight != null ? weight.setScale(2, RoundingMode.HALF_UP) : null,
+                            e.isBodyweight()
+                    );
+                })
+                .toList();
     }
 
     private DashboardFitnessSummary buildDaySummary(
