@@ -80,3 +80,31 @@ test('A damaged file is removed and the next one plays', async ({ page }) => {
   await expect(music.getByRole('listitem')).toHaveCount(0)
   await expect.poll(() => isSilent(page)).toBe(true)
 })
+
+test('A YouTube link opens a visible player next to the timer, other links do not', async ({ page }) => {
+  await page.route('https://www.youtube-nocookie.com/**', (route) =>
+    route.fulfill({ body: '<p>Player</p>', contentType: 'text/html' }),
+  )
+  await page.setViewportSize({ height: 800, width: 320 })
+  const main = await openPage(page, '/focus/pomodoro')
+  const youTube = main.getByRole('region', { name: 'YouTube' })
+  const link = youTube.getByLabel('YouTube link')
+  await link.fill('https://www.youtube.com.example.com/watch?v=jfKfPfyJRdk')
+  await youTube.getByRole('button', { name: 'Open player' }).click()
+  await expect(link).toHaveAccessibleDescription('Paste a link to a YouTube video or playlist.')
+
+  await link.fill('https://youtu.be/jfKfPfyJRdk')
+  await youTube.getByRole('button', { name: 'Open player' }).click()
+  const player = youTube.getByTitle('YouTube player')
+  await expect(player.contentFrame().getByText('Player')).toBeVisible()
+  const size = await player.boundingBox()
+  expect(size?.width).toBeGreaterThanOrEqual(200)
+  expect(size?.height).toBeGreaterThanOrEqual(200)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+
+  await page.setViewportSize({ height: 800, width: 1280 })
+  await expect(player).toBeInViewport({ ratio: 1 })
+  await expect(main.getByRole('button', { name: 'Start focus' })).toBeInViewport({ ratio: 1 })
+  await youTube.getByRole('button', { name: 'Close player' }).click()
+  await expect(link).toHaveValue('')
+})
