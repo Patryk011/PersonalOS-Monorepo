@@ -20,6 +20,8 @@ const weeklyReview = {
   })),
   focusPlannedSeconds: 100800,
   id: null,
+  incomeItems: [{ amount: toMoney(850000), date: '2027-01-08', title: 'Salary' }],
+  largestExpense: { amount: toMoney(240000), title: 'Rent' },
   lessons: null as null | string,
   meditationActualSeconds: 14400,
   meditationCompletedSessions: 12,
@@ -67,6 +69,9 @@ test('reviews the week and plans the next one', async ({ page }) => {
   const main = await openPage(page, '/weekly-review')
 
   await expect(main.getByRole('region', { name: 'Focus' })).toContainText('26 h 40 min of 28 h planned')
+  const others = main.getByRole('region', { name: 'Everything else' })
+  await expect(others).toContainText('Rent is 2,400.00 PLN of this')
+  await expect(others).toContainText('8,500.00 PLN on 8 January')
   await main.getByRole('button', { name: 'Continue to reflection' }).click()
   await expect(main.getByRole('heading', { name: 'What was it like?' })).toBeVisible()
   await main.getByLabel('Lessons').fill('Keep calls after 15:00.')

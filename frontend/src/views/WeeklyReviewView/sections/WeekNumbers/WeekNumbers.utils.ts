@@ -6,6 +6,7 @@ import type { TWeeklyReview } from '@hooks/useWeeklyReview/useWeeklyReview.types
 import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
 
 import { weekNumbersText } from './WeekNumbers.consts'
+import type { TExpenses, TIncome, TOtherNumbers } from './WeekNumbers.types'
 
 export const toFocusText = ({
   focusActualSeconds,
@@ -38,13 +39,43 @@ const toWorkoutFact = (done: number, planned: number) => {
   return { note: done >= planned ? 'Every planned workout done' : undefined, value: `${done} of ${planned}` }
 }
 
-export const toOtherFacts = (review: TWeeklyReview, isEnabled: (module: TAppModule) => boolean) => [
+const toMeditationFact = (done: number, planned: number, seconds: number) => ({
+  note: `${Math.round(seconds / 60)} min`,
+  value: planned > 0 ? `${done} of ${planned} sessions` : `${done} ${done === 1 ? 'session' : 'sessions'}`,
+})
+
+const toIncomeFact = ({ confirmedIncome, incomeItems }: TIncome) => {
+  const [first, ...others] = incomeItems
+  if (first && others.length === 0) {
+    const day = new Date(`${first.date}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
+    return {
+      note: `${formatMoney(first.amount.amountMinor, first.amount.currency)} on ${day}`,
+      value: `${first.title} received`,
+    }
+  }
+  return {
+    note: incomeItems.map(({ title }) => title).join(', '),
+    value: formatMoney(confirmedIncome.amountMinor, confirmedIncome.currency),
+  }
+}
+
+const toExpensesFact = ({ confirmedExpenses, largestExpense }: TExpenses) => ({
+  note: largestExpense
+    ? `${largestExpense.title} is ${formatMoney(largestExpense.amount.amountMinor, largestExpense.amount.currency)} of this`
+    : undefined,
+  value: formatMoney(confirmedExpenses.amountMinor, confirmedExpenses.currency),
+})
+
+export const toOtherFacts = (review: TOtherNumbers, isEnabled: (module: TAppModule) => boolean) => [
   ...(isEnabled('MEDITATION')
     ? [
         {
           label: weekNumbersText.meditation,
-          note: `${Math.round(review.meditationActualSeconds / 60)} min`,
-          value: `${review.meditationCompletedSessions} of ${review.meditationPlannedSlots} sessions`,
+          ...toMeditationFact(
+            review.meditationCompletedSessions,
+            review.meditationPlannedSlots,
+            review.meditationActualSeconds,
+          ),
         },
       ]
     : []),
@@ -53,9 +84,12 @@ export const toOtherFacts = (review: TWeeklyReview, isEnabled: (module: TAppModu
     : []),
   ...(isEnabled('FINANCE')
     ? [
-        { amount: review.confirmedExpenses, label: weekNumbersText.expenses },
-        { amount: review.confirmedIncome, label: weekNumbersText.income },
-        { amount: review.confirmedSavings, label: weekNumbersText.savings },
-      ].map(({ amount, label }) => ({ label, value: formatMoney(amount.amountMinor, amount.currency) }))
+        { label: weekNumbersText.expenses, ...toExpensesFact(review) },
+        { label: weekNumbersText.income, ...toIncomeFact(review) },
+        {
+          label: weekNumbersText.savings,
+          value: formatMoney(review.confirmedSavings.amountMinor, review.confirmedSavings.currency),
+        },
+      ]
     : []),
 ]
