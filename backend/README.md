@@ -1,6 +1,6 @@
 # Personal OS Backend
 
-Spring Boot 4 modular monolith API for Personal OS.
+Spring Boot 4 modular monolith API for Personal OS (Java 25 LTS).
 
 ## Local development
 
