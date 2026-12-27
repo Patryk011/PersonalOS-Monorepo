@@ -709,6 +709,9 @@ public class FocusServiceImpl implements FocusService {
                 ? null
                 : allTargetsAsc.getLast().getPeakDaySeconds();
 
+        targetRepository.deleteByUserIdAndEffectiveFromAfter(userId, suggestion.weekStart());
+        targetRepository.flush();
+
         FocusTargetRequest targetReq = new FocusTargetRequest(
                 suggestion.weekStart(),
                 suggestion.mondaySeconds(),

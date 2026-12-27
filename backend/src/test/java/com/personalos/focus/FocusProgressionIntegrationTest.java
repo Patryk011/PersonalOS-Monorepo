@@ -264,4 +264,120 @@ class FocusProgressionIntegrationTest {
                 .andExpect(jsonPath("$.suggestion.kind").value("DECREASE"))
                 .andExpect(jsonPath("$.suggestion.weeklyTotalSeconds").value(81000));
     }
+
+    @Test
+    @DisplayName("Should replace later mid-week target entries when accepting a progression suggestion while preserving history")
+    void shouldReplaceLaterTargetsInCurrentWeekWhenAcceptingSuggestion() throws Exception {
+        AuthSession user = registerUser("ProgMidWeek");
+
+        LocalDate today = LocalDate.now(DEFAULT_ZONE);
+        LocalDate currentWeekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate lastWeekStart = currentWeekStart.minusWeeks(1);
+        LocalDate twoWeeksAgo = currentWeekStart.minusWeeks(2);
+        LocalDate midWeek = currentWeekStart.plusDays(3);
+        LocalDate endOfCurrentWeek = currentWeekStart.plusDays(6);
+
+        // Initial targets from 2 weeks ago: Mon..Fri 15000s (75000s/week)
+        mockMvc.perform(put("/api/v1/focus/targets")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "effectiveFrom": "%s",
+                                  "mondaySeconds": 15000,
+                                  "tuesdaySeconds": 15000,
+                                  "wednesdaySeconds": 15000,
+                                  "thursdaySeconds": 15000,
+                                  "fridaySeconds": 15000,
+                                  "saturdaySeconds": 0,
+                                  "sundaySeconds": 0
+                                }
+                                """.formatted(twoWeeksAgo)))
+                .andExpect(status().isOk());
+
+        // Last week: 66000s / 75000s (88% >= 85% -> INCREASE)
+        for (int i = 0; i < 5; i++) {
+            logManual(user, lastWeekStart.plusDays(i), "09:00", 13200);
+        }
+
+        // User modifies targets mid-week (both on an explicit mid-week date and without effectiveFrom -> today)
+        mockMvc.perform(put("/api/v1/focus/targets")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "effectiveFrom": "%s",
+                                  "mondaySeconds": 15000,
+                                  "tuesdaySeconds": 15000,
+                                  "wednesdaySeconds": 15000,
+                                  "thursdaySeconds": 15000,
+                                  "fridaySeconds": 15000,
+                                  "saturdaySeconds": 3000,
+                                  "sundaySeconds": 0,
+                                  "peakDaySeconds": 30000
+                                }
+                                """.formatted(midWeek)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/api/v1/focus/targets")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "mondaySeconds": 15000,
+                                  "tuesdaySeconds": 15000,
+                                  "wednesdaySeconds": 15000,
+                                  "thursdaySeconds": 15000,
+                                  "fridaySeconds": 15000,
+                                  "saturdaySeconds": 3000,
+                                  "sundaySeconds": 3000,
+                                  "peakDaySeconds": 36000
+                                }
+                                """))
+                .andExpect(status().isOk());
+
+        // Progression computes INCREASE on top of current week's latest targets (81000s -> +6000s = 87000s)
+        MvcResult progRes = mockMvc.perform(get("/api/v1/focus/progression").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.suggestion.kind").value("INCREASE"))
+                .andReturn();
+        JsonNode suggestion = jsonMapper.readTree(progRes.getResponse().getContentAsString()).path("suggestion");
+        String suggestionId = suggestion.path("id").asString();
+        int acceptedWeeklyTotal = suggestion.path("weeklyTotalSeconds").asInt();
+        assertThat(acceptedWeeklyTotal).isGreaterThan(81000);
+
+        // Accept suggestion -> should remove later entries in current week so accepted targets win immediately
+        mockMvc.perform(post("/api/v1/focus/progression/suggestions/" + suggestionId + "/accept")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.effectiveFrom").value(currentWeekStart.toString()))
+                .andExpect(jsonPath("$.weeklyTotalSeconds").value(acceptedWeeklyTotal))
+                .andExpect(jsonPath("$.peakDaySeconds").value(36000));
+
+        // GET /focus/targets (today) and at end of current week must return accepted targets, not old mid-week ones
+        mockMvc.perform(get("/api/v1/focus/targets").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.effectiveFrom").value(currentWeekStart.toString()))
+                .andExpect(jsonPath("$.weeklyTotalSeconds").value(acceptedWeeklyTotal))
+                .andExpect(jsonPath("$.peakDaySeconds").value(36000));
+
+        mockMvc.perform(get("/api/v1/focus/targets")
+                        .param("date", endOfCurrentWeek.toString())
+                        .cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.effectiveFrom").value(currentWeekStart.toString()))
+                .andExpect(jsonPath("$.weeklyTotalSeconds").value(acceptedWeeklyTotal));
+
+        // Previous week's historical targets must remain untouched
+        mockMvc.perform(get("/api/v1/focus/targets")
+                        .param("date", lastWeekStart.toString())
+                        .cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.effectiveFrom").value(twoWeeksAgo.toString()))
+                .andExpect(jsonPath("$.weeklyTotalSeconds").value(75000));
+    }
 }
