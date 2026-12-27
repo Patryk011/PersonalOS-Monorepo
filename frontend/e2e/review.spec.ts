@@ -86,3 +86,45 @@ test('reviews the week and plans the next one', async ({ page }) => {
     { markCompleted: true, nextWeekPriorities: ['Finish client proposal', 'Review January budget'] },
   ])
 })
+
+test('reads the last month', async ({ page }) => {
+  const months = ['2026-09', '2026-10', '2026-11', '2026-12'].map((month, index) => ({
+    balance: toMoney(0),
+    confirmedExpenses: toMoney(500000 + index * 10000),
+    confirmedIncome: toMoney(0),
+    confirmedSavings: toMoney(0),
+    month,
+  }))
+  await page.route('**/api/v1/monthly-reviews', (route) =>
+    route.fulfill({
+      json: {
+        confirmedExpenses: toMoney(530000),
+        confirmedIncome: toMoney(930000),
+        confirmedSavings: toMoney(150000),
+        eveningMeditationSessions: 23,
+        month: '2026-12',
+        morningMeditationSessions: 29,
+        recentMonthsFinance: months,
+        totalFocusSeconds: 246000,
+        totalMeditationSeconds: 62400,
+        totalMeditationSessions: 52,
+        weeks: [
+          {
+            focusSeconds: 75000,
+            meditationSeconds: 15600,
+            weekStart: '2026-12-07',
+            workoutsCompleted: 4,
+            workoutsPlanned: 4,
+          },
+        ],
+        workoutsCompleted: 14,
+        workoutsPlanned: 18,
+      },
+    }),
+  )
+  const main = await openPage(page, '/monthly-review')
+
+  await expect(main.getByText('December 2026: 68 h 20 min of focus')).toBeVisible()
+  await expect(main.getByRole('region', { name: 'Workouts per week' })).toContainText('14 of 18 workouts planned')
+  await expect(main.getByRole('region', { name: 'Expenses per month' })).toContainText('100.00 PLN above November')
+})

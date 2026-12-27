@@ -12,7 +12,7 @@ export const navModules: ReadonlyArray<INavModule> = [
       { href: '/planner', label: 'Daily Planner' },
       { href: '/calendar', label: 'Calendar' },
       { href: '/weekly-review', label: 'Weekly Review' },
-      { label: 'Monthly Review' },
+      { href: '/monthly-review', label: 'Monthly Review' },
     ],
     label: 'Overview',
   },

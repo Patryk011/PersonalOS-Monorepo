@@ -50,6 +50,8 @@ export const meditationSessionMetadata: Metadata = { title: 'Meditation Session'
 
 export const modulesMetadata: Metadata = { title: 'Modules' }
 
+export const monthlyReviewMetadata: Metadata = { title: 'Monthly Review' }
+
 export const moreMetadata: Metadata = { title: 'More' }
 
 export const notFoundMetadata: Metadata = { title: 'Not found' }

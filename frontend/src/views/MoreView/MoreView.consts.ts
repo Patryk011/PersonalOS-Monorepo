@@ -5,6 +5,6 @@ export const morePages: ReadonlyArray<IMorePage> = [
   { href: '/fitness', icon: 'dumbbell', label: 'Fitness', module: 'FITNESS', tone: 'fitness' },
   { href: '/finance', icon: 'wallet', label: 'Finance', module: 'FINANCE', tone: 'finance' },
   { href: '/weekly-review', icon: 'calendar-check', label: 'Weekly Review' },
-  { icon: 'calendar-check', label: 'Monthly Review' },
+  { href: '/monthly-review', icon: 'calendar-check', label: 'Monthly Review' },
   { href: '/settings', icon: 'settings', label: 'Settings' },
 ]
