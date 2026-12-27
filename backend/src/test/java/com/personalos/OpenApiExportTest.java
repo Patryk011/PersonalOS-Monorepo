@@ -128,6 +128,7 @@ class OpenApiExportTest {
         assertThat(schemas.has("FocusSessionStatus")).isTrue();
         assertThat(schemas.has("MeditationTimeOfDay")).isTrue();
         assertThat(schemas.has("MeditationSessionStatus")).isTrue();
+        assertThat(schemas.has("MeditationSlotStatus")).isTrue();
         assertThat(schemas.has("WorkoutKind")).isTrue();
         assertThat(schemas.has("WorkoutStatus")).isTrue();
         assertThat(schemas.has("TransactionType")).isTrue();

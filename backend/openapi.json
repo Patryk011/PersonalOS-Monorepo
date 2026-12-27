@@ -6323,7 +6323,7 @@
             "example" : "21:30"
           },
           "status" : {
-            "$ref" : "#/components/schemas/PlanItemStatus"
+            "$ref" : "#/components/schemas/MeditationSlotStatus"
           }
         },
         "description" : "Status of either the morning or evening meditation slot."
@@ -8141,6 +8141,11 @@
         "type" : "string",
         "description" : "Lifecycle status of a meditation session",
         "enum" : [ "RUNNING", "PAUSED", "COMPLETED", "SKIPPED", "CANCELLED" ]
+      },
+      "MeditationSlotStatus" : {
+        "type" : "string",
+        "description" : "Execution status of a morning or evening meditation slot.",
+        "enum" : [ "NOT_PLANNED", "PLANNED", "RUNNING", "DONE", "SKIPPED" ]
       },
       "MeditationTimeOfDay" : {
         "type" : "string",

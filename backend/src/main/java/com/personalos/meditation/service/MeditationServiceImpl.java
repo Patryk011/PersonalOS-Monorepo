@@ -7,6 +7,7 @@ import com.personalos.common.model.PlanItemStatus;
 import com.personalos.common.model.PlanItemType;
 import com.personalos.dashboard.dto.DashboardMeditationSlot;
 import com.personalos.dashboard.dto.DashboardMeditationSummary;
+import com.personalos.dashboard.dto.MeditationSlotStatus;
 import com.personalos.meditation.dto.FinishMeditationSessionRequest;
 import com.personalos.meditation.dto.LogMeditationEntryRequest;
 import com.personalos.meditation.dto.MeditationDayRegularityResponse;
@@ -490,21 +491,25 @@ public class MeditationServiceImpl implements MeditationService {
                 .mapToInt(MeditationSessionEntity::getActualSeconds)
                 .sum();
         if (completedSeconds > 0 || slotSessions.stream().anyMatch(s -> s.getStatus() == MeditationSessionStatus.COMPLETED)) {
-            return new DashboardMeditationSlot(PlanItemStatus.DONE, plannedTime, completedSeconds);
+            return new DashboardMeditationSlot(MeditationSlotStatus.DONE, plannedTime, completedSeconds);
         }
 
         Optional<MeditationSessionEntity> active = slotSessions.stream().filter(MeditationSessionEntity::isActive).findFirst();
         if (active.isPresent()) {
-            return new DashboardMeditationSlot(PlanItemStatus.RUNNING, plannedTime, computeElapsedSeconds(active.get(), now));
+            return new DashboardMeditationSlot(MeditationSlotStatus.RUNNING, plannedTime, computeElapsedSeconds(active.get(), now));
         }
 
         boolean skipped = slotSessions.stream().anyMatch(s -> s.getStatus() == MeditationSessionStatus.SKIPPED)
                 || (planItem != null && planItem.status() == PlanItemStatus.SKIPPED);
         if (skipped) {
-            return new DashboardMeditationSlot(PlanItemStatus.SKIPPED, plannedTime, null);
+            return new DashboardMeditationSlot(MeditationSlotStatus.SKIPPED, plannedTime, null);
         }
 
-        return new DashboardMeditationSlot(PlanItemStatus.PLANNED, plannedTime, null);
+        if (planItem != null) {
+            return new DashboardMeditationSlot(MeditationSlotStatus.PLANNED, plannedTime, null);
+        }
+
+        return DashboardMeditationSlot.unscheduled();
     }
 
     private int computeElapsedSeconds(MeditationSessionEntity entity, Instant now) {
