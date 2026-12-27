@@ -9,7 +9,7 @@ import type {
   TFocusSession,
   TFocusSessionChange,
   TNewFocusSession,
-} from '@hooks/useFocusSessions/useFocusSessions.types'
+} from '@hooks/api/focusSessions/useFocusSessions/useFocusSessions.types'
 import type { TFormErrors } from '@hooks/useFormSubmit/useFormSubmit.types'
 
 import type { ISessionRow } from '../SessionWeek/SessionWeek.types'

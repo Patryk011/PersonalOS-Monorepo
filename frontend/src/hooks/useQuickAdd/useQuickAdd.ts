@@ -14,7 +14,7 @@ import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 
 export const useQuickAdd = () => {
   const queryClient = useQueryClient()
-  const { mutateAsync: addTask } = useMutation({ mutationFn: createTask, onSuccess: announceChange })
+  const { mutateAsync: addTask } = useMutation({ mutationFn: createTask })
   const { save, unsaved } = useOptimisticSave()
   const [activeSession, setActiveSession] = useState<null | TActiveSession>(null)
 
@@ -30,8 +30,6 @@ export const useQuickAdd = () => {
         await apiRequest('delete', '/api/v1/finance/transactions/{id}', undefined, id)
         announceChange()
       },
-      show: () => undefined,
-      undo: () => undefined,
     })
 
   return { activeSession, addTask, refreshSession, undoExpense, unsaved }

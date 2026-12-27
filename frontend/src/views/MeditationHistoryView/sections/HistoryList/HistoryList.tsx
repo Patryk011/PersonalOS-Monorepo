@@ -1,4 +1,4 @@
-import { useMeditationHistory } from '@hooks/useMeditationHistory/useMeditationHistory'
+import { useMeditationHistory } from '@hooks/api/meditation/useMeditationHistory/useMeditationHistory'
 
 import { Button } from '@atoms/Button/Button'
 import { PlanMark } from '@atoms/PlanMark/PlanMark'

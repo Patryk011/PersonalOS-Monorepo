@@ -1,4 +1,8 @@
-import type { IFocusSessions, TFocusDay, TFocusSession } from '@hooks/useFocusSessions/useFocusSessions.types'
+import type {
+  IFocusSessions,
+  TFocusDay,
+  TFocusSession,
+} from '@hooks/api/focusSessions/useFocusSessions/useFocusSessions.types'
 
 export interface ISessionWeekProps {
   from: Date

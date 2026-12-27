@@ -1,7 +1,8 @@
 import { addDays } from '@utils/addDays/addDays'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { apiRequest } from '@services/api/apiRequest'
+import { getFocusTargets, saveFocusTargets } from '@api/focus/focus.api'
+import { getFocusProgression } from '@api/focusProgression/focusProgression.api'
 
 import type { TSettings } from '@providers/SessionProvider/SessionProvider.types'
 
@@ -27,22 +28,22 @@ export const pickTargets = ({
 })
 
 const loadUsualTargets = async (deloadWeek: IFocusProgression['deloadWeek']): Promise<TFocusTargets> => {
-  const targets = await apiRequest('get', '/api/v1/focus/targets')
+  const targets = await getFocusTargets()
   if (!targets.deloadWeek || !deloadWeek) {
     return targets
   }
   const weekAfter = addDays(new Date(`${deloadWeek.weekStart}T00:00`), 7)
-  return apiRequest('get', '/api/v1/focus/targets', { date: toIsoDay(weekAfter) })
+  return getFocusTargets({ date: toIsoDay(weekAfter) })
 }
 
 export const loadFocusProgression = async (): Promise<IFocusProgression> => {
-  const progression = await apiRequest('get', '/api/v1/focus/progression')
+  const progression = await getFocusProgression()
   const targets = await loadUsualTargets(progression.deloadWeek)
   return { ...progression, suggestionBase: targets, targets }
 }
 
-export const saveFocusTargets = ({ peakDaySeconds, ...targets }: TFocusTargets) =>
-  apiRequest('put', '/api/v1/focus/targets', { ...pickTargets(targets), peakDaySeconds })
+export const saveTargets = ({ peakDaySeconds, ...targets }: TFocusTargets) =>
+  saveFocusTargets({ ...pickTargets(targets), peakDaySeconds })
 
 export const toTargetDays = (
   targets: TDayTargets,

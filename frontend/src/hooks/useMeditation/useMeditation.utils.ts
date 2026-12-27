@@ -2,8 +2,8 @@ import { toHour } from '@utils/toHour/toHour'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
 import type { TSchemas } from '@api/api.types'
-
-import { apiRequest } from '@services/api/apiRequest'
+import { getCalendar } from '@api/calendar/calendar.api'
+import { getMeditationSessions, getMeditationSummary } from '@api/meditation/meditation.api'
 
 import { eveningStartMinute, timesOfDay } from './useMeditation.consts'
 import type {
@@ -19,14 +19,14 @@ type TPlanItem = TSchemas['PlanItemResponse']
 
 export const loadRecords = async (from: string, to: string): Promise<IMeditationRecords> => {
   const [{ days: calendarDays }, sessions] = await Promise.all([
-    apiRequest('get', '/api/v1/calendar', { from, to }),
-    apiRequest('get', '/api/v1/meditation/sessions', { from, to }),
+    getCalendar({ from, to }),
+    getMeditationSessions({ from, to }),
   ])
   return { calendarDays, sessions }
 }
 
 export const loadMeditation = async (): Promise<IMeditationData> => {
-  const overview = await apiRequest('get', '/api/v1/meditation/summary')
+  const overview = await getMeditationSummary()
   const clockOffset = Date.parse(overview.serverTime) - Date.now()
   return { clockOffset, overview, ...(await loadRecords(overview.weekFrom, overview.weekTo)) }
 }

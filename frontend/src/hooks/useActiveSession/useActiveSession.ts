@@ -20,12 +20,7 @@ export const useActiveSession = (session: TActiveSession, clockOffset: number) =
   const remainingSeconds = session.plannedSeconds - elapsedSeconds
   const isFocusOver = session.kind !== 'MEDITATION' && remainingSeconds === 0
 
-  const send = (request: () => Promise<unknown>) =>
-    save({
-      request: () => request().catch(ignoreConflict),
-      show: () => undefined,
-      undo: () => undefined,
-    })
+  const send = (request: () => Promise<unknown>) => save({ request: () => request().catch(ignoreConflict) })
 
   const pause = () => {
     music?.pause()

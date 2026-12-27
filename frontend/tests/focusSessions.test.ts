@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { TFocusSession } from '@hooks/useFocusSessions/useFocusSessions.types'
+import type { TFocusSession } from '@hooks/api/focusSessions/useFocusSessions/useFocusSessions.types'
 
 import {
   toFirstDraft,

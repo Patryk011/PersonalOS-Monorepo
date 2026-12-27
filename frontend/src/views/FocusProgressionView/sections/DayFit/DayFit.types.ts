@@ -1,4 +1,4 @@
-import type { ITargetDay } from '@hooks/useFocusProgression/useFocusProgression.types'
+import type { ITargetDay } from '@hooks/api/focusProgression/useFocusProgression/useFocusProgression.types'
 
 import type { TSettings } from '@providers/SessionProvider/SessionProvider.types'
 

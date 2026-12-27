@@ -1,13 +1,16 @@
-import { apiRequest } from '@services/api/apiRequest'
+import { getCalendar } from '@api/calendar/calendar.api'
+import { getFocusDailyStats } from '@api/focus/focus.api'
+import { getFocusSessions } from '@api/focusSessions/focusSessions.api'
+import { getTasks } from '@api/tasks/tasks.api'
 
 import type { IFocusSessions } from './useFocusSessions.types'
 
 export const loadFocusSessions = async (from: string, to: string): Promise<IFocusSessions> => {
   const [sessions, days, calendar, tasks] = await Promise.all([
-    apiRequest('get', '/api/v1/focus/sessions', { from, to }),
-    apiRequest('get', '/api/v1/focus/daily-stats', { from, to }),
-    apiRequest('get', '/api/v1/calendar', { from, to }),
-    apiRequest('get', '/api/v1/tasks', { unscheduledOnly: true }),
+    getFocusSessions({ from, to }),
+    getFocusDailyStats({ from, to }),
+    getCalendar({ from, to }),
+    getTasks({ unscheduledOnly: true }),
   ])
   return {
     days,

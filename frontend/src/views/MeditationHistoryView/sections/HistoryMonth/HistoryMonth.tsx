@@ -3,9 +3,9 @@ import { findMonthStart } from '@utils/findMonthStart/findMonthStart'
 import { findWeekStart } from '@utils/findWeekStart/findWeekStart'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
+import { useMeditationHistory } from '@hooks/api/meditation/useMeditationHistory/useMeditationHistory'
 import { timesOfDay } from '@hooks/useMeditation/useMeditation.consts'
 import { findEntry } from '@hooks/useMeditation/useMeditation.utils'
-import { useMeditationHistory } from '@hooks/useMeditationHistory/useMeditationHistory'
 
 import { PlanMark } from '@atoms/PlanMark/PlanMark'
 import { Typography } from '@atoms/Typography/Typography'

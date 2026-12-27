@@ -48,7 +48,7 @@ export const SessionForm = ({ from, onAdd, onChange, onClose, onDelete, planItem
       return errors
     }
     await (row
-      ? onChange(row.session.id, toSessionChange(draft, firstDraft, links))
+      ? onChange({ ...toSessionChange(draft, firstDraft, links), id: row.session.id })
       : onAdd(toNewSession(draft, links)))
     onClose()
   }

@@ -2,8 +2,11 @@ import { expect, test } from 'vitest'
 
 import { formatDayRange } from '@utils/formatDayRange/formatDayRange'
 
-import type { TDayTargets, TFocusSuggestion } from '@hooks/useFocusProgression/useFocusProgression.types'
-import { toTargetDays } from '@hooks/useFocusProgression/useFocusProgression.utils'
+import type {
+  TDayTargets,
+  TFocusSuggestion,
+} from '@hooks/api/focusProgression/useFocusProgression/useFocusProgression.types'
+import { toTargetDays } from '@hooks/api/focusProgression/useFocusProgression/useFocusProgression.utils'
 
 import type { TDaySettings } from '@views/FocusProgressionView/sections/DayFit/DayFit.types'
 import { toDayParts, toFits } from '@views/FocusProgressionView/sections/DayFit/DayFit.utils'

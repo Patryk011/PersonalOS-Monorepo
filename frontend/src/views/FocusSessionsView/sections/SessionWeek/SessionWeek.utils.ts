@@ -1,7 +1,7 @@
 import { formatDay } from '@utils/formatDay/formatDay'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import type { TFocusSession } from '@hooks/useFocusSessions/useFocusSessions.types'
+import type { TFocusSession } from '@hooks/api/focusSessions/useFocusSessions/useFocusSessions.types'
 
 import type { ISessionDay, ISessionDaysInput } from './SessionWeek.types'
 

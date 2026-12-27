@@ -1,16 +1,24 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 
+import { useQuery } from '@tanstack/react-query'
+
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
+import {
+  finishFocusSession,
+  pauseFocusSession,
+  resumeFocusSession,
+  startFocusSession,
+  updateFocusSession,
+} from '@api/focusSessions/focusSessions.api'
 import { ignoreConflict } from '@api/ignoreConflict/ignoreConflict'
-
-import { apiRequest } from '@services/api/apiRequest'
+import { updatePlanItem } from '@api/planItems/planItems.api'
+import { updateTask } from '@api/tasks/tasks.api'
 
 import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 
 import { useAlarm } from '../useAlarm/useAlarm'
 import { useClock } from '../useClock/useClock'
-import { useLoad } from '../useLoad/useLoad'
 import { useMusic } from '../useMusic/useMusic'
 import { useNow } from '../useNow/useNow'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
@@ -18,7 +26,11 @@ import type { IFinishedSession, IFocusLink, TFocusSession } from './useFocusTime
 import { findNextLink, loadFocus, toLinkChange, toLinks, toProgress, toTask, toTimer } from './useFocusTimer.utils'
 
 export const useFocusTimer = () => {
-  const { data, hasFailed, retry, update } = useLoad(loadFocus)
+  const {
+    data,
+    isLoadingError: hasFailed,
+    refetch: retry,
+  } = useQuery({ gcTime: 0, queryFn: loadFocus, queryKey: ['focus-timer'] })
   const { save, unsaved } = useOptimisticSave()
   const { settings } = useSettings()
   const music = useMusic()
@@ -36,41 +48,42 @@ export const useFocusTimer = () => {
   const nextLink = findNextLink(links, toMinutes(time ?? '00:00'), chosenLinkId)
   const overSessionId = !finished && timer?.remainingSeconds === 0 ? session?.id : undefined
 
-  const refresh = () => loadFocus().then((next) => update(() => next), retry)
-
-  const send = (request: () => Promise<IFinishedSession | void>) =>
-    save({
-      request: async () => {
-        const nextFinished = await request().catch(ignoreConflict)
-        await refresh()
-        setFinished(nextFinished ?? undefined)
-      },
-      show: () => undefined,
-      undo: refresh,
-    })
+  const send = (request: () => Promise<unknown>) =>
+    save({ onSaved: () => setFinished(undefined), request: () => request().catch(ignoreConflict) })
 
   const start = (kind: TFocusSession['kind'], link?: IFocusLink) =>
-    send(async () => {
-      await apiRequest('post', '/api/v1/focus/sessions', { kind, planItemId: link?.planItemId, taskId: link?.taskId })
-    })
+    send(() => startFocusSession({ kind, planItemId: link?.planItemId, taskId: link?.taskId }))
 
-  const change = (action: 'pause' | 'resume') => {
-    music?.[action === 'pause' ? 'pause' : 'play']()
-    return send(async () => {
-      if (session) {
-        await apiRequest('post', `/api/v1/focus/sessions/{id}/${action}`, undefined, session.id)
-      }
-    })
+  const pause = () => {
+    if (!session) {
+      return
+    }
+    music?.pause()
+    return send(() => pauseFocusSession({ id: session.id }))
+  }
+
+  const resume = () => {
+    if (!session) {
+      return
+    }
+    music?.play()
+    return send(() => resumeFocusSession({ id: session.id }))
   }
 
   const finish = (actualSeconds?: number) => {
+    if (!session || !timer) {
+      return
+    }
     music?.pause()
-    return send(async () => {
-      if (!session || !timer) {
-        return
-      }
-      const ended = await apiRequest('post', '/api/v1/focus/sessions/{id}/finish', { actualSeconds }, session.id)
-      return ended.kind === 'WORK' ? { isTaskDone: false, number: timer.sessionNumber, session: ended } : undefined
+    let ended: TFocusSession | void
+    return save({
+      onSaved: () =>
+        setFinished(
+          ended?.kind === 'WORK' ? { isTaskDone: false, number: timer.sessionNumber, session: ended } : undefined,
+        ),
+      request: async () => {
+        ended = await finishFocusSession({ actualSeconds, id: session.id }).catch(ignoreConflict)
+      },
     })
   }
 
@@ -85,9 +98,7 @@ export const useFocusTimer = () => {
       return
     }
     const link = links.find(({ id }) => id === linkId)
-    return send(async () => {
-      await apiRequest('patch', '/api/v1/focus/sessions/{id}', toLinkChange(link), session.id)
-    })
+    return send(() => updateFocusSession({ ...toLinkChange(link), id: session.id }))
   }
 
   const skipBreak = () => (finished ? setFinished(undefined) : finish())
@@ -100,16 +111,9 @@ export const useFocusTimer = () => {
     return save({
       request: () =>
         Promise.all([
-          worked.taskId &&
-            apiRequest('patch', '/api/v1/tasks/{id}', { status: isTaskDone ? 'OPEN' : 'DONE' }, worked.taskId),
-          worked.planItemId &&
-            apiRequest(
-              'patch',
-              '/api/v1/plan-items/{id}',
-              { status: isTaskDone ? 'PLANNED' : 'DONE' },
-              worked.planItemId,
-            ),
-        ]).then(refresh),
+          worked.taskId && updateTask({ id: worked.taskId, status: isTaskDone ? 'OPEN' : 'DONE' }),
+          worked.planItemId && updatePlanItem({ id: worked.planItemId, status: isTaskDone ? 'PLANNED' : 'DONE' }),
+        ]),
       show: () => setFinished({ ...finished, isTaskDone: !isTaskDone }),
       undo: () => setFinished(finished),
     })
@@ -128,9 +132,9 @@ export const useFocusTimer = () => {
     endSession: () => finish(),
     hasFailed,
     links,
-    pause: () => change('pause'),
+    pause,
     progress: data && timer && toProgress({ ...data, timer, workSeconds: settings.focusWorkSeconds }),
-    resume: () => change('resume'),
+    resume,
     retry,
     skipBreak,
     startBreak: () => start('BREAK'),

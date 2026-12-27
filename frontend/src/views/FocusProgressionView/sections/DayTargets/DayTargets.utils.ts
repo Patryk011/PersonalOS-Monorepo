@@ -1,4 +1,4 @@
-import type { ITargetDay } from '@hooks/useFocusProgression/useFocusProgression.types'
+import type { ITargetDay } from '@hooks/api/focusProgression/useFocusProgression/useFocusProgression.types'
 
 export const toDayNote = (seconds: number, days: ReadonlyArray<Pick<ITargetDay, 'seconds'>>, workSeconds: number) => {
   if (seconds === 0) {

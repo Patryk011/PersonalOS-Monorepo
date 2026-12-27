@@ -3,7 +3,10 @@ import { countElapsed } from '@utils/countElapsed/countElapsed'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
-import { apiRequest } from '@services/api/apiRequest'
+import { getFocusDailyStats, getFocusSummary } from '@api/focus/focus.api'
+import { getFocusSessions } from '@api/focusSessions/focusSessions.api'
+import { getPlanItems } from '@api/planItems/planItems.api'
+import { getTasks } from '@api/tasks/tasks.api'
 
 import { chosenFirstTypes, historyWeeks, linkableTypes, mostRecent, noLinkId } from './useFocusTimer.consts'
 import type {
@@ -19,14 +22,14 @@ import type {
 } from './useFocusTimer.types'
 
 export const loadFocus = async (): Promise<IFocusData> => {
-  const overview = await apiRequest('get', '/api/v1/focus/summary')
+  const overview = await getFocusSummary()
   const clockOffset = Date.parse(overview.serverTime) - Date.now()
   const historyStart = addDays(new Date(`${overview.weekFrom}T00:00`), -7 * (historyWeeks - 1))
   const [days, { items: planItems }, sessions, tasks] = await Promise.all([
-    apiRequest('get', '/api/v1/focus/daily-stats', { from: toIsoDay(historyStart), to: overview.weekTo }),
-    apiRequest('get', '/api/v1/plan-items', { date: overview.date }),
-    apiRequest('get', '/api/v1/focus/sessions', { from: overview.date, to: overview.date }),
-    apiRequest('get', '/api/v1/tasks', { unscheduledOnly: true }),
+    getFocusDailyStats({ from: toIsoDay(historyStart), to: overview.weekTo }),
+    getPlanItems({ date: overview.date }),
+    getFocusSessions({ from: overview.date, to: overview.date }),
+    getTasks({ unscheduledOnly: true }),
   ])
   return { clockOffset, days, overview, planItems, sessions, tasks }
 }

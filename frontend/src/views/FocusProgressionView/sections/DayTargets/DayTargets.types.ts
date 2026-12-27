@@ -1,4 +1,7 @@
-import type { ITargetDay, TTargetDayKey } from '@hooks/useFocusProgression/useFocusProgression.types'
+import type {
+  ITargetDay,
+  TTargetDayKey,
+} from '@hooks/api/focusProgression/useFocusProgression/useFocusProgression.types'
 
 export interface IDayTargetsProps {
   days: ReadonlyArray<ITargetDay>

@@ -1,8 +1,9 @@
 import type {
   IFocusSessions,
+  TFocusSession,
   TFocusSessionChange,
   TNewFocusSession,
-} from '@hooks/useFocusSessions/useFocusSessions.types'
+} from '@hooks/api/focusSessions/useFocusSessions/useFocusSessions.types'
 
 import type { ISessionRow } from '../SessionWeek/SessionWeek.types'
 
@@ -31,8 +32,8 @@ export interface IFirstDraftInput {
 
 export interface ISessionFormProps extends Pick<IFocusSessions, 'planItems' | 'tasks'> {
   from: Date
-  onAdd: (session: TNewFocusSession) => Promise<void>
-  onChange: (sessionId: string, change: TFocusSessionChange) => Promise<void>
+  onAdd: (session: TNewFocusSession) => Promise<unknown>
+  onChange: (change: Pick<TFocusSession, 'id'> & TFocusSessionChange) => Promise<unknown>
   onClose: () => void
   onDelete: (row: ISessionRow) => void
   row?: ISessionRow

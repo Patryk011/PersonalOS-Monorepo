@@ -1,8 +1,8 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { toHour } from '@utils/toHour/toHour'
 
+import { resultByStatus } from '@hooks/api/focusSessions/useFocusSessions/useFocusSessions.consts'
 import { useSettings } from '@hooks/api/me/useSettings/useSettings'
-import { resultByStatus } from '@hooks/useFocusSessions/useFocusSessions.consts'
 
 import { PlanMark } from '@atoms/PlanMark/PlanMark'
 import { Typography } from '@atoms/Typography/Typography'
