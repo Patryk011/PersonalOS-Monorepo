@@ -409,10 +409,17 @@ test('Another activity is saved with its time and distance', async ({ page }) =>
   await dialog.getByLabel('Type').selectOption('Cycling')
   await dialog.getByLabel('Duration').fill('1 h 10 min')
   await dialog.getByLabel('Distance, optional').fill('24')
+  await dialog.getByLabel('Start time, optional').fill('08:15')
   await dialog.getByRole('button', { name: 'Save activity' }).click()
 
   await expect(main.getByRole('article', { name: 'Cycling' })).toContainText('24 km')
-  expect(server.sent).toMatchObject({ completed: true, distanceMeters: 24_000, durationSeconds: 4200, kind: 'OTHER' })
+  expect(server.sent).toMatchObject({
+    completed: true,
+    distanceMeters: 24_000,
+    durationSeconds: 4200,
+    kind: 'OTHER',
+    startTime: '08:15',
+  })
 })
 
 test('A training week is planned, shown for three weeks and made lighter', async ({ page }) => {

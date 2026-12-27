@@ -18,6 +18,7 @@ export const toNewDraft = (date: string, activity?: string): IWorkoutDraft => ({
   distance: '',
   duration: '',
   note: '',
+  startTime: '',
   title: toActivityTypes(activity)[0] ?? '',
 })
 
@@ -26,6 +27,7 @@ export const toWorkoutDraft = ({ date, distanceMeters, durationSeconds, note, ti
   distance: distanceMeters ? formatDistance(distanceMeters) : '',
   duration: formatExactDuration(durationSeconds),
   note: note ?? '',
+  startTime: '',
   title,
 })
 
@@ -47,10 +49,18 @@ export const validateWorkout = (
   return Object.keys(errors).length > 0 ? errors : undefined
 }
 
-export const toWorkoutChange = ({ date, distance, duration, note, title }: IWorkoutDraft): TWorkoutValues => ({
+export const toWorkoutChange = ({
+  date,
+  distance,
+  duration,
+  note,
+  startTime,
+  title,
+}: IWorkoutDraft): TWorkoutValues => ({
   date,
   durationSeconds: readDuration(duration),
   note: note.trim(),
   title: title.trim(),
+  ...(startTime && { startTime }),
   ...(distance.trim() ? { distanceMeters: readDistance(distance) } : { clearDistance: true }),
 })

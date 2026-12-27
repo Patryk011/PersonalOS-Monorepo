@@ -28,7 +28,7 @@ const set = (values: Partial<TWorkoutSet> = {}): TWorkoutSet => ({
   ...values,
 })
 
-const draft = { date: '2027-01-13', distance: '', duration: '1 h', note: ' ', title: ' Run ' }
+const draft = { date: '2027-01-13', distance: '', duration: '1 h', note: ' ', startTime: '', title: ' Run ' }
 
 const validate = (values: Partial<typeof draft>) =>
   validateWorkout({ ...draft, ...values }, '2027-01-13', workoutFormMessages)
@@ -131,5 +131,8 @@ test('an emptied distance is cleared', () => {
     note: '',
     title: 'Run',
   })
-  expect(toWorkoutChange({ ...draft, distance: '5 km' })).toMatchObject({ distanceMeters: 5000 })
+  expect(toWorkoutChange({ ...draft, distance: '5 km', startTime: '08:15' })).toMatchObject({
+    distanceMeters: 5000,
+    startTime: '08:15',
+  })
 })

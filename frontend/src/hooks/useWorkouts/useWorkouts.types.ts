@@ -6,7 +6,7 @@ export type TWorkoutSet = TSchemas['WorkoutSetResponse']
 
 export type TWorkoutChange = TSchemas['UpdateWorkoutRequest']
 
-export type TWorkoutValues = TWorkoutChange & { title: string }
+export type TWorkoutValues = TWorkoutChange & { startTime?: string; title: string }
 
 export interface IExerciseSets {
   name: string

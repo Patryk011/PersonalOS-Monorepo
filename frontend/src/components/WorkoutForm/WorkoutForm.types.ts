@@ -15,6 +15,7 @@ export interface IWorkoutFormMessages {
     nameError?: string
     note?: string
     save?: string
+    startTime?: string
     type?: string
   }
 }
@@ -24,6 +25,7 @@ export interface IWorkoutDraft {
   distance: string
   duration: string
   note: string
+  startTime: string
   title: string
 }
 
