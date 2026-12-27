@@ -11,6 +11,8 @@ import java.util.UUID;
 
 public interface WorkoutSetRepository extends JpaRepository<WorkoutSetEntity, UUID> {
 
+    boolean existsByWorkoutIdAndClientId(UUID workoutId, UUID clientId);
+
     @Query("""
             SELECT s FROM WorkoutSetEntity s
             JOIN s.workout w

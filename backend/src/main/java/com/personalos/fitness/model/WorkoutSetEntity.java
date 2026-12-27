@@ -30,6 +30,9 @@ public class WorkoutSetEntity {
     @JoinColumn(name = "workout_id", nullable = false)
     private WorkoutEntity workout;
 
+    @Column(name = "client_id", updatable = false)
+    private UUID clientId;
+
     @Column(name = "exercise_id")
     private UUID exerciseId;
 
@@ -56,6 +59,7 @@ public class WorkoutSetEntity {
 
     public WorkoutSetEntity(
             UUID id,
+            UUID clientId,
             UUID exerciseId,
             String exerciseName,
             int setNumber,
@@ -66,6 +70,7 @@ public class WorkoutSetEntity {
             int sortOrder
     ) {
         this.id = Objects.requireNonNull(id, "id must not be null");
+        this.clientId = clientId;
         this.exerciseId = exerciseId;
         this.exerciseName = Objects.requireNonNull(exerciseName, "exerciseName must not be null");
         this.setNumber = setNumber;

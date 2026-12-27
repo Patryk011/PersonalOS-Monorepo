@@ -20,6 +20,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.nullValue;
@@ -849,5 +854,173 @@ class FitnessIntegrationTest {
         mockMvc.perform(get("/api/v1/fitness/exercises/" + benchId + "/progress").cookie(user.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.plannedToday").value(nullValue()));
+    }
+
+    @Test
+    @DisplayName("Should handle workout set clientId idempotently sequentially, concurrently, across workouts, and when omitted")
+    void shouldHandleWorkoutSetClientIdIdempotently() throws Exception {
+        AuthSession user = registerUser("FitSetClientId");
+
+        // Start two workouts
+        MvcResult w1Res = mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Push A", "kind": "STRENGTH", "date": "2027-01-12"}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String workout1Id = jsonMapper.readTree(w1Res.getResponse().getContentAsString()).path("id").asString();
+
+        MvcResult w2Res = mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Push B", "kind": "STRENGTH", "date": "2027-01-13"}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String workout2Id = jsonMapper.readTree(w2Res.getResponse().getContentAsString()).path("id").asString();
+
+        // 1. Sequential duplicate POST with same clientId -> 200, single set, existing set unmodified
+        UUID seqClientId = UUID.randomUUID();
+        MvcResult firstSetRes = mockMvc.perform(post("/api/v1/fitness/workouts/" + workout1Id + "/sets")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "clientId": "%s",
+                                  "exerciseName": "Bench press",
+                                  "setNumber": 1,
+                                  "reps": 8,
+                                  "weightKg": 75.0,
+                                  "completed": true
+                                }
+                                """.formatted(seqClientId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sets.length()").value(1))
+                .andExpect(jsonPath("$.sets[0].clientId").value(seqClientId.toString()))
+                .andExpect(jsonPath("$.sets[0].reps").value(8))
+                .andReturn();
+        String firstSetId = jsonMapper.readTree(firstSetRes.getResponse().getContentAsString())
+                .path("sets").get(0).path("id").asString();
+
+        mockMvc.perform(post("/api/v1/fitness/workouts/" + workout1Id + "/sets")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "clientId": "%s",
+                                  "exerciseName": "Bench press",
+                                  "setNumber": 1,
+                                  "reps": 12,
+                                  "weightKg": 90.0,
+                                  "completed": true
+                                }
+                                """.formatted(seqClientId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sets.length()").value(1))
+                .andExpect(jsonPath("$.sets[0].id").value(firstSetId))
+                .andExpect(jsonPath("$.sets[0].clientId").value(seqClientId.toString()))
+                .andExpect(jsonPath("$.sets[0].reps").value(8))
+                .andExpect(jsonPath("$.sets[0].weightKg").value(75.0));
+
+        // 2. Same clientId in a DIFFERENT workout -> both sets exist independently
+        mockMvc.perform(post("/api/v1/fitness/workouts/" + workout2Id + "/sets")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "clientId": "%s",
+                                  "exerciseName": "Bench press",
+                                  "setNumber": 1,
+                                  "reps": 6,
+                                  "weightKg": 80.0,
+                                  "completed": true
+                                }
+                                """.formatted(seqClientId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sets.length()").value(1))
+                .andExpect(jsonPath("$.sets[0].clientId").value(seqClientId.toString()))
+                .andExpect(jsonPath("$.sets[0].reps").value(6));
+
+        // 3. Two concurrent POSTs with the same clientId on the same workout -> both return 200, only 1 new set created
+        UUID concurrentClientId = UUID.randomUUID();
+        String concurrentBody = """
+                {
+                  "clientId": "%s",
+                  "exerciseName": "Bench press",
+                  "setNumber": 2,
+                  "reps": 8,
+                  "weightKg": 75.0,
+                  "completed": true
+                }
+                """.formatted(concurrentClientId);
+
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<Integer> f1 = pool.submit(() -> {
+                ready.countDown();
+                start.await(5, TimeUnit.SECONDS);
+                return mockMvc.perform(post("/api/v1/fitness/workouts/" + workout1Id + "/sets")
+                                .cookie(user.session(), user.xsrf())
+                                .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(concurrentBody))
+                        .andReturn().getResponse().getStatus();
+            });
+            Future<Integer> f2 = pool.submit(() -> {
+                ready.countDown();
+                start.await(5, TimeUnit.SECONDS);
+                return mockMvc.perform(post("/api/v1/fitness/workouts/" + workout1Id + "/sets")
+                                .cookie(user.session(), user.xsrf())
+                                .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(concurrentBody))
+                        .andReturn().getResponse().getStatus();
+            });
+            assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+            assertThat(f1.get(10, TimeUnit.SECONDS)).isEqualTo(200);
+            assertThat(f2.get(10, TimeUnit.SECONDS)).isEqualTo(200);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        // Workout 1 now has exactly 2 sets (seqClientId + concurrentClientId)
+        mockMvc.perform(get("/api/v1/fitness/workouts/" + workout1Id).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sets.length()").value(2))
+                .andExpect(jsonPath("$.sets[1].clientId").value(concurrentClientId.toString()));
+
+        // 4. Without clientId -> multiple sets still allowed as before, clientId is null in response
+        mockMvc.perform(post("/api/v1/fitness/workouts/" + workout1Id + "/sets")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"exerciseName": "Bench press", "setNumber": 3, "reps": 7, "weightKg": 75.0}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sets.length()").value(3))
+                .andExpect(jsonPath("$.sets[2].clientId").value(nullValue()));
+
+        mockMvc.perform(post("/api/v1/fitness/workouts/" + workout1Id + "/sets")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"exerciseName": "Bench press", "setNumber": 4, "reps": 6, "weightKg": 75.0}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sets.length()").value(4))
+                .andExpect(jsonPath("$.sets[3].clientId").value(nullValue()));
     }
 }
