@@ -14,6 +14,7 @@ import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 import { notificationsText } from './NotificationsView.consts'
 import { toNotificationSettings } from './NotificationsView.utils'
 import { BrowserMessages } from './sections/BrowserMessages/BrowserMessages'
+import { GongSetting } from './sections/GongSetting/GongSetting'
 
 import styles from './NotificationsView.module.scss'
 
@@ -41,7 +42,9 @@ export const NotificationsView = () => {
               />
             </SettingRow>
           ))}
-        {isEnabled('FOCUS') && (notifications.focusSessionEnds || notifications.breakEnds) && <BrowserMessages />}
+        {isEnabled('MEDITATION') && <GongSetting />}
+        {(isEnabled('MEDITATION') ||
+          (isEnabled('FOCUS') && (notifications.focusSessionEnds || notifications.breakEnds))) && <BrowserMessages />}
       </ul>
       {hasEmail && (
         <Typography as="p" tone="secondary" variant="bodyMd">

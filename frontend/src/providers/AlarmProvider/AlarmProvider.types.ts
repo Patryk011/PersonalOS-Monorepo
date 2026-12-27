@@ -2,7 +2,7 @@ import type { Dispatch, ReactNode, SetStateAction } from 'react'
 
 export interface IAlarm {
   endsAt: number
-  kind: 'BREAK' | 'WORK'
+  kind: 'BREAK' | 'MEDITATION' | 'WORK'
 }
 
 export interface IAlarmContextValue {

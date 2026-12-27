@@ -152,6 +152,37 @@ test('A planned session runs without the rest of the app and is saved with a not
   expect(server.sessions[0]?.note).toBe('Quiet.')
 })
 
+const countNotes = (page: Page) => page.evaluate(() => (globalThis as { notes?: number }).notes ?? 0)
+
+const sitThrough = async (page: Page) => {
+  const main = await openPage(page, '/meditation/session')
+  await main.getByRole('button', { name: 'Start session' }).click()
+  await expect(main.getByRole('button', { name: 'Pause' })).toBeVisible()
+  expect(await countNotes(page)).toBe(0)
+  await page.clock.runFor('25:00')
+  await expect(main.getByRole('button', { name: 'Save note' })).toBeVisible()
+}
+
+test('A gong sounds at the end of a session unless it is switched off', async ({ page }) => {
+  await page.addInitScript(() => {
+    const counter = globalThis as { notes?: number }
+    const { start } = OscillatorNode.prototype
+    OscillatorNode.prototype.start = function (...when) {
+      counter.notes = (counter.notes ?? 0) + 1
+      start.apply(this, when)
+    }
+  })
+  await mockMeditation(page)
+
+  await sitThrough(page)
+  await expect.poll(() => countNotes(page)).toBeGreaterThan(0)
+
+  const settings = await openPage(page, '/settings/notifications')
+  await settings.getByRole('switch', { name: 'Meditation ends' }).click()
+  await sitThrough(page)
+  expect(await countNotes(page)).toBe(0)
+})
+
 test('A session ended in the first minute is not saved', async ({ page }) => {
   const server = await mockMeditation(page)
   const main = await openPage(page, '/meditation/session')

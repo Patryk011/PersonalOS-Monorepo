@@ -28,7 +28,9 @@ export const loadRecords = async (from: string, to: string): Promise<IMeditation
 export const loadMeditation = async (): Promise<IMeditationData> => {
   const overview = await getMeditationSummary()
   const clockOffset = Date.parse(overview.serverTime) - Date.now()
-  return { clockOffset, overview, ...(await loadRecords(overview.weekFrom, overview.weekTo)) }
+  const { activeSession } = overview
+  const alarmSession = activeSession ? ({ ...activeSession, kind: 'MEDITATION' } as const) : null
+  return { alarmSession, clockOffset, overview, ...(await loadRecords(overview.weekFrom, overview.weekTo)) }
 }
 
 const findTimeOfDay = ({ startTime, title }: Pick<TPlanItem, 'startTime' | 'title'>): TTimeOfDay => {
