@@ -2,6 +2,8 @@
 
 One web app to plan the day and track deep work, meditation, training and personal finances.
 
+Live at [personal-os.patryknartowski.workers.dev](https://personal-os.patryknartowski.workers.dev), with a demo that needs no account.
+
 ## Stack
 
 | Part       | Built with                                               |
