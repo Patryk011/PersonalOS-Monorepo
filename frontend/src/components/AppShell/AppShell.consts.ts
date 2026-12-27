@@ -21,7 +21,7 @@ export const navModules: ReadonlyArray<INavModule> = [
     items: [
       { label: 'Dashboard' },
       { href: musicHref, label: 'Pomodoro' },
-      { label: 'Focus Sessions' },
+      { href: '/focus/sessions', label: 'Focus Sessions' },
       { label: 'Statistics' },
       { label: 'Progression' },
     ],

@@ -199,3 +199,23 @@ test('A session is linked to a chosen task, which is checked off at the end', as
   await expect(linked).toContainText('Done')
   expect(changes).toEqual([{ status: 'DONE' }])
 })
+
+test('Past sessions are listed by day and by week', async ({ page }) => {
+  await page.setViewportSize({ height: 800, width: 320 })
+  await mockFocus(page, { ...running, planItemId: 'block' })
+  await page.route('**/api/v1/calendar?*', (route) =>
+    route.fulfill({ json: { days: [{ date: '2027-01-13', items: [planItem], payments: [] }] } }),
+  )
+  const main = await openPage(page, '/focus/pomodoro')
+  await page.getByRole('link', { name: 'Focus Sessions' }).click()
+
+  await expect(main.getByText('1 session, 0 completed.')).toBeVisible()
+  const today = main.getByRole('region', { name: 'Wednesday, 13 January, today' })
+  await expect(today.getByRole('listitem')).toHaveText(/11:00Focus sessions 5–6Planned 50 min.*Running/)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+
+  await page.route('**/api/v1/focus/sessions?*', (route) => route.fulfill({ json: [] }))
+  await main.getByRole('link', { name: 'Previous week' }).click()
+  await expect(main.getByRole('heading', { name: '4 – 10 January 2027' })).toBeVisible()
+  await expect(main.getByText('No focus sessions in this week.')).toBeVisible()
+})

@@ -1,16 +1,18 @@
 import { expect, test } from 'vitest'
 
+import { findWeekStart } from '@utils/findWeekStart/findWeekStart'
+import { toWeekTitle } from '@utils/toWeekTitle/toWeekTitle'
+
 import type { TPayment } from '@hooks/useCalendar/useCalendar.types'
 import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
 
 import { findTabs } from '@components/AppShell/AppShell.utils'
 
-import { findWeekStart, toCalendarDays } from '@views/CalendarView/CalendarView.utils'
+import { toCalendarDays } from '@views/CalendarView/CalendarView.utils'
 import { toPaymentTexts } from '@views/CalendarView/sections/Agenda/Agenda.utils'
 import { toggleTypes } from '@views/CalendarView/sections/CalendarFilters/CalendarFilters.utils'
 import { findGridEnd } from '@views/CalendarView/sections/Month/Month.utils'
 import { toDayMarks } from '@views/CalendarView/sections/MonthGrid/MonthGrid.utils'
-import { toWeekTitle } from '@views/CalendarView/sections/Week/Week.utils'
 
 const planItem = (type: TPlanItem['type']): TPlanItem => ({
   actualSeconds: null,

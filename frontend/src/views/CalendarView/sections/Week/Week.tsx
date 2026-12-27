@@ -1,5 +1,6 @@
 import { addDays } from '@utils/addDays/addDays'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
+import { toWeekTitle } from '@utils/toWeekTitle/toWeekTitle'
 
 import { useCalendar } from '@hooks/useCalendar/useCalendar'
 import { useToday } from '@hooks/useToday/useToday'
@@ -14,7 +15,6 @@ import { WeekGrid } from '../WeekGrid/WeekGrid'
 import { WeekStrip } from '../WeekStrip/WeekStrip'
 import { weekText } from './Week.consts'
 import type { IWeekProps } from './Week.types'
-import { toWeekTitle } from './Week.utils'
 
 import styles from './Week.module.scss'
 
