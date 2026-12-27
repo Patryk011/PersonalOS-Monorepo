@@ -1,6 +1,6 @@
 'use client'
 
-import { useSaveNewPassword } from '@hooks/useSaveNewPassword/useSaveNewPassword'
+import { useSaveNewPassword } from '@hooks/api/auth/useSaveNewPassword/useSaveNewPassword'
 
 import { TextLink } from '@atoms/TextLink/TextLink'
 

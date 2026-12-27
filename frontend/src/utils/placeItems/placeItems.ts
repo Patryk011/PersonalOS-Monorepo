@@ -1,4 +1,4 @@
-import type { TSchemas } from '@services/api/api.types'
+import type { TSchemas } from '@api/api.types'
 
 import { toMinutes } from '../toMinutes/toMinutes'
 import type { IPlacedItem } from './placeItems.types'

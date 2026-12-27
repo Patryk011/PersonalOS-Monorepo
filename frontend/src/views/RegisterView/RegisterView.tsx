@@ -1,6 +1,6 @@
 'use client'
 
-import { useRegister } from '@hooks/useRegister/useRegister'
+import { useRegister } from '@hooks/api/auth/useRegister/useRegister'
 
 import { TextLink } from '@atoms/TextLink/TextLink'
 import { Typography } from '@atoms/Typography/Typography'

@@ -6,9 +6,9 @@ import { useRouter } from 'next/navigation'
 
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 import { useModules } from '@hooks/useModules/useModules'
 import { useQuickAdd } from '@hooks/useQuickAdd/useQuickAdd'
-import { useSettings } from '@hooks/useSettings/useSettings'
 import { useTemporary } from '@hooks/useTemporary/useTemporary'
 import { useToday } from '@hooks/useToday/useToday'
 

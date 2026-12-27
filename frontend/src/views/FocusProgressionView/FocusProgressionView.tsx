@@ -2,9 +2,9 @@
 
 import { findWeekStart } from '@utils/findWeekStart/findWeekStart'
 
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 import { useFocusProgression } from '@hooks/useFocusProgression/useFocusProgression'
 import { toTargetDays } from '@hooks/useFocusProgression/useFocusProgression.utils'
-import { useSettings } from '@hooks/useSettings/useSettings'
 import { useToday } from '@hooks/useToday/useToday'
 
 import { Typography } from '@atoms/Typography/Typography'

@@ -20,6 +20,7 @@
       }
     ],
     "paths": {
+      "@api/*": ["./src/api/*"],
       "@assets/*": ["./src/assets/*"],
       "@atoms/*": ["./src/components/atoms/*"],
       "@hooks/*": ["./src/hooks/*"],

@@ -1,7 +1,8 @@
 import { toHour } from '@utils/toHour/toHour'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
-import type { TSchemas } from '@services/api/api.types'
+import type { TSchemas } from '@api/api.types'
+
 import { apiRequest } from '@services/api/apiRequest'
 
 import { eveningStartMinute, timesOfDay } from './useMeditation.consts'

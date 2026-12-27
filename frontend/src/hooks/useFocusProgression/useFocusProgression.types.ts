@@ -1,4 +1,4 @@
-import type { TSchemas } from '@services/api/api.types'
+import type { TSchemas } from '@api/api.types'
 
 import type { targetDays } from './useFocusProgression.consts'
 

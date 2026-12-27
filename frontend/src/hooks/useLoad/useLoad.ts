@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 
 import { useRouter } from 'next/navigation'
 
-import { isSignedOut } from '@services/api/isSignedOut'
+import { isSignedOut } from '@api/queryClient/queryClient.utils'
 
 import type { ILoadResult } from './useLoad.types'
 import { subscribeToChanges } from './useLoad.utils'

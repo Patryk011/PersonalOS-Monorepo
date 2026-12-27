@@ -1,6 +1,6 @@
 'use client'
 
-import { useSettings } from '@hooks/useSettings/useSettings'
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 
 import { Typography } from '@atoms/Typography/Typography'
 

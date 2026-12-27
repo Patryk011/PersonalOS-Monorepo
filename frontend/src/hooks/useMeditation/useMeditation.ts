@@ -3,14 +3,16 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { countElapsed } from '@utils/countElapsed/countElapsed'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
+import { ignoreConflict } from '@api/ignoreConflict/ignoreConflict'
+
 import { apiRequest } from '@services/api/apiRequest'
-import { ignoreConflict } from '@services/api/ignoreConflict'
+
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 
 import { useClock } from '../useClock/useClock'
 import { useLoad } from '../useLoad/useLoad'
 import { useNow } from '../useNow/useNow'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
-import { useSettings } from '../useSettings/useSettings'
 import { longestSeconds, shortestSeconds } from './useMeditation.consts'
 import type { IMeditationTimer, TMeditationSession, TTimeOfDay } from './useMeditation.types'
 import { findEntry, findNextTime, loadMeditation, toMeditationDays } from './useMeditation.utils'

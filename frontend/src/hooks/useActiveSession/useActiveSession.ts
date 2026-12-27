@@ -2,8 +2,9 @@ import { useEffect, useEffectEvent } from 'react'
 
 import { countElapsed } from '@utils/countElapsed/countElapsed'
 
+import { ignoreConflict } from '@api/ignoreConflict/ignoreConflict'
+
 import { apiRequest } from '@services/api/apiRequest'
-import { ignoreConflict } from '@services/api/ignoreConflict'
 
 import type { TActiveSession } from '../useDashboard/useDashboard.types'
 import { useMusic } from '../useMusic/useMusic'

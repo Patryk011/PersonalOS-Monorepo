@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 
-import { useExport } from '@hooks/useExport/useExport'
-import { useSignOut } from '@hooks/useSignOut/useSignOut'
+import { useSignOut } from '@hooks/api/auth/useSignOut/useSignOut'
+import { useExport } from '@hooks/api/me/useExport/useExport'
 
 import { Button } from '@atoms/Button/Button'
 

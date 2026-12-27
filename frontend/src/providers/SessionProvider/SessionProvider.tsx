@@ -2,16 +2,21 @@
 
 import { createContext } from 'react'
 
-import { useDocumentTheme } from '@hooks/useDocumentTheme/useDocumentTheme'
-import { useLoad } from '@hooks/useLoad/useLoad'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 
-import type { ISessionContextValue, ISessionProviderProps } from './SessionProvider.types'
-import { loadSession } from './SessionProvider.utils'
+import { useDocumentTheme } from '@hooks/useDocumentTheme/useDocumentTheme'
+
+import { sessionQuery } from './SessionProvider.consts'
+import type { ISession, ISessionContextValue, ISessionProviderProps } from './SessionProvider.types'
 
 export const SessionContext = createContext<ISessionContextValue | null>(null)
 
 export const SessionProvider = ({ children }: ISessionProviderProps) => {
-  const { data, hasFailed, retry, update } = useLoad(loadSession)
+  const queryClient = useQueryClient()
+  const { data, isLoadingError: hasFailed, refetch: retry } = useQuery(sessionQuery)
+
+  const update = (change: (session: ISession) => ISession) =>
+    queryClient.setQueryData(sessionQuery.queryKey, (current) => current && change(current))
 
   useDocumentTheme(data?.settings.theme)
 

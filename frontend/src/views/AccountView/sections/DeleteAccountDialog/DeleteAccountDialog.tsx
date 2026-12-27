@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { useDeleteAccount } from '@hooks/useDeleteAccount/useDeleteAccount'
+import { useDeleteAccount } from '@hooks/api/me/useDeleteAccount/useDeleteAccount'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'

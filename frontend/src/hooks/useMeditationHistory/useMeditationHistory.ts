@@ -1,6 +1,7 @@
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
+
 import { useLoad } from '../useLoad/useLoad'
 import { loadRecords, toMeditationDays } from '../useMeditation/useMeditation.utils'
-import { useSettings } from '../useSettings/useSettings'
 
 export const useMeditationHistory = (from: string, to: string) => {
   const { data, hasFailed, retry } = useLoad(() => loadRecords(from, to))

@@ -5,8 +5,8 @@ import { placeItems } from '@utils/placeItems/placeItems'
 import { toGridLength } from '@utils/toGridLength/toGridLength'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 import { useClock } from '@hooks/useClock/useClock'
-import { useSettings } from '@hooks/useSettings/useSettings'
 
 import { PlanMark } from '@atoms/PlanMark/PlanMark'
 import { Typography } from '@atoms/Typography/Typography'

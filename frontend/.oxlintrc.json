@@ -3,7 +3,7 @@
   "plugins": ["typescript", "react", "nextjs", "jsx-a11y", "import", "unicorn", "oxc"],
   "jsPlugins": ["eslint-plugin-perfectionist"],
   "categories": { "correctness": "error", "suspicious": "error" },
-  "ignorePatterns": [".next", "out", "next-env.d.ts", "src/services/api/schema.d.ts"],
+  "ignorePatterns": [".next", "out", "next-env.d.ts", "src/api/schema.d.ts"],
   "rules": {
     "import/no-unassigned-import": "off",
     "no-else-return": ["error", { "allowElseIf": false }],
@@ -19,6 +19,7 @@
           { "groupName": "theme", "elementNamePattern": "^@theme/(?!.*css$)" },
           { "groupName": "assets", "elementNamePattern": "^@assets/" },
           { "groupName": "utils", "elementNamePattern": "^@utils/" },
+          { "groupName": "api", "elementNamePattern": "^@api/" },
           { "groupName": "services", "elementNamePattern": "^@services/" },
           { "groupName": "hooks", "elementNamePattern": "^@hooks/" },
           { "groupName": "providers", "elementNamePattern": "^@providers/" },
@@ -36,6 +37,7 @@
           "theme",
           "assets",
           "utils",
+          "api",
           "services",
           "hooks",
           "providers",
@@ -109,7 +111,7 @@
       }
     },
     {
-      "files": ["src/{hooks,providers,services,utils}/**"],
+      "files": ["src/{api,hooks,providers,services,utils}/**"],
       "rules": {
         "no-restricted-imports": [
           "error",

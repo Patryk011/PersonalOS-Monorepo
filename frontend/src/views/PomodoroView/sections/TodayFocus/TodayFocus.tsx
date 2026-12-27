@@ -1,7 +1,7 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { toHour } from '@utils/toHour/toHour'
 
-import { useSettings } from '@hooks/useSettings/useSettings'
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 
 import { PlanBar } from '@atoms/PlanBar/PlanBar'
 import { PlanMark } from '@atoms/PlanMark/PlanMark'

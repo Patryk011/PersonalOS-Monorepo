@@ -2,8 +2,8 @@
 
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 import { useMeditation } from '@hooks/useMeditation/useMeditation'
-import { useSettings } from '@hooks/useSettings/useSettings'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'

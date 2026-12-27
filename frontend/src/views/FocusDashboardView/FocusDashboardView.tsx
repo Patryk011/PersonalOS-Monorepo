@@ -1,7 +1,7 @@
 'use client'
 
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 import { useFocusTimer } from '@hooks/useFocusTimer/useFocusTimer'
-import { useSettings } from '@hooks/useSettings/useSettings'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'

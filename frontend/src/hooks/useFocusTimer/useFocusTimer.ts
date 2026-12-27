@@ -2,8 +2,11 @@ import { useEffect, useEffectEvent, useState } from 'react'
 
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
+import { ignoreConflict } from '@api/ignoreConflict/ignoreConflict'
+
 import { apiRequest } from '@services/api/apiRequest'
-import { ignoreConflict } from '@services/api/ignoreConflict'
+
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 
 import { useAlarm } from '../useAlarm/useAlarm'
 import { useClock } from '../useClock/useClock'
@@ -11,7 +14,6 @@ import { useLoad } from '../useLoad/useLoad'
 import { useMusic } from '../useMusic/useMusic'
 import { useNow } from '../useNow/useNow'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
-import { useSettings } from '../useSettings/useSettings'
 import type { IFinishedSession, IFocusLink, TFocusSession } from './useFocusTimer.types'
 import { findNextLink, loadFocus, toLinkChange, toLinks, toProgress, toTask, toTimer } from './useFocusTimer.utils'
 

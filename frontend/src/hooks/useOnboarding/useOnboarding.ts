@@ -1,6 +1,8 @@
 import { useRouter } from 'next/navigation'
 
-import type { TSchemas } from '@services/api/api.types'
+import type { TSchemas } from '@api/api.types'
+import { updateMe } from '@api/me/me.api'
+
 import { apiRequest } from '@services/api/apiRequest'
 
 import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
@@ -47,7 +49,8 @@ export const useOnboarding = () => {
   }
 
   const finishSetup = async () => {
-    await apiRequest('patch', '/api/v1/me', { onboardingCompleted: true })
+    const profile = await updateMe({ onboardingCompleted: true })
+    session?.update((current) => ({ ...current, profile }))
     router.replace('/dashboard')
   }
 

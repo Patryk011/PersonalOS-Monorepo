@@ -1,11 +1,14 @@
-import type { TExportStatus } from '@hooks/useExport/useExport.types'
+import type { useExport } from '@hooks/api/me/useExport/useExport'
 
 import { accountText } from './AccountView.consts'
 
+type TExportStatus = ReturnType<typeof useExport>['status']
+
 const exportTexts: Record<TExportStatus, string> = {
-  failed: accountText.exportFailed,
+  error: accountText.exportFailed,
+  idle: accountText.exportDescription,
   pending: accountText.exportPending,
-  saved: accountText.exportSaved,
+  success: accountText.exportSaved,
 }
 
-export const toExportText = (status?: TExportStatus) => (status ? exportTexts[status] : accountText.exportDescription)
+export const toExportText = (status: TExportStatus) => exportTexts[status]

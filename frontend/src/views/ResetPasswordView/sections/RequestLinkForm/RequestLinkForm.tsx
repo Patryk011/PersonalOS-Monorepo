@@ -1,6 +1,6 @@
 'use client'
 
-import { useRequestResetLink } from '@hooks/useRequestResetLink/useRequestResetLink'
+import { useRequestResetLink } from '@hooks/api/auth/useRequestResetLink/useRequestResetLink'
 
 import { TextLink } from '@atoms/TextLink/TextLink'
 

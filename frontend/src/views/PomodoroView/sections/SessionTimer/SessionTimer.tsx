@@ -1,7 +1,7 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { toCountdown } from '@utils/toCountdown/toCountdown'
 
-import { useSettings } from '@hooks/useSettings/useSettings'
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 
 import { Button } from '@atoms/Button/Button'
 import { PlanBar } from '@atoms/PlanBar/PlanBar'

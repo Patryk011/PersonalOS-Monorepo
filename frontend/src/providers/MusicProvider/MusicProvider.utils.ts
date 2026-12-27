@@ -1,4 +1,4 @@
-import { apiRequest } from '@services/api/apiRequest'
+import { getAudioTracks } from '@api/audioTracks/audioTracks.api'
 
 import { largestFileMegabytes, mostTracks, shownNames, untitledTrack } from './MusicProvider.consts'
 import type { ILibrary, ITrack } from './MusicProvider.types'
@@ -33,7 +33,7 @@ export const toTrack = (file: File): ITrack => {
 }
 
 export const loadLibrary = async (): Promise<ILibrary> => {
-  const { expiresAt, tracks } = await apiRequest('get', '/api/v1/audio-tracks')
+  const { expiresAt, tracks } = await getAudioTracks()
   return { expiresAt: Date.parse(expiresAt), tracks: tracks.map(({ title, ...track }) => ({ ...track, name: title })) }
 }
 

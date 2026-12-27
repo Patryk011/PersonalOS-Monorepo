@@ -1,6 +1,6 @@
 'use client'
 
-import { useSignIn } from '@hooks/useSignIn/useSignIn'
+import { useSignIn } from '@hooks/api/auth/useSignIn/useSignIn'
 
 import { TextLink } from '@atoms/TextLink/TextLink'
 import { Typography } from '@atoms/Typography/Typography'

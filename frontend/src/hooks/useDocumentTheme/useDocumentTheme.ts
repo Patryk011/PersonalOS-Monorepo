@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-import type { TSchemas } from '@services/api/api.types'
+import type { TSchemas } from '@api/api.types'
 
 export const useDocumentTheme = (theme?: TSchemas['ThemeMode']) => {
   useEffect(() => {

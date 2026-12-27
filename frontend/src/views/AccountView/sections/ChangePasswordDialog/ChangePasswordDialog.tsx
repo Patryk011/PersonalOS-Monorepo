@@ -1,4 +1,4 @@
-import { useChangePassword } from '@hooks/useChangePassword/useChangePassword'
+import { useChangePassword } from '@hooks/api/me/useChangePassword/useChangePassword'
 
 import { Button } from '@atoms/Button/Button'
 

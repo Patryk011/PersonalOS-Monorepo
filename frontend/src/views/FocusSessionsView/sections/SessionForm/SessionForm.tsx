@@ -4,8 +4,8 @@ import { planMinutes } from '@utils/planMinutes/planMinutes'
 import { toDurationOptions } from '@utils/toDurationOptions/toDurationOptions'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 import { useClock } from '@hooks/useClock/useClock'
-import { useSettings } from '@hooks/useSettings/useSettings'
 import { useToday } from '@hooks/useToday/useToday'
 
 import { Button } from '@atoms/Button/Button'

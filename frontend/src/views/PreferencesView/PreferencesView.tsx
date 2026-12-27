@@ -3,7 +3,7 @@
 import { breakMinutes, focusMinutes } from '@utils/focusMinutes/focusMinutes'
 import { toDurationOptions } from '@utils/toDurationOptions/toDurationOptions'
 
-import { useSettings } from '@hooks/useSettings/useSettings'
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 
 import { Select } from '@atoms/Select/Select'
 

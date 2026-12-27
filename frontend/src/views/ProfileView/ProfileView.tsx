@@ -1,6 +1,6 @@
 'use client'
 
-import { useProfile } from '@hooks/useProfile/useProfile'
+import { useProfile } from '@hooks/api/me/useProfile/useProfile'
 
 import { TextField } from '@molecules/TextField/TextField'
 

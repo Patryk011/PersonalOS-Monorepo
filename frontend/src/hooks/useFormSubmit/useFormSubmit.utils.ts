@@ -1,17 +1,20 @@
-import { CApiError } from '@services/api/CApiError'
+import { getApiProblem } from '@api/axiosInstance/axiosInstance'
 
 import { fieldByErrorCode, formErrorText } from './useFormSubmit.consts'
 import type { TFormErrors } from './useFormSubmit.types'
 
 export const toFormErrors = (error: unknown): TFormErrors => {
-  if (!(error instanceof CApiError)) {
+  const problem = getApiProblem(error)
+  if (!problem) {
     return { form: formErrorText.unreachable }
   }
-  if (error.fieldErrors.length > 0) {
-    return Object.fromEntries(error.fieldErrors.map(({ field, message }) => [field, message]))
+  const { code, detail, errors, status = 500 } = problem
+  const fieldErrors = errors?.filter((fieldError) => fieldError !== null) ?? []
+  if (fieldErrors.length > 0) {
+    return Object.fromEntries(fieldErrors.map(({ field, message }) => [field, message]))
   }
-  if (error.status >= 500 || error.code === 'UNKNOWN') {
+  if (status >= 500 || !code || !detail) {
     return { form: formErrorText.serverFailed }
   }
-  return { [fieldByErrorCode[error.code] ?? 'form']: error.message }
+  return { [fieldByErrorCode[code] ?? 'form']: detail }
 }

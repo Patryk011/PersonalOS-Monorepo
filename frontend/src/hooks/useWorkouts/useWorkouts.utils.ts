@@ -3,7 +3,7 @@ import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { formatExactDuration } from '@utils/formatExactDuration/formatExactDuration'
 import { formatWeight } from '@utils/formatWeight/formatWeight'
 
-import type { TSchemas } from '@services/api/api.types'
+import type { TSchemas } from '@api/api.types'
 
 import type { IExerciseSets, TWorkout, TWorkoutSet } from './useWorkouts.types'
 

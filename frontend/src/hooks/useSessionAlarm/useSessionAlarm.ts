@@ -2,12 +2,13 @@ import { use, useEffect, useEffectEvent } from 'react'
 
 import { usePathname, useRouter } from 'next/navigation'
 
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
+
 import { AlarmContext } from '@providers/AlarmProvider/AlarmProvider'
 import type { IAlarm } from '@providers/AlarmProvider/AlarmProvider.types'
 
 import { toAlarm } from '../useAlarm/useAlarm.utils'
 import { loadDashboard } from '../useDashboard/useDashboard.utils'
-import { useSettings } from '../useSettings/useSettings'
 import { useTemporary } from '../useTemporary/useTemporary'
 import { alarmMessages, noticeSeconds, timerPath } from './useSessionAlarm.consts'
 import type { IAlarmMessage } from './useSessionAlarm.types'
