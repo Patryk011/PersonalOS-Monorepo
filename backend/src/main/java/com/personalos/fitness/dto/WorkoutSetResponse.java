@@ -10,6 +10,9 @@ public record WorkoutSetResponse(
         @Schema(description = "Set identifier", format = "uuid", requiredMode = Schema.RequiredMode.REQUIRED)
         UUID id,
 
+        @Schema(description = "Client-generated idempotency UUID, or null", format = "uuid", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
+        UUID clientId,
+
         @Schema(description = "Exercise catalog identifier, or null", format = "uuid", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
         UUID exerciseId,
 
