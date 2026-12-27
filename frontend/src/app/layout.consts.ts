@@ -54,6 +54,8 @@ export const preferencesMetadata: Metadata = { title: 'Preferences' }
 
 export const profileMetadata: Metadata = { title: 'Profile settings' }
 
+export const recurringExpensesMetadata: Metadata = { title: 'Recurring Expenses' }
+
 export const registerMetadata: Metadata = { title: 'Create an account' }
 
 export const resetPasswordMetadata: Metadata = { title: 'Reset password' }

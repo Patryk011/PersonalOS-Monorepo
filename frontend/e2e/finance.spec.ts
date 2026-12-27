@@ -2,29 +2,55 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { mockSession, openPage, saveVideo } from './helpers'
 
+interface IRecord {
+  [field: string]: unknown
+  id: string
+}
+
+type TResource =
+  'categories' | 'income-sources' | 'planned-payments' | 'recurring-expenses' | 'savings-goals' | 'transactions'
+
+type TData = Record<TResource, Array<IRecord>>
+
 const toMoney = (amountMinor: number) => ({ amountMinor, currency: 'PLN' })
 
 const groceries = { id: 'groceries', name: 'Groceries' }
 
 const transport = { id: 'transport', name: 'Transport' }
 
-const toExpense = (id: string, title: string, amountMinor: number, category: null | typeof groceries) => ({
+const toExpense = (id: string, title: string, amountMinor: number, category?: typeof groceries) => ({
   amount: toMoney(amountMinor),
   categoryId: category?.id ?? null,
   categoryName: category?.name ?? null,
   date: '2027-01-12',
   id,
-  note: null as null | string,
+  note: null,
   recurring: false,
   title,
   type: 'EXPENSE',
 })
 
-const fuel = toExpense('fuel', 'Fuel', 4600, transport)
+const toPayment = (id: string, title: string, amountMinor: number, day: number) => ({
+  confirmedTransactionId: null,
+  dueDate: `2027-01-${day}`,
+  id: `${id}-01`,
+  plannedAmount: toMoney(amountMinor),
+  sourceId: id,
+  sourceType: 'EXPENSE',
+  status: 'PLANNED',
+  title,
+  yearMonth: '2027-01',
+})
 
-const shopping = { ...toExpense('shopping', 'Weekly shopping', 14260, groceries), date: '2027-01-11' }
-
-const salary = { ...toExpense('salary', 'Salary', 850000, null), date: '2027-01-08', recurring: true, type: 'INCOME' }
+const toSource = (id: string, name: string, amountMinor: number, dayOfMonth: number) => ({
+  active: true,
+  categoryId: null,
+  dayOfMonth,
+  expectedAmount: toMoney(amountMinor),
+  id,
+  name,
+  note: null,
+})
 
 const emergencyFund = {
   contributions: [
@@ -35,16 +61,70 @@ const emergencyFund = {
   name: 'Emergency fund',
   savedAmount: toMoney(1240000),
   targetAmount: toMoney(2000000),
-  targetDate: null as null | string,
+  targetDate: null,
 }
 
-const usedData = {
+const emptyData: TData = {
+  categories: [],
+  'income-sources': [],
+  'planned-payments': [],
+  'recurring-expenses': [],
+  'savings-goals': [],
+  transactions: [],
+}
+
+const usedData: TData = {
   categories: [groceries, transport],
-  goals: [emergencyFund],
-  transactions: [fuel, shopping, salary],
+  'income-sources': [toSource('salary', 'Salary', 850000, 10)],
+  'planned-payments': [
+    toPayment('electricity', 'Electricity', 21000, 15),
+    toPayment('phone', 'Phone', 5000, 18),
+    { ...toPayment('salary', 'Salary', 850000, 10), sourceType: 'INCOME' },
+  ],
+  'recurring-expenses': [toSource('electricity', 'Electricity', 21000, 15), toSource('phone', 'Phone', 5000, 18)],
+  'savings-goals': [emergencyFund],
+  transactions: [
+    toExpense('fuel', 'Fuel', 4600, transport),
+    { ...toExpense('shopping', 'Weekly shopping', 14260, groceries), date: '2027-01-11' },
+    { ...toExpense('bonus', 'Bonus', 850000), date: '2027-01-08', type: 'INCOME' },
+  ],
 }
 
-const emptyData: typeof usedData = { categories: [], goals: [], transactions: [] }
+const toAdded = (resource: string, body: Record<string, unknown>, data: TData): IRecord => {
+  if (resource === 'transactions') {
+    const category = data.categories.find(({ id }) => id === body.categoryId)
+    return {
+      ...toExpense('added', String(body.title), Number(body.amountMinor)),
+      ...body,
+      categoryName: category?.name,
+    }
+  }
+  if (resource === 'recurring-expenses' || resource === 'income-sources') {
+    const added = toSource('added', String(body.name), Number(body.expectedAmountMinor), Number(body.dayOfMonth))
+    data['planned-payments'].push({
+      ...toPayment('added', added.name, added.expectedAmount.amountMinor, added.dayOfMonth),
+      sourceType: resource === 'income-sources' ? 'INCOME' : 'EXPENSE',
+    })
+    return { ...added, ...body }
+  }
+  return { id: 'added', ...body }
+}
+
+const settlePayment = (data: TData, id: string, body: null | Record<string, unknown>) => {
+  data['planned-payments'] = data['planned-payments'].map((payment) =>
+    payment.id === id
+      ? { ...payment, confirmedTransactionId: body && 'paid', status: body ? 'CONFIRMED' : 'SKIPPED' }
+      : payment,
+  )
+  if (body) {
+    const payment = data['planned-payments'].find((item) => item.id === id)
+    data.transactions.unshift({
+      ...toExpense('paid', String(payment?.title), Number(body.actualAmountMinor)),
+      date: body.paidDate,
+      type: payment?.sourceType,
+    })
+  }
+}
 
 const mockFinance = async (page: Page, start = usedData) => {
   const data = structuredClone(start)
@@ -55,45 +135,42 @@ const mockFinance = async (page: Page, start = usedData) => {
     const { pathname, searchParams } = new URL(request.url())
     const path = pathname.replace('/api/v1/finance/', '')
     const method = request.method()
-    const [resource, id] = path.split('/')
-    const body = method === 'POST' || method === 'PATCH' ? request.postDataJSON() : undefined
-    if (method !== 'GET') {
-      sent.push({ body, path: `${method} ${path}` })
+    const [resource = '', id = '', action] = path.split('/')
+    const key = resource as TResource
+
+    if (method === 'GET') {
+      const month = searchParams.get('month') ?? ''
+      const type = searchParams.get('type')
+      const list = data[key].filter(
+        (item) => key !== 'transactions' || (String(item.date).startsWith(month) && (!type || item.type === type)),
+      )
+      await route.fulfill({ json: list })
+      return
     }
 
-    if (resource === 'savings-goals') {
-      await route.fulfill({ json: data.goals })
-      return
-    }
-    if (resource === 'categories') {
-      const added = { id: 'new-category', name: body?.name }
-      data.categories.push(...(body ? [added] : []))
-      await route.fulfill({ json: body ? added : data.categories })
-      return
-    }
-    if (method === 'POST') {
-      const category = data.categories.find((known) => known.id === body.categoryId) ?? null
-      const added = { ...toExpense('added', body.title, body.amountMinor, category), date: body.date }
-      data.transactions.unshift(added)
-      await route.fulfill({ json: added, status: 201 })
+    const body = request.postDataJSON()
+    sent.push({ body, path: `${method} ${path}` })
+    if (action) {
+      settlePayment(data, id, action === 'confirm' ? body : null)
+      await route.fulfill({ json: {} })
       return
     }
     if (method === 'DELETE') {
-      data.transactions = data.transactions.filter((transaction) => transaction.id !== id)
+      data[key] = data[key].filter((item) => item.id !== id)
       await route.fulfill({ status: 204 })
       return
     }
     if (method === 'PATCH') {
-      data.transactions = data.transactions.map((transaction) =>
-        transaction.id === id
-          ? { ...transaction, amount: toMoney(body.amountMinor), date: body.date, title: body.title }
-          : transaction,
+      const { amountMinor, ...change } = body
+      data[key] = data[key].map((item) =>
+        item.id === id ? { ...item, ...change, ...(amountMinor && { amount: toMoney(amountMinor) }) } : item,
       )
-      await route.fulfill({ json: data.transactions.find((transaction) => transaction.id === id) })
+      await route.fulfill({ json: data[key].find((item) => item.id === id) })
       return
     }
-    const month = searchParams.get('month') ?? ''
-    await route.fulfill({ json: data.transactions.filter(({ date }) => date.startsWith(month)) })
+    const added = toAdded(key, body, data)
+    data[key].unshift(added)
+    await route.fulfill({ json: added, status: 201 })
   })
 
   return sent
@@ -131,7 +208,7 @@ test('adds the first expense with its category and takes it back', async ({ page
   expect(sent.map(({ path }) => path)).toEqual(['POST categories', 'POST transactions'])
   expect(sent[1]?.body).toMatchObject({
     amountMinor: 3840,
-    categoryId: 'new-category',
+    categoryId: 'added',
     date: '2027-01-13',
     title: 'Bakery and fruit',
     type: 'EXPENSE',
@@ -150,7 +227,7 @@ test('finds, changes and deletes a transaction', async ({ page }) => {
   const main = await openPage(page, '/finance/transactions')
 
   await expect(main.getByText('4 transactions in January')).toBeVisible()
-  await expect(main.getByRole('listitem').filter({ hasText: 'Salary' })).toContainText('+8,500.00 PLN')
+  await expect(main.getByRole('listitem').filter({ hasText: 'Bonus' })).toContainText('+8,500.00 PLN')
   await expect(main.getByRole('listitem').filter({ hasText: 'Emergency fund' })).toContainText('Savings')
 
   await main.getByRole('searchbox', { name: 'Search transactions' }).fill('fuel')
@@ -186,4 +263,67 @@ test('finds, changes and deletes a transaction', async ({ page }) => {
   await filters.getByLabel('Month').selectOption('December 2026')
   await filters.getByRole('button', { name: 'Show transactions' }).click()
   await expect(main.getByText('0 transactions in December 2026')).toBeVisible()
+})
+
+test('confirms one bill and skips another', async ({ page }) => {
+  const sent = await mockFinance(page)
+  const main = await openPage(page, '/finance/recurring')
+
+  await expect(main.getByRole('heading', { name: '260.00 PLN to confirm' })).toBeVisible()
+  await main.getByRole('button', { name: 'Confirm Electricity' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Confirm Electricity' })
+  await dialog.getByLabel('Actual amount, PLN').fill('196.40')
+  await expect(dialog.getByText('13.60 less than planned')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Confirm payment' }).click()
+
+  await expect(main.getByRole('heading', { name: '50.00 PLN to confirm' })).toBeVisible()
+  const electricity = main.getByRole('listitem').filter({ hasText: 'Electricity' })
+  await expect(electricity).toContainText('196.40 PLN')
+  await expect(electricity).toContainText('Confirmed')
+  expect(sent.at(-1)).toMatchObject({
+    body: { actualAmountMinor: 19640, paidDate: '2027-01-13' },
+    path: 'POST planned-payments/electricity-01/confirm',
+  })
+
+  await main.getByRole('button', { name: 'Confirm Phone' }).click()
+  await page.getByRole('dialog', { name: 'Confirm Phone' }).getByRole('button', { name: 'Skip this month' }).click()
+  const skip = page.getByRole('dialog', { name: 'Skip Phone in January?' })
+  await expect(skip).toContainText('The next one stays planned for February, 50.00 PLN.')
+  await skip.getByRole('button', { name: 'Skip January' }).click()
+  await expect(main.getByRole('listitem').filter({ hasText: 'Phone' })).toContainText('Skipped')
+  await expect(main.getByRole('heading', { name: '0.00 PLN to confirm' })).toBeVisible()
+})
+
+test('adds, changes and deletes a recurring expense', async ({ page }) => {
+  const sent = await mockFinance(page, emptyData)
+  const main = await openPage(page, '/finance/recurring')
+
+  await main.getByRole('button', { name: 'Add recurring expense' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add recurring expense' })
+  await dialog.getByLabel('Name').fill('Rent')
+  await dialog.getByLabel('Amount, PLN').fill('2400')
+  await dialog.getByLabel('Day of the month').fill('40')
+  await dialog.getByRole('button', { name: 'Add recurring expense' }).click()
+  await expect(dialog.getByText('Enter a day from 1 to 31')).toBeVisible()
+  await dialog.getByLabel('Day of the month').fill('15')
+  await dialog.getByRole('button', { name: 'Add recurring expense' }).click()
+
+  await expect(main.getByRole('heading', { name: '2,400.00 PLN to confirm' })).toBeVisible()
+  await main.getByRole('button', { name: 'Options for Rent' }).click()
+  const edit = page.getByRole('dialog', { name: 'Edit recurring expense' })
+  await edit.getByLabel('Amount, PLN').fill('2500')
+  await edit.getByRole('button', { name: 'Save changes' }).click()
+  await expect(edit).toBeHidden()
+  expect(sent.at(-1)).toEqual({
+    body: { clearCategory: true, dayOfMonth: 15, expectedAmountMinor: 250000, name: 'Rent' },
+    path: 'PATCH recurring-expenses/added',
+  })
+
+  await main.getByRole('button', { name: 'Options for Rent' }).click()
+  await edit.getByRole('button', { name: 'Delete' }).click()
+  await page
+    .getByRole('dialog', { name: 'Delete this recurring expense?' })
+    .getByRole('button', { name: 'Delete' })
+    .click()
+  await expect(main.getByRole('heading', { name: 'No recurring expenses yet' })).toBeVisible()
 })

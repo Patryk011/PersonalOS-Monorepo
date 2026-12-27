@@ -1,0 +1,68 @@
+@use '@theme/mixins' as *;
+
+$columns: minmax(0, 1fr) 8.75rem 6.25rem 7rem 9rem;
+
+.head {
+  display: none;
+
+  @include from('md') {
+    display: grid;
+    grid-template-columns: $columns;
+    gap: var(--spacing-32);
+    padding-bottom: var(--spacing-8);
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-4) var(--spacing-12);
+  align-items: center;
+  padding: var(--spacing-12) 0;
+  border-top: 1px solid var(--colors-border);
+  overflow-wrap: anywhere;
+
+  &:last-child {
+    border-bottom: 1px solid var(--colors-border);
+  }
+
+  @include from('md') {
+    grid-template-columns: $columns;
+    gap: var(--spacing-32);
+    min-height: 3.25rem;
+    padding: var(--spacing-6) 0;
+  }
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--spacing-4) var(--spacing-16);
+
+  @include from('md') {
+    display: contents;
+  }
+}
+
+.end {
+  @include from('md') {
+    text-align: right;
+  }
+}
+
+.label {
+  color: var(--colors-text-secondary);
+
+  @include from('md') {
+    @include visually-hidden;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-4);
+}

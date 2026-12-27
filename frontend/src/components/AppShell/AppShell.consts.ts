@@ -62,7 +62,7 @@ export const navModules: ReadonlyArray<INavModule> = [
       { label: 'Dashboard' },
       { href: '/finance/transactions', label: 'Transactions' },
       { label: 'Income' },
-      { label: 'Recurring Expenses' },
+      { href: '/finance/recurring', label: 'Recurring Expenses' },
       { label: 'Budgets' },
       { label: 'Savings Goals' },
       { label: 'Reports' },
