@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { TNewPlanItem } from '@hooks/usePlanner/usePlanner.types'
-
-export type TWrittenItem = Omit<TNewPlanItem, 'date'>
+import type { INewPlanItems } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 export interface IWrittenEntry {
   end?: number
@@ -13,6 +11,6 @@ export interface IWrittenEntry {
 export interface IDayWriterProps {
   children?: ReactNode
   defaultStart: string
-  onAdd: (items: ReadonlyArray<TWrittenItem>, onSaved: (left: ReadonlyArray<TWrittenItem>) => void) => Promise<void>
+  onAdd: (plan: INewPlanItems) => Promise<unknown>
   title?: string
 }

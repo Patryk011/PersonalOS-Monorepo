@@ -1,6 +1,8 @@
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 import { toTime } from '@utils/toTime/toTime'
 
+import type { TWrittenItem } from '@hooks/api/planItems/usePlanner/usePlanner.types'
+
 import { longestTitle, typeOptions } from '../ItemDialog/ItemForm/ItemForm.consts'
 import {
   dayMinutes,
@@ -11,7 +13,7 @@ import {
   wakeUpWords,
   wordsByType,
 } from './DayWriter.consts'
-import type { IWrittenEntry, TWrittenItem } from './DayWriter.types'
+import type { IWrittenEntry } from './DayWriter.types'
 
 const hour = String.raw`(?:[01]?\d|2[0-3])`
 const clock = String.raw`${hour}[:.][0-5]\d`

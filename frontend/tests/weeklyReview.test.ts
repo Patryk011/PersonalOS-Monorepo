@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { findReviewedWeek } from '@hooks/useWeeklyReview/useWeeklyReview.utils'
+import { findReviewedWeek } from '@hooks/api/reviews/useWeeklyReview/useWeeklyReview.utils'
 
 import { toBars } from '@molecules/ColumnChart/ColumnChart.utils'
 

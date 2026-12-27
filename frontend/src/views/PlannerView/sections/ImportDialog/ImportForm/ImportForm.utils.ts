@@ -3,9 +3,9 @@ import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 import { toTime } from '@utils/toTime/toTime'
 
-import type { TSchemas } from '@services/api/api.types'
+import type { TSchemas } from '@api/api.types'
 
-import type { TPlanImportResult } from '@hooks/usePlanner/usePlanner.types'
+import type { TPlanImportResult } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 import { longestTitle, typeOptions } from '../../ItemDialog/ItemForm/ItemForm.consts'
 import { longestDetail, planColumns, rowProblemText } from './ImportForm.consts'

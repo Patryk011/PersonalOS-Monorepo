@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { TMonthTotal } from '@hooks/useMonthReport/useMonthReport.types'
+import type { TMonthTotal } from '@hooks/api/financeReports/useMonthReport/useMonthReport.types'
 
 import { toMonthLabels, toTrendRows } from '@views/FinanceReportsView/sections/CategoryTrends/CategoryTrends.utils'
 import { findPhoneMonths, toWholeAmount } from '@views/FinanceReportsView/sections/MonthChart/MonthChart.utils'

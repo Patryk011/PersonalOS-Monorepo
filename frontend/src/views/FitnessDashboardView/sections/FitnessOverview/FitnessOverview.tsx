@@ -1,9 +1,11 @@
 import { useState } from 'react'
 
+import { useRouter } from 'next/navigation'
+
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { useWorkoutLog } from '@hooks/useWorkoutLog/useWorkoutLog'
-import { toPlannedWorkouts } from '@hooks/useWorkoutLog/useWorkoutLog.utils'
+import { useWorkoutLog } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog'
+import { toPlannedWorkouts } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.utils'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
@@ -25,6 +27,7 @@ import { fitnessOverviewVariants } from './FitnessOverview.variants'
 import styles from './FitnessOverview.module.scss'
 
 export const FitnessOverview = ({ timeZone, today, weekStartsOn }: IFitnessOverviewProps) => {
+  const router = useRouter()
   const { hasFailed, log, moveWorkout, retry, savePlan, start, unsaved } = useWorkoutLog(today)
   const [isMoving, setIsMoving] = useState(false)
   const [isPlanning, setIsPlanning] = useState(false)
@@ -55,7 +58,7 @@ export const FitnessOverview = ({ timeZone, today, weekStartsOn }: IFitnessOverv
             active={log.active}
             next={next}
             onMove={() => setIsMoving(true)}
-            onStart={start}
+            onStart={(title) => start(title, () => router.push('/fitness/workouts/log'))}
             timeZone={timeZone}
           />
         ) : (

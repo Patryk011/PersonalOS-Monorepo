@@ -1,4 +1,4 @@
-import { defaultItemSeconds } from '@hooks/usePlanner/usePlanner.consts'
+import { defaultItemSeconds } from '@hooks/api/planItems/usePlanner/usePlanner.consts'
 
 import type { TItemEditor } from '../../PlannerView.types'
 import type { TItemDraft } from './ItemForm/ItemForm.types'

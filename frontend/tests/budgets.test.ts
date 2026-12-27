@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { TBudget } from '@hooks/useBudgets/useBudgets.types'
+import type { TBudget } from '@hooks/api/categories/useBudgets/useBudgets.types'
 
 import { readBudget, validateBudget } from '@views/BudgetsView/sections/BudgetForm/BudgetForm.utils'
 import { toRowText } from '@views/BudgetsView/sections/BudgetRow/BudgetRow.utils'

@@ -117,7 +117,8 @@ test('The month adds up each day and opens it in the planner', async ({ page }) 
 })
 
 test('A calendar that did not load can be loaded again', async ({ page }) => {
-  await page.route('**/api/v1/calendar?*', (route) => route.fulfill({ json: {}, status: 503 }), { times: 1 })
+  // The first request and its two automatic retries.
+  await page.route('**/api/v1/calendar?*', (route) => route.fulfill({ json: {}, status: 503 }), { times: 3 })
   const main = await openPage(page, '/calendar')
 
   await main.getByRole('button', { name: 'Try again' }).click()

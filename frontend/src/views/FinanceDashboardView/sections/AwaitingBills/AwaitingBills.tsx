@@ -1,7 +1,7 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 import { formatShortDay } from '@utils/formatShortDay/formatShortDay'
 
-import { toPaymentState } from '@hooks/usePaymentActions/usePaymentActions.utils'
+import { toPaymentState } from '@hooks/api/plannedPayments/usePaymentActions/usePaymentActions.utils'
 
 import { TextLink } from '@atoms/TextLink/TextLink'
 import { Typography } from '@atoms/Typography/Typography'

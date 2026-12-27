@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
+import type { TPlanItem } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 import { toDropMinute } from '@views/PlannerView/sections/DayGrid/DayGrid.utils'
 import { toTemplateItems } from '@views/PlannerView/sections/TemplateDialog/Templates/Templates.utils'

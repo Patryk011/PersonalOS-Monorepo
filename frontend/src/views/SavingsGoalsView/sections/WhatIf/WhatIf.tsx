@@ -4,7 +4,7 @@ import { formatAmount } from '@utils/formatAmount/formatAmount'
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 import { readMoney } from '@utils/readMoney/readMoney'
 
-import { toForecast, toRemainingMinor } from '@hooks/useSavings/useSavings.utils'
+import { toForecast, toRemainingMinor } from '@hooks/api/savingsGoals/useSavings/useSavings.utils'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
@@ -39,7 +39,7 @@ export const WhatIf = ({ goals, onUse, startId, today }: IWhatIfProps) => {
 
   const handleSubmit = async () => {
     if (next) {
-      await onUse(goal.id, nextMinor)
+      await onUse({ id: goal.id, monthlyPlanMinor: nextMinor })
     }
   }
 

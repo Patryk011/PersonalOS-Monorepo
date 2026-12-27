@@ -49,7 +49,7 @@ export const PaymentDialog = ({
   }
 
   const handleReplan = async () => {
-    await replan.save(payment.id)
+    await replan.save({ id: payment.id })
     close()
   }
 
@@ -63,7 +63,7 @@ export const PaymentDialog = ({
       >
         <PaymentForm
           onConfirm={async (values) => {
-            await onConfirm(payment.id, values)
+            await onConfirm({ ...values, id: payment.id })
             close()
           }}
           payment={payment}

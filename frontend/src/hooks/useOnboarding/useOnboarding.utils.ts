@@ -1,6 +1,12 @@
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
-import { apiRequest } from '@services/api/apiRequest'
+import { createDayTemplate, getDayTemplates, updateDayTemplate } from '@api/dayTemplates/dayTemplates.api'
+import { createIncomeSource, getIncomeSources, updateIncomeSource } from '@api/incomeSources/incomeSources.api'
+import {
+  createRecurringExpense,
+  getRecurringExpenses,
+  updateRecurringExpense,
+} from '@api/recurringExpenses/recurringExpenses.api'
 
 import { incomeName, lunchTitle, normalDayName, rentName } from './useOnboarding.consts'
 import type { IDayValues, IMoneyValues, IMonthlyPayment } from './useOnboarding.types'
@@ -13,27 +19,23 @@ export const saveNormalDay = async ({ lunchEndTime, lunchStartTime }: IDayValues
     type: 'BREAK' as const,
   }
   const template = { defaultTemplate: true, items: [lunch], name: normalDayName }
-  const templates = await apiRequest('get', '/api/v1/day-templates')
+  const templates = await getDayTemplates()
   const saved = templates.find(({ name }) => name === normalDayName)
-  return saved
-    ? apiRequest('put', '/api/v1/day-templates/{id}', template, saved.id)
-    : apiRequest('post', '/api/v1/day-templates', template)
+  return saved ? updateDayTemplate({ ...template, id: saved.id }) : createDayTemplate(template)
 }
 
 const saveIncome = async (payment: IMonthlyPayment) => {
-  const sources = await apiRequest('get', '/api/v1/finance/income-sources')
+  const sources = await getIncomeSources()
   const saved = sources.find(({ name }) => name === incomeName)
-  return saved
-    ? apiRequest('patch', '/api/v1/finance/income-sources/{id}', payment, saved.id)
-    : apiRequest('post', '/api/v1/finance/income-sources', { ...payment, name: incomeName })
+  return saved ? updateIncomeSource({ ...payment, id: saved.id }) : createIncomeSource({ ...payment, name: incomeName })
 }
 
 const saveRent = async (payment: IMonthlyPayment) => {
-  const expenses = await apiRequest('get', '/api/v1/finance/recurring-expenses')
+  const expenses = await getRecurringExpenses()
   const saved = expenses.find(({ name }) => name === rentName)
   return saved
-    ? apiRequest('patch', '/api/v1/finance/recurring-expenses/{id}', payment, saved.id)
-    : apiRequest('post', '/api/v1/finance/recurring-expenses', { ...payment, name: rentName })
+    ? updateRecurringExpense({ ...payment, id: saved.id })
+    : createRecurringExpense({ ...payment, name: rentName })
 }
 
 export const saveMoney = async ({ income, rent }: IMoneyValues) => {

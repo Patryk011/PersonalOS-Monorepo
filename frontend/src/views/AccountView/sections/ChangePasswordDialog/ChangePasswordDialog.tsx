@@ -1,4 +1,4 @@
-import { useChangePassword } from '@hooks/useChangePassword/useChangePassword'
+import { useChangePassword } from '@hooks/api/me/useChangePassword/useChangePassword'
 
 import { Button } from '@atoms/Button/Button'
 
@@ -9,22 +9,33 @@ import { Form } from '@organisms/Form/Form'
 
 import { changePasswordText } from './ChangePasswordDialog.consts'
 import type { IChangePasswordDialogProps } from './ChangePasswordDialog.types'
+import { validatePasswordChange } from './ChangePasswordDialog.utils'
 
 export const ChangePasswordDialog = ({ isOpen, onChanged, onClose }: IChangePasswordDialogProps) => {
-  const changePassword = useChangePassword()
+  const { mutateAsync: changePassword } = useChangePassword()
+
+  const handleChanged = () => {
+    onChanged()
+    onClose()
+  }
+
+  const handleSubmit = async (data: FormData) => {
+    const values = {
+      currentPassword: String(data.get('currentPassword')),
+      newPassword: String(data.get('newPassword')),
+    }
+    const errors = validatePasswordChange(values)
+    if (errors) {
+      return errors
+    }
+    await changePassword(values, { onSuccess: handleChanged })
+  }
 
   return (
     <Dialog id="change-password" isOpen={isOpen} onClose={onClose} title={changePasswordText.title}>
       <Form
         actionsLayout="dialog"
-        onSubmit={async (data) => {
-          const errors = await changePassword(data)
-          if (errors) {
-            return errors
-          }
-          onChanged()
-          onClose()
-        }}
+        onSubmit={handleSubmit}
         secondaryAction={
           <Button onClick={onClose} variant="secondary">
             {changePasswordText.cancel}

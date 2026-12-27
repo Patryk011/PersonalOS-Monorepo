@@ -2,8 +2,8 @@ import { useState } from 'react'
 
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { useRecurringExpenses } from '@hooks/useRecurringExpenses/useRecurringExpenses'
-import type { TBill } from '@hooks/useRecurringExpenses/useRecurringExpenses.types'
+import { useRecurringExpenses } from '@hooks/api/recurringExpenses/useRecurringExpenses/useRecurringExpenses'
+import type { TBill } from '@hooks/api/recurringExpenses/useRecurringExpenses/useRecurringExpenses.types'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
@@ -124,7 +124,7 @@ export const Bills = ({ currency, today }: IBillsProps) => {
               categories={categories}
               currency={currency}
               onSave={async (values) => {
-                await changeExpense(source.id, values)
+                await changeExpense({ ...values, id: source.id })
                 closeDialog()
               }}
               secondaryAction={
@@ -141,7 +141,7 @@ export const Bills = ({ currency, today }: IBillsProps) => {
             id="delete-recurring"
             isOpen={openDialog === 'delete'}
             onClose={closeDialog}
-            onDelete={() => deleteExpense(source.id)}
+            onDelete={() => deleteExpense({ id: source.id })}
             title={billsText.deleteTitle}
           />
         </>

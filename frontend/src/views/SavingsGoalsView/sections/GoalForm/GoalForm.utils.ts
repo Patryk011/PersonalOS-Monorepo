@@ -1,7 +1,7 @@
 import { readMoney } from '@utils/readMoney/readMoney'
 
+import type { IGoalValues } from '@hooks/api/savingsGoals/useSavings/useSavings.types'
 import type { TFormErrors } from '@hooks/useFormSubmit/useFormSubmit.types'
-import type { IGoalValues } from '@hooks/useSavings/useSavings.types'
 
 import { goalFormText } from './GoalForm.consts'
 

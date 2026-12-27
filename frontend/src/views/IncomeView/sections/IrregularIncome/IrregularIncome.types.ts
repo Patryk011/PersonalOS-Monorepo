@@ -1,4 +1,4 @@
-import type { TTransaction } from '@hooks/useTransactions/useTransactions.types'
+import type { TTransaction } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 
 export interface IIrregularIncomeProps {
   month: string

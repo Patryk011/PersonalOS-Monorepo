@@ -1,6 +1,6 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 
-import type { TPlanItem, TPlanOverlap } from '@hooks/usePlanner/usePlanner.types'
+import type { TPlanItem, TPlanOverlap } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 export const toOverlapText = (
   { firstItemId, overlapSeconds, secondItemId }: TPlanOverlap,

@@ -1,6 +1,6 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 
-import { resultByStatus } from '@hooks/useFocusSessions/useFocusSessions.consts'
+import { resultByStatus } from '@hooks/api/focusSessions/useFocusSessions/useFocusSessions.consts'
 import type { IRecentSession } from '@hooks/useFocusTimer/useFocusTimer.types'
 
 export const toRecentDetail = (

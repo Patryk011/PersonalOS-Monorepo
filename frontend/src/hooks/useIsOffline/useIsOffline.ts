@@ -1,6 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react'
-
-import { announceChange } from '../useLoad/useLoad.utils'
+import { useSyncExternalStore } from 'react'
 
 const subscribe = (onChange: () => void) => {
   window.addEventListener('offline', onChange)
@@ -11,17 +9,9 @@ const subscribe = (onChange: () => void) => {
   }
 }
 
-export const useIsOffline = () => {
-  const isOffline = useSyncExternalStore(
+export const useIsOffline = () =>
+  useSyncExternalStore(
     subscribe,
     () => !navigator.onLine,
     () => false,
   )
-
-  useEffect(() => {
-    window.addEventListener('online', announceChange)
-    return () => window.removeEventListener('online', announceChange)
-  }, [])
-
-  return isOffline
-}

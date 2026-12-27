@@ -1,5 +1,5 @@
-import { toDayState } from '@hooks/useTrainingCalendar/useTrainingCalendar.utils'
-import { toWorkoutLength } from '@hooks/useWorkouts/useWorkouts.utils'
+import { toDayState } from '@hooks/api/fitness/useTrainingCalendar/useTrainingCalendar.utils'
+import { toWorkoutLength } from '@hooks/api/workouts/useWorkouts/useWorkouts.utils'
 
 import type { IWeekScheduleProps } from './WeekSchedule.types'
 

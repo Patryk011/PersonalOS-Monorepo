@@ -1,6 +1,6 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { IEntry } from '@hooks/useTransactions/useTransactions.types'
+import type { IEntry } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 
 export const groupByDay = (entries: ReadonlyArray<IEntry>) =>
   [...new Set(entries.map(({ date }) => date))].map((date) => ({

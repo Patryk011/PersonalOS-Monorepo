@@ -3,8 +3,8 @@ import { formatDistance } from '@utils/formatDistance/formatDistance'
 import { formatWeight } from '@utils/formatWeight/formatWeight'
 import { toHour } from '@utils/toHour/toHour'
 
-import type { TWorkout, TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
-import { groupSets, toPace, toSetsText, toWorkoutLength } from '@hooks/useWorkouts/useWorkouts.utils'
+import type { TWorkout, TWorkoutSet } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
+import { groupSets, toPace, toSetsText, toWorkoutLength } from '@hooks/api/workouts/useWorkouts/useWorkouts.utils'
 
 import { workoutDetailText } from './WorkoutDetail.consts'
 

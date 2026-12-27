@@ -1,4 +1,4 @@
-import type { TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
+import type { TWorkoutSet } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
 
 import type { IExerciseSetsProps } from '../ExerciseSets/ExerciseSets.types'
 

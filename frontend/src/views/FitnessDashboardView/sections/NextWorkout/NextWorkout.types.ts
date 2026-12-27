@@ -1,5 +1,5 @@
-import type { IPlannedWorkout } from '@hooks/useWorkoutLog/useWorkoutLog.types'
-import type { TWorkout } from '@hooks/useWorkouts/useWorkouts.types'
+import type { IPlannedWorkout } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.types'
+import type { TWorkout } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
 
 export interface INextWorkoutProps {
   active?: TWorkout

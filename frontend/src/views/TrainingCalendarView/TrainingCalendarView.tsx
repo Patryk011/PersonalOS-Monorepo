@@ -3,8 +3,8 @@
 import { findWeekStart } from '@utils/findWeekStart/findWeekStart'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 import { useSelectedDay } from '@hooks/useSelectedDay/useSelectedDay'
-import { useSettings } from '@hooks/useSettings/useSettings'
 import { useToday } from '@hooks/useToday/useToday'
 
 import { TrainingPeriod } from './sections/TrainingPeriod/TrainingPeriod'

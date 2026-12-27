@@ -1,6 +1,6 @@
 'use client'
 
-import { useFocusStatistics } from '@hooks/useFocusStatistics/useFocusStatistics'
+import { useFocusStatistics } from '@hooks/api/focus/useFocusStatistics/useFocusStatistics'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'

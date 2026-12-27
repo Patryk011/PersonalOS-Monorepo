@@ -1,4 +1,4 @@
-import { useExerciseProgress } from '@hooks/useExerciseProgress/useExerciseProgress'
+import { useExerciseProgress } from '@hooks/api/exercises/useExerciseProgress/useExerciseProgress'
 
 import { Typography } from '@atoms/Typography/Typography'
 

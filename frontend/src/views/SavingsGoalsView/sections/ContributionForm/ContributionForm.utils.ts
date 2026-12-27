@@ -1,7 +1,7 @@
 import { formatAmount } from '@utils/formatAmount/formatAmount'
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { TGoal } from '@hooks/useSavings/useSavings.types'
+import type { TGoal } from '@hooks/api/savingsGoals/useSavings/useSavings.types'
 
 import { contributionFormText } from './ContributionForm.consts'
 

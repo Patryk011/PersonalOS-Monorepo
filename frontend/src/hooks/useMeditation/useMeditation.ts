@@ -1,22 +1,36 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 
+import { useMutation, useQuery } from '@tanstack/react-query'
+
 import { countElapsed } from '@utils/countElapsed/countElapsed'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
-import { apiRequest } from '@services/api/apiRequest'
-import { ignoreConflict } from '@services/api/ignoreConflict'
+import { ignoreConflict } from '@api/ignoreConflict/ignoreConflict'
+import {
+  cancelMeditationSession,
+  finishMeditationSession,
+  pauseMeditationSession,
+  resumeMeditationSession,
+  startMeditationSession,
+  updateMeditationSession,
+} from '@api/meditation/meditation.api'
+
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 
 import { useClock } from '../useClock/useClock'
-import { useLoad } from '../useLoad/useLoad'
 import { useNow } from '../useNow/useNow'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
-import { useSettings } from '../useSettings/useSettings'
 import { longestSeconds, shortestSeconds } from './useMeditation.consts'
 import type { IMeditationTimer, TMeditationSession, TTimeOfDay } from './useMeditation.types'
 import { findEntry, findNextTime, loadMeditation, toMeditationDays } from './useMeditation.utils'
 
 export const useMeditation = () => {
-  const { data, hasFailed, retry, update } = useLoad(loadMeditation)
+  const {
+    data,
+    isLoadingError: hasFailed,
+    refetch: retry,
+  } = useQuery({ gcTime: 0, queryFn: loadMeditation, queryKey: ['meditation'] })
+  const { mutateAsync: changeSession } = useMutation({ mutationFn: updateMeditationSession })
   const { save, unsaved } = useOptimisticSave()
   const { settings } = useSettings()
   const now = useNow()
@@ -42,46 +56,38 @@ export const useMeditation = () => {
     return Math.min(seconds ?? 0, longestSeconds)
   }
 
-  const refresh = () => loadMeditation().then((next) => update(() => next), retry)
+  const send = (request: () => Promise<unknown>) =>
+    save({ onSaved: () => setFinished(undefined), request: () => request().catch(ignoreConflict) })
 
-  const send = (request: () => Promise<TMeditationSession | void>) =>
-    save({
-      request: async () => {
-        const nextFinished = await request().catch(ignoreConflict)
-        await refresh()
-        setFinished(nextFinished ?? undefined)
-      },
-      show: () => undefined,
-      undo: refresh,
-    })
-
-  const start = (timeOfDay: TTimeOfDay) =>
-    send(async () => {
-      const entry = findEntry(today, timeOfDay)
-      await apiRequest('post', '/api/v1/meditation/sessions', {
+  const start = (timeOfDay: TTimeOfDay) => {
+    const entry = findEntry(today, timeOfDay)
+    return send(() =>
+      startMeditationSession({
         planItemId: entry?.kind === 'actual' ? undefined : entry?.planItemId,
         plannedSeconds: toPlannedSeconds(timeOfDay),
         timeOfDay,
-      })
-    })
+      }),
+    )
+  }
 
-  const change = (action: 'cancel' | 'pause' | 'resume') =>
-    send(async () => {
-      if (session) {
-        await apiRequest('post', `/api/v1/meditation/sessions/{id}/${action}`, undefined, session.id)
-      }
-    })
+  const change = (request: typeof pauseMeditationSession) => session && send(() => request({ id: session.id }))
 
-  const finish = (actualSeconds?: number) =>
-    send(async () => {
-      if (session) {
-        return apiRequest('post', '/api/v1/meditation/sessions/{id}/finish', { actualSeconds }, session.id)
-      }
+  const finish = (actualSeconds?: number) => {
+    if (!session) {
+      return
+    }
+    let ended: TMeditationSession | void
+    return save({
+      onSaved: () => setFinished(ended ?? undefined),
+      request: async () => {
+        ended = await finishMeditationSession({ actualSeconds, id: session.id }).catch(ignoreConflict)
+      },
     })
+  }
 
   const saveNote = async (note: string) => {
     if (finished && note) {
-      await apiRequest('patch', '/api/v1/meditation/sessions/{id}', { note }, finished.id)
+      await changeSession({ id: finished.id, note })
     }
     setFinished(undefined)
   }
@@ -96,13 +102,13 @@ export const useMeditation = () => {
 
   return {
     days,
-    end: () => (elapsedSeconds < shortestSeconds ? change('cancel') : finish()),
+    end: () => (elapsedSeconds < shortestSeconds ? change(cancelMeditationSession) : finish()),
     finished,
     hasFailed,
     nextTime: findNextTime(today, toMinutes(time ?? '00:00')),
     overview: data?.overview,
-    pause: () => change('pause'),
-    resume: () => change('resume'),
+    pause: () => change(pauseMeditationSession),
+    resume: () => change(resumeMeditationSession),
     retry,
     saveNote,
     start,

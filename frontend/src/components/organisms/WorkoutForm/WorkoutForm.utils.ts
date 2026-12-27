@@ -3,8 +3,8 @@ import { formatExactDuration } from '@utils/formatExactDuration/formatExactDurat
 import { readDistance } from '@utils/readDistance/readDistance'
 import { readDuration } from '@utils/readDuration/readDuration'
 
+import type { TWorkout, TWorkoutValues } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
 import type { TFormErrors } from '@hooks/useFormSubmit/useFormSubmit.types'
-import type { TWorkout, TWorkoutValues } from '@hooks/useWorkouts/useWorkouts.types'
 
 import { activityTypes, longestMeters, longestSeconds } from './WorkoutForm.consts'
 import type { workoutFormMessages } from './WorkoutForm.messages'

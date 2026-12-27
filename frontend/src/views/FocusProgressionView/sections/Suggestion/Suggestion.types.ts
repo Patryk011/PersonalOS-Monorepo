@@ -1,4 +1,8 @@
-import type { ITargetDay, TFocusSuggestion, TLastWeek } from '@hooks/useFocusProgression/useFocusProgression.types'
+import type {
+  ITargetDay,
+  TFocusSuggestion,
+  TLastWeek,
+} from '@hooks/api/focusProgression/useFocusProgression/useFocusProgression.types'
 
 export interface ISuggestionInput {
   days: ReadonlyArray<ITargetDay>

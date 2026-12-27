@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { TActiveSession } from '@hooks/useDashboard/useDashboard.types'
+import type { TActiveSession } from '@hooks/api/dashboard/useDashboard/useDashboard.types'
 
 import { toQuickActions } from '@organisms/QuickAdd/QuickAdd.utils'
 

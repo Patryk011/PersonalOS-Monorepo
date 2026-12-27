@@ -2,12 +2,21 @@
 
 import { createContext, useEffect, useEffectEvent, useRef, useState } from 'react'
 
-import { useLoad } from '@hooks/useLoad/useLoad'
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
+
 import { useNoise } from '@hooks/useNoise/useNoise'
 
 import { mostTracks } from './MusicProvider.consts'
 import type { IConnectedPlayer, IMusicContextValue, IMusicProviderProps, ITrack } from './MusicProvider.types'
 import { describeRejected, isPlayableFile, loadLibrary, toTrack } from './MusicProvider.utils'
+
+const libraryQuery = queryOptions({
+  meta: { isKept: true },
+  queryFn: loadLibrary,
+  queryKey: ['audio-library'],
+  refetchOnReconnect: true,
+  staleTime: Infinity,
+})
 
 export const MusicContext = createContext<IMusicContextValue | null>(null)
 
@@ -15,7 +24,8 @@ export const MusicProvider = ({ children }: IMusicProviderProps) => {
   const audio = useRef<HTMLAudioElement>(null)
   const connectedPlayer = useRef<IConnectedPlayer>(null)
   const { isNoisePlaying, pauseNoise, playNoise, ...noiseChoice } = useNoise()
-  const { data: library, update: updateLibrary } = useLoad(loadLibrary)
+  const queryClient = useQueryClient()
+  const { data: library } = useQuery(libraryQuery)
 
   const [tracks, setTracks] = useState<ReadonlyArray<ITrack>>([])
   const [currentId, setCurrentId] = useState<string>()
@@ -90,13 +100,14 @@ export const MusicProvider = ({ children }: IMusicProviderProps) => {
 
   const playFromFreshLibrary = async ({ id, name }: ITrack) => {
     const isExpired = library && library.expiresAt <= Date.now()
-    const fresh = isExpired ? await loadLibrary().catch(() => undefined) : undefined
+    const fresh = isExpired
+      ? await queryClient.fetchQuery({ ...libraryQuery, staleTime: 0 }).catch(() => undefined)
+      : undefined
     const track = fresh?.tracks.find((candidate) => candidate.id === id)
     if (!fresh || !track) {
       setLibraryProblem(`${name} could not be played. Try another track.`)
       return
     }
-    updateLibrary(() => fresh)
     playTrack(track)
   }
 

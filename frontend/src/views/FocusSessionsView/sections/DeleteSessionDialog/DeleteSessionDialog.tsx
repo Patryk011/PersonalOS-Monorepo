@@ -10,7 +10,7 @@ import type { IDeleteSessionDialogProps } from './DeleteSessionDialog.types'
 
 export const DeleteSessionDialog = ({ onClose, onDelete, row }: IDeleteSessionDialogProps) => {
   const handleSubmit = async () => {
-    await onDelete(row?.session.id ?? '')
+    await onDelete({ id: row?.session.id ?? '' })
     onClose()
   }
 

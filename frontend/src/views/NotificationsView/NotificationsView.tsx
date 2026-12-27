@@ -1,7 +1,7 @@
 'use client'
 
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 import { useModules } from '@hooks/useModules/useModules'
-import { useSettings } from '@hooks/useSettings/useSettings'
 
 import { Switch } from '@atoms/Switch/Switch'
 import { Typography } from '@atoms/Typography/Typography'

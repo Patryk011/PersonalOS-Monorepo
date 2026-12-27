@@ -8,8 +8,9 @@ import { longestPriority, nextWeekText, priorityNames } from './NextWeek.consts'
 import type { INextWeekProps } from './NextWeek.types'
 
 export const NextWeek = ({ onBack, onSave, review }: INextWeekProps) => {
-  const handleSubmit = (form: FormData) =>
-    onSave(priorityNames.map((name) => String(form.get(name)).trim()).filter(Boolean))
+  const handleSubmit = async (form: FormData) => {
+    await onSave(priorityNames.map((name) => String(form.get(name)).trim()).filter(Boolean))
+  }
 
   return (
     <Form

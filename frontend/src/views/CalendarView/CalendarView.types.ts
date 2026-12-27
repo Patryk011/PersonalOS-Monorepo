@@ -1,5 +1,5 @@
-import type { TCalendar, TPayment } from '@hooks/useCalendar/useCalendar.types'
-import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
+import type { TCalendar, TPayment } from '@hooks/api/calendar/useCalendar/useCalendar.types'
+import type { TPlanItem } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 export type TItemTypes = ReadonlyArray<'PAYMENT' | TPlanItem['type']>
 

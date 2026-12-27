@@ -1,7 +1,7 @@
-import type { TReflection, TWeeklyReview } from '@hooks/useWeeklyReview/useWeeklyReview.types'
+import type { TReflection, TWeeklyReview } from '@hooks/api/reviews/useWeeklyReview/useWeeklyReview.types'
 
 export interface IReflectionProps {
   onBack: () => void
-  onSave: (reflection: TReflection) => Promise<void>
+  onSave: (reflection: TReflection) => Promise<unknown>
   review: TWeeklyReview
 }

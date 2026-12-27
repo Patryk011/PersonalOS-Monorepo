@@ -1,7 +1,7 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { toHour } from '@utils/toHour/toHour'
 
-import type { TActiveSession, TDashboard } from '@hooks/useDashboard/useDashboard.types'
+import type { TActiveSession, TDashboard } from '@hooks/api/dashboard/useDashboard/useDashboard.types'
 
 import type { TIconName, TModuleTone } from '@atoms/Icon/Icon.types'
 

@@ -1,4 +1,4 @@
-import type { TNewPlanImport } from '@hooks/usePlanner/usePlanner.types'
+import type { TNewPlanImport } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 export type TImportPeriod = 'day' | 'month' | 'week' | 'year'
 

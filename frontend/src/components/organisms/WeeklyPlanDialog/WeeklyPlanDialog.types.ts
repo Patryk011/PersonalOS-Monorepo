@@ -1,4 +1,4 @@
-import type { TExercise, TTrainingDay } from '@hooks/useWorkoutLog/useWorkoutLog.types'
+import type { TExercise, TTrainingDay } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.types'
 
 export interface IWeeklyPlanDialogMessages {
   messages?: {
@@ -47,7 +47,7 @@ export interface IWeeklyPlanDialogProps extends IWeeklyPlanDialogMessages {
   exercises: ReadonlyArray<TExercise>
   isOpen: boolean
   onClose: () => void
-  onSave: (days: Array<TTrainingDay>) => Promise<void>
+  onSave: (days: Array<TTrainingDay>) => Promise<unknown>
   plan: ReadonlyArray<TTrainingDay>
   weekStartsOn: 'MONDAY' | 'SUNDAY'
 }

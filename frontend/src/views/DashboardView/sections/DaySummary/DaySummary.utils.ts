@@ -1,6 +1,6 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 
-import type { TDashboard } from '@hooks/useDashboard/useDashboard.types'
+import type { TDashboard } from '@hooks/api/dashboard/useDashboard/useDashboard.types'
 
 import type { IPlanMarkProps } from '@atoms/PlanMark/PlanMark.types'
 

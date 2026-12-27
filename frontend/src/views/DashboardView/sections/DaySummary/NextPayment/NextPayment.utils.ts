@@ -1,4 +1,4 @@
-import type { TDashboard } from '@hooks/useDashboard/useDashboard.types'
+import type { TDashboard } from '@hooks/api/dashboard/useDashboard/useDashboard.types'
 
 import type { TPlannedPayment } from '@organisms/PaymentDialog/PaymentDialog.types'
 

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { TFinanceSummary } from '@hooks/useFinanceSummary/useFinanceSummary.types'
+import type { TFinanceSummary } from '@hooks/api/financeReports/useFinanceSummary/useFinanceSummary.types'
 
 import { toSpending } from '@views/FinanceDashboardView/sections/CategorySpending/CategorySpending.utils'
 import { toIncomeItem } from '@views/FinanceDashboardView/sections/ExpectedIncome/ExpectedIncome.utils'

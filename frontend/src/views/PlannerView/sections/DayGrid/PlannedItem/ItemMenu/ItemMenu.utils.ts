@@ -1,6 +1,6 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 
-import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
+import type { TPlanItem } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 import { itemMenuText } from './ItemMenu.consts'
 import type { IItemMenuAction } from './ItemMenu.types'

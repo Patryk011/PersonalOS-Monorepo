@@ -6,3 +6,5 @@ export const newPasswordText = {
   submit: 'Save password',
   title: 'Set a new password',
 }
+
+export const passwordsDifferText = 'The passwords are different. Type the second one again.'

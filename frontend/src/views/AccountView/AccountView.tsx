@@ -2,8 +2,12 @@
 
 import { useState } from 'react'
 
-import { useExport } from '@hooks/useExport/useExport'
-import { useSignOut } from '@hooks/useSignOut/useSignOut'
+import { useRouter } from 'next/navigation'
+
+import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
+
+import { useSignOut } from '@hooks/api/auth/useSignOut/useSignOut'
+import { useExport } from '@hooks/api/me/useExport/useExport'
 
 import { Button } from '@atoms/Button/Button'
 
@@ -11,15 +15,23 @@ import { SettingRow } from '@molecules/SettingRow/SettingRow'
 
 import { accountText } from './AccountView.consts'
 import type { TAccountDialog } from './AccountView.types'
-import { toExportText } from './AccountView.utils'
+import { saveFile, toExportText } from './AccountView.utils'
 import { ChangePasswordDialog } from './sections/ChangePasswordDialog/ChangePasswordDialog'
 import { DeleteAccountDialog } from './sections/DeleteAccountDialog/DeleteAccountDialog'
 
 export const AccountView = () => {
-  const { exportData, status } = useExport()
+  const router = useRouter()
+  const { isPending: isExporting, mutate: exportData, status } = useExport()
   const { hasFailed, signOut } = useSignOut()
   const [openDialog, setOpenDialog] = useState<TAccountDialog>()
   const [isPasswordChanged, setIsPasswordChanged] = useState(false)
+
+  const handleExport = () => {
+    if (isExporting) {
+      return
+    }
+    exportData(undefined, { onSuccess: (file) => saveFile(file, `personal-os-${toIsoDay(new Date())}.zip`) })
+  }
 
   const handleClose = () => setOpenDialog(undefined)
 
@@ -27,7 +39,7 @@ export const AccountView = () => {
     <>
       <ul>
         <SettingRow description={toExportText(status)} label={accountText.export}>
-          <Button aria-busy={status === 'pending'} icon="download" onClick={exportData} variant="secondary">
+          <Button aria-busy={isExporting} icon="download" onClick={handleExport} variant="secondary">
             {accountText.export}
           </Button>
         </SettingRow>
@@ -43,7 +55,10 @@ export const AccountView = () => {
           description={hasFailed ? accountText.signOutFailed : accountText.signOutDescription}
           label={accountText.signOut}
         >
-          <Button onClick={signOut} variant="secondary">
+          <Button
+            onClick={() => signOut(undefined, { onSuccess: () => router.replace('/sign-in') })}
+            variant="secondary"
+          >
             {accountText.signOut}
           </Button>
         </SettingRow>

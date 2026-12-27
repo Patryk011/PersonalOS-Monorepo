@@ -1,4 +1,4 @@
-import type { IEntry, TTransaction } from '@hooks/useTransactions/useTransactions.types'
+import type { IEntry, TTransaction } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 
 export interface ITransactionLedgerProps {
   entries: ReadonlyArray<IEntry>

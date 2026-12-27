@@ -8,7 +8,7 @@
     "node": "26.x"
   },
   "scripts": {
-    "api:types": "openapi-typescript ../backend/openapi.json -o src/services/api/schema.d.ts",
+    "api:types": "openapi-typescript ../backend/openapi.json -o src/api/schema.d.ts",
     "build": "node scripts/generate-theme-css.ts && next build",
     "check:all": "pnpm check:node && pnpm check:format && pnpm check:lint && pnpm typecheck && pnpm test && pnpm build",
     "check:format": "prettier --check .",
@@ -26,6 +26,8 @@
     "typecheck": "node scripts/generate-theme-css.ts && next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.10",
+    "axios": "^1.23.0",
     "class-variance-authority": "^0.7.1",
     "next": "^16.5.3",
     "react": "^19.3.1",

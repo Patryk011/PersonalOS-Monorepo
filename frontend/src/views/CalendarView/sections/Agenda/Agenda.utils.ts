@@ -1,7 +1,7 @@
 import { formatDay } from '@utils/formatDay/formatDay'
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { TPayment } from '@hooks/useCalendar/useCalendar.types'
+import type { TPayment } from '@hooks/api/calendar/useCalendar/useCalendar.types'
 
 import type { ICalendarDay } from '../../CalendarView.types'
 import { agendaText } from './Agenda.consts'

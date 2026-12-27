@@ -1,7 +1,7 @@
 import { findMonthStart } from '@utils/findMonthStart/findMonthStart'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { useCalendar } from '@hooks/useCalendar/useCalendar'
+import { useCalendar } from '@hooks/api/calendar/useCalendar/useCalendar'
 import { useToday } from '@hooks/useToday/useToday'
 
 import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'

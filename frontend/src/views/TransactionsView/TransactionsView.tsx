@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 
-import { useSettings } from '@hooks/useSettings/useSettings'
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 import { useToday } from '@hooks/useToday/useToday'
 
 import { TransactionJournal } from './sections/TransactionJournal/TransactionJournal'

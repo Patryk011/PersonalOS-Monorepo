@@ -1,7 +1,7 @@
 import { formatDay } from '@utils/formatDay/formatDay'
 
-import type { IWorkoutLog } from '@hooks/useWorkoutLog/useWorkoutLog.types'
-import { findLastWorkout, isSameName, toPlannedWorkouts } from '@hooks/useWorkoutLog/useWorkoutLog.utils'
+import type { IWorkoutLog } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.types'
+import { findLastWorkout, isSameName, toPlannedWorkouts } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.utils'
 
 import { mostOptions } from './LogStart.consts'
 import type { ILogOption } from './LogStart.types'

@@ -1,4 +1,4 @@
-import type { TTrends } from '@hooks/useMonthReport/useMonthReport.types'
+import type { TTrends } from '@hooks/api/financeReports/useMonthReport/useMonthReport.types'
 
 export const toTrendRows = ({ categories }: TTrends) =>
   categories

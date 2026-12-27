@@ -1,6 +1,6 @@
 import { toHour } from '@utils/toHour/toHour'
 
-import { useSettings } from '@hooks/useSettings/useSettings'
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'

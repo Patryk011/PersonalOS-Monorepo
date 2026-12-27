@@ -1,7 +1,7 @@
 import { readMoney } from '@utils/readMoney/readMoney'
 
+import type { TTransactionValues } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 import type { TFormErrors } from '@hooks/useFormSubmit/useFormSubmit.types'
-import type { TTransactionValues } from '@hooks/useTransactions/useTransactions.types'
 
 import type { transactionFormMessages } from './TransactionForm.messages'
 import type { ITransactionValues } from './TransactionForm.types'

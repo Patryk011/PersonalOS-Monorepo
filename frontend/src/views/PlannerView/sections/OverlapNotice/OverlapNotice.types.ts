@@ -1,4 +1,4 @@
-import type { TPlanItem, TPlanOverlap } from '@hooks/usePlanner/usePlanner.types'
+import type { TPlanItem, TPlanOverlap } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 export interface IOverlapNoticeProps {
   items: ReadonlyArray<TPlanItem>

@@ -1,6 +1,6 @@
 import { formatShortDay } from '@utils/formatShortDay/formatShortDay'
 
-import { toWorkoutLength, toWorkoutTotal } from '@hooks/useWorkouts/useWorkouts.utils'
+import { toWorkoutLength, toWorkoutTotal } from '@hooks/api/workouts/useWorkouts/useWorkouts.utils'
 
 import { Icon } from '@atoms/Icon/Icon'
 import { NavLink } from '@atoms/NavLink/NavLink'

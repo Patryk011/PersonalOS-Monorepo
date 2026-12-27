@@ -1,8 +1,7 @@
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 
-import { announceChange } from '@hooks/useLoad/useLoad.utils'
-import { useTransactions } from '@hooks/useTransactions/useTransactions'
+import { useTransactions } from '@hooks/api/transactions/useTransactions/useTransactions'
 
 import { Typography } from '@atoms/Typography/Typography'
 
@@ -35,10 +34,7 @@ export const QuickExpense = ({ currency, messages, onCancel, onSaved, today }: I
       categories={categories}
       currency={currency}
       onCancel={onCancel}
-      onSave={async (expense) => {
-        onSaved(await addExpense(expense))
-        announceChange()
-      }}
+      onSave={async (expense) => onSaved(await addExpense(expense))}
       today={toIsoDay(today)}
     />
   )

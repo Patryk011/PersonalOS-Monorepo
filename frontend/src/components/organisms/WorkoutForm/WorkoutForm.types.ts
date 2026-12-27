@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { TWorkout, TWorkoutValues } from '@hooks/useWorkouts/useWorkouts.types'
+import type { TWorkout, TWorkoutValues } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
 
 export interface IWorkoutFormMessages {
   messages?: {
@@ -31,7 +31,7 @@ export interface IWorkoutDraft {
 
 export interface IWorkoutFormProps extends IWorkoutFormMessages {
   activity?: string
-  onSave: (change: TWorkoutValues) => Promise<void>
+  onSave: (change: TWorkoutValues) => Promise<unknown>
   secondaryAction: ReactNode
   today: string
   workout?: TWorkout

@@ -1,4 +1,4 @@
-import type { INewExpense, TCategory } from '@hooks/useTransactions/useTransactions.types'
+import type { INewExpense, TCategory } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 
 import type { expenseFormMessages } from './ExpenseForm.messages'
 

@@ -1,4 +1,4 @@
-import type { TPriority } from '@hooks/useDashboard/useDashboard.types'
+import type { TPriority } from '@hooks/api/dashboard/useDashboard/useDashboard.types'
 
 export const prioritiesText = {
   empty: 'Up to three things for today will show here.',

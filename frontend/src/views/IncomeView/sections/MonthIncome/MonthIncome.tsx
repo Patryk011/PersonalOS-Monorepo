@@ -2,9 +2,9 @@ import { useState } from 'react'
 
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { useIncome } from '@hooks/useIncome/useIncome'
-import type { TIncomeRow } from '@hooks/useIncome/useIncome.types'
-import type { TTransaction } from '@hooks/useTransactions/useTransactions.types'
+import { useIncome } from '@hooks/api/incomeSources/useIncome/useIncome'
+import type { TIncomeRow } from '@hooks/api/incomeSources/useIncome/useIncome.types'
+import type { TTransaction } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
@@ -151,7 +151,7 @@ export const MonthIncome = ({ currency, today }: IMonthIncomeProps) => {
               currency={currency}
               hasNote
               onSave={async (values) => {
-                await changeSource(source.id, values)
+                await changeSource({ ...values, id: source.id })
                 closeDialog()
               }}
               secondaryAction={
@@ -168,7 +168,7 @@ export const MonthIncome = ({ currency, today }: IMonthIncomeProps) => {
             id="delete-source"
             isOpen={openDialog === 'deleteSource'}
             onClose={closeDialog}
-            onDelete={() => deleteSource(source.id)}
+            onDelete={() => deleteSource({ id: source.id })}
             title={monthIncomeText.deleteSourceTitle}
           />
         </>
@@ -184,7 +184,7 @@ export const MonthIncome = ({ currency, today }: IMonthIncomeProps) => {
             <TransactionForm
               currency={currency}
               onSave={async (change) => {
-                await changeIrregular(edited.id, change)
+                await changeIrregular({ ...change, id: edited.id })
                 closeDialog()
               }}
               secondaryAction={
@@ -202,7 +202,7 @@ export const MonthIncome = ({ currency, today }: IMonthIncomeProps) => {
             id="delete-irregular"
             isOpen={openDialog === 'deleteIrregular'}
             onClose={closeDialog}
-            onDelete={() => deleteIrregular(edited.id)}
+            onDelete={() => deleteIrregular({ id: edited.id })}
             title={monthIncomeText.deleteIrregularTitle}
           />
         </>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { TSchemas } from '@services/api/api.types'
+import type { TSchemas } from '@api/api.types'
 
 export type TAppModule = TSchemas['AppModule']
 

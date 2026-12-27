@@ -1,4 +1,4 @@
-import type { TPayment } from '@hooks/usePaymentActions/usePaymentActions.types'
+import type { TPayment } from '@hooks/api/plannedPayments/usePaymentActions/usePaymentActions.types'
 
 export interface IAwaitingBillsProps {
   bills: ReadonlyArray<TPayment>

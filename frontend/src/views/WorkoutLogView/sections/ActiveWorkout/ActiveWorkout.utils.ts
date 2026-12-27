@@ -1,5 +1,5 @@
-import { isSameName } from '@hooks/useWorkoutLog/useWorkoutLog.utils'
-import type { IExerciseSets } from '@hooks/useWorkouts/useWorkouts.types'
+import { isSameName } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.utils'
+import type { IExerciseSets } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
 
 export const findOpenName = (exercises: ReadonlyArray<IExerciseSets>, chosenName = '') => {
   const chosen = exercises.find(({ name }) => isSameName(name, chosenName))

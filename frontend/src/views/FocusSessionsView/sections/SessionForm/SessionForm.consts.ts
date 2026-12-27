@@ -1,4 +1,4 @@
-import type { TPlanItem } from '@hooks/useFocusSessions/useFocusSessions.types'
+import type { TPlanItem } from '@hooks/api/focusSessions/useFocusSessions/useFocusSessions.types'
 
 export const sessionFormText = {
   add: 'Add session',

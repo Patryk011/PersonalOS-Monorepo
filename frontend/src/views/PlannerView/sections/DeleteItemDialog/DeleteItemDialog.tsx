@@ -10,7 +10,7 @@ import type { IDeleteItemDialogProps } from './DeleteItemDialog.types'
 
 export const DeleteItemDialog = ({ item, onClose, onDelete }: IDeleteItemDialogProps) => {
   const handleSubmit = async () => {
-    await onDelete(item?.id ?? '')
+    await onDelete({ id: item?.id ?? '' })
     onClose()
   }
 

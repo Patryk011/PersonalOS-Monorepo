@@ -1,6 +1,8 @@
 'use client'
 
-import { useSignIn } from '@hooks/useSignIn/useSignIn'
+import { useRouter } from 'next/navigation'
+
+import { useSignIn } from '@hooks/api/auth/useSignIn/useSignIn'
 
 import { TextLink } from '@atoms/TextLink/TextLink'
 import { Typography } from '@atoms/Typography/Typography'
@@ -10,9 +12,20 @@ import { TextField } from '@molecules/TextField/TextField'
 import { AuthForm } from '@organisms/AuthForm/AuthForm'
 
 import { signInText } from './SignInView.consts'
+import { validateSignIn } from './SignInView.utils'
 
 export const SignInView = () => {
-  const signIn = useSignIn()
+  const router = useRouter()
+  const { mutateAsync: signIn } = useSignIn()
+
+  const handleSubmit = async (data: FormData) => {
+    const values = { email: String(data.get('email')).trim(), password: String(data.get('password')) }
+    const errors = validateSignIn(values)
+    if (errors) {
+      return errors
+    }
+    await signIn(values, { onSuccess: () => router.replace('/dashboard') })
+  }
 
   return (
     <AuthForm
@@ -24,7 +37,7 @@ export const SignInView = () => {
           </Typography>
         </>
       }
-      onSubmit={signIn}
+      onSubmit={handleSubmit}
       submitLabel={signInText.submit}
       title={signInText.title}
     >

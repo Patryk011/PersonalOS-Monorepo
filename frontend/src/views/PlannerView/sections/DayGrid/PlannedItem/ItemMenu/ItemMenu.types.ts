@@ -1,4 +1,4 @@
-import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
+import type { TPlanItem } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 import type { IMenuAction } from '@molecules/ActionMenu/ActionMenu.types'
 

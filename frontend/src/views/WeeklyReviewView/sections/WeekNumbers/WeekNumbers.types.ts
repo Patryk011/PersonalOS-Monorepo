@@ -1,4 +1,4 @@
-import type { TWeeklyReview } from '@hooks/useWeeklyReview/useWeeklyReview.types'
+import type { TWeeklyReview } from '@hooks/api/reviews/useWeeklyReview/useWeeklyReview.types'
 
 export interface IWeekNumbersProps {
   onContinue: () => void

@@ -1,6 +1,8 @@
 'use client'
 
-import { useSaveNewPassword } from '@hooks/useSaveNewPassword/useSaveNewPassword'
+import { useRouter } from 'next/navigation'
+
+import { useSaveNewPassword } from '@hooks/api/auth/useSaveNewPassword/useSaveNewPassword'
 
 import { TextLink } from '@atoms/TextLink/TextLink'
 
@@ -10,14 +12,25 @@ import { AuthForm } from '@organisms/AuthForm/AuthForm'
 
 import { newPasswordText } from './NewPasswordForm.consts'
 import type { INewPasswordFormProps } from './NewPasswordForm.types'
+import { validatePasswords } from './NewPasswordForm.utils'
 
 export const NewPasswordForm = ({ token }: INewPasswordFormProps) => {
-  const savePassword = useSaveNewPassword(token)
+  const router = useRouter()
+  const { mutateAsync: savePassword } = useSaveNewPassword()
+
+  const handleSubmit = async (data: FormData) => {
+    const password = String(data.get('password'))
+    const errors = validatePasswords(password, String(data.get('repeated')))
+    if (errors) {
+      return errors
+    }
+    await savePassword({ password, token }, { onSuccess: () => router.replace('/sign-in') })
+  }
 
   return (
     <AuthForm
       footer={<TextLink href="/reset-password">{newPasswordText.getNewLink}</TextLink>}
-      onSubmit={savePassword}
+      onSubmit={handleSubmit}
       submitLabel={newPasswordText.submit}
       title={newPasswordText.title}
     >

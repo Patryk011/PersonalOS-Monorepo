@@ -1,10 +1,12 @@
 import { useState } from 'react'
 
+import { useRouter } from 'next/navigation'
+
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { useSavings } from '@hooks/useSavings/useSavings'
-import type { TContribution, TGoal } from '@hooks/useSavings/useSavings.types'
-import { toRemainingMinor } from '@hooks/useSavings/useSavings.utils'
+import { useSavings } from '@hooks/api/savingsGoals/useSavings/useSavings'
+import type { TContribution, TGoal } from '@hooks/api/savingsGoals/useSavings/useSavings.types'
+import { toRemainingMinor } from '@hooks/api/savingsGoals/useSavings/useSavings.utils'
 import { useSelectedId } from '@hooks/useSelectedId/useSelectedId'
 
 import { Button } from '@atoms/Button/Button'
@@ -38,6 +40,7 @@ export const Savings = ({ currency, today }: ISavingsProps) => {
     hasFailed,
     retry,
   } = useSavings()
+  const router = useRouter()
   const whatIfId = useSelectedId()
   const [openDialog, setOpenDialog] = useState<TSavingsDialog>()
   const [chosen, setChosen] = useState<TGoal>()
@@ -64,7 +67,14 @@ export const Savings = ({ currency, today }: ISavingsProps) => {
   const [firstOpenGoal] = openGoals
 
   if (openGoals.some(({ id }) => id === whatIfId)) {
-    return <WhatIf goals={openGoals} onUse={changeMonthlyPlan} startId={whatIfId} today={today} />
+    return (
+      <WhatIf
+        goals={openGoals}
+        onUse={(plan) => changeMonthlyPlan(plan, { onSuccess: () => router.push('/finance/savings') })}
+        startId={whatIfId}
+        today={today}
+      />
+    )
   }
 
   const openForm = (dialog: TSavingsDialog, goal: TGoal, item?: TContribution) => {
@@ -143,7 +153,9 @@ export const Savings = ({ currency, today }: ISavingsProps) => {
               contribution={contribution}
               goal={chosen}
               onSave={async (values) => {
-                await (contribution ? changeContribution(contribution, values) : addContribution(chosen.id, values))
+                await (contribution
+                  ? changeContribution({ ...values, contribution })
+                  : addContribution({ ...values, id: chosen.id }))
                 closeDialog()
               }}
               secondaryAction={
@@ -170,7 +182,7 @@ export const Savings = ({ currency, today }: ISavingsProps) => {
               currency={currency}
               goal={chosen}
               onSave={async (values) => {
-                await changeGoal(chosen.id, values)
+                await changeGoal({ ...values, id: chosen.id })
                 closeDialog()
               }}
               secondaryAction={
@@ -186,7 +198,7 @@ export const Savings = ({ currency, today }: ISavingsProps) => {
             id="delete-goal"
             isOpen={openDialog === 'deleteGoal'}
             onClose={closeDialog}
-            onDelete={() => deleteGoal(chosen.id)}
+            onDelete={() => deleteGoal({ id: chosen.id })}
             title={`Delete ${chosen.name}?`}
           />
         </>
@@ -197,7 +209,7 @@ export const Savings = ({ currency, today }: ISavingsProps) => {
           id="delete-contribution"
           isOpen={openDialog === 'deleteContribution'}
           onClose={closeDialog}
-          onDelete={() => deleteContribution(contribution.id)}
+          onDelete={() => deleteContribution({ id: contribution.id })}
           title={savingsText.deleteContributionTitle}
         />
       )}

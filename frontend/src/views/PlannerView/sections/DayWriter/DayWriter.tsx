@@ -22,7 +22,7 @@ export const DayWriter = ({ children, defaultStart, onAdd, title }: IDayWriterPr
     if (error) {
       return { day: error }
     }
-    await onAdd(items, (left) => setText(toDayText(left)))
+    await onAdd({ items, onSaved: (left) => setText(toDayText(left)) })
   }
 
   return (

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
-import type { TContribution, TGoal } from '@hooks/useSavings/useSavings.types'
-import { toForecast } from '@hooks/useSavings/useSavings.utils'
+import type { TContribution, TGoal } from '@hooks/api/savingsGoals/useSavings/useSavings.types'
+import { toForecast } from '@hooks/api/savingsGoals/useSavings/useSavings.utils'
 
 import { toResultText } from '@views/SavingsGoalsView/sections/ContributionForm/ContributionForm.utils'
 import { toGoalText } from '@views/SavingsGoalsView/sections/GoalCard/GoalCard.utils'

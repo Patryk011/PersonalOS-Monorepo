@@ -5,8 +5,12 @@ import { readMoney } from '@utils/readMoney/readMoney'
 import { toAmountText } from '@utils/toAmountText/toAmountText'
 import { toMonthName } from '@utils/toMonthName/toMonthName'
 
-import type { IEntry, TTransaction } from '@hooks/useTransactions/useTransactions.types'
-import { findCategory, toEntries, toRecentCategories } from '@hooks/useTransactions/useTransactions.utils'
+import type { IEntry, TTransaction } from '@hooks/api/transactions/useTransactions/useTransactions.types'
+import {
+  findCategory,
+  toEntries,
+  toRecentCategories,
+} from '@hooks/api/transactions/useTransactions/useTransactions.utils'
 
 import { expenseFormMessages } from '@organisms/ExpenseForm/ExpenseForm.messages'
 import { validateExpense } from '@organisms/ExpenseForm/ExpenseForm.utils'

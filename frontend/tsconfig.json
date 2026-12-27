@@ -20,13 +20,13 @@
       }
     ],
     "paths": {
+      "@api/*": ["./src/api/*"],
       "@assets/*": ["./src/assets/*"],
       "@atoms/*": ["./src/components/atoms/*"],
       "@hooks/*": ["./src/hooks/*"],
       "@molecules/*": ["./src/components/molecules/*"],
       "@organisms/*": ["./src/components/organisms/*"],
       "@providers/*": ["./src/providers/*"],
-      "@services/*": ["./src/services/*"],
       "@templates/*": ["./src/components/templates/*"],
       "@theme/*": ["./src/theme/*"],
       "@utils/*": ["./src/utils/*"],

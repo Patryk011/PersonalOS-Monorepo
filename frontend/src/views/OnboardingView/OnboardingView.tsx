@@ -3,6 +3,8 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
+import { useRouter } from 'next/navigation'
+
 import { useOnboarding } from '@hooks/useOnboarding/useOnboarding'
 
 import { Typography } from '@atoms/Typography/Typography'
@@ -20,6 +22,7 @@ import { MoneyStep } from './sections/MoneyStep/MoneyStep'
 import styles from './OnboardingView.module.scss'
 
 export const OnboardingView = () => {
+  const router = useRouter()
   const contentRef = useRef<HTMLElement>(null)
   const { finishSetup, hasFailed, retry, saveAreas, saveDay, saveFocus, saveMoney, settings, skipSetup, unsaved } =
     useOnboarding()
@@ -29,22 +32,24 @@ export const OnboardingView = () => {
   const step = steps[position]
   const isLast = position === steps.length - 1
 
+  const openDashboard = () => router.replace('/dashboard')
+
   const openNextStep = () => {
     flushSync(() => setPosition(position + 1))
     contentRef.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
   }
 
-  const toStepProps = <TValues,>(save: (values: TValues) => Promise<void>) => ({
+  const toStepProps = <TValues,>(save: (values: TValues) => Promise<unknown>) => ({
     onSave: async (values: TValues) => {
       await save(values)
       if (isLast) {
-        await finishSetup()
+        await finishSetup(undefined, { onSuccess: openDashboard })
         return
       }
       openNextStep()
     },
-    onSkip: () => (isLast ? skipSetup() : openNextStep()),
+    onSkip: () => (isLast ? skipSetup(openDashboard) : openNextStep()),
     submitLabel: isLast ? onboardingText.finish : onboardingText.continue,
   })
 

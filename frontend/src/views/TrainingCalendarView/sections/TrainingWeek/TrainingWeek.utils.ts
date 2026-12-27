@@ -1,7 +1,7 @@
 import { formatDayRange } from '@utils/formatDayRange/formatDayRange'
 
-import type { TTrainingWeek } from '@hooks/useTrainingCalendar/useTrainingCalendar.types'
-import { countWorkouts } from '@hooks/useTrainingCalendar/useTrainingCalendar.utils'
+import type { TTrainingWeek } from '@hooks/api/fitness/useTrainingCalendar/useTrainingCalendar.types'
+import { countWorkouts } from '@hooks/api/fitness/useTrainingCalendar/useTrainingCalendar.utils'
 
 export const toWeekHeading = (
   { deloadWeek, weekFrom, weekTo }: Pick<TTrainingWeek, 'deloadWeek' | 'weekFrom' | 'weekTo'>,

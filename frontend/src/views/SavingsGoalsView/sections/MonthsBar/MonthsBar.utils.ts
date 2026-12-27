@@ -1,6 +1,6 @@
 import { findMonthStart } from '@utils/findMonthStart/findMonthStart'
 
-import type { IForecast } from '@hooks/useSavings/useSavings.types'
+import type { IForecast } from '@hooks/api/savingsGoals/useSavings/useSavings.types'
 
 import { mostLabelledMonths } from './MonthsBar.consts'
 

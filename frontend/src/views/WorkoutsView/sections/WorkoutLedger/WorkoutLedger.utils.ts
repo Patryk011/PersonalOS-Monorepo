@@ -1,5 +1,5 @@
-import type { TWorkout } from '@hooks/useWorkouts/useWorkouts.types'
-import { toPace } from '@hooks/useWorkouts/useWorkouts.utils'
+import type { TWorkout } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
+import { toPace } from '@hooks/api/workouts/useWorkouts/useWorkouts.utils'
 
 export const toWorkoutNote = (workout: TWorkout) => {
   const { kind, note, sets } = workout

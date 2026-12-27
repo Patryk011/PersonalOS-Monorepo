@@ -1,6 +1,6 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { TGoal } from '@hooks/useSavings/useSavings.types'
+import type { TGoal } from '@hooks/api/savingsGoals/useSavings/useSavings.types'
 
 export const toMonthNote = ({ contributions, savedAmount: { currency } }: TGoal, month: string) => {
   const sumOf = (isConfirmed: boolean) =>

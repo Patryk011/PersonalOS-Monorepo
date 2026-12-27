@@ -5,9 +5,9 @@ import { useState } from 'react'
 import { findMonthStart } from '@utils/findMonthStart/findMonthStart'
 import { findWeekStart } from '@utils/findWeekStart/findWeekStart'
 
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 import { useCalendarView } from '@hooks/useCalendarView/useCalendarView'
 import { useSelectedDay } from '@hooks/useSelectedDay/useSelectedDay'
-import { useSettings } from '@hooks/useSettings/useSettings'
 
 import type { TItemTypes } from './CalendarView.types'
 import { toCalendarHref } from './CalendarView.utils'

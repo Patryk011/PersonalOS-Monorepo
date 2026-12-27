@@ -4,7 +4,7 @@ import { addDays } from '@utils/addDays/addDays'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { toWeekTitle } from '@utils/toWeekTitle/toWeekTitle'
 
-import { useFocusSessions } from '@hooks/useFocusSessions/useFocusSessions'
+import { useFocusSessions } from '@hooks/api/focusSessions/useFocusSessions/useFocusSessions'
 import { useToday } from '@hooks/useToday/useToday'
 
 import { Button } from '@atoms/Button/Button'

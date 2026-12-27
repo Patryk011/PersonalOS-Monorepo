@@ -1,4 +1,4 @@
-import type { TWrittenItem } from './DayWriter.types'
+import type { TWrittenItem } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 export const dayWriterText = {
   example: '8:00 Wake up\n9:00 Work\n17:30 Gym',

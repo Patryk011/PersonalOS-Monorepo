@@ -1,7 +1,7 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { TGoal } from '@hooks/useSavings/useSavings.types'
-import { toForecast } from '@hooks/useSavings/useSavings.utils'
+import type { TGoal } from '@hooks/api/savingsGoals/useSavings/useSavings.types'
+import { toForecast } from '@hooks/api/savingsGoals/useSavings/useSavings.utils'
 
 export const toLongDay = (date: string) =>
   new Date(`${date}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })

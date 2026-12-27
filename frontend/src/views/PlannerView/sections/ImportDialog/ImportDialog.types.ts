@@ -1,6 +1,6 @@
-import type { TSchemas } from '@services/api/api.types'
+import type { TSchemas } from '@api/api.types'
 
-import type { TNewPlanImport, TPlanImportResult } from '@hooks/usePlanner/usePlanner.types'
+import type { TNewPlanImport, TPlanImportResult } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 export interface IImportFormProps {
   day: Date

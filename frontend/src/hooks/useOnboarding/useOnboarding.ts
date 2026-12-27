@@ -1,57 +1,66 @@
-import { useRouter } from 'next/navigation'
+import { useMutation } from '@tanstack/react-query'
 
-import type { TSchemas } from '@services/api/api.types'
-import { apiRequest } from '@services/api/apiRequest'
+import type { TSchemas } from '@api/api.types'
+import { getFocusTargets } from '@api/focus/focus.api'
+import { updateMe, updateSettings } from '@api/me/me.api'
+
+import { saveTargets } from '@hooks/api/focusProgression/useFocusProgression/useFocusProgression.utils'
 
 import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
 
-import { saveFocusTargets } from '../useFocusProgression/useFocusProgression.utils'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import { useSession } from '../useSession/useSession'
 import type { IDayValues, IFocusValues } from './useOnboarding.types'
-import { saveMoney, saveNormalDay } from './useOnboarding.utils'
+import { saveMoney as saveMoneyValues, saveNormalDay } from './useOnboarding.utils'
 
 export const useOnboarding = () => {
-  const router = useRouter()
   const { save, unsaved } = useOptimisticSave()
   const session = useSession()
 
   const saveSettings = async (change: TSchemas['UpdateSettingsRequest']) => {
-    const settings = await apiRequest('patch', '/api/v1/me/settings', change)
+    const settings = await updateSettings(change)
     session?.update((current) => ({ ...current, settings }))
   }
 
-  const saveAreas = (enabledModules: Array<TAppModule>) => saveSettings({ enabledModules })
+  const { mutateAsync: saveAreas } = useMutation({
+    mutationFn: (enabledModules: Array<TAppModule>) => saveSettings({ enabledModules }),
+  })
+  const { mutateAsync: saveDay } = useMutation({
+    mutationFn: async (day: IDayValues) => {
+      await saveSettings({ dayEndTime: day.dayEndTime, dayStartTime: day.dayStartTime })
+      if (day.lunchStartTime) {
+        await saveNormalDay(day)
+      }
+    },
+  })
 
-  const saveDay = async (day: IDayValues) => {
-    await saveSettings({ dayEndTime: day.dayEndTime, dayStartTime: day.dayStartTime })
-    if (day.lunchStartTime) {
-      await saveNormalDay(day)
-    }
+  const { mutateAsync: saveFocus } = useMutation({
+    mutationFn: async ({ focusBreakSeconds, focusWorkSeconds, sessions }: IFocusValues) => {
+      const daySeconds = sessions * focusWorkSeconds
+      await saveSettings({ focusBreakSeconds, focusWorkSeconds })
+      const targets = await getFocusTargets()
+      await saveTargets({
+        ...targets,
+        fridaySeconds: daySeconds,
+        mondaySeconds: daySeconds,
+        saturdaySeconds: daySeconds,
+        sundaySeconds: daySeconds,
+        thursdaySeconds: daySeconds,
+        tuesdaySeconds: daySeconds,
+        wednesdaySeconds: daySeconds,
+      })
+    },
+  })
+  const { mutateAsync: saveMoney } = useMutation({ mutationFn: saveMoneyValues })
+
+  const completeSetup = async () => {
+    const profile = await updateMe({ onboardingCompleted: true })
+    session?.update((current) => ({ ...current, profile }))
   }
 
-  const saveFocus = async ({ focusBreakSeconds, focusWorkSeconds, sessions }: IFocusValues) => {
-    const daySeconds = sessions * focusWorkSeconds
-    await saveSettings({ focusBreakSeconds, focusWorkSeconds })
-    const targets = await apiRequest('get', '/api/v1/focus/targets')
-    await saveFocusTargets({
-      ...targets,
-      fridaySeconds: daySeconds,
-      mondaySeconds: daySeconds,
-      saturdaySeconds: daySeconds,
-      sundaySeconds: daySeconds,
-      thursdaySeconds: daySeconds,
-      tuesdaySeconds: daySeconds,
-      wednesdaySeconds: daySeconds,
-    })
-  }
+  const { mutateAsync: finishSetup } = useMutation({ mutationFn: completeSetup })
 
-  const finishSetup = async () => {
-    await apiRequest('patch', '/api/v1/me', { onboardingCompleted: true })
-    router.replace('/dashboard')
-  }
-
-  const skipSetup = () => save({ request: finishSetup, show: () => undefined, undo: () => undefined })
+  const skipSetup = (onSkipped: () => void) => save({ onSaved: onSkipped, request: completeSetup })
 
   return {
     finishSetup,

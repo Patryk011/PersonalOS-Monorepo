@@ -1,6 +1,6 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { TBill } from '@hooks/useRecurringExpenses/useRecurringExpenses.types'
+import type { TBill } from '@hooks/api/recurringExpenses/useRecurringExpenses/useRecurringExpenses.types'
 
 const addUp = (bills: ReadonlyArray<TBill>) =>
   bills.reduce((sum, { payment }) => sum + payment.plannedAmount.amountMinor, 0)

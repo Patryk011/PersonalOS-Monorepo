@@ -1,8 +1,8 @@
 import { readNumber } from '@utils/readNumber/readNumber'
 
+import type { TPlannedExercise, TTrainingDay } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.types'
+import { isSameName } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.utils'
 import type { TFormErrors } from '@hooks/useFormSubmit/useFormSubmit.types'
-import type { TPlannedExercise, TTrainingDay } from '@hooks/useWorkoutLog/useWorkoutLog.types'
-import { isSameName } from '@hooks/useWorkoutLog/useWorkoutLog.utils'
 
 import { mostKilograms, mostReps, mostSets } from './WeeklyPlanDialog.consts'
 import type { IDayDraft, IExerciseDraft, IWeeklyPlanDialogProps, TWeeklyPlanText } from './WeeklyPlanDialog.types'

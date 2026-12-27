@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
-import { useDayTemplates } from '@hooks/useDayTemplates/useDayTemplates'
-import type { TNewDayTemplate } from '@hooks/useDayTemplates/useDayTemplates.types'
+import { useDayTemplates } from '@hooks/api/dayTemplates/useDayTemplates/useDayTemplates'
+import type { TNewDayTemplate } from '@hooks/api/dayTemplates/useDayTemplates/useDayTemplates.types'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
@@ -30,7 +30,7 @@ export const Templates = ({ items, onApply, onClose }: ITemplateFormProps) => {
         <Typography as="p" variant="bodyMd">
           {templatesText.failed}
         </Typography>
-        <Button onClick={retry} variant="secondary">
+        <Button onClick={() => retry()} variant="secondary">
           {templatesText.retry}
         </Button>
       </div>

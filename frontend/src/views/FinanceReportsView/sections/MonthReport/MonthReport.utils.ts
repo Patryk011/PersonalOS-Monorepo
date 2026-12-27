@@ -1,7 +1,7 @@
 import { formatAmount } from '@utils/formatAmount/formatAmount'
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { TMonthTotal } from '@hooks/useMonthReport/useMonthReport.types'
+import type { TMonthTotal } from '@hooks/api/financeReports/useMonthReport/useMonthReport.types'
 
 import { monthReportText } from './MonthReport.consts'
 import type { IMonthFigures } from './MonthReport.types'

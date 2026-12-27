@@ -1,7 +1,7 @@
 import { formatDay } from '@utils/formatDay/formatDay'
 
-import type { IPlannedWorkout } from '@hooks/useWorkoutLog/useWorkoutLog.types'
-import { groupSets, toExercisePlan, toSetsPlan } from '@hooks/useWorkouts/useWorkouts.utils'
+import type { IPlannedWorkout } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.types'
+import { groupSets, toExercisePlan, toSetsPlan } from '@hooks/api/workouts/useWorkouts/useWorkouts.utils'
 
 import type { INextWorkoutProps } from './NextWorkout.types'
 

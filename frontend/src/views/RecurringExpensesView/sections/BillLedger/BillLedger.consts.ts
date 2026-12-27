@@ -1,4 +1,4 @@
-import type { TPaymentState } from '@hooks/usePaymentActions/usePaymentActions.types'
+import type { TPaymentState } from '@hooks/api/plannedPayments/usePaymentActions/usePaymentActions.types'
 
 import type { IPlanMarkProps } from '@atoms/PlanMark/PlanMark.types'
 

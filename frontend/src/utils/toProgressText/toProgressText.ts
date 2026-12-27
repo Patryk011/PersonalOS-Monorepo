@@ -1,4 +1,4 @@
-import type { TSchemas } from '@services/api/api.types'
+import type { TSchemas } from '@api/api.types'
 
 import { formatDuration } from '../formatDuration/formatDuration'
 import { progressText } from './toProgressText.consts'

@@ -1,4 +1,4 @@
-import type { IMonthPlan, TMonthTotal } from '@hooks/useMonthReport/useMonthReport.types'
+import type { IMonthPlan, TMonthTotal } from '@hooks/api/financeReports/useMonthReport/useMonthReport.types'
 
 export interface IMonthReportProps {
   day: Date

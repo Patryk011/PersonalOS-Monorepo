@@ -1,4 +1,4 @@
-import type { TTask } from '@hooks/usePlanner/usePlanner.types'
+import type { TTask } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 export interface ITaskListProps {
   draggedTask?: TTask

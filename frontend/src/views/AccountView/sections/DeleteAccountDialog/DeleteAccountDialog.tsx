@@ -1,6 +1,8 @@
 import { useState } from 'react'
 
-import { useDeleteAccount } from '@hooks/useDeleteAccount/useDeleteAccount'
+import { useRouter } from 'next/navigation'
+
+import { useDeleteAccount } from '@hooks/api/me/useDeleteAccount/useDeleteAccount'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
@@ -14,8 +16,13 @@ import { deleteAccountText, deleteConfirmation } from './DeleteAccountDialog.con
 import type { IDeleteAccountDialogProps } from './DeleteAccountDialog.types'
 
 export const DeleteAccountDialog = ({ isOpen, onClose }: IDeleteAccountDialogProps) => {
-  const deleteAccount = useDeleteAccount()
+  const router = useRouter()
+  const { mutateAsync: deleteAccount } = useDeleteAccount()
   const [confirmation, setConfirmation] = useState('')
+
+  const handleSubmit = async () => {
+    await deleteAccount({ confirmation }, { onSuccess: () => router.replace('/sign-in') })
+  }
 
   const handleClose = () => {
     setConfirmation('')
@@ -30,7 +37,7 @@ export const DeleteAccountDialog = ({ isOpen, onClose }: IDeleteAccountDialogPro
       <Form
         actionsLayout="dialog"
         isSubmitDisabled={confirmation !== deleteConfirmation}
-        onSubmit={deleteAccount}
+        onSubmit={handleSubmit}
         secondaryAction={
           <Button onClick={handleClose} variant="secondary">
             {deleteAccountText.cancel}

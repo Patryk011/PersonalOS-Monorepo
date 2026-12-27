@@ -3,7 +3,7 @@ import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 import { formatShortDay } from '@utils/formatShortDay/formatShortDay'
 
-import type { TMonthlyReview } from '@hooks/useMonthlyReview/useMonthlyReview.types'
+import type { TMonthlyReview } from '@hooks/api/reviews/useMonthlyReview/useMonthlyReview.types'
 
 import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
 

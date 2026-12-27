@@ -1,4 +1,4 @@
-import { useYearReport } from '@hooks/useYearReport/useYearReport'
+import { useYearReport } from '@hooks/api/financeReports/useYearReport/useYearReport'
 
 import { Typography } from '@atoms/Typography/Typography'
 

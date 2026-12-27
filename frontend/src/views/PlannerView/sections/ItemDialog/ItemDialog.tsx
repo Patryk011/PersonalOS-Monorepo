@@ -8,7 +8,9 @@ import type { TItemDraft } from './ItemForm/ItemForm.types'
 
 export const ItemDialog = ({ date, defaultStart, editor, onAdd, onChange, onClose }: IItemDialogProps) => {
   const handleSave = (draft: TItemDraft) =>
-    editor?.kind === 'add' ? onAdd({ ...draft, taskId: editor.task?.id }) : onChange(editor?.item.id ?? '', draft)
+    editor?.kind === 'add'
+      ? onAdd({ ...draft, taskId: editor.task?.id })
+      : onChange({ ...draft, id: editor?.item.id ?? '' })
 
   return (
     <Dialog id="plan-item" isOpen={editor !== undefined} onClose={onClose} title={titleByEditor[editor?.kind ?? 'add']}>

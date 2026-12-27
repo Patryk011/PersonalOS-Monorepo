@@ -4,9 +4,9 @@ import { addDays } from '@utils/addDays/addDays'
 import { findMonthStart } from '@utils/findMonthStart/findMonthStart'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
+import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 import { useCalendarView } from '@hooks/useCalendarView/useCalendarView'
 import { useSelectedDay } from '@hooks/useSelectedDay/useSelectedDay'
-import { useSettings } from '@hooks/useSettings/useSettings'
 import { useToday } from '@hooks/useToday/useToday'
 
 import { MeditationLegend } from '@molecules/MeditationLegend/MeditationLegend'

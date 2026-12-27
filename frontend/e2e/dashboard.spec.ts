@@ -77,7 +77,11 @@ test('A planned day shows what is done, what runs now and what comes next', asyn
 })
 
 test('A priority is checked off, and goes back when it was not saved', async ({ page }) => {
-  await page.route('**/api/v1/dashboard', (route) => route.fulfill({ json: fullDay }))
+  let saved = {}
+  await page.route('**/api/v1/dashboard', (route) => {
+    const priorities = fullDay.priorities.map((item) => (item.id === 'priority-1' ? { ...item, ...saved } : item))
+    return route.fulfill({ json: { ...fullDay, priorities } })
+  })
   await page.route('**/api/v1/tasks/priority-1', (route) => route.abort())
   const main = await openPage(page, '/dashboard')
   const priority = main.getByRole('checkbox', { name: 'Book dentist appointment' })
@@ -86,7 +90,10 @@ test('A priority is checked off, and goes back when it was not saved', async ({ 
   await expect(main.getByRole('alert')).toContainText('Your change was not saved.')
   await expect(priority).not.toBeChecked()
 
-  await page.route('**/api/v1/tasks/priority-1', (route) => route.fulfill({ json: {} }))
+  await page.route('**/api/v1/tasks/priority-1', (route) => {
+    saved = route.request().postDataJSON()
+    return route.fulfill({ json: {} })
+  })
   const request = page.waitForRequest((sent) => sent.method() === 'PATCH')
   await main.getByRole('button', { name: 'Try again' }).click()
   expect((await request).postDataJSON()).toEqual({ status: 'DONE' })

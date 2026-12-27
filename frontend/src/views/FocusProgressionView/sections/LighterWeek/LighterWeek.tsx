@@ -23,7 +23,7 @@ export const LighterWeek = ({ days, deloadWeek, onPlan, thisWeek }: ILighterWeek
   const close = () => setIsOpen(false)
 
   const handleSubmit = async (data: FormData) => {
-    await onPlan(String(data.get('weekStart')))
+    await onPlan({ weekStart: String(data.get('weekStart')) })
     close()
   }
 

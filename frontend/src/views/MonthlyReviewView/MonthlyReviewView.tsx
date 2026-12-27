@@ -1,7 +1,7 @@
 'use client'
 
+import { useMonthlyReview } from '@hooks/api/reviews/useMonthlyReview/useMonthlyReview'
 import { useModules } from '@hooks/useModules/useModules'
-import { useMonthlyReview } from '@hooks/useMonthlyReview/useMonthlyReview'
 
 import { Typography } from '@atoms/Typography/Typography'
 
