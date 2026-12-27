@@ -8,7 +8,7 @@ import { useLoad } from '../useLoad/useLoad'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import type { TWorkout, TWorkoutSet, TWorkoutValues } from '../useWorkouts/useWorkouts.types'
 import { emptyWorkoutTitle, firstSet } from './useWorkoutLog.consts'
-import type { TNewExercise, TSetInput, TTrainingDay } from './useWorkoutLog.types'
+import type { TNewExercise, TSetInput, TTrainingDay, TWorkoutMove } from './useWorkoutLog.types'
 import { findPlanItemId, isSameName, loadWorkoutLog, toSetInput } from './useWorkoutLog.utils'
 
 export const useWorkoutLog = (today: Date) => {
@@ -81,6 +81,11 @@ export const useWorkoutLog = (today: Date) => {
   const createSet = async (set: TSetInput) =>
     show(await apiRequest('post', '/api/v1/fitness/workouts/{id}/sets', set, activeId))
 
+  const moveWorkout = async (move: TWorkoutMove) => {
+    await apiRequest('post', '/api/v1/fitness/schedule/move', move)
+    await loadWorkoutLog(today).then((next) => update(() => next), retry)
+  }
+
   const savePlan = async (days: Array<TTrainingDay>) => {
     await apiRequest('put', '/api/v1/fitness/weekly-plan', { days })
     retry()
@@ -123,6 +128,7 @@ export const useWorkoutLog = (today: Date) => {
     hasFailed,
     log,
     logActivity,
+    moveWorkout,
     removeSet: (set: TWorkoutSet) =>
       send(async () =>
         show(await apiRequest('delete', '/api/v1/fitness/workouts/{id}/sets/{setId}', undefined, [activeId, set.id])),

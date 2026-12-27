@@ -68,20 +68,36 @@ const planItem = {
   type: 'WORKOUT',
 }
 
+const noMove = { fromDate: '', plannedTime: '', toDate: '' }
+
+const findPlanned = (date: string, { move, plan }: { move: typeof noMove; plan: typeof weeklyPlan }) => {
+  const day = date === move.toDate ? move.fromDate : date
+  const planned = plan.find(({ dayOfWeek }) => dayOfWeek === (new Date(day).getUTCDay() || 7))
+  if (date === move.fromDate && date !== move.toDate) {
+    return undefined
+  }
+  return planned && date === move.toDate ? { ...planned, plannedTime: move.plannedTime } : planned
+}
+
 const toWeek = (
   dates: ReadonlyArray<string>,
   {
+    move,
     plan,
     workouts,
-  }: { plan: typeof weeklyPlan; workouts: ReadonlyArray<Pick<typeof run, 'date' | 'id' | 'status' | 'title'>> },
+  }: {
+    move: typeof noMove
+    plan: typeof weeklyPlan
+    workouts: ReadonlyArray<Pick<typeof run, 'date' | 'id' | 'status' | 'title'>>
+  },
   deloadWeek: boolean,
 ) => ({
   deloadWeek,
   weekFrom: dates[0],
   weekLoadPercent: deloadWeek ? 60 : 100,
-  weekSchedule: dates.map((date, index) => {
+  weekSchedule: dates.map((date) => {
     const done = workouts.find((workout) => workout.date === date && workout.status === 'COMPLETED')
-    const planned = plan.find(({ dayOfWeek }) => dayOfWeek === index + 1)
+    const planned = findPlanned(date, { move, plan })
     const workoutTitle = done?.title ?? planned?.workoutTitle ?? null
     return {
       date,
@@ -108,7 +124,7 @@ const toPoint = (date: string, maxWeightKg: number, reps: number) => ({
 })
 
 const mockFitness = async (page: Page) => {
-  const server = { deloadWeek: '', plan: weeklyPlan, sent: {}, workouts: [run, upperBody] }
+  const server = { deloadWeek: '', move: noMove, plan: weeklyPlan, sent: {}, workouts: [run, upperBody] }
 
   await page.route('**/api/v1/fitness/workouts?*', (route) => route.fulfill({ json: server.workouts }))
   await page.route('**/api/v1/fitness/workouts/*', async (route) => {
@@ -126,6 +142,15 @@ const mockFitness = async (page: Page) => {
     server.plan = route.request().postDataJSON()?.days ?? server.plan
     return route.fulfill({ json: server.plan })
   })
+  await page.route('**/api/v1/fitness/schedule/move', (route) => {
+    const move = route.request().postDataJSON()
+    if (move.toDate === '2027-01-17') {
+      const problem = { code: 'TARGET_DATE_HAS_WORKOUT', detail: 'Target date already has a planned or logged workout' }
+      return route.fulfill({ json: problem, status: 409 })
+    }
+    server.move = move
+    return route.fulfill({ json: {} })
+  })
   await page.route('**/api/v1/fitness/deload-weeks', (route) => {
     server.deloadWeek = route.request().postDataJSON().weekStartDate
     return route.fulfill({ status: 204 })
@@ -141,8 +166,9 @@ const mockFitness = async (page: Page) => {
       new Date(monday + index * 86_400_000).toISOString().slice(0, 10),
     )
     const deloadWeek = dates[0] === server.deloadWeek
+    const activeWorkoutId = server.workouts.find(({ status }) => status === 'IN_PROGRESS')?.id ?? null
     const recentWorkouts = server.workouts.filter(({ status }) => status === 'COMPLETED')
-    return route.fulfill({ json: { ...toWeek(dates, server, deloadWeek), recentWorkouts } })
+    return route.fulfill({ json: { ...toWeek(dates, server, deloadWeek), activeWorkoutId, recentWorkouts } })
   })
   await page.route('**/api/v1/calendar?*', (route) =>
     route.fulfill({ json: { days: [{ date: '2027-01-13', items: [planItem] }] } }),
@@ -432,6 +458,26 @@ test('The dashboard shows the next workout and starts it', async ({ page }) => {
   await page.goBack()
   await main.getByRole('link', { name: 'Continue workout' }).click()
   await expect(main.getByRole('region', { name: 'Bench press' })).toBeVisible()
+})
+
+test('The next workout is moved to a free day', async ({ page }) => {
+  await mockFitness(page)
+  const main = await openPage(page, '/fitness')
+
+  await main.getByRole('button', { name: 'Move to…' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Move Upper body' })
+  await dialog.getByLabel('Day').fill('2027-01-17')
+  await dialog.getByLabel('Start time, optional').fill('18:15')
+  await dialog.getByRole('button', { name: 'Move workout' }).click()
+  await expect(dialog.getByLabel('Day')).toHaveAccessibleDescription(/already has a planned or logged workout/)
+
+  await dialog.getByLabel('Day').fill('2027-01-14')
+  await dialog.getByRole('button', { name: 'Move workout' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(main.getByRole('region', { name: 'Upper body' })).toContainText('Next, tomorrow at 18:15')
+  await expect(main.getByRole('region', { name: 'This week' }).getByRole('listitem').nth(2)).toHaveText(
+    'Wed 13Recovery',
+  )
 })
 
 test('A new user plans the training week from the dashboard', async ({ page }) => {

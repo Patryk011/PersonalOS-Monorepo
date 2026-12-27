@@ -12,7 +12,7 @@ import { toNextText } from './NextWorkout.utils'
 
 import styles from './NextWorkout.module.scss'
 
-export const NextWorkout = ({ active, next, onStart, timeZone }: INextWorkoutProps) => {
+export const NextWorkout = ({ active, next, onMove, onStart, timeZone }: INextWorkoutProps) => {
   const title = active?.title ?? next?.title ?? ''
   const last = active ? undefined : next?.last
   const exercises = groupSets((active ?? last)?.sets ?? [])
@@ -42,15 +42,22 @@ export const NextWorkout = ({ active, next, onStart, timeZone }: INextWorkoutPro
           {`Sets and weights from ${formatDay(new Date(`${last.date}T00:00`))}.`}
         </Typography>
       )}
-      {active || next?.kind === 'OTHER' ? (
-        <Button className={styles.action} href="/fitness/workouts/log" icon={active ? 'play' : 'plus'}>
-          {active ? nextWorkoutText.continue : nextWorkoutText.log}
-        </Button>
-      ) : (
-        <Button className={styles.action} icon="play" onClick={() => onStart(title)}>
-          {nextWorkoutText.start}
-        </Button>
-      )}
+      <div className={styles.actions}>
+        {active || next?.kind === 'OTHER' ? (
+          <Button href="/fitness/workouts/log" icon={active ? 'play' : 'plus'}>
+            {active ? nextWorkoutText.continue : nextWorkoutText.log}
+          </Button>
+        ) : (
+          <Button icon="play" onClick={() => onStart(title)}>
+            {nextWorkoutText.start}
+          </Button>
+        )}
+        {!active && (
+          <Button icon="calendar-days" onClick={onMove} variant="secondary">
+            {nextWorkoutText.move}
+          </Button>
+        )}
+      </div>
     </section>
   )
 }
