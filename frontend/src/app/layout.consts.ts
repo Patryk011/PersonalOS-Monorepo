@@ -28,6 +28,8 @@ export const exerciseProgressMetadata: Metadata = { title: 'Progress' }
 
 export const financeDashboardMetadata: Metadata = { title: 'Finance' }
 
+export const financeReportsMetadata: Metadata = { title: 'Reports' }
+
 export const fitnessDashboardMetadata: Metadata = { title: 'Fitness Dashboard' }
 
 export const focusDashboardMetadata: Metadata = { title: 'Focus Dashboard' }

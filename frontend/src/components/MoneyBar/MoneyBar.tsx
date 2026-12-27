@@ -11,7 +11,7 @@ import styles from './MoneyBar.module.scss'
 
 export const MoneyBar = ({ actual, messages, planned, size }: IMoneyBarProps) => {
   const text = { ...moneyBarMessages, ...messages }
-  const whole = planned.amountMinor || actual.amountMinor || 1
+  const whole = planned?.amountMinor || actual.amountMinor || 1
 
   return (
     <div className={moneyBarVariants({ size })}>
@@ -20,9 +20,11 @@ export const MoneyBar = ({ actual, messages, planned, size }: IMoneyBarProps) =>
         <PlanMark kind="actual" tone="finance">
           {`${text.actual} ${formatMoney(actual.amountMinor, actual.currency)}`}
         </PlanMark>
-        <PlanMark kind="planned" tone="finance">
-          {`${text.planned} ${formatMoney(planned.amountMinor, planned.currency)}`}
-        </PlanMark>
+        {planned && (
+          <PlanMark kind="planned" tone="finance">
+            {`${text.planned} ${formatMoney(planned.amountMinor, planned.currency)}`}
+          </PlanMark>
+        )}
       </div>
     </div>
   )

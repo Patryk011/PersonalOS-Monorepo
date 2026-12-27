@@ -208,6 +208,37 @@ const toSummary = (data: TData) => {
   }
 }
 
+const trends = {
+  categories: [
+    { categoryId: 'groceries', categoryName: 'Groceries', monthlyTotals: [100, 200, 300, 14260].map(toMoney) },
+  ],
+  months: ['2026-10', '2026-11', '2026-12', '2027-01'],
+}
+
+const toYearReport = (data: TData, year: string) => {
+  const { confirmedExpenses, confirmedIncome } = toSummary(data)
+  const months = Array.from({ length: 12 }, (_, index) => {
+    const month = `${year}-${String(index + 1).padStart(2, '0')}`
+    const isUsed = month === '2027-01'
+    return {
+      balance: toMoney(isUsed ? confirmedIncome.amountMinor - confirmedExpenses.amountMinor : 0),
+      confirmedExpenses: isUsed ? confirmedExpenses : toMoney(0),
+      confirmedIncome: isUsed ? confirmedIncome : toMoney(0),
+      confirmedSavings: toMoney(0),
+      month,
+    }
+  })
+  const isUsed = year === '2027'
+  return {
+    months,
+    savingsRatePercent: 0,
+    totalExpenses: isUsed ? confirmedExpenses : toMoney(0),
+    totalIncome: isUsed ? confirmedIncome : toMoney(0),
+    totalSavings: toMoney(0),
+    year: Number(year),
+  }
+}
+
 const mockFinance = async (page: Page, start = usedData) => {
   const data = structuredClone(start)
   const sent: Array<{ body: unknown; path: string }> = []
@@ -220,6 +251,11 @@ const mockFinance = async (page: Page, start = usedData) => {
     const [resource = '', id = '', action] = path.split('/')
     const key = resource as TResource
 
+    if (resource === 'reports') {
+      const year = searchParams.get('year')
+      await route.fulfill({ json: id === 'yearly' ? toYearReport(data, String(year)) : trends })
+      return
+    }
     if (resource === 'summary') {
       await route.fulfill({ json: toSummary(data) })
       return
@@ -614,4 +650,22 @@ test('leads a new person from the dashboard to the first income', async ({ page 
 
   await expect(page).toHaveURL('/finance/income')
   await expect(main.getByRole('heading', { name: 'No income yet' })).toBeVisible()
+})
+
+test('reads the month report, an earlier month and the year', async ({ page }) => {
+  await mockFinance(page)
+  const main = await openPage(page, '/finance/reports')
+
+  await expect(main.getByRole('heading', { name: 'January 2027' })).toBeVisible()
+  await expect(main.getByRole('region', { name: 'Balance' })).toContainText('8,311.40 PLN')
+  await expect(main.getByRole('region', { name: 'Category trends, PLN' })).toContainText('142.60')
+
+  await main.getByRole('link', { name: 'Previous month' }).click()
+  await expect(main.getByText('Nothing recorded in December 2026.')).toBeVisible()
+
+  await main.getByRole('link', { name: 'Year' }).click()
+  await expect(main.getByText('Nothing recorded in 2026.')).toBeVisible()
+  await main.getByRole('link', { name: 'Next year' }).click()
+  await expect(main.getByRole('region', { name: 'The whole year' })).toContainText('8,500.00 PLN')
+  await expect(main.getByText('January was the highest month, with 188.60 PLN.')).toBeVisible()
 })
