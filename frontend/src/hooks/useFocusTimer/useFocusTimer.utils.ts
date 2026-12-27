@@ -5,6 +5,8 @@ import { toMinutes } from '@utils/toMinutes/toMinutes'
 
 import { apiRequest } from '@services/api/apiRequest'
 
+import type { IAlarm } from '@providers/AlarmProvider/AlarmProvider.types'
+
 import { chosenFirstTypes, historyWeeks, linkableTypes, mostRecent, noLinkId } from './useFocusTimer.consts'
 import type {
   IFocusData,
@@ -90,6 +92,18 @@ const findStage = ({ kind, status }: Pick<TFocusSession, 'kind' | 'status'>) => 
     return 'break'
   }
   return status === 'PAUSED' ? 'paused' : 'running'
+}
+
+export const toAlarm = ({
+  clockOffset,
+  overview,
+}: Pick<ITimerInput, 'clockOffset' | 'overview'>): IAlarm | undefined => {
+  const session = overview.activeSession
+  if (!session || session.pausedAt) {
+    return
+  }
+  const { kind, pausedSeconds, plannedSeconds, startedAt } = session
+  return { endsAt: Date.parse(startedAt) + (pausedSeconds + plannedSeconds) * 1000 - clockOffset, kind }
 }
 
 export const toTimer = ({ clockOffset, finished, now, overview, workSeconds }: ITimerInput): IFocusTimer => {

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { AlarmProvider } from '@providers/AlarmProvider/AlarmProvider'
 import { MusicProvider } from '@providers/MusicProvider/MusicProvider'
 import { SessionProvider } from '@providers/SessionProvider/SessionProvider'
 
@@ -14,9 +15,11 @@ export default function AppLayout({ children }: IAppLayoutProps) {
   return (
     <SessionProvider>
       <MusicProvider>
-        <AppShell>
-          <SessionGate>{children}</SessionGate>
-        </AppShell>
+        <AlarmProvider>
+          <AppShell>
+            <SessionGate>{children}</SessionGate>
+          </AppShell>
+        </AlarmProvider>
       </MusicProvider>
     </SessionProvider>
   )

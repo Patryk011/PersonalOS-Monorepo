@@ -1,9 +1,11 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { use, useEffect, useEffectEvent, useState } from 'react'
 
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
 import { apiRequest } from '@services/api/apiRequest'
 import { ignoreConflict } from '@services/api/ignoreConflict'
+
+import { AlarmContext } from '@providers/AlarmProvider/AlarmProvider'
 
 import { useClock } from '../useClock/useClock'
 import { useLoad } from '../useLoad/useLoad'
@@ -12,13 +14,23 @@ import { useNow } from '../useNow/useNow'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import { useSettings } from '../useSettings/useSettings'
 import type { IFinishedSession, IFocusLink, TFocusSession } from './useFocusTimer.types'
-import { findNextLink, loadFocus, toLinkChange, toLinks, toProgress, toTask, toTimer } from './useFocusTimer.utils'
+import {
+  findNextLink,
+  loadFocus,
+  toAlarm,
+  toLinkChange,
+  toLinks,
+  toProgress,
+  toTask,
+  toTimer,
+} from './useFocusTimer.utils'
 
 export const useFocusTimer = () => {
   const { data, hasFailed, retry, update } = useLoad(loadFocus)
   const { save, unsaved } = useOptimisticSave()
   const { settings } = useSettings()
   const music = useMusic()
+  const setAlarm = use(AlarmContext)?.setAlarm
   const now = useNow()
   const time = useClock(settings?.timezone)
   const [finished, setFinished] = useState<IFinishedSession>()
@@ -110,6 +122,12 @@ export const useFocusTimer = () => {
   }
 
   const finishOnTime = useEffectEvent(() => finish(session?.plannedSeconds))
+
+  useEffect(() => {
+    if (data) {
+      setAlarm?.(toAlarm(data))
+    }
+  }, [data, setAlarm])
 
   useEffect(() => {
     if (overSessionId) {
