@@ -9,7 +9,7 @@ import { useWorkouts } from '@hooks/useWorkouts/useWorkouts'
 import { Button } from '@ui/Button/Button'
 import { Typography } from '@ui/Typography/Typography'
 
-import { DeleteWorkoutDialog } from '@components/DeleteWorkoutDialog/DeleteWorkoutDialog'
+import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
 import { Dialog } from '@components/Dialog/Dialog'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { WorkoutForm } from '@components/WorkoutForm/WorkoutForm'
@@ -94,10 +94,13 @@ export const WorkoutJournal = ({ timeZone, today, weekStartsOn }: IWorkoutJourna
               workout={shown}
             />
           </Dialog>
-          <DeleteWorkoutDialog
+          <DeleteDialog
+            description={workoutJournalText.deleteDescription}
+            id="delete-workout"
             isOpen={openDialog === 'delete'}
             onClose={closeDialog}
             onDelete={() => deleteWorkout(shown.id)}
+            title={workoutJournalText.deleteTitle}
           />
         </div>
       )}

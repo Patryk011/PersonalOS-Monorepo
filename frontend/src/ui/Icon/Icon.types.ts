@@ -27,6 +27,7 @@ export type TIconName =
   | 'play'
   | 'plus'
   | 'repeat'
+  | 'search'
   | 'settings'
   | 'skip-forward'
   | 'sliders-horizontal'

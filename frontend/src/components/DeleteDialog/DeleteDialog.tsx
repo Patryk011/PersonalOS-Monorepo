@@ -3,11 +3,11 @@ import { Typography } from '@ui/Typography/Typography'
 
 import { Dialog } from '../Dialog/Dialog'
 import { Form } from '../Form/Form'
-import { deleteWorkoutDialogMessages } from './DeleteWorkoutDialog.messages'
-import type { IDeleteWorkoutDialogProps } from './DeleteWorkoutDialog.types'
+import { deleteDialogMessages } from './DeleteDialog.messages'
+import type { IDeleteDialogProps } from './DeleteDialog.types'
 
-export const DeleteWorkoutDialog = ({ isOpen, messages, onClose, onDelete }: IDeleteWorkoutDialogProps) => {
-  const { cancel, description, submit, title } = { ...deleteWorkoutDialogMessages, ...messages }
+export const DeleteDialog = ({ description, id, isOpen, messages, onClose, onDelete, title }: IDeleteDialogProps) => {
+  const { cancel, submit } = { ...deleteDialogMessages, ...messages }
 
   const handleSubmit = async () => {
     await onDelete()
@@ -15,7 +15,7 @@ export const DeleteWorkoutDialog = ({ isOpen, messages, onClose, onDelete }: IDe
   }
 
   return (
-    <Dialog id="delete-workout" isOpen={isOpen} onClose={onClose} title={title}>
+    <Dialog id={id} isOpen={isOpen} onClose={onClose} title={title}>
       <Form
         actionsLayout="dialog"
         onSubmit={handleSubmit}

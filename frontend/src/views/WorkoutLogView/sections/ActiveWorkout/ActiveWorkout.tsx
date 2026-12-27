@@ -9,7 +9,7 @@ import { groupSets } from '@hooks/useWorkouts/useWorkouts.utils'
 import { Button } from '@ui/Button/Button'
 import { Typography } from '@ui/Typography/Typography'
 
-import { DeleteWorkoutDialog } from '@components/DeleteWorkoutDialog/DeleteWorkoutDialog'
+import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
 
 import { AddExerciseDialog } from '../AddExerciseDialog/AddExerciseDialog'
 import { ExerciseSets } from '../ExerciseSets/ExerciseSets'
@@ -103,11 +103,14 @@ export const ActiveWorkout = ({
         onClose={closeDialog}
         usedNames={groups.map(({ name }) => name)}
       />
-      <DeleteWorkoutDialog
+      <DeleteDialog
+        description={activeWorkoutText.discardDescription}
+        id="discard-workout"
         isOpen={openDialog === 'discard'}
         messages={discardText}
         onClose={closeDialog}
         onDelete={onDiscard}
+        title={activeWorkoutText.discardTitle}
       />
     </>
   )
