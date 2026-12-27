@@ -7,7 +7,9 @@ import { findReviewedWeek } from '@hooks/useWeeklyReview/useWeeklyReview.utils'
 import { toBars } from '@components/ColumnChart/ColumnChart.utils'
 
 import { toSteps } from '@views/WeeklyReviewView/sections/ReviewFlow/ReviewFlow.utils'
-import { toFocusText } from '@views/WeeklyReviewView/sections/WeekNumbers/WeekNumbers.utils'
+import { toFocusText, toOtherFacts } from '@views/WeeklyReviewView/sections/WeekNumbers/WeekNumbers.utils'
+
+const toMoney = (amountMinor: number) => ({ amountMinor, currency: 'PLN' })
 
 const findWeek = (day: string, weekStartsOn: 'MONDAY' | 'SUNDAY') =>
   toIsoDay(findReviewedWeek(new Date(`${day}T00:00`), weekStartsOn))
@@ -24,6 +26,33 @@ test('describes the week of focus', () => {
     '26 h 40 min of 28 h planned, in 32 sessions. That is 3 h 49 min a day on average.',
   )
   expect(toFocusText({ focusActualSeconds: 0, focusCompletedSessions: 0, focusPlannedSeconds: 0 })).toBe('0 min.')
+})
+
+test('shows the money of a week and what was not planned', () => {
+  const salary = { amount: toMoney(850000), date: '2027-01-08', title: 'Salary' }
+  const review = {
+    confirmedExpenses: toMoney(310200),
+    confirmedIncome: toMoney(850000),
+    confirmedSavings: toMoney(0),
+    incomeItems: [salary],
+    largestExpense: null,
+    meditationActualSeconds: 600,
+    meditationCompletedSessions: 1,
+    meditationPlannedSlots: 0,
+    workoutsCompleted: 0,
+    workoutsPlanned: 0,
+  }
+  const [meditation, , expenses, income] = toOtherFacts(review, () => true)
+
+  expect(meditation).toMatchObject({ note: '10 min', value: '1 session' })
+  expect(expenses).toEqual({ label: 'Confirmed expenses', note: undefined, value: '3,102.00 PLN' })
+  expect(income).toMatchObject({ note: '8,500.00 PLN on 8 January', value: 'Salary received' })
+
+  const bike = { ...salary, title: 'Sold a bike' }
+  expect(toOtherFacts({ ...review, incomeItems: [salary, bike] }, (name) => name === 'FINANCE')[1]).toMatchObject({
+    note: 'Salary, Sold a bike',
+    value: '8,500.00 PLN',
+  })
 })
 
 test('names the week and the day the priorities appear on', () => {
