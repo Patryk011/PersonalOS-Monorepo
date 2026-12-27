@@ -1,9 +1,9 @@
 package com.personalos.notification.service;
 
-import com.personalos.common.model.PlanItemStatus;
 import com.personalos.common.model.PlannedPaymentStatus;
 import com.personalos.dashboard.dto.DashboardMeditationSlot;
 import com.personalos.dashboard.dto.DashboardMeditationSummary;
+import com.personalos.dashboard.dto.MeditationSlotStatus;
 import com.personalos.finance.dto.PlannedPaymentResponse;
 import com.personalos.finance.model.TransactionType;
 import com.personalos.finance.service.FinanceService;
@@ -116,7 +116,7 @@ public class NotificationDispatchService {
     }
 
     private boolean isPendingMeditationSlot(DashboardMeditationSlot slot) {
-        return slot.status() != PlanItemStatus.DONE && slot.status() != PlanItemStatus.SKIPPED;
+        return slot.status() != MeditationSlotStatus.DONE && slot.status() != MeditationSlotStatus.SKIPPED;
     }
 
     private int dispatchPaymentDueReminders(NotificationRecipient recipient, LocalDate localDate, Instant now) {

@@ -311,4 +311,32 @@ class MeditationIntegrationTest {
                 .andExpect(jsonPath("$.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.actualSeconds").value(1200));
     }
+
+    @Test
+    @DisplayName("Should return NOT_PLANNED for unscheduled meditation slots and PLANNED when a plan item exists")
+    void shouldDistinguishNotPlannedAndPlannedMeditationSlots() throws Exception {
+        AuthSession user = registerUser("MedNotPlanned");
+        String date = "2027-02-18";
+
+        mockMvc.perform(post("/api/v1/plan-items")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Morning meditation", "type": "MEDITATION", "date": "%s", "startTime": "07:00", "durationSeconds": 1200}
+                                """.formatted(date)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/v1/meditation/summary").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.today.morning.status").value("PLANNED"))
+                .andExpect(jsonPath("$.today.morning.plannedTime").value("07:00"))
+                .andExpect(jsonPath("$.today.evening.status").value("NOT_PLANNED"))
+                .andExpect(jsonPath("$.today.evening.plannedTime").doesNotExist());
+
+        mockMvc.perform(get("/api/v1/dashboard").param("date", date).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.meditation.morning.status").value("PLANNED"))
+                .andExpect(jsonPath("$.meditation.evening.status").value("NOT_PLANNED"));
+    }
 }

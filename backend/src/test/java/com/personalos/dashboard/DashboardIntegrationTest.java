@@ -87,6 +87,8 @@ class DashboardIntegrationTest {
                 .andExpect(jsonPath("$.focus.plannedSeconds").value(0))
                 .andExpect(jsonPath("$.focus.actualSeconds").value(0))
                 .andExpect(jsonPath("$.meditation.plannedSeconds").value(0))
+                .andExpect(jsonPath("$.meditation.morning.status").value("NOT_PLANNED"))
+                .andExpect(jsonPath("$.meditation.evening.status").value("NOT_PLANNED"))
                 .andExpect(jsonPath("$.fitness.workoutTitle").value(nullValue()))
                 .andExpect(jsonPath("$.nextPayment").value(nullValue()));
     }
