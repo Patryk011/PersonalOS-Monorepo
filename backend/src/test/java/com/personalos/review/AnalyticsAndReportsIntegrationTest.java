@@ -7,16 +7,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -34,7 +39,10 @@ class AnalyticsAndReportsIntegrationTest {
     @Autowired
     private JsonMapper jsonMapper;
 
-    private record AuthSession(Cookie session, Cookie xsrf) {}
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    private record AuthSession(UUID userId, Cookie session, Cookie xsrf) {}
 
     private AuthSession registerUser(String name) throws Exception {
         MvcResult csrfResult = mockMvc.perform(get("/api/v1/auth/csrf"))
@@ -55,7 +63,8 @@ class AnalyticsAndReportsIntegrationTest {
                 .andReturn();
         Cookie session = regResult.getResponse().getCookie(SESSION_COOKIE);
         assertThat(session).isNotNull();
-        return new AuthSession(session, xsrf);
+        UUID userId = UUID.fromString(jsonMapper.readTree(regResult.getResponse().getContentAsString()).path("id").asString());
+        return new AuthSession(userId, session, xsrf);
     }
 
     @Test
@@ -227,5 +236,104 @@ class AnalyticsAndReportsIntegrationTest {
                 .andExpect(jsonPath("$.confirmedIncome.amountMinor").value(930000))
                 .andExpect(jsonPath("$.confirmedExpenses.amountMinor").value(120000))
                 .andExpect(jsonPath("$.recentMonthsFinance.length()").value(4));
+    }
+
+    @Test
+    @DisplayName("Should compute Monthly Review workoutsPlanned from plan history and one-off schedule overrides")
+    void shouldComputeMonthlyWorkoutsPlannedUsingPlanHistoryAndScheduleOverrides() throws Exception {
+        AuthSession user = registerUser("MonthlyPlanUser");
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Warsaw"));
+
+        // Plan v1 (effective 2027-03-08): Mon + Wed
+        mockMvc.perform(put("/api/v1/fitness/weekly-plan")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "days": [
+                                    {"dayOfWeek": 1, "workoutTitle": "Push", "kind": "STRENGTH", "plannedTime": "18:00", "recoveryDay": false},
+                                    {"dayOfWeek": 3, "workoutTitle": "Pull", "kind": "STRENGTH", "plannedTime": "18:00", "recoveryDay": false}
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isOk());
+
+        jdbcTemplate.update(
+                "UPDATE fitness_weekly_plans SET effective_from = ? WHERE user_id = ? AND effective_from = ?",
+                Date.valueOf(LocalDate.of(2027, 3, 8)),
+                user.userId(),
+                Date.valueOf(today)
+        );
+
+        // Plan v2 (effective 2027-03-22): Mon + Wed + Fri
+        mockMvc.perform(put("/api/v1/fitness/weekly-plan")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "days": [
+                                    {"dayOfWeek": 1, "workoutTitle": "Push", "kind": "STRENGTH", "plannedTime": "18:00", "recoveryDay": false},
+                                    {"dayOfWeek": 3, "workoutTitle": "Pull", "kind": "STRENGTH", "plannedTime": "18:00", "recoveryDay": false},
+                                    {"dayOfWeek": 5, "workoutTitle": "Legs", "kind": "STRENGTH", "plannedTime": "18:00", "recoveryDay": false}
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isOk());
+
+        jdbcTemplate.update(
+                "UPDATE fitness_weekly_plans SET effective_from = ? WHERE user_id = ? AND effective_from = ?",
+                Date.valueOf(LocalDate.of(2027, 3, 22)),
+                user.userId(),
+                Date.valueOf(today)
+        );
+
+        // Move Wed 2027-03-17 (week 3) -> Tue 2027-03-23 (week 4)
+        mockMvc.perform(post("/api/v1/fitness/schedule/move")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fromDate": "2027-03-17", "toDate": "2027-03-23"}
+                                """))
+                .andExpect(status().isOk());
+
+        // Move Wed 2027-03-31 (March) -> Thu 2027-04-01 (April)
+        mockMvc.perform(post("/api/v1/fitness/schedule/move")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fromDate": "2027-03-31", "toDate": "2027-04-01"}
+                                """))
+                .andExpect(status().isOk());
+
+        // March 2027:
+        // Week 2027-03-01..07 (before plan): 0
+        // Week 2027-03-08..14 (v1 Mon, Wed): 2
+        // Week 2027-03-15..21 (v1 Mon, Wed moved out): 1
+        // Week 2027-03-22..28 (v2 Mon, Wed, Fri + moved Tue): 4
+        // Week 2027-03-29..31 (v2 Mon, Wed moved to Apr 1): 1
+        // Total = 8
+        mockMvc.perform(get("/api/v1/monthly-reviews")
+                        .param("month", "2027-03")
+                        .cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.workoutsPlanned").value(8))
+                .andExpect(jsonPath("$.weeks.length()").value(5))
+                .andExpect(jsonPath("$.weeks[0].workoutsPlanned").value(0))
+                .andExpect(jsonPath("$.weeks[1].workoutsPlanned").value(2))
+                .andExpect(jsonPath("$.weeks[2].workoutsPlanned").value(1))
+                .andExpect(jsonPath("$.weeks[3].workoutsPlanned").value(4))
+                .andExpect(jsonPath("$.weeks[4].workoutsPlanned").value(1));
+
+        // April 2027 picks up the workout moved to 2027-04-01 (13 base v2 days + 1 moved = 14)
+        mockMvc.perform(get("/api/v1/monthly-reviews")
+                        .param("month", "2027-04")
+                        .cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.workoutsPlanned").value(14))
+                .andExpect(jsonPath("$.weeks[0].workoutsPlanned").value(2));
     }
 }

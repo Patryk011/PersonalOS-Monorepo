@@ -3,7 +3,6 @@ package com.personalos.review.service;
 import com.personalos.finance.dto.FinanceMonthTotal;
 import com.personalos.finance.dto.FinanceRangeTotals;
 import com.personalos.finance.service.FinanceService;
-import com.personalos.fitness.dto.WeeklyPlanDayDto;
 import com.personalos.fitness.dto.WorkoutResponse;
 import com.personalos.fitness.model.WorkoutStatus;
 import com.personalos.fitness.service.FitnessService;
@@ -87,16 +86,8 @@ public class MonthlyReviewServiceImpl implements MonthlyReviewService {
             workoutsByDate.merge(w.date(), 1, Integer::sum);
         }
 
-        Set<Integer> plannedTrainingDows = fitnessService.getWeeklyPlan(userId).stream()
-                .filter(d -> !d.recoveryDay() && d.workoutTitle() != null && !d.workoutTitle().isBlank())
-                .map(WeeklyPlanDayDto::dayOfWeek)
-                .collect(Collectors.toSet());
-        int totalWorkoutsPlanned = 0;
-        for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
-            if (plannedTrainingDows.contains(d.getDayOfWeek().getValue())) {
-                totalWorkoutsPlanned++;
-            }
-        }
+        Set<LocalDate> plannedWorkoutDates = fitnessService.getPlannedWorkoutDatesInRange(userId, from, to);
+        int totalWorkoutsPlanned = plannedWorkoutDates.size();
 
         DayOfWeek startDow = settings.weekStartsOn() == WeekStartDay.SUNDAY ? DayOfWeek.SUNDAY : DayOfWeek.MONDAY;
         LocalDate firstWeekStart = from.with(TemporalAdjusters.previousOrSame(startDow));
@@ -112,7 +103,7 @@ public class MonthlyReviewServiceImpl implements MonthlyReviewService {
                     wFocus += focusByDate.getOrDefault(d, 0);
                     wMed += medByDate.getOrDefault(d, 0);
                     wWorkoutsDone += workoutsByDate.getOrDefault(d, 0);
-                    if (plannedTrainingDows.contains(d.getDayOfWeek().getValue())) {
+                    if (plannedWorkoutDates.contains(d)) {
                         wWorkoutsPlanned++;
                     }
                 }
