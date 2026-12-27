@@ -1,5 +1,6 @@
 import type { TSchemas } from '@api/api.types'
 
+import type { IAlarmSession } from '../useAlarm/useAlarm.types'
 import type { timesOfDay } from './useMeditation.consts'
 
 export type TTimeOfDay = (typeof timesOfDay)[number]
@@ -12,6 +13,7 @@ export interface IMeditationRecords {
 }
 
 export interface IMeditationData extends IMeditationRecords {
+  alarmSession: IAlarmSession | null
   clockOffset: number
   overview: TSchemas['MeditationOverviewResponse']
 }

@@ -59,6 +59,7 @@ test('an alarm is set by the clock of this device and not while paused', () => {
   })
   expect(toAlarm({ ...session, pausedAt: '2027-01-13T10:18:00Z' }, 60_000)).toBeUndefined()
   expect(toAlarm(null, 60_000)).toBeUndefined()
+  expect(toAlarm({ ...session, kind: 'MEDITATION' }, 0)?.kind).toBe('MEDITATION')
 })
 
 test('paused time is not counted', () => {

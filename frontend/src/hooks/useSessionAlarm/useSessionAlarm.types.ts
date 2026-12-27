@@ -1,7 +1,13 @@
-import type { TSettings } from '@providers/SessionProvider/SessionProvider.types'
-
 export interface IAlarmMessage {
   body: string
-  setting: keyof TSettings['notifications']
+  notes: ReadonlyArray<INote>
+  path: string
   title: string
+}
+
+export interface INote {
+  frequency: number
+  seconds: number
+  startsAfter: number
+  volume: number
 }

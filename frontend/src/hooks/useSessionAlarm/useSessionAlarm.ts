@@ -11,9 +11,9 @@ import type { IAlarm } from '@providers/AlarmProvider/AlarmProvider.types'
 
 import { toAlarm } from '../useAlarm/useAlarm.utils'
 import { useTemporary } from '../useTemporary/useTemporary'
-import { alarmMessages, noticeSeconds, timerPath } from './useSessionAlarm.consts'
+import { alarmMessages, noticeSeconds } from './useSessionAlarm.consts'
 import type { IAlarmMessage } from './useSessionAlarm.types'
-import { playChime, showBrowserMessage } from './useSessionAlarm.utils'
+import { isAlarmOn, playNotes, showBrowserMessage, unlockSound } from './useSessionAlarm.utils'
 
 export const useSessionAlarm = () => {
   const { alarm, setAlarm } = use(AlarmContext) ?? {}
@@ -23,15 +23,20 @@ export const useSessionAlarm = () => {
   const { settings } = useSettings()
   const [notice, setNotice] = useTemporary<IAlarmMessage>(noticeSeconds)
 
-  const ring = useEffectEvent(({ kind }: IAlarm) => {
+  const ring = useEffectEvent(({ endsAt, kind }: IAlarm) => {
     const message = alarmMessages[kind]
-    if (!settings?.notifications[message.setting]) {
+    if (!settings || !isAlarmOn(kind, settings.notifications)) {
       return
     }
-    playChime()
+    playNotes(message.notes, endsAt).catch(() => undefined)
     showBrowserMessage(message)
     setNotice(message)
   })
+
+  useEffect(() => {
+    document.addEventListener('click', unlockSound, { once: true })
+    return () => document.removeEventListener('click', unlockSound)
+  }, [])
 
   useEffect(() => {
     if (!setAlarm) {
@@ -54,8 +59,10 @@ export const useSessionAlarm = () => {
 
   const openTimer = () => {
     setNotice(undefined)
-    router.push(timerPath)
+    if (notice) {
+      router.push(notice.path)
+    }
   }
 
-  return { notice: pathname === timerPath ? undefined : notice, openTimer }
+  return { notice: pathname === notice?.path ? undefined : notice, openTimer }
 }

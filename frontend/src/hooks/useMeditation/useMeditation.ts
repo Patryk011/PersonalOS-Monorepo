@@ -17,6 +17,7 @@ import {
 
 import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 
+import { useAlarm } from '../useAlarm/useAlarm'
 import { useClock } from '../useClock/useClock'
 import { useNow } from '../useNow/useNow'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
@@ -36,6 +37,8 @@ export const useMeditation = () => {
   const now = useNow()
   const time = useClock(settings?.timezone)
   const [finished, setFinished] = useState<TMeditationSession>()
+
+  useAlarm(data?.alarmSession, data?.clockOffset)
 
   const session = data?.overview.activeSession
   const elapsedSeconds = session ? countElapsed(session, now + data.clockOffset) : 0
