@@ -8,8 +8,10 @@ import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
 import { useSignOut } from '@hooks/api/auth/useSignOut/useSignOut'
 import { useExport } from '@hooks/api/me/useExport/useExport'
+import { useDemo } from '@hooks/useDemo/useDemo'
 
 import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { SettingRow } from '@molecules/SettingRow/SettingRow'
 
@@ -21,10 +23,19 @@ import { DeleteAccountDialog } from './sections/DeleteAccountDialog/DeleteAccoun
 
 export const AccountView = () => {
   const router = useRouter()
+  const { isDemo } = useDemo()
   const { isPending: isExporting, mutate: exportData, status } = useExport()
   const { hasFailed, signOut } = useSignOut()
   const [openDialog, setOpenDialog] = useState<TAccountDialog>()
   const [isPasswordChanged, setIsPasswordChanged] = useState(false)
+
+  if (isDemo) {
+    return (
+      <Typography as="p" tone="secondary" variant="bodyMd">
+        {accountText.demo}
+      </Typography>
+    )
+  }
 
   const handleExport = () => {
     if (isExporting) {

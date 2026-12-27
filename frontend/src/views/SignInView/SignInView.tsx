@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 
 import { hasEmail } from '@utils/hasEmail/hasEmail'
+import { hasRegistration } from '@utils/hasRegistration/hasRegistration'
 
 import { useSignIn } from '@hooks/api/auth/useSignIn/useSignIn'
 
@@ -12,6 +13,7 @@ import { Typography } from '@atoms/Typography/Typography'
 import { TextField } from '@molecules/TextField/TextField'
 
 import { AuthForm } from '@organisms/AuthForm/AuthForm'
+import { DemoButton } from '@organisms/DemoButton/DemoButton'
 
 import { signInText } from './SignInView.consts'
 import { validateSignIn } from './SignInView.utils'
@@ -34,9 +36,12 @@ export const SignInView = () => {
       footer={
         <>
           {hasEmail && <TextLink href="/reset-password">{signInText.forgotPassword}</TextLink>}
-          <Typography as="p" tone="secondary" variant="bodyMd">
-            {signInText.newHere} <TextLink href="/register">{signInText.createAccount}</TextLink>
-          </Typography>
+          <DemoButton />
+          {hasRegistration && (
+            <Typography as="p" tone="secondary" variant="bodyMd">
+              {signInText.newHere} <TextLink href="/register">{signInText.createAccount}</TextLink>
+            </Typography>
+          )}
         </>
       }
       onSubmit={handleSubmit}

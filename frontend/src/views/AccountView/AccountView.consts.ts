@@ -2,6 +2,7 @@ export const accountText = {
   changePassword: 'Change password',
   deleteAccount: 'Delete account',
   deleteDescription: 'Removes your account and all entries',
+  demo: 'The demo has no account. When you have one, you can export your data and change your password here.',
   export: 'Export data',
   exportDescription: 'All your entries as CSV files',
   exportFailed: 'The file was not made. Try again in a moment.',
