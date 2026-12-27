@@ -1,0 +1,17 @@
+export const savingsText = {
+  add: 'Add goal',
+  addContribution: 'Add contribution',
+  cancel: 'Cancel',
+  confirmContribution: 'Confirm contribution',
+  delete: 'Delete',
+  deleteContributionDescription: 'It will be taken off this goal. This cannot be undone.',
+  deleteContributionTitle: 'Delete this contribution?',
+  deleteGoalDescription: 'Its contributions are deleted too. This cannot be undone.',
+  editTitle: 'Edit goal',
+  empty: 'Set your first savings goal',
+  emptyDescription: 'Give it a name and an amount. The date is optional.',
+  loading: 'Loading your savings goals…',
+  note: 'Only confirmed contributions count here. Money left in a budget is not savings until you move it.',
+  save: 'Save changes',
+  whatIf: 'Try a what-if',
+}

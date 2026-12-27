@@ -52,9 +52,18 @@ const toSource = (id: string, name: string, amountMinor: number, dayOfMonth: num
   note: null,
 })
 
+interface IContribution {
+  amount: ReturnType<typeof toMoney>
+  confirmed: boolean
+  date: string
+  goalId: string
+  id: string
+  note: null
+}
+
 const emergencyFund = {
   contributions: [
-    { amount: toMoney(100000), confirmed: true, date: '2027-01-08', goalId: 'fund', id: 'c1', note: null },
+    { amount: toMoney(1240000), confirmed: true, date: '2027-01-08', goalId: 'fund', id: 'saved', note: null },
   ],
   id: 'fund',
   monthlyPlan: toMoney(100000),
@@ -107,6 +116,9 @@ const toAdded = (resource: string, body: Record<string, unknown>, data: TData): 
     })
     return { ...added, ...body }
   }
+  if (resource === 'savings-goals') {
+    return toGoal({ contributions: [], id: 'added', savedAmount: toMoney(0) }, body)
+  }
   return { id: 'added', ...body }
 }
 
@@ -140,6 +152,27 @@ const toBudgets = ({ categories, transactions }: TData) =>
       spent: toMoney(spent),
     }
   })
+
+const toGoal = (goal: IRecord, body: Record<string, unknown>): IRecord => ({
+  ...goal,
+  ...body,
+  monthlyPlan: toMoney(Number(body.monthlyPlanMinor)),
+  ...(body.targetAmountMinor !== undefined && { targetAmount: toMoney(Number(body.targetAmountMinor)) }),
+})
+
+const changeContributions = (
+  data: TData,
+  goalId: string,
+  change: (list: Array<IContribution>) => Array<IContribution>,
+) => {
+  data['savings-goals'] = data['savings-goals'].map((goal) => {
+    const contributions = change(goal.contributions as Array<IContribution>)
+    const saved = contributions
+      .filter(({ confirmed }) => confirmed)
+      .reduce((sum, { amount }) => sum + amount.amountMinor, 0)
+    return !goalId || goal.id === goalId ? { ...goal, contributions, savedAmount: toMoney(saved) } : goal
+  })
+}
 
 const mockFinance = async (page: Page, start = usedData) => {
   const data = structuredClone(start)
@@ -181,6 +214,18 @@ const mockFinance = async (page: Page, start = usedData) => {
       await route.fulfill({ json: problem, status: 409 })
       return
     }
+    if (action === 'contributions') {
+      const { amountMinor, clientId, confirmed, date } = body
+      const added = { amount: toMoney(amountMinor), confirmed, date, goalId: id, id: clientId, note: null }
+      changeContributions(data, id, (list) => [added, ...list])
+      await route.fulfill({ json: added, status: 201 })
+      return
+    }
+    if (resource === 'savings-contributions') {
+      changeContributions(data, '', (list) => list.filter((item) => item.id !== id))
+      await route.fulfill({ status: 204 })
+      return
+    }
     if (action) {
       settlePayment(data, id, action === 'confirm' ? body : null)
       await route.fulfill({ json: {} })
@@ -194,7 +239,11 @@ const mockFinance = async (page: Page, start = usedData) => {
     if (method === 'PATCH') {
       const { amountMinor, ...change } = body
       data[key] = data[key].map((item) =>
-        item.id === id ? { ...item, ...change, ...(amountMinor && { amount: toMoney(amountMinor) }) } : item,
+        item.id === id && key === 'savings-goals'
+          ? toGoal(item, body)
+          : item.id === id
+            ? { ...item, ...change, ...(amountMinor && { amount: toMoney(amountMinor) }) }
+            : item,
       )
       await route.fulfill({ json: data[key].find((item) => item.id === id) })
       return
@@ -448,4 +497,59 @@ test('adds a category, goes over its limit, raises it and deletes the category',
   await edit.getByRole('button', { name: 'Delete' }).click()
   await page.getByRole('dialog', { name: 'Delete this category?' }).getByRole('button', { name: 'Delete' }).click()
   await expect(main.getByRole('listitem').filter({ hasText: 'Gifts' })).toBeHidden()
+})
+
+test('adds the first savings goal, plans a contribution and confirms it', async ({ page }) => {
+  const sent = await mockFinance(page, emptyData)
+  const main = await openPage(page, '/finance/savings')
+
+  await main.getByRole('button', { name: 'Add goal' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add goal' })
+  await dialog.getByLabel('Name').fill('Trip to Japan')
+  await dialog.getByLabel('Amount, PLN').fill('9 000')
+  await dialog.getByLabel('Each month, PLN').fill('500')
+  await dialog.getByRole('button', { name: 'Add goal' }).click()
+  const goal = main.getByRole('region', { name: 'Trip to Japan' })
+  await expect(goal).toContainText('At 500.00 PLN a month you reach it in June 2028.')
+
+  await goal.getByRole('button', { name: 'Add contribution' }).click()
+  const contribution = page.getByRole('dialog', { name: 'Add contribution' })
+  await expect(contribution.getByText('After this: 500.00 PLN, 6%.')).toBeVisible()
+  await contribution.getByLabel('Date').fill('2027-01-15')
+  await contribution.getByRole('button', { name: 'Save as planned' }).click()
+  await expect(goal.getByRole('listitem')).toContainText('Planned')
+  await expect(goal).toContainText('of 9,000.00 PLN, 0%.')
+
+  await goal.getByRole('button', { name: 'Confirm the contribution of 15 January 2027' }).click()
+  await page
+    .getByRole('dialog', { name: 'Confirm contribution' })
+    .getByRole('button', { name: 'Confirm contribution' })
+    .click()
+  await expect(goal.getByRole('listitem')).toContainText('Confirmed')
+  await expect(goal).toContainText('of 9,000.00 PLN, 6%.')
+  expect(sent.map(({ path }) => path.replace(/contributions\/.+/, 'contributions/planned'))).toEqual([
+    'POST savings-goals',
+    'POST savings-goals/added/contributions',
+    'POST savings-goals/added/contributions',
+    'DELETE savings-contributions/planned',
+  ])
+
+  await goal.getByRole('button', { name: 'Delete the contribution of 13 January 2027' }).click()
+  await page.getByRole('dialog', { name: 'Delete this contribution?' }).getByRole('button', { name: 'Delete' }).click()
+  await expect(goal.getByText('Nothing saved here yet.')).toBeVisible()
+})
+
+test('tries a higher monthly amount and uses it', async ({ page }) => {
+  const sent = await mockFinance(page)
+  const main = await openPage(page, '/finance/savings')
+
+  await main.getByRole('link', { name: 'Try a what-if' }).click()
+  await expect(main.getByText('You would reach it in July, 2 months sooner.')).toBeVisible()
+  await main.getByLabel('Extra a month, PLN').fill('')
+  await expect(main.getByRole('button', { name: 'Use this amount' })).toBeDisabled()
+  await main.getByLabel('Extra a month, PLN').fill('900')
+  await main.getByRole('button', { name: 'Use 1,900.00 PLN a month' }).click()
+
+  await expect(main.getByText('At 1,900.00 PLN a month you reach it in May 2027.')).toBeVisible()
+  expect(sent).toEqual([{ body: { monthlyPlanMinor: 190000 }, path: 'PATCH savings-goals/fund' }])
 })

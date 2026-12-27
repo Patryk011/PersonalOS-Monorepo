@@ -64,6 +64,8 @@ export const registerMetadata: Metadata = { title: 'Create an account' }
 
 export const resetPasswordMetadata: Metadata = { title: 'Reset password' }
 
+export const savingsGoalsMetadata: Metadata = { title: 'Savings Goals' }
+
 export const settingsMetadata: Metadata = { title: 'Settings' }
 
 export const signInMetadata: Metadata = { title: 'Sign in' }

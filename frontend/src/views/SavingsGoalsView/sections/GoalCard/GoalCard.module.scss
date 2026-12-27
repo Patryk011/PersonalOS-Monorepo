@@ -1,0 +1,78 @@
+@use '@theme/mixins' as *;
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8);
+  margin-bottom: var(--spacing-12);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.text {
+  margin-bottom: var(--spacing-12);
+}
+
+.subtitle {
+  margin: var(--spacing-24) 0 var(--spacing-8);
+}
+
+.contribution {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0 var(--spacing-12);
+  min-height: 3.25rem;
+  padding: var(--spacing-4) 0;
+  border-top: 1px solid var(--colors-border);
+
+  &:last-child {
+    border-bottom: 1px solid var(--colors-border);
+  }
+
+  @include from('md') {
+    grid-template-columns: minmax(0, 1fr) auto minmax(5.5rem, auto) auto;
+  }
+}
+
+.mark {
+  grid-row: 2;
+  grid-column: 1;
+
+  @include from('md') {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
+.amount {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  text-align: right;
+
+  @include from('md') {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}
+
+.action {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+
+  @include from('md') {
+    grid-row: 1;
+    grid-column: 4;
+  }
+}
+
+.more {
+  margin-top: var(--spacing-8);
+}
