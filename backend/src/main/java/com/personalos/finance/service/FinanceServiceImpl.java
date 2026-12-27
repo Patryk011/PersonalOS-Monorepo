@@ -235,6 +235,13 @@ public class FinanceServiceImpl implements FinanceService {
                 .findByUserIdAndSourceTypeAndStatusOrderByDueDateAsc(
                         userId, TransactionType.EXPENSE, PlannedPaymentStatus.PLANNED
                 );
+        if (pending.isEmpty()) {
+            materializer.ensureMonthMaterialized(userId, currentMonth.plusMonths(1));
+            pending = plannedPaymentRepository
+                    .findByUserIdAndSourceTypeAndStatusOrderByDueDateAsc(
+                            userId, TransactionType.EXPENSE, PlannedPaymentStatus.PLANNED
+                    );
+        }
 
         return pending.stream()
                 .min(Comparator.comparing(PlannedPaymentEntity::getDueDate))
