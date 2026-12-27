@@ -4,6 +4,7 @@ export type TNotificationName = keyof TSettings['notifications']
 
 export interface INotificationSetting {
   description: string
+  isEmail?: boolean
   label: string
   module?: TAppModule
   name: TNotificationName

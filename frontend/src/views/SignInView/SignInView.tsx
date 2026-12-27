@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation'
 
+import { hasEmail } from '@utils/hasEmail/hasEmail'
+
 import { useSignIn } from '@hooks/api/auth/useSignIn/useSignIn'
 
 import { TextLink } from '@atoms/TextLink/TextLink'
@@ -31,7 +33,7 @@ export const SignInView = () => {
     <AuthForm
       footer={
         <>
-          <TextLink href="/reset-password">{signInText.forgotPassword}</TextLink>
+          {hasEmail && <TextLink href="/reset-password">{signInText.forgotPassword}</TextLink>}
           <Typography as="p" tone="secondary" variant="bodyMd">
             {signInText.newHere} <TextLink href="/register">{signInText.createAccount}</TextLink>
           </Typography>
