@@ -2,7 +2,7 @@ import type { TModuleTone } from '@ui/Icon/Icon.types'
 
 export interface IPlanBarProps {
   actualPercent: number
-  direction?: 'horizontal' | 'vertical'
+  direction?: 'horizontal' | 'upward' | 'vertical'
   isSkipped?: boolean
   size?: 'lg'
   tone?: TModuleTone

@@ -4,7 +4,7 @@ import styles from './PlanBar.module.scss'
 
 export const planBarVariants = cva(styles.planBar, {
   variants: {
-    direction: { horizontal: styles.horizontal, vertical: styles.vertical },
+    direction: { horizontal: styles.horizontal, upward: styles.upward, vertical: styles.vertical },
     isSkipped: { true: styles.skipped },
     size: { lg: styles.lg },
     tone: {

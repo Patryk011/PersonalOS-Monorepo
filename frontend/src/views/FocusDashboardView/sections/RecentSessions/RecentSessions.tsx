@@ -1,0 +1,47 @@
+import { toHour } from '@utils/toHour/toHour'
+
+import { useSettings } from '@hooks/useSettings/useSettings'
+
+import { Button } from '@ui/Button/Button'
+import { Typography } from '@ui/Typography/Typography'
+
+import { AgendaRow } from '@components/AgendaRow/AgendaRow'
+import { Section } from '@components/Section/Section'
+
+import { recentSessionsText } from './RecentSessions.consts'
+import type { IRecentSessionsProps } from './RecentSessions.types'
+import { toRecentDetail } from './RecentSessions.utils'
+
+export const RecentSessions = ({ progress: { recent, today } }: IRecentSessionsProps) => {
+  const { settings } = useSettings()
+
+  return (
+    <Section
+      aside={
+        <Button href="/focus/sessions" variant="ghost">
+          {recentSessionsText.all}
+        </Button>
+      }
+      id="recent-sessions"
+      title={recentSessionsText.title}
+    >
+      {recent.length === 0 && (
+        <Typography as="p" tone="secondary" variant="bodyMd">
+          {recentSessionsText.empty}
+        </Typography>
+      )}
+      <ul>
+        {recent.map((session) => (
+          <AgendaRow
+            detail={toRecentDetail(session, today)}
+            key={session.id}
+            kind={session.status === 'RUNNING' || session.status === 'PAUSED' ? 'planned' : 'actual'}
+            time={toHour(session.startsAt, settings?.timezone)}
+            title={session.title ?? recentSessionsText.noTask}
+            tone="focus"
+          />
+        ))}
+      </ul>
+    </Section>
+  )
+}

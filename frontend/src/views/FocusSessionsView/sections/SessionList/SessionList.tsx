@@ -1,6 +1,7 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { toHour } from '@utils/toHour/toHour'
 
+import { resultByStatus } from '@hooks/useFocusSessions/useFocusSessions.consts'
 import { useSettings } from '@hooks/useSettings/useSettings'
 
 import { PlanMark } from '@ui/PlanMark/PlanMark'
@@ -8,7 +9,7 @@ import { Typography } from '@ui/Typography/Typography'
 
 import { Section } from '@components/Section/Section'
 
-import { resultByStatus, sessionListText } from './SessionList.consts'
+import { sessionListText } from './SessionList.consts'
 import type { ISessionListProps } from './SessionList.types'
 
 import styles from './SessionList.module.scss'

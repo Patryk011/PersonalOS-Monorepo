@@ -37,6 +37,16 @@
   border-radius: 4px;
 }
 
+.upward {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+
+  .actual {
+    width: 100%;
+  }
+}
+
 .vertical {
   width: 0.875rem;
 }

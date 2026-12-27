@@ -1,0 +1,18 @@
+.columns {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--spacing-8);
+  margin-top: var(--spacing-16);
+}
+
+.bar {
+  display: flex;
+  align-items: flex-end;
+  height: 10rem;
+  margin-bottom: var(--spacing-8);
+  border-bottom: 1px solid var(--colors-focus);
+
+  > * {
+    width: 100%;
+  }
+}

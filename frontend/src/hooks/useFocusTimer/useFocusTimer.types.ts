@@ -62,8 +62,8 @@ export interface IFocusTimer {
   stage: TTimerStage
 }
 
-export interface IProgressInput extends Pick<IFocusData, 'days' | 'sessions'> {
-  overview: Omit<IFocusData['overview'], 'recentSessions' | 'serverTime' | 'weekDays'>
+export interface IProgressInput extends Pick<IFocusData, 'days' | 'planItems' | 'sessions'> {
+  overview: Omit<IFocusData['overview'], 'serverTime' | 'weekDays'>
   timer: Pick<IFocusTimer, 'elapsedSeconds' | 'endsAt'>
   workSeconds: number
 }
@@ -77,8 +77,15 @@ export interface IFocusSlot {
   startsAt?: number
 }
 
+export interface IRecentSession extends Pick<TFocusSession, 'actualSeconds' | 'id' | 'status'> {
+  date: string
+  startsAt: number
+  title?: string
+}
+
 export interface IFocusProgress {
   days: IFocusData['days']
+  recent: ReadonlyArray<IRecentSession>
   slots: ReadonlyArray<IFocusSlot>
   today: string
   todayActualSeconds: number

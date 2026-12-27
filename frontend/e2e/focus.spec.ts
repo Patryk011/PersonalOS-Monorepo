@@ -60,7 +60,14 @@ const mockFocus = async (page: Page, first: null | object) => {
 
   await page.route('**/api/v1/focus/summary', async (route) => {
     await route.fulfill({
-      json: { ...server, ...totals, date: '2027-01-13', serverTime: await now(), todayPlannedSessions: 6 },
+      json: {
+        ...server,
+        ...totals,
+        date: '2027-01-13',
+        recentSessions: server.activeSession ? [server.activeSession, ...ended] : ended,
+        serverTime: await now(),
+        todayPlannedSessions: 6,
+      },
     })
   })
   await page.route('**/api/v1/focus/daily-stats?*', (route) =>
@@ -274,4 +281,27 @@ test('A past session is added, edited and deleted', async ({ page }) => {
     { clearPlanItem: false, clearTask: true, planItemId: 'block' },
     'deleted',
   ])
+})
+
+test('The dashboard shows what is left today, the week and recent sessions', async ({ page }) => {
+  await page.setViewportSize({ height: 800, width: 320 })
+  await mockFocus(page, { ...running, planItemId: 'block', startedAt: '2027-01-13T09:42:00Z' })
+  const main = await openPage(page, '/focus/pomodoro')
+  await page.getByRole('link', { name: 'Dashboard' }).click()
+
+  await expect(main.getByRole('region', { name: 'Left for today' })).toContainText('2 h 12 min')
+  await expect(main.getByRole('region', { name: 'This week' })).toContainText('11 h 58 min of 30 h planned, 40%.')
+  const recent = main.getByRole('region', { name: 'Recent sessions' })
+  await expect(recent.getByRole('listitem')).toHaveText('10:42Focus sessions 5–6Actual 18 min, running')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await recent.getByRole('link', { name: 'All sessions' }).click()
+  await expect(page).toHaveURL('/focus/sessions')
+})
+
+test('A new account is led from the dashboard to its first session', async ({ page }) => {
+  await mockFocus(page, null)
+  await page.route('**/api/v1/focus/daily-stats?*', (route) => route.fulfill({ json: [] }))
+  const main = await openPage(page, '/focus')
+  await main.getByRole('link', { name: 'Start focus' }).click()
+  await expect(main.getByRole('button', { name: 'Start focus' })).toBeVisible()
 })

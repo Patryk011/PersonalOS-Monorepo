@@ -50,6 +50,7 @@ test.beforeEach(async ({ page }) => {
   const overview = {
     activeSession: null,
     date: '2027-01-13',
+    recentSessions: [],
     serverTime,
     todayActualSeconds: 0,
     todayCompletedSessions: 0,
