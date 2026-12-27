@@ -56,6 +56,8 @@ export const moreMetadata: Metadata = { title: 'More' }
 
 export const notFoundMetadata: Metadata = { title: 'Not found' }
 
+export const onboardingMetadata: Metadata = { title: 'Set up' }
+
 export const plannerMetadata: Metadata = { title: 'Daily Planner' }
 
 export const pomodoroMetadata: Metadata = { title: 'Pomodoro' }

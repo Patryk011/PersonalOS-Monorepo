@@ -1,0 +1,31 @@
+@use '@theme/mixins' as *;
+
+.onboarding {
+  padding: var(--spacing-20) var(--spacing-16);
+
+  @include from('md') {
+    padding: var(--spacing-32);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+}
+
+.content {
+  display: grid;
+  gap: var(--spacing-16);
+  max-width: 30rem;
+  margin: var(--spacing-64) auto 0;
+
+  &:focus {
+    outline: none;
+  }
+
+  @include from('md') {
+    margin-top: 7.5rem;
+  }
+}

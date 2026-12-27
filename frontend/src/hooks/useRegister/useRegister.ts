@@ -22,6 +22,6 @@ export const useRegister = () => {
       return errors
     }
     await apiRequest('post', '/api/v1/auth/register', { email, name, password })
-    router.replace('/dashboard')
+    router.replace('/onboarding')
   }
 }

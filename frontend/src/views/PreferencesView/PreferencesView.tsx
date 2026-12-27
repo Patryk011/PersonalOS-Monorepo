@@ -1,5 +1,6 @@
 'use client'
 
+import { breakMinutes, focusMinutes } from '@utils/focusMinutes/focusMinutes'
 import { toDurationOptions } from '@utils/toDurationOptions/toDurationOptions'
 
 import { useSettings } from '@hooks/useSettings/useSettings'
@@ -9,13 +10,7 @@ import { Select } from '@ui/Select/Select'
 import { SettingRow } from '@components/SettingRow/SettingRow'
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
-import {
-  breakMinutes,
-  focusMinutes,
-  meditationMinutes,
-  preferencesText,
-  weekStartOptions,
-} from './PreferencesView.consts'
+import { meditationMinutes, preferencesText, weekStartOptions } from './PreferencesView.consts'
 import { toTimezoneOptions } from './PreferencesView.utils'
 
 import styles from './PreferencesView.module.scss'
