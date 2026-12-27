@@ -1,12 +1,10 @@
 export const daySummaryText = {
   actual: 'Actual',
-  confirm: 'Confirm',
   done: 'Done',
   evening: 'Evening',
   focus: 'Focus',
   meditation: 'Meditation',
   morning: 'Morning',
-  nextPayment: 'Next payment',
   noSessions: 'No sessions yet',
   nothingPlanned: 'Nothing planned',
   planned: 'Planned',

@@ -14,12 +14,14 @@ export interface IPaymentDialogMessages {
   }
 }
 
+export type TPlannedPayment = Pick<TPayment, 'dueDate' | 'id' | 'plannedAmount' | 'sourceType' | 'title' | 'yearMonth'>
+
 export interface IPaymentDialogProps extends IPaymentDialogMessages {
   isOpen: boolean
   onClose: () => void
   onConfirm: (id: string, values: IPaymentValues) => Promise<void>
   onSkip: (id: string) => Promise<void>
-  payment: TPayment
+  payment: TPlannedPayment
   today: string
 }
 

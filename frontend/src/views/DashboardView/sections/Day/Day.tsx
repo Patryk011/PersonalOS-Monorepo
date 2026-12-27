@@ -15,7 +15,7 @@ import { firstStepText } from './Day.consts'
 import styles from './Day.module.scss'
 
 export const Day = () => {
-  const { dashboard, hasFailed, retry, togglePriority, unsaved } = useDashboard()
+  const { confirmPayment, dashboard, hasFailed, retry, skipPayment, togglePriority, unsaved } = useDashboard()
 
   if (hasFailed) {
     return <LoadFailure onRetry={retry} />
@@ -37,7 +37,7 @@ export const Day = () => {
         <DayTimeline items={dashboard.timeline} timezone={dashboard.timezone} />
         <div className={styles.side}>
           <Priorities onToggle={togglePriority} priorities={dashboard.priorities} />
-          <DaySummary dashboard={dashboard} />
+          <DaySummary dashboard={dashboard} onConfirm={confirmPayment} onSkip={skipPayment} />
         </div>
       </div>
       {unsaved && <UnsavedToast onRetry={unsaved.retry} />}

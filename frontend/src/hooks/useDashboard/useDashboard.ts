@@ -2,12 +2,17 @@ import { apiRequest } from '@services/api/apiRequest'
 
 import { useLoad } from '../useLoad/useLoad'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
+import { usePaymentActions } from '../usePaymentActions/usePaymentActions'
 import type { TPriority } from './useDashboard.types'
 import { loadDashboard } from './useDashboard.utils'
 
 export const useDashboard = () => {
   const { data, hasFailed, retry, update } = useLoad(loadDashboard)
   const { save, unsaved } = useOptimisticSave()
+
+  const refresh = () => loadDashboard().then((dashboard) => update(() => dashboard), retry)
+
+  const actions = usePaymentActions(refresh)
 
   const show = (changed: TPriority) =>
     update((dashboard) => ({
@@ -24,5 +29,5 @@ export const useDashboard = () => {
     })
   }
 
-  return { dashboard: data, hasFailed, retry, togglePriority, unsaved }
+  return { ...actions, dashboard: data, hasFailed, retry, togglePriority, unsaved }
 }

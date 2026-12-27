@@ -102,3 +102,31 @@ test('The date follows the time zone from Settings', async ({ page }) => {
 
   await expect(page.getByText('Tuesday, 12 January 2027')).toBeVisible()
 })
+
+test('The next payment is confirmed on the Dashboard', async ({ page }) => {
+  const payments = ['Electricity', 'Phone'].map((title, index) => ({
+    amount: { amountMinor: 21_000, currency: 'PLN' },
+    daysUntilDue: 2 + index,
+    dueDate: `2027-01-${15 + index}`,
+    id: title,
+    status: 'PLANNED',
+    title,
+  }))
+  await page.route('**/api/v1/dashboard', (route) =>
+    route.fulfill({ json: { ...fullDay, nextPayment: payments[0] ?? null } }),
+  )
+  await page.route('**/api/v1/finance/planned-payments/Electricity/confirm', async (route) => {
+    expect(route.request().postDataJSON()).toMatchObject({ actualAmountMinor: 19_640, paidDate: '2027-01-13' })
+    payments.shift()
+    await route.fulfill({ json: {} })
+  })
+  const main = await openPage(page, '/dashboard')
+  const summary = main.getByRole('region', { name: 'Today so far' })
+
+  await summary.getByRole('button', { name: 'Confirm Electricity' }).click()
+  await page.getByLabel('Actual amount, PLN').fill('196.40')
+  await page.getByRole('button', { name: 'Confirm payment' }).click()
+
+  await expect(summary).toContainText('Phone, 210.00 PLN')
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
