@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { dialogMessages } from './Dialog.messages'
 import type { IDialogProps } from './Dialog.types'

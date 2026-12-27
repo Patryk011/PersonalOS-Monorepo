@@ -2,8 +2,9 @@ import { useState } from 'react'
 
 import { TextField } from '@ui/TextField/TextField'
 
-import { Form } from '../Form/Form'
-import { SelectField } from '../SelectField/SelectField'
+import { Form } from '@components/Form/Form'
+import { SelectField } from '@components/SelectField/SelectField'
+
 import { longestName, longestNote } from './WorkoutForm.consts'
 import { workoutFormMessages } from './WorkoutForm.messages'
 import type { IWorkoutDraft, IWorkoutFormProps } from './WorkoutForm.types'

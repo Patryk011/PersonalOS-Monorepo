@@ -6,11 +6,12 @@ import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
 import type { TPlanImportResult } from '@hooks/usePlanner/usePlanner.types'
 
-import { Button } from '@ui/Button/Button'
-import { Checkbox } from '@ui/Checkbox/Checkbox'
+import { Button } from '@atoms/Button/Button'
+import { Checkbox } from '@atoms/Checkbox/Checkbox'
+import { TextLink } from '@atoms/TextLink/TextLink'
+import { Typography } from '@atoms/Typography/Typography'
+
 import { TextField } from '@ui/TextField/TextField'
-import { TextLink } from '@ui/TextLink/TextLink'
-import { Typography } from '@ui/Typography/Typography'
 
 import { Choices } from '@components/Choices/Choices'
 import { Form } from '@components/Form/Form'

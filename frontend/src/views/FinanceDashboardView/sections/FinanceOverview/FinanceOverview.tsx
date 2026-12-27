@@ -5,8 +5,8 @@ import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { useFinanceSummary } from '@hooks/useFinanceSummary/useFinanceSummary'
 import type { TPayment } from '@hooks/usePaymentActions/usePaymentActions.types'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { FirstStep } from '@components/FirstStep/FirstStep'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'

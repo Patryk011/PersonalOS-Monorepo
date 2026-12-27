@@ -2,9 +2,10 @@ import { useState } from 'react'
 
 import { useYouTubePlayer } from '@hooks/useYouTubePlayer/useYouTubePlayer'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
+import { TextLink } from '@atoms/TextLink/TextLink'
+
 import { TextField } from '@ui/TextField/TextField'
-import { TextLink } from '@ui/TextLink/TextLink'
 
 import { Form } from '@components/Form/Form'
 import { Section } from '@components/Section/Section'

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { Dialog } from '@components/Dialog/Dialog'
 import { Form } from '@components/Form/Form'

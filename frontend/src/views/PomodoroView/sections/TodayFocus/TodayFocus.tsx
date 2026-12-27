@@ -3,9 +3,9 @@ import { toHour } from '@utils/toHour/toHour'
 
 import { useSettings } from '@hooks/useSettings/useSettings'
 
-import { PlanBar } from '@ui/PlanBar/PlanBar'
-import { PlanMark } from '@ui/PlanMark/PlanMark'
-import { Typography } from '@ui/Typography/Typography'
+import { PlanBar } from '@atoms/PlanBar/PlanBar'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { Section } from '@components/Section/Section'
 

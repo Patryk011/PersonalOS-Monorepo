@@ -1,12 +1,14 @@
 import { planMinutes } from '@utils/planMinutes/planMinutes'
 import { toDurationOptions } from '@utils/toDurationOptions/toDurationOptions'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
+
 import { TextField } from '@ui/TextField/TextField'
 
-import { Dialog } from '../Dialog/Dialog'
-import { Form } from '../Form/Form'
-import { SelectField } from '../SelectField/SelectField'
+import { Dialog } from '@components/Dialog/Dialog'
+import { Form } from '@components/Form/Form'
+import { SelectField } from '@components/SelectField/SelectField'
+
 import { defaultEstimate, longestTitle } from './AddTaskDialog.consts'
 import { addTaskMessages } from './AddTaskDialog.messages'
 import type { IAddTaskDialogProps } from './AddTaskDialog.types'

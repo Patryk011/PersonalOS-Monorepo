@@ -1,8 +1,8 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 import { formatShortDay } from '@utils/formatShortDay/formatShortDay'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { IIrregularIncomeProps } from './IrregularIncome.types'
 

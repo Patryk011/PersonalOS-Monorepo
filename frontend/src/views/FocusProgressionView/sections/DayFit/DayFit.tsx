@@ -1,7 +1,7 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 
-import { PlanBar } from '@ui/PlanBar/PlanBar'
-import { Typography } from '@ui/Typography/Typography'
+import { PlanBar } from '@atoms/PlanBar/PlanBar'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { Section } from '@components/Section/Section'
 import { SelectField } from '@components/SelectField/SelectField'

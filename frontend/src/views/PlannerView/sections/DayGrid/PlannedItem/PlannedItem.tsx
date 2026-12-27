@@ -1,4 +1,4 @@
-import { Icon } from '@ui/Icon/Icon'
+import { Icon } from '@atoms/Icon/Icon'
 
 import { PlanBlock } from '@components/PlanBlock/PlanBlock'
 

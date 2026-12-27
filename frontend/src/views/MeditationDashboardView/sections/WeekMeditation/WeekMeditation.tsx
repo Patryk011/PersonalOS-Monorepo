@@ -1,8 +1,8 @@
 import { timesOfDay } from '@hooks/useMeditation/useMeditation.consts'
 import { findEntry } from '@hooks/useMeditation/useMeditation.utils'
 
-import { PlanMark } from '@ui/PlanMark/PlanMark'
-import { Typography } from '@ui/Typography/Typography'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { MeditationLegend } from '@components/MeditationLegend/MeditationLegend'
 import { Section } from '@components/Section/Section'

@@ -5,7 +5,7 @@ import { usePlanner } from '@hooks/usePlanner/usePlanner'
 import type { TPlanItem, TTask } from '@hooks/usePlanner/usePlanner.types'
 import { useSettings } from '@hooks/useSettings/useSettings'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
 import { AddTaskDialog } from '@components/AddTaskDialog/AddTaskDialog'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'

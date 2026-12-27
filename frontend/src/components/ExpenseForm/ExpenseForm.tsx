@@ -1,12 +1,14 @@
 import { useState } from 'react'
 
-import { Button } from '@ui/Button/Button'
-import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { AmountField } from '../AmountField/AmountField'
-import { Choices } from '../Choices/Choices'
-import { Form } from '../Form/Form'
+import { TextField } from '@ui/TextField/TextField'
+
+import { AmountField } from '@components/AmountField/AmountField'
+import { Choices } from '@components/Choices/Choices'
+import { Form } from '@components/Form/Form'
+
 import { longestCategory, longestNote, newCategory } from './ExpenseForm.consts'
 import { expenseFormMessages } from './ExpenseForm.messages'
 import type { IExpenseFormProps } from './ExpenseForm.types'

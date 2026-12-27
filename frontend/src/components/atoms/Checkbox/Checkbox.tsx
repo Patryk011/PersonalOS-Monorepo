@@ -1,6 +1,6 @@
 import { cx } from 'class-variance-authority'
 
-import { Icon } from '@ui/Icon/Icon'
+import { Icon } from '@atoms/Icon/Icon'
 
 import type { ICheckboxProps } from './Checkbox.types'
 

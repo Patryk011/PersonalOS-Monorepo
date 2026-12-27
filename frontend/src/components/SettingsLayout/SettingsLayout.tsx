@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { LinkList } from '@components/LinkList/LinkList'
 

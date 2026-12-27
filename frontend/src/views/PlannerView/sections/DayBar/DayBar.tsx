@@ -1,4 +1,4 @@
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
 import { dayBarText } from './DayBar.consts'
 import type { IDayBarProps } from './DayBar.types'

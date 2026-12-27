@@ -9,11 +9,10 @@ import { theme } from '@theme/theme'
 
 import { useModules } from '@hooks/useModules/useModules'
 
-import { Button } from '@ui/Button/Button'
-import { Icon } from '@ui/Icon/Icon'
-import { Typography } from '@ui/Typography/Typography'
-
-import { NavLink } from '@components/NavLink/NavLink'
+import { Button } from '@atoms/Button/Button'
+import { Icon } from '@atoms/Icon/Icon'
+import { NavLink } from '@atoms/NavLink/NavLink'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { navModules } from '../AppShell.consts'
 import { findActiveNav } from '../AppShell.utils'

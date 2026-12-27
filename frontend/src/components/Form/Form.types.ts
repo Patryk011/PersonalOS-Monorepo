@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 
 import type { TFormErrors, TSubmitForm } from '@hooks/useFormSubmit/useFormSubmit.types'
 
-import type { TButtonVariant } from '@ui/Button/Button.types'
-import type { TIconName } from '@ui/Icon/Icon.types'
+import type { TButtonVariant } from '@atoms/Button/Button.types'
+import type { TIconName } from '@atoms/Icon/Icon.types'
 
 export type TFormActionsLayout = 'dialog' | 'start' | 'steps' | 'stretch'
 

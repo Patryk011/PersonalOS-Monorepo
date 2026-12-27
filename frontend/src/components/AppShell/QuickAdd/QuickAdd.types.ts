@@ -1,6 +1,7 @@
 import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
 
-import type { IMenuAction } from '../../ActionMenu/ActionMenu.types'
+import type { IMenuAction } from '@components/ActionMenu/ActionMenu.types'
+
 import type { quickAddMessages } from './QuickAdd.messages'
 
 export interface IQuickAction extends IMenuAction {

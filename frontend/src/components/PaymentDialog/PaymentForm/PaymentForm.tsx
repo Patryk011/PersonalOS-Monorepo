@@ -3,10 +3,12 @@ import { useState } from 'react'
 import { readMoney } from '@utils/readMoney/readMoney'
 import { toAmountText } from '@utils/toAmountText/toAmountText'
 
-import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Form } from '../../Form/Form'
+import { TextField } from '@ui/TextField/TextField'
+
+import { Form } from '@components/Form/Form'
+
 import { toDifference, toPlanText, validatePayment } from '../PaymentDialog.utils'
 import type { IPaymentFormProps } from './PaymentForm.types'
 

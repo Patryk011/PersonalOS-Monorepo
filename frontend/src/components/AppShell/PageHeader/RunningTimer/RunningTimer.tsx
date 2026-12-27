@@ -8,8 +8,8 @@ import { toCountdown } from '@utils/toCountdown/toCountdown'
 import { useNow } from '@hooks/useNow/useNow'
 import { useSessionEnd } from '@hooks/useSessionEnd/useSessionEnd'
 
-import { Icon } from '@ui/Icon/Icon'
-import { Typography } from '@ui/Typography/Typography'
+import { Icon } from '@atoms/Icon/Icon'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { ownTimerPaths } from './RunningTimer.consts'
 import { runningTimerMessages } from './RunningTimer.messages'

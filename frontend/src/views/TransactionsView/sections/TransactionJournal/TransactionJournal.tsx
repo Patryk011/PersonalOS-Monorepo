@@ -8,8 +8,8 @@ import { useTemporary } from '@hooks/useTemporary/useTemporary'
 import { useTransactions } from '@hooks/useTransactions/useTransactions'
 import type { TTransaction } from '@hooks/useTransactions/useTransactions.types'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
 import { Dialog } from '@components/Dialog/Dialog'

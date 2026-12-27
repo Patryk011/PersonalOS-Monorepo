@@ -1,4 +1,4 @@
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { levels, trackerText } from './FocusTracker.consts'
 import type { IFocusTrackerProps } from './FocusTracker.types'

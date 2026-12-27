@@ -1,7 +1,6 @@
-import { Icon } from '@ui/Icon/Icon'
-import { Typography } from '@ui/Typography/Typography'
-
-import { NavLink } from '@components/NavLink/NavLink'
+import { Icon } from '@atoms/Icon/Icon'
+import { NavLink } from '@atoms/NavLink/NavLink'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { ILinkListProps } from './LinkList.types'
 import { linkListVariants } from './LinkList.variants'

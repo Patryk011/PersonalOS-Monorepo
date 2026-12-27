@@ -7,8 +7,8 @@ import { timesOfDay } from '@hooks/useMeditation/useMeditation.consts'
 import { findEntry } from '@hooks/useMeditation/useMeditation.utils'
 import { useMeditationHistory } from '@hooks/useMeditationHistory/useMeditationHistory'
 
-import { PlanMark } from '@ui/PlanMark/PlanMark'
-import { Typography } from '@ui/Typography/Typography'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { PeriodSwitch } from '@components/PeriodSwitch/PeriodSwitch'

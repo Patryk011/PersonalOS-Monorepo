@@ -1,4 +1,5 @@
-import { Dialog } from '../Dialog/Dialog'
+import { Dialog } from '@components/Dialog/Dialog'
+
 import { weeklyPlanDialogMessages } from './WeeklyPlanDialog.messages'
 import type { IWeeklyPlanDialogProps } from './WeeklyPlanDialog.types'
 import { WeeklyPlanForm } from './WeeklyPlanForm/WeeklyPlanForm'

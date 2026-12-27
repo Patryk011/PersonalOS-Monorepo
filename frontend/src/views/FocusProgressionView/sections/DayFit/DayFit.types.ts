@@ -2,7 +2,7 @@ import type { ITargetDay } from '@hooks/useFocusProgression/useFocusProgression.
 
 import type { TSettings } from '@providers/SessionProvider/SessionProvider.types'
 
-import type { TModuleTone } from '@ui/Icon/Icon.types'
+import type { TModuleTone } from '@atoms/Icon/Icon.types'
 
 export type TDaySettings = Pick<
   TSettings,

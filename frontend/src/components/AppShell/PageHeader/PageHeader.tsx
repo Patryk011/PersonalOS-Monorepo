@@ -8,8 +8,8 @@ import { usePathname } from 'next/navigation'
 import { useMusic } from '@hooks/useMusic/useMusic'
 import { useSession } from '@hooks/useSession/useSession'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { musicHref, settingsPage } from '../AppShell.consts'
 import { findPage } from '../AppShell.utils'

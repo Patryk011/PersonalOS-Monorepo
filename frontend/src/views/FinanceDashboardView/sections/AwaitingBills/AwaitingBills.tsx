@@ -3,8 +3,8 @@ import { formatShortDay } from '@utils/formatShortDay/formatShortDay'
 
 import { toPaymentState } from '@hooks/usePaymentActions/usePaymentActions.utils'
 
-import { TextLink } from '@ui/TextLink/TextLink'
-import { Typography } from '@ui/Typography/Typography'
+import { TextLink } from '@atoms/TextLink/TextLink'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { Section } from '@components/Section/Section'
 

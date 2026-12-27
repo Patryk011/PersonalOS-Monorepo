@@ -2,9 +2,9 @@
 
 import { useFormSubmit } from '@hooks/useFormSubmit/useFormSubmit'
 
-import { Button } from '@ui/Button/Button'
-import { Icon } from '@ui/Icon/Icon'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Icon } from '@atoms/Icon/Icon'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { IFormProps } from './Form.types'
 import { actionsVariants } from './Form.variants'

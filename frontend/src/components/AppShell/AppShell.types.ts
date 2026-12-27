@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
 
-import type { TIconName, TModuleTone } from '@ui/Icon/Icon.types'
+import type { TIconName, TModuleTone } from '@atoms/Icon/Icon.types'
 
 export interface INavItem {
   href?: string

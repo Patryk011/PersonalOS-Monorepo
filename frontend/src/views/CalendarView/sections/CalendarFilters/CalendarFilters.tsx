@@ -1,7 +1,7 @@
 import { useModules } from '@hooks/useModules/useModules'
 
-import { Checkbox } from '@ui/Checkbox/Checkbox'
-import { Typography } from '@ui/Typography/Typography'
+import { Checkbox } from '@atoms/Checkbox/Checkbox'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { PlanLegend } from '@components/PlanLegend/PlanLegend'
 

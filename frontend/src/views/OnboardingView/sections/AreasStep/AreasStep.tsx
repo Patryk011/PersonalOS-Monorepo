@@ -1,6 +1,6 @@
 import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
 
-import { Checkbox } from '@ui/Checkbox/Checkbox'
+import { Checkbox } from '@atoms/Checkbox/Checkbox'
 
 import { SettingRow } from '@components/SettingRow/SettingRow'
 

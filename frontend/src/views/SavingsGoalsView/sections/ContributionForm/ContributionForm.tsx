@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { readMoney } from '@utils/readMoney/readMoney'
 import { toAmountText } from '@utils/toAmountText/toAmountText'
 
+import { Typography } from '@atoms/Typography/Typography'
+
 import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
 
 import { Form } from '@components/Form/Form'
 

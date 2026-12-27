@@ -5,7 +5,7 @@ import { toDurationOptions } from '@utils/toDurationOptions/toDurationOptions'
 
 import { useSettings } from '@hooks/useSettings/useSettings'
 
-import { Select } from '@ui/Select/Select'
+import { Select } from '@atoms/Select/Select'
 
 import { SettingRow } from '@components/SettingRow/SettingRow'
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'

@@ -1,4 +1,4 @@
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { IChoicesProps } from './Choices.types'
 import { choicesVariants } from './Choices.variants'

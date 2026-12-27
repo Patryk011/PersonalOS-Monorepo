@@ -3,10 +3,10 @@ import { toCountdown } from '@utils/toCountdown/toCountdown'
 
 import { useSettings } from '@hooks/useSettings/useSettings'
 
-import { Button } from '@ui/Button/Button'
-import { PlanBar } from '@ui/PlanBar/PlanBar'
-import { PlanMark } from '@ui/PlanMark/PlanMark'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { PlanBar } from '@atoms/PlanBar/PlanBar'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { buttonsByStage, sessionTimerText } from './SessionTimer.consts'
 import type { ISessionTimerProps } from './SessionTimer.types'

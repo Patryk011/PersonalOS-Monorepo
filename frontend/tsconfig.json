@@ -21,6 +21,7 @@
     ],
     "paths": {
       "@assets/*": ["./src/assets/*"],
+      "@atoms/*": ["./src/components/atoms/*"],
       "@components/*": ["./src/components/*"],
       "@hooks/*": ["./src/hooks/*"],
       "@providers/*": ["./src/providers/*"],

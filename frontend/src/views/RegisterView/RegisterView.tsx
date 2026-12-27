@@ -2,9 +2,10 @@
 
 import { useRegister } from '@hooks/useRegister/useRegister'
 
+import { TextLink } from '@atoms/TextLink/TextLink'
+import { Typography } from '@atoms/Typography/Typography'
+
 import { TextField } from '@ui/TextField/TextField'
-import { TextLink } from '@ui/TextLink/TextLink'
-import { Typography } from '@ui/Typography/Typography'
 
 import { AuthForm } from '@components/AuthForm/AuthForm'
 

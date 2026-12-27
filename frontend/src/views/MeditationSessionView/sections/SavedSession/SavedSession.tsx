@@ -1,6 +1,7 @@
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
+
 import { TextArea } from '@ui/TextArea/TextArea'
-import { Typography } from '@ui/Typography/Typography'
 
 import { Form } from '@components/Form/Form'
 

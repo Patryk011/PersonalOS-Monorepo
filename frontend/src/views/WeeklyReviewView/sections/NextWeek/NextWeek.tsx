@@ -1,4 +1,5 @@
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
+
 import { TextField } from '@ui/TextField/TextField'
 
 import { Form } from '@components/Form/Form'

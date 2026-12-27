@@ -1,4 +1,4 @@
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { appShellMessages } from './AppShell.messages'
 import type { IAppShellProps } from './AppShell.types'

@@ -3,7 +3,7 @@ import { cx } from 'class-variance-authority'
 import { toneByType } from '@utils/toneByType/toneByType'
 import { toProgressText } from '@utils/toProgressText/toProgressText'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { IPlanBlockProps } from './PlanBlock.types'
 import { toActualPercent, toBlockStyle } from './PlanBlock.utils'

@@ -1,9 +1,9 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 import { formatShortDay } from '@utils/formatShortDay/formatShortDay'
 
-import { Button } from '@ui/Button/Button'
-import { PlanMark } from '@ui/PlanMark/PlanMark'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { billLedgerText, billMarks } from './BillLedger.consts'
 import type { IBillLedgerProps } from './BillLedger.types'

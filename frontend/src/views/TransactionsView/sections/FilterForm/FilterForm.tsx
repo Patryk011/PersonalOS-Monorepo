@@ -1,6 +1,6 @@
 import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
 import { Form } from '@components/Form/Form'
 import { SelectField } from '@components/SelectField/SelectField'

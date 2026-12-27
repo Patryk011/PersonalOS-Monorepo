@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { TIconName } from '@ui/Icon/Icon.types'
+import type { TIconName } from '@atoms/Icon/Icon.types'
 
 export interface IToastProps {
   actionLabel: string

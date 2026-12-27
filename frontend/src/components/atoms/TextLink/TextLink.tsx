@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { ITextLinkProps } from './TextLink.types'
 

@@ -2,7 +2,7 @@
 
 import { useFocusTimer } from '@hooks/useFocusTimer/useFocusTimer'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { FocusHistory } from '@components/FocusHistory/FocusHistory'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'

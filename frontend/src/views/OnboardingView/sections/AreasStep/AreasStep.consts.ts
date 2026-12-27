@@ -1,6 +1,6 @@
 import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
 
-import type { TIconName, TModuleTone } from '@ui/Icon/Icon.types'
+import type { TIconName, TModuleTone } from '@atoms/Icon/Icon.types'
 
 export const areasStepText = {
   intro: 'You can turn areas on or off later in Settings.',

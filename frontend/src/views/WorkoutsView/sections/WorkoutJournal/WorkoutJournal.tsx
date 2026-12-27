@@ -6,8 +6,8 @@ import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { useSelectedId } from '@hooks/useSelectedId/useSelectedId'
 import { useWorkouts } from '@hooks/useWorkouts/useWorkouts'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
 import { Dialog } from '@components/Dialog/Dialog'

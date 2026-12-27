@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 
-import { Typography } from '@ui/Typography/Typography'
+import { NavLink } from '@atoms/NavLink/NavLink'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { NavLink } from '../NavLink/NavLink'
 import type { ITabLinksProps } from './TabLinks.types'
 import { centerTab } from './TabLinks.utils'
 

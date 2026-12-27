@@ -8,9 +8,10 @@ import { useClock } from '@hooks/useClock/useClock'
 import { useSettings } from '@hooks/useSettings/useSettings'
 import { useToday } from '@hooks/useToday/useToday'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
+
 import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
 
 import { Form } from '@components/Form/Form'
 import { SelectField } from '@components/SelectField/SelectField'

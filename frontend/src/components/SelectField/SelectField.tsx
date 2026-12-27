@@ -1,5 +1,5 @@
-import { Select } from '@ui/Select/Select'
-import { Typography } from '@ui/Typography/Typography'
+import { Select } from '@atoms/Select/Select'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { ISelectFieldProps } from './SelectField.types'
 

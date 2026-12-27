@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { planMinutes } from '@utils/planMinutes/planMinutes'
 import { toDurationOptions } from '@utils/toDurationOptions/toDurationOptions'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
+
 import { TextField } from '@ui/TextField/TextField'
 
 import { Choices } from '@components/Choices/Choices'

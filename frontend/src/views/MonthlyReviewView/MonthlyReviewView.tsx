@@ -3,7 +3,7 @@
 import { useModules } from '@hooks/useModules/useModules'
 import { useMonthlyReview } from '@hooks/useMonthlyReview/useMonthlyReview'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { ColumnChart } from '@components/ColumnChart/ColumnChart'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'

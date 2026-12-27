@@ -1,7 +1,7 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 
-import { PlanBar } from '@ui/PlanBar/PlanBar'
-import { PlanMark } from '@ui/PlanMark/PlanMark'
+import { PlanBar } from '@atoms/PlanBar/PlanBar'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
 
 import { Section } from '@components/Section/Section'
 

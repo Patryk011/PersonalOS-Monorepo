@@ -4,8 +4,8 @@ import { toHour } from '@utils/toHour/toHour'
 import { resultByStatus } from '@hooks/useFocusSessions/useFocusSessions.consts'
 import { useSettings } from '@hooks/useSettings/useSettings'
 
-import { PlanMark } from '@ui/PlanMark/PlanMark'
-import { Typography } from '@ui/Typography/Typography'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { Section } from '@components/Section/Section'
 

@@ -1,5 +1,5 @@
-import { PlanBar } from '@ui/PlanBar/PlanBar'
-import { Typography } from '@ui/Typography/Typography'
+import { PlanBar } from '@atoms/PlanBar/PlanBar'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { IColumnChartProps } from './ColumnChart.types'
 import { toBars } from './ColumnChart.utils'

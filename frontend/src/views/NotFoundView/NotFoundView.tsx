@@ -1,4 +1,4 @@
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
 import { PageMessage } from '@components/PageMessage/PageMessage'
 

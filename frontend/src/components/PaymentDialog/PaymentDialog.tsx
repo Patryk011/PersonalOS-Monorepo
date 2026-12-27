@@ -1,10 +1,11 @@
 import { useState } from 'react'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Dialog } from '../Dialog/Dialog'
-import { Form } from '../Form/Form'
+import { Dialog } from '@components/Dialog/Dialog'
+import { Form } from '@components/Form/Form'
+
 import { paymentDialogMessages } from './PaymentDialog.messages'
 import type { IPaymentDialogProps } from './PaymentDialog.types'
 import { toMonthOf, toNextText } from './PaymentDialog.utils'

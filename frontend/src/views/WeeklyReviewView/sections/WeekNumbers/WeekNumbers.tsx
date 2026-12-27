@@ -1,7 +1,7 @@
 import { useModules } from '@hooks/useModules/useModules'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { ColumnChart } from '@components/ColumnChart/ColumnChart'
 import { FactList } from '@components/FactList/FactList'

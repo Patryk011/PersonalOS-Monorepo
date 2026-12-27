@@ -1,6 +1,6 @@
-import { Button } from '@ui/Button/Button'
-import { TextLink } from '@ui/TextLink/TextLink'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { TextLink } from '@atoms/TextLink/TextLink'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { MoneyBar } from '@components/MoneyBar/MoneyBar'
 import { Section } from '@components/Section/Section'

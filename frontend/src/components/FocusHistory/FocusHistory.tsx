@@ -1,4 +1,4 @@
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { FocusTracker } from '@components/FocusTracker/FocusTracker'
 import { Section } from '@components/Section/Section'

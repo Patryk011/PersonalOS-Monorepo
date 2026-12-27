@@ -1,7 +1,7 @@
 import { formatAmount } from '@utils/formatAmount/formatAmount'
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { Section } from '@components/Section/Section'
 

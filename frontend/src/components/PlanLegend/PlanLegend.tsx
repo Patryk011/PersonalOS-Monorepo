@@ -1,4 +1,4 @@
-import { PlanMark } from '@ui/PlanMark/PlanMark'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
 
 import { planLegendMessages } from './PlanLegend.messages'
 import type { IPlanLegendMessages } from './PlanLegend.types'

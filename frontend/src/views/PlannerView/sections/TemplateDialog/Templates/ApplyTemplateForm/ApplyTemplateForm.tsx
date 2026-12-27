@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
-import { Button } from '@ui/Button/Button'
-import { Checkbox } from '@ui/Checkbox/Checkbox'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Checkbox } from '@atoms/Checkbox/Checkbox'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { Choices } from '@components/Choices/Choices'
 import { Form } from '@components/Form/Form'

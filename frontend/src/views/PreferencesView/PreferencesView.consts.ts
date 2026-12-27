@@ -1,4 +1,4 @@
-import type { ISelectOption } from '@ui/Select/Select.types'
+import type { ISelectOption } from '@atoms/Select/Select.types'
 
 export const preferencesText = {
   focusBreakSeconds: 'Break',

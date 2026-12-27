@@ -3,7 +3,7 @@ import { toTime } from '@utils/toTime/toTime'
 
 import { defaultItemSeconds } from '@hooks/usePlanner/usePlanner.consts'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { shortestBlockMinutes } from '../DayGrid.consts'
 import type { IDropPreviewProps } from './DropPreview.types'

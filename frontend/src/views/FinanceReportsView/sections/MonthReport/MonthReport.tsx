@@ -2,8 +2,8 @@ import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 
 import { useMonthReport } from '@hooks/useMonthReport/useMonthReport'
 
-import { PlanMark } from '@ui/PlanMark/PlanMark'
-import { Typography } from '@ui/Typography/Typography'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { FactList } from '@components/FactList/FactList'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'

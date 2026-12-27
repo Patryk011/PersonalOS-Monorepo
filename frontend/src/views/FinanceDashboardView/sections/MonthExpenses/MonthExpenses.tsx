@@ -1,4 +1,4 @@
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { MoneyBar } from '@components/MoneyBar/MoneyBar'
 import { Section } from '@components/Section/Section'

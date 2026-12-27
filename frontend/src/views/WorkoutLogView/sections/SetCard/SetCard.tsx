@@ -1,7 +1,7 @@
 import { toLastText } from '@hooks/useWorkouts/useWorkouts.utils'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { Form } from '@components/Form/Form'
 import { StepField } from '@components/StepField/StepField'

@@ -1,4 +1,4 @@
-import { PlanMark } from '@ui/PlanMark/PlanMark'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
 
 import { meditationLegendMessages } from './MeditationLegend.messages'
 import type { IMeditationLegendMessages } from './MeditationLegend.types'

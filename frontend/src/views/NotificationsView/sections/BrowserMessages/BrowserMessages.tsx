@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { findMessagePermission } from '@hooks/useSessionAlarm/useSessionAlarm.utils'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
 import { SettingRow } from '@components/SettingRow/SettingRow'
 

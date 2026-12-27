@@ -2,8 +2,8 @@
 
 import { useIsOffline } from '@hooks/useIsOffline/useIsOffline'
 
-import { Icon } from '@ui/Icon/Icon'
-import { Typography } from '@ui/Typography/Typography'
+import { Icon } from '@atoms/Icon/Icon'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { offlineBannerMessages } from './OfflineBanner.messages'
 import type { IOfflineBannerProps } from './OfflineBanner.types'

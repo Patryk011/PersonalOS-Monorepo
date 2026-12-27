@@ -3,11 +3,11 @@ import { toCountdown } from '@utils/toCountdown/toCountdown'
 
 import { useActiveSession } from '@hooks/useActiveSession/useActiveSession'
 
-import { Button } from '@ui/Button/Button'
-import { Icon } from '@ui/Icon/Icon'
-import { PlanBar } from '@ui/PlanBar/PlanBar'
-import { PlanMark } from '@ui/PlanMark/PlanMark'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Icon } from '@atoms/Icon/Icon'
+import { PlanBar } from '@atoms/PlanBar/PlanBar'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 

@@ -1,4 +1,4 @@
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { IPlanMarkProps } from './PlanMark.types'
 import { swatchVariants } from './PlanMark.variants'

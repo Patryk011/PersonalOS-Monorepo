@@ -2,9 +2,10 @@ import { useState } from 'react'
 
 import { useDeleteAccount } from '@hooks/useDeleteAccount/useDeleteAccount'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
+
 import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
 
 import { Dialog } from '@components/Dialog/Dialog'
 import { Form } from '@components/Form/Form'

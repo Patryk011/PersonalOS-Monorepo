@@ -2,8 +2,8 @@ import { useState } from 'react'
 
 import { readNumber } from '@utils/readNumber/readNumber'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { stepFieldMessages } from './StepField.messages'
 import type { IStepFieldProps } from './StepField.types'

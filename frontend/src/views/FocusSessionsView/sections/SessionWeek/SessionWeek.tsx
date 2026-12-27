@@ -7,8 +7,8 @@ import { toWeekTitle } from '@utils/toWeekTitle/toWeekTitle'
 import { useFocusSessions } from '@hooks/useFocusSessions/useFocusSessions'
 import { useToday } from '@hooks/useToday/useToday'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { Dialog } from '@components/Dialog/Dialog'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'

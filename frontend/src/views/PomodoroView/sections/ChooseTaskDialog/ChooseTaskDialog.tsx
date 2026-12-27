@@ -1,6 +1,6 @@
 import { noLinkId } from '@hooks/useFocusTimer/useFocusTimer.consts'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
 import { Dialog } from '@components/Dialog/Dialog'
 import { Form } from '@components/Form/Form'

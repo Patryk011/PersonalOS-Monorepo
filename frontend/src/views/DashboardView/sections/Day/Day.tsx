@@ -1,6 +1,6 @@
 import { useDashboard } from '@hooks/useDashboard/useDashboard'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
 import { DaySkeleton } from '@components/DaySkeleton/DaySkeleton'
 import { FirstStep } from '@components/FirstStep/FirstStep'

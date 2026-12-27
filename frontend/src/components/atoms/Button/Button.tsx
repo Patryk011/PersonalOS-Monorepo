@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
-import { Icon } from '@ui/Icon/Icon'
-import { Typography } from '@ui/Typography/Typography'
+import { Icon } from '@atoms/Icon/Icon'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { TButtonProps } from './Button.types'
 import { buttonVariants } from './Button.variants'

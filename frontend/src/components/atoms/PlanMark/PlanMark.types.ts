@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { TModuleTone } from '@ui/Icon/Icon.types'
+import type { TModuleTone } from '@atoms/Icon/Icon.types'
 
 export interface IPlanMarkProps {
   children?: ReactNode

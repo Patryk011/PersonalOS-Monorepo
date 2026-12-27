@@ -2,7 +2,7 @@ import { formatDuration } from '@utils/formatDuration/formatDuration'
 
 import type { TDashboard } from '@hooks/useDashboard/useDashboard.types'
 
-import type { IPlanMarkProps } from '@ui/PlanMark/PlanMark.types'
+import type { IPlanMarkProps } from '@atoms/PlanMark/PlanMark.types'
 
 import { daySummaryText } from './DaySummary.consts'
 

@@ -1,9 +1,9 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { toneByType } from '@utils/toneByType/toneByType'
 
-import { Icon } from '@ui/Icon/Icon'
-import { PlanBar } from '@ui/PlanBar/PlanBar'
-import { Typography } from '@ui/Typography/Typography'
+import { Icon } from '@atoms/Icon/Icon'
+import { PlanBar } from '@atoms/PlanBar/PlanBar'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { shortItemSeconds, timelineItemText } from './TimelineItem.consts'
 import type { ITimelineItemProps } from './TimelineItem.types'

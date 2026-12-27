@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { useClock } from '@hooks/useClock/useClock'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
 import { PlanLegend } from '@components/PlanLegend/PlanLegend'
 import { Section } from '@components/Section/Section'

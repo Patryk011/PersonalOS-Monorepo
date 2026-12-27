@@ -1,12 +1,14 @@
 import { useState } from 'react'
 
-import { Button } from '@ui/Button/Button'
-import { Checkbox } from '@ui/Checkbox/Checkbox'
-import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Checkbox } from '@atoms/Checkbox/Checkbox'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Form } from '../../Form/Form'
-import { SelectField } from '../../SelectField/SelectField'
+import { TextField } from '@ui/TextField/TextField'
+
+import { Form } from '@components/Form/Form'
+import { SelectField } from '@components/SelectField/SelectField'
+
 import { PlannedExercises } from '../PlannedExercises/PlannedExercises'
 import { weeklyPlanDialogMessages } from '../WeeklyPlanDialog.messages'
 import type { IDayDraft, TWeeklyPlanFormProps } from '../WeeklyPlanDialog.types'

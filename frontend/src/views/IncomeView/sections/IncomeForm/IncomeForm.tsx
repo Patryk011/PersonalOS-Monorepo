@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
 import { Choices } from '@components/Choices/Choices'
 import { SourceForm } from '@components/SourceForm/SourceForm'

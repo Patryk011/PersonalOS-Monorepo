@@ -1,4 +1,4 @@
-import { PlanBar } from '@ui/PlanBar/PlanBar'
+import { PlanBar } from '@atoms/PlanBar/PlanBar'
 
 import { PointLabel } from '../PointLabel/PointLabel'
 import type { IBarChartProps } from './BarChart.types'

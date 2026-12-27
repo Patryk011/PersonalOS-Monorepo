@@ -5,8 +5,8 @@ import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 import { useBudgets } from '@hooks/useBudgets/useBudgets'
 import type { TBudget } from '@hooks/useBudgets/useBudgets.types'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
 import { Dialog } from '@components/Dialog/Dialog'

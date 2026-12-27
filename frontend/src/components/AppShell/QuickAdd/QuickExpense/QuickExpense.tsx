@@ -4,10 +4,11 @@ import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 import { announceChange } from '@hooks/useLoad/useLoad.utils'
 import { useTransactions } from '@hooks/useTransactions/useTransactions'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { ExpenseForm } from '../../../ExpenseForm/ExpenseForm'
-import { LoadFailure } from '../../../LoadFailure/LoadFailure'
+import { ExpenseForm } from '@components/ExpenseForm/ExpenseForm'
+import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+
 import { quickExpenseMessages } from './QuickExpense.messages'
 import type { IQuickExpenseProps } from './QuickExpense.types'
 

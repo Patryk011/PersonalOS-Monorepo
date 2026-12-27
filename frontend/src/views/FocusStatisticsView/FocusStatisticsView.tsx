@@ -2,8 +2,8 @@
 
 import { useFocusStatistics } from '@hooks/useFocusStatistics/useFocusStatistics'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { FirstStep } from '@components/FirstStep/FirstStep'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'

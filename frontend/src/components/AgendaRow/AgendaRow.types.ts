@@ -1,4 +1,4 @@
-import type { IPlanMarkProps } from '@ui/PlanMark/PlanMark.types'
+import type { IPlanMarkProps } from '@atoms/PlanMark/PlanMark.types'
 
 export interface IAgendaRowProps extends Pick<IPlanMarkProps, 'kind' | 'tone'> {
   detail: string

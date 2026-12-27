@@ -2,7 +2,7 @@
 
 import { useSettings } from '@hooks/useSettings/useSettings'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 

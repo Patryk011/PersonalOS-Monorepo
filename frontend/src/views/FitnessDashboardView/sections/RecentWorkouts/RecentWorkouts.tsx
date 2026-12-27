@@ -2,7 +2,7 @@ import { formatShortDay } from '@utils/formatShortDay/formatShortDay'
 
 import { toWorkoutLength, toWorkoutTotal } from '@hooks/useWorkouts/useWorkouts.utils'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
 import { Section } from '@components/Section/Section'
 

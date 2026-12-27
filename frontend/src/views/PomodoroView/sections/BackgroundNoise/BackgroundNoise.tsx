@@ -1,7 +1,8 @@
 import { useMusic } from '@hooks/useMusic/useMusic'
 
+import { Typography } from '@atoms/Typography/Typography'
+
 import { Slider } from '@ui/Slider/Slider'
-import { Typography } from '@ui/Typography/Typography'
 
 import { Choices } from '@components/Choices/Choices'
 import { Section } from '@components/Section/Section'

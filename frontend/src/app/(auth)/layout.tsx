@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { appName } from '../layout.consts'
 

@@ -1,6 +1,7 @@
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
+
 import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
 
 import type { IExerciseDraft } from '../WeeklyPlanDialog.types'
 import { toNewExercise } from '../WeeklyPlanDialog.utils'

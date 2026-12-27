@@ -2,8 +2,9 @@ import { toAmountText } from '@utils/toAmountText/toAmountText'
 
 import { TextField } from '@ui/TextField/TextField'
 
-import { Form } from '../Form/Form'
-import { SelectField } from '../SelectField/SelectField'
+import { Form } from '@components/Form/Form'
+import { SelectField } from '@components/SelectField/SelectField'
+
 import { longestTitle } from './TransactionForm.consts'
 import { transactionFormMessages } from './TransactionForm.messages'
 import type { ITransactionFormProps } from './TransactionForm.types'

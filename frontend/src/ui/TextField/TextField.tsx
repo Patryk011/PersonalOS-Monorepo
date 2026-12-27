@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 
-import { Icon } from '@ui/Icon/Icon'
-import { Typography } from '@ui/Typography/Typography'
+import { Icon } from '@atoms/Icon/Icon'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { textFieldMessages } from './TextField.messages'
 import type { ITextFieldProps } from './TextField.types'

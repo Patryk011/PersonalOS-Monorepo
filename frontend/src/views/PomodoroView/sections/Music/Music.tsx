@@ -4,11 +4,12 @@ import { formatDuration } from '@utils/formatDuration/formatDuration'
 
 import { useMusic } from '@hooks/useMusic/useMusic'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
+import { TextLink } from '@atoms/TextLink/TextLink'
+import { Typography } from '@atoms/Typography/Typography'
+
 import { Slider } from '@ui/Slider/Slider'
 import { TextField } from '@ui/TextField/TextField'
-import { TextLink } from '@ui/TextLink/TextLink'
-import { Typography } from '@ui/Typography/Typography'
 
 import { Section } from '@components/Section/Section'
 

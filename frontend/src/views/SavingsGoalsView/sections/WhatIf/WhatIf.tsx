@@ -6,9 +6,10 @@ import { readMoney } from '@utils/readMoney/readMoney'
 
 import { toForecast, toRemainingMinor } from '@hooks/useSavings/useSavings.utils'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
+
 import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
 
 import { Form } from '@components/Form/Form'
 import { SelectField } from '@components/SelectField/SelectField'

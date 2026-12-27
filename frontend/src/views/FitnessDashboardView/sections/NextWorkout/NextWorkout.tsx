@@ -1,8 +1,8 @@
 import { formatDay } from '@utils/formatDay/formatDay'
 import { toHour } from '@utils/toHour/toHour'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { nextWorkoutText } from './NextWorkout.consts'
 import type { INextWorkoutProps } from './NextWorkout.types'

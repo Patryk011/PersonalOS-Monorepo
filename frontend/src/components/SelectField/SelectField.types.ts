@@ -1,4 +1,4 @@
-import type { ISelectProps } from '@ui/Select/Select.types'
+import type { ISelectProps } from '@atoms/Select/Select.types'
 
 export interface ISelectFieldProps extends ISelectProps {
   hint?: string

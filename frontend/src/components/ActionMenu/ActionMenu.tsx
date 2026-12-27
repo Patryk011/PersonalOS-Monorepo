@@ -4,9 +4,9 @@ import { useRef } from 'react'
 
 import Link from 'next/link'
 
-import { Button } from '@ui/Button/Button'
-import { Icon } from '@ui/Icon/Icon'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Icon } from '@atoms/Icon/Icon'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { actionMenuMessages } from './ActionMenu.messages'
 import type { IActionMenuProps, IMenuAction } from './ActionMenu.types'

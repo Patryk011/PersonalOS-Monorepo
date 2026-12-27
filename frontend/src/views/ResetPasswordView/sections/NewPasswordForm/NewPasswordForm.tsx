@@ -2,8 +2,9 @@
 
 import { useSaveNewPassword } from '@hooks/useSaveNewPassword/useSaveNewPassword'
 
+import { TextLink } from '@atoms/TextLink/TextLink'
+
 import { TextField } from '@ui/TextField/TextField'
-import { TextLink } from '@ui/TextLink/TextLink'
 
 import { AuthForm } from '@components/AuthForm/AuthForm'
 

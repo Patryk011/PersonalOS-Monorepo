@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useExport } from '@hooks/useExport/useExport'
 import { useSignOut } from '@hooks/useSignOut/useSignOut'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
 import { SettingRow } from '@components/SettingRow/SettingRow'
 

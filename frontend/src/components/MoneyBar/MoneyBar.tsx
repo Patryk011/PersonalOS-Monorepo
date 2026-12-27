@@ -1,7 +1,7 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import { PlanBar } from '@ui/PlanBar/PlanBar'
-import { PlanMark } from '@ui/PlanMark/PlanMark'
+import { PlanBar } from '@atoms/PlanBar/PlanBar'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
 
 import { moneyBarMessages } from './MoneyBar.messages'
 import type { IMoneyBarProps } from './MoneyBar.types'

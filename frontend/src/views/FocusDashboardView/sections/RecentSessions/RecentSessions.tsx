@@ -2,8 +2,8 @@ import { toHour } from '@utils/toHour/toHour'
 
 import { useSettings } from '@hooks/useSettings/useSettings'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { AgendaRow } from '@components/AgendaRow/AgendaRow'
 import { Section } from '@components/Section/Section'

@@ -1,6 +1,6 @@
 import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
 
-import type { TIconName } from '@ui/Icon/Icon.types'
+import type { TIconName } from '@atoms/Icon/Icon.types'
 
 export interface IBottomNavItem {
   childPath?: string

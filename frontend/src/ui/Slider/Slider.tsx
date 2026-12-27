@@ -1,6 +1,6 @@
 import { cx } from 'class-variance-authority'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { ISliderProps } from './Slider.types'
 

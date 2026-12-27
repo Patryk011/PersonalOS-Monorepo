@@ -1,4 +1,5 @@
-import { Toast } from '../Toast/Toast'
+import { Toast } from '@components/Toast/Toast'
+
 import { unsavedToastMessages } from './UnsavedToast.messages'
 import type { IUnsavedToastProps } from './UnsavedToast.types'
 
