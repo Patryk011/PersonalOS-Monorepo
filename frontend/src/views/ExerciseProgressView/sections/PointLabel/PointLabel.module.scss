@@ -1,0 +1,5 @@
+@use '@theme/mixins' as *;
+
+.planned {
+  @include visually-hidden;
+}

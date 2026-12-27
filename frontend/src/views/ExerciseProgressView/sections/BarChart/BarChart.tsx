@@ -10,14 +10,14 @@ export const BarChart = ({ points }: IBarChartProps) => {
 
   return (
     <ol className={styles.barChart}>
-      {points.map(({ date, id, value }) => (
+      {points.map(({ date, id, isPlanned, value }) => (
         <li className={styles.point} key={id}>
           <div className={styles.plot}>
             <div className={styles.bar} style={{ height: `${(value / highest) * 100}%` }}>
-              <PlanBar actualPercent={100} direction="upward" tone="fitness" />
+              <PlanBar actualPercent={isPlanned ? 0 : 100} direction="upward" tone="fitness" />
             </div>
           </div>
-          <PointLabel date={date} value={value} />
+          <PointLabel date={date} isPlanned={isPlanned} value={value} />
         </li>
       ))}
     </ol>

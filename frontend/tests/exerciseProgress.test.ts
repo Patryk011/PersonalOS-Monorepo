@@ -4,7 +4,11 @@ import type { TProgressPoint } from '@hooks/useExerciseProgress/useExerciseProgr
 import { findLatestExerciseId } from '@hooks/useTrainedExercises/useTrainedExercises.utils'
 
 import { toScale } from '@views/ExerciseProgressView/sections/DotChart/DotChart.utils'
-import { toLeadText, toVolumeNote } from '@views/ExerciseProgressView/sections/ExerciseHistory/ExerciseHistory.utils'
+import {
+  toCharts,
+  toLeadText,
+  toVolumeNote,
+} from '@views/ExerciseProgressView/sections/ExerciseHistory/ExerciseHistory.utils'
 
 const toPoint = (date: string, maxWeightKg: null | number, reps: number, totalSets = 4): TProgressPoint => ({
   date,
@@ -67,4 +71,17 @@ test('the exercise of the latest saved set is shown first', () => {
     ]),
   ).toBe('bench')
   expect(findLatestExerciseId([{ id: 'legs', sets: [skipped] }])).toBeUndefined()
+})
+
+test('the workout planned today is the last point of both charts', () => {
+  const planned = { date: '2027-01-13', reps: 6, totalReps: 24, totalSets: 4, totalVolumeKg: 1680, weightKg: 70 }
+  const points = Array.from({ length: 8 }, (_, index) => toPoint(`2026-12-0${index + 1}`, 60, 6))
+  const { best, hasPlan, volume } = toCharts(points, planned)
+
+  expect(hasPlan).toBe(true)
+  expect(best).toHaveLength(8)
+  expect(best.at(-1)).toEqual({ date: '2027-01-13', id: 'planned', isPlanned: true, value: 70 })
+  expect(volume.at(-1)?.value).toBe(1680)
+  expect(toCharts(points, null).hasPlan).toBe(false)
+  expect(toCharts(points, { ...planned, weightKg: null }).hasPlan).toBe(false)
 })
