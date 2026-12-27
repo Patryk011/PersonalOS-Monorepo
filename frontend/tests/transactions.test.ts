@@ -8,10 +8,11 @@ import { toMonthName } from '@utils/toMonthName/toMonthName'
 import type { IEntry, TTransaction } from '@hooks/useTransactions/useTransactions.types'
 import { findCategory, toEntries, toRecentCategories } from '@hooks/useTransactions/useTransactions.utils'
 
+import { expenseFormMessages } from '@components/ExpenseForm/ExpenseForm.messages'
+import { validateExpense } from '@components/ExpenseForm/ExpenseForm.utils'
 import { transactionFormMessages } from '@components/TransactionForm/TransactionForm.messages'
 import { toTransactionChange, validateTransaction } from '@components/TransactionForm/TransactionForm.utils'
 
-import { validateExpense } from '@views/TransactionsView/sections/ExpenseForm/ExpenseForm.utils'
 import { readFilters, toMonthOptions } from '@views/TransactionsView/sections/FilterForm/FilterForm.utils'
 import {
   filterEntries,
@@ -169,10 +170,14 @@ test('groups by day and names today', () => {
 })
 
 test('checks a new expense', () => {
-  expect(validateExpense(expense, '2027-01-13')).toBeUndefined()
+  expect(validateExpense(expense, '2027-01-13', expenseFormMessages)).toBeUndefined()
   expect(
     Object.keys(
-      validateExpense({ ...expense, amountMinor: 0, categoryId: undefined, date: '2027-01-14' }, '2027-01-13') ?? {},
+      validateExpense(
+        { ...expense, amountMinor: 0, categoryId: undefined, date: '2027-01-14' },
+        '2027-01-13',
+        expenseFormMessages,
+      ) ?? {},
     ),
   ).toEqual(['amount', 'categoryName', 'date'])
 })

@@ -14,12 +14,12 @@ export const toItemActions = (
 ): ReadonlyArray<IItemMenuAction> => {
   const skipText = isToday ? itemMenuText.skipToday : itemMenuText.skipOtherDay
   return [
-    { action: 'move', icon: 'calendar-days', label: itemMenuText.move },
-    { action: 'duration', icon: 'timer', label: itemMenuText.duration, note: formatDuration(durationSeconds) },
-    { action: 'edit', icon: 'pencil', label: itemMenuText.edit },
+    { icon: 'calendar-days', id: 'move', label: itemMenuText.move },
+    { icon: 'timer', id: 'duration', label: itemMenuText.duration, note: formatDuration(durationSeconds) },
+    { icon: 'pencil', id: 'edit', label: itemMenuText.edit },
     status === 'SKIPPED'
-      ? { action: 'skip', icon: 'undo-2', label: itemMenuText.undoSkip }
-      : { action: 'skip', icon: 'skip-forward', label: skipText },
-    { action: 'delete', icon: 'trash-2', label: itemMenuText.delete },
+      ? { icon: 'undo-2', id: 'skip', label: itemMenuText.undoSkip }
+      : { icon: 'skip-forward', id: 'skip', label: skipText },
+    { icon: 'trash-2', id: 'delete', label: itemMenuText.delete },
   ]
 }

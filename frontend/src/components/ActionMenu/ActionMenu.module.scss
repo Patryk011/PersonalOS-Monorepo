@@ -1,6 +1,6 @@
 @use '@theme/mixins' as *;
 
-.itemMenu {
+.actionMenu {
   position: fixed;
   inset: auto 0 0;
   width: 100%;
@@ -19,7 +19,9 @@
 
   @include from('md') {
     inset: auto;
-    width: 15rem;
+    width: max-content;
+    min-width: 15rem;
+    max-width: 20rem;
     margin: var(--spacing-4) 0;
     padding: var(--spacing-4) var(--spacing-16);
     border-width: 1px;
@@ -78,4 +80,5 @@
 
 .note {
   margin-left: auto;
+  text-align: right;
 }

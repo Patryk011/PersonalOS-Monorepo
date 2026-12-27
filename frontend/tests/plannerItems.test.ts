@@ -5,7 +5,7 @@ import { toNextQuarter } from '@views/PlannerView/sections/DayPlan/DayPlan.utils
 import { toEndTime, validateItem } from '@views/PlannerView/sections/ItemDialog/ItemForm/ItemForm.utils'
 
 const findSkip = (status: 'PLANNED' | 'SKIPPED', isToday: boolean) =>
-  toItemActions({ durationSeconds: 2700, status }, isToday).find(({ action }) => action === 'skip')?.label
+  toItemActions({ durationSeconds: 2700, status }, isToday).find(({ id }) => id === 'skip')?.label
 
 test('a new item starts at the next quarter of an hour, but still today', () => {
   expect(toNextQuarter('11:18')).toBe('11:30')

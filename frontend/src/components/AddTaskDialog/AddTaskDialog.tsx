@@ -4,34 +4,36 @@ import { toDurationOptions } from '@utils/toDurationOptions/toDurationOptions'
 import { Button } from '@ui/Button/Button'
 import { TextField } from '@ui/TextField/TextField'
 
-import { Dialog } from '@components/Dialog/Dialog'
-import { Form } from '@components/Form/Form'
-import { SelectField } from '@components/SelectField/SelectField'
-
-import { addTaskText, longestTitle, noEstimate } from './AddTaskDialog.consts'
+import { Dialog } from '../Dialog/Dialog'
+import { Form } from '../Form/Form'
+import { SelectField } from '../SelectField/SelectField'
+import { defaultEstimate, longestTitle } from './AddTaskDialog.consts'
+import { addTaskMessages } from './AddTaskDialog.messages'
 import type { IAddTaskDialogProps } from './AddTaskDialog.types'
 
-export const AddTaskDialog = ({ isOpen, onAdd, onClose }: IAddTaskDialogProps) => {
+export const AddTaskDialog = ({ id, isOpen, messages, onAdd, onClose }: IAddTaskDialogProps) => {
+  const text = { ...addTaskMessages, ...messages }
+
   const handleSubmit = async (data: FormData) => {
     const title = String(data.get('title')).trim()
     if (!title) {
-      return { title: addTaskText.titleMissing }
+      return { title: text.titleMissing }
     }
     await onAdd({ estimatedSeconds: Number(data.get('estimatedSeconds')) || null, title })
     onClose()
   }
 
   return (
-    <Dialog id="add-task" isOpen={isOpen} onClose={onClose} title={addTaskText.submit}>
+    <Dialog id={id} isOpen={isOpen} onClose={onClose} title={text.submit}>
       <Form
         actionsLayout="dialog"
         onSubmit={handleSubmit}
         secondaryAction={
           <Button onClick={onClose} variant="secondary">
-            {addTaskText.cancel}
+            {text.cancel}
           </Button>
         }
-        submitLabel={addTaskText.submit}
+        submitLabel={text.submit}
       >
         {(errors) => (
           <>
@@ -39,16 +41,16 @@ export const AddTaskDialog = ({ isOpen, onAdd, onClose }: IAddTaskDialogProps) =
               autoComplete="off"
               error={errors.title}
               id="task-title"
-              label={addTaskText.title}
+              label={text.title}
               maxLength={longestTitle}
               name="title"
             />
             <SelectField
-              defaultValue={1800}
+              defaultValue={defaultEstimate}
               id="estimate"
-              label={addTaskText.estimate}
+              label={text.estimate}
               name="estimatedSeconds"
-              options={[noEstimate, ...toDurationOptions(planMinutes, 1800)]}
+              options={[{ label: text.noEstimate, value: '' }, ...toDurationOptions(planMinutes, defaultEstimate)]}
             />
           </>
         )}

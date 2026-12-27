@@ -1,10 +1,4 @@
-export const newCategory = 'new'
-
-export const longestCategory = 80
-
-export const longestNote = 160
-
-export const expenseFormText = {
+export const expenseFormMessages = {
   amount: 'Amount',
   amountError: 'Enter an amount above 0',
   cancel: 'Cancel',

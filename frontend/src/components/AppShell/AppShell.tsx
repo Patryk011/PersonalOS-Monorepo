@@ -5,6 +5,7 @@ import type { IAppShellProps } from './AppShell.types'
 import { BottomNav } from './BottomNav/BottomNav'
 import { ModuleTabs } from './ModuleTabs/ModuleTabs'
 import { PageHeader } from './PageHeader/PageHeader'
+import { QuickAdd } from './QuickAdd/QuickAdd'
 import { Sidebar } from './Sidebar/Sidebar'
 
 import styles from './AppShell.module.scss'
@@ -26,6 +27,7 @@ export const AppShell = ({ children, messages }: IAppShellProps) => {
         </main>
       </div>
       <BottomNav />
+      <QuickAdd />
     </div>
   )
 }

@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { toMonthName } from '@utils/toMonthName/toMonthName'
 
+import { useTemporary } from '@hooks/useTemporary/useTemporary'
 import { useTransactions } from '@hooks/useTransactions/useTransactions'
 import type { TTransaction } from '@hooks/useTransactions/useTransactions.types'
 
@@ -12,6 +13,7 @@ import { Typography } from '@ui/Typography/Typography'
 
 import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
 import { Dialog } from '@components/Dialog/Dialog'
+import { ExpenseForm } from '@components/ExpenseForm/ExpenseForm'
 import { FirstStep } from '@components/FirstStep/FirstStep'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { SearchField } from '@components/SearchField/SearchField'
@@ -19,7 +21,6 @@ import { Toast } from '@components/Toast/Toast'
 import { TransactionForm } from '@components/TransactionForm/TransactionForm'
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
-import { ExpenseForm } from '../ExpenseForm/ExpenseForm'
 import { FilterForm } from '../FilterForm/FilterForm'
 import { TransactionLedger } from '../TransactionLedger/TransactionLedger'
 import { toastSeconds, transactionJournalText } from './TransactionJournal.consts'
@@ -40,19 +41,11 @@ export const TransactionJournal = ({ currency, filters, month, onFilter, today }
     undoExpense,
     unsaved,
   } = useTransactions(month)
+  const [added, setAdded] = useTemporary<TTransaction>(toastSeconds)
   const [openDialog, setOpenDialog] = useState<'add' | 'delete' | 'edit' | 'filter'>()
   const [edited, setEdited] = useState<TTransaction>()
-  const [added, setAdded] = useState<TTransaction>()
 
   const closeDialog = () => setOpenDialog(undefined)
-
-  useEffect(() => {
-    if (!added) {
-      return
-    }
-    const timer = setTimeout(() => setAdded(undefined), toastSeconds * 1000)
-    return () => clearTimeout(timer)
-  }, [added])
 
   if (hasFailed) {
     return <LoadFailure onRetry={retry} />

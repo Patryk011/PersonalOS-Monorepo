@@ -4,25 +4,26 @@ import { Button } from '@ui/Button/Button'
 import { TextField } from '@ui/TextField/TextField'
 import { Typography } from '@ui/Typography/Typography'
 
-import { AmountField } from '@components/AmountField/AmountField'
-import { Choices } from '@components/Choices/Choices'
-import { Form } from '@components/Form/Form'
-
-import { expenseFormText, longestCategory, longestNote, newCategory } from './ExpenseForm.consts'
+import { AmountField } from '../AmountField/AmountField'
+import { Choices } from '../Choices/Choices'
+import { Form } from '../Form/Form'
+import { longestCategory, longestNote, newCategory } from './ExpenseForm.consts'
+import { expenseFormMessages } from './ExpenseForm.messages'
 import type { IExpenseFormProps } from './ExpenseForm.types'
 import { readExpense, validateExpense } from './ExpenseForm.utils'
 
 import styles from './ExpenseForm.module.scss'
 
-export const ExpenseForm = ({ categories, currency, onCancel, onSave, today }: IExpenseFormProps) => {
+export const ExpenseForm = ({ categories, currency, messages, onCancel, onSave, today }: IExpenseFormProps) => {
   const [clientId] = useState(() => crypto.randomUUID())
   const [choice, setChoice] = useState(categories.at(0)?.id ?? newCategory)
 
+  const text = { ...expenseFormMessages, ...messages }
   const isNewCategory = choice === newCategory
 
   const handleSubmit = async (data: FormData) => {
     const expense = readExpense(data, currency, isNewCategory ? undefined : choice)
-    const errors = validateExpense(expense, today)
+    const errors = validateExpense(expense, today, text)
     if (errors) {
       return errors
     }
@@ -35,10 +36,10 @@ export const ExpenseForm = ({ categories, currency, onCancel, onSave, today }: I
       onSubmit={handleSubmit}
       secondaryAction={
         <Button onClick={onCancel} variant="secondary">
-          {expenseFormText.cancel}
+          {text.cancel}
         </Button>
       }
-      submitLabel={expenseFormText.save}
+      submitLabel={text.save}
     >
       {(errors) => (
         <>
@@ -46,27 +47,27 @@ export const ExpenseForm = ({ categories, currency, onCancel, onSave, today }: I
             currency={currency}
             error={errors.amount ?? errors.amountMinor}
             id="expense-amount"
-            label={expenseFormText.amount}
+            label={text.amount}
             name="amount"
           />
           <div className={styles.category}>
             {categories.length > 0 && (
               <>
                 <Typography aria-hidden="true" as="p" variant="labelMd">
-                  {expenseFormText.category}
+                  {text.category}
                 </Typography>
                 <Choices
-                  legend={expenseFormText.category}
+                  legend={text.category}
                   name="category"
                   onChange={setChoice}
                   options={[
                     ...categories.map(({ id, name }) => ({ label: name, value: id })),
-                    { label: expenseFormText.newCategory, value: newCategory },
+                    { label: text.newCategory, value: newCategory },
                   ]}
                   value={choice}
                 />
                 <Typography as="p" tone="secondary" variant="bodySm">
-                  {expenseFormText.categoryHint}
+                  {text.categoryHint}
                 </Typography>
               </>
             )}
@@ -75,7 +76,7 @@ export const ExpenseForm = ({ categories, currency, onCancel, onSave, today }: I
                 autoComplete="off"
                 error={errors.categoryName ?? errors.name}
                 id="expense-category"
-                label={categories.length > 0 ? expenseFormText.categoryName : expenseFormText.category}
+                label={categories.length > 0 ? text.categoryName : text.category}
                 maxLength={longestCategory}
                 name="categoryName"
               />
@@ -86,7 +87,7 @@ export const ExpenseForm = ({ categories, currency, onCancel, onSave, today }: I
               defaultValue={today}
               error={errors.date}
               id="expense-date"
-              label={expenseFormText.date}
+              label={text.date}
               max={today}
               name="date"
               type="date"
@@ -95,7 +96,7 @@ export const ExpenseForm = ({ categories, currency, onCancel, onSave, today }: I
               autoComplete="off"
               error={errors.title}
               id="expense-note"
-              label={expenseFormText.note}
+              label={text.note}
               maxLength={longestNote}
               name="note"
             />
