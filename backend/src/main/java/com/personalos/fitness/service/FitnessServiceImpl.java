@@ -70,6 +70,7 @@ public class FitnessServiceImpl implements FitnessService {
 
     private static final long MAX_HISTORY_DAYS = 186;
     private static final int DEFAULT_DELOAD_PERCENT = 60;
+    private static final BigDecimal WEIGHT_ROUNDING_STEP = new BigDecimal("2.5");
 
     private final ExerciseRepository exerciseRepository;
     private final WorkoutRepository workoutRepository;
@@ -316,9 +317,10 @@ public class FitnessServiceImpl implements FitnessService {
             throw new ResourceNotFoundException("PLAN_ITEM_NOT_FOUND", "Linked plan item not found");
         }
 
+        UserSettingsResponse settings = accountService.getSettings(userId);
         LocalDate workoutDate = request.date() != null
                 ? request.date()
-                : now.atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate();
+                : now.atZone(ZoneId.of(settings.timezone())).toLocalDate();
 
         boolean isCompleted = Boolean.TRUE.equals(request.completed());
         WorkoutStatus status = isCompleted ? WorkoutStatus.COMPLETED : WorkoutStatus.IN_PROGRESS;
@@ -350,13 +352,27 @@ public class FitnessServiceImpl implements FitnessService {
         } else if (request.repeatFromWorkoutId() != null) {
             WorkoutEntity source = workoutRepository.findWithSetsByIdAndUserId(request.repeatFromWorkoutId(), userId)
                     .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_NOT_FOUND", "Source workout not found"));
-            copySetsFromTemplate(entity, source);
+            Map<LocalDate, Integer> deloadByWeekStart = loadDeloadPercentByWeekStart(userId);
+            boolean sourceInDeload = deloadByWeekStart.containsKey(
+                    resolveWeekStart(source.getWorkoutDate(), settings.weekStartsOn())
+            );
+            Integer targetLoadPercent = sourceInDeload
+                    ? null
+                    : deloadByWeekStart.get(resolveWeekStart(workoutDate, settings.weekStartsOn()));
+            copySetsFromTemplate(entity, source, targetLoadPercent);
         } else if (Boolean.TRUE.equals(request.repeatLastByTitle())) {
+            Map<LocalDate, Integer> deloadByWeekStart = loadDeloadPercentByWeekStart(userId);
+            Integer targetLoadPercent = deloadByWeekStart.get(resolveWeekStart(workoutDate, settings.weekStartsOn()));
             workoutRepository
-                    .findFirstWithSetsByUserIdAndTitleIgnoreCaseAndStatusOrderByWorkoutDateDescStartedAtDesc(
+                    .findWithSetsByUserIdAndTitleIgnoreCaseAndStatusOrderByWorkoutDateDescStartedAtDesc(
                             userId, request.title().trim(), WorkoutStatus.COMPLETED
                     )
-                    .ifPresent(source -> copySetsFromTemplate(entity, source));
+                    .stream()
+                    .filter(candidate -> !deloadByWeekStart.containsKey(
+                            resolveWeekStart(candidate.getWorkoutDate(), settings.weekStartsOn())
+                    ))
+                    .findFirst()
+                    .ifPresent(source -> copySetsFromTemplate(entity, source, targetLoadPercent));
         }
 
         WorkoutEntity saved = workoutRepository.saveAndFlush(entity);
@@ -661,21 +677,44 @@ public class FitnessServiceImpl implements FitnessService {
         return new DashboardFitnessSummary(null, null, null, false, isDeload, null);
     }
 
-    private void copySetsFromTemplate(WorkoutEntity target, WorkoutEntity source) {
+    private Map<LocalDate, Integer> loadDeloadPercentByWeekStart(UUID userId) {
+        Map<LocalDate, Integer> map = new HashMap<>();
+        for (FitnessDeloadWeekEntity deload : deloadWeekRepository.findByUserId(userId)) {
+            map.put(deload.getWeekStartDate(), deload.getLoadPercent());
+        }
+        return map;
+    }
+
+    private void copySetsFromTemplate(WorkoutEntity target, WorkoutEntity source, Integer loadPercent) {
         int order = 0;
         for (WorkoutSetEntity src : source.getSets()) {
+            BigDecimal weight = src.isBodyweight()
+                    ? null
+                    : scaleDeloadWeight(src.getWeightKg(), loadPercent);
             target.addSet(new WorkoutSetEntity(
                     UUID.randomUUID(),
                     src.getExerciseId(),
                     src.getExerciseName(),
                     src.getSetNumber(),
                     src.getReps(),
-                    src.getWeightKg(),
+                    weight,
                     src.isBodyweight(),
                     false,
                     order++
             ));
         }
+    }
+
+    private BigDecimal scaleDeloadWeight(BigDecimal weightKg, Integer loadPercent) {
+        if (weightKg == null || loadPercent == null || loadPercent >= 100) {
+            return weightKg;
+        }
+        BigDecimal scaled = weightKg
+                .multiply(BigDecimal.valueOf(loadPercent))
+                .divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
+        return scaled.divide(WEIGHT_ROUNDING_STEP, 0, RoundingMode.HALF_UP)
+                .multiply(WEIGHT_ROUNDING_STEP)
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     private WorkoutSetEntity buildSetEntity(UUID userId, WorkoutSetInput input, int sortOrder) {
@@ -728,9 +767,11 @@ public class FitnessServiceImpl implements FitnessService {
         List<WorkoutSetResponse> sets = new ArrayList<>(entity.getSets().size());
         for (WorkoutSetEntity set : entity.getSets()) {
             String normalizedName = set.getExerciseName().toLowerCase(Locale.ROOT);
-            distinctExercises.add(normalizedName);
-            if (set.isCompleted() && !set.isBodyweight() && set.getWeightKg() != null) {
-                totalVolume = totalVolume.add(set.getWeightKg().multiply(BigDecimal.valueOf(set.getReps())));
+            if (set.isCompleted()) {
+                distinctExercises.add(normalizedName);
+                if (!set.isBodyweight() && set.getWeightKg() != null) {
+                    totalVolume = totalVolume.add(set.getWeightKg().multiply(BigDecimal.valueOf(set.getReps())));
+                }
             }
             WorkoutSetEntity hint = lastSetByKey.getOrDefault(
                     normalizedName + "#" + set.getSetNumber(),
