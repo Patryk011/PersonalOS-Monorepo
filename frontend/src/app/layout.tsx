@@ -7,9 +7,11 @@ import { fontVariables } from '@theme/fonts'
 
 import { QueryProvider } from '@providers/QueryProvider/QueryProvider'
 
-import { contentPolicy, rootMetadata, savedThemeScript } from './layout.consts'
+import { contentPolicy, rootMetadata, rootViewport, savedThemeScript } from './layout.consts'
 
 export const metadata = rootMetadata
+
+export const viewport = rootViewport
 
 interface IRootLayoutProps {
   children: ReactNode

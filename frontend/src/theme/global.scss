@@ -52,6 +52,7 @@ html:has(dialog[open]) {
 }
 
 body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   background: var(--colors-background);
   color: var(--colors-text);
   font-family: var(--typography-font-families-body);

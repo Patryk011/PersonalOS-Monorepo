@@ -1,4 +1,6 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
+
+import { theme } from '@theme/theme'
 
 export const appName = 'Personal OS'
 
@@ -9,9 +11,18 @@ export const savedThemeScript =
   "try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}"
 
 export const rootMetadata: Metadata = {
+  appleWebApp: { capable: true, title: appName },
   description: 'Plan your day and track deep work, meditation, training and money in one place.',
   robots: { follow: false, index: false },
   title: { default: appName, template: `%s | ${appName}` },
+}
+
+export const rootViewport: Viewport = {
+  themeColor: [
+    { color: theme.colors.background.light, media: '(prefers-color-scheme: light)' },
+    { color: theme.colors.background.dark, media: '(prefers-color-scheme: dark)' },
+  ],
+  viewportFit: 'cover',
 }
 
 export const accountMetadata: Metadata = { title: 'Account settings' }
