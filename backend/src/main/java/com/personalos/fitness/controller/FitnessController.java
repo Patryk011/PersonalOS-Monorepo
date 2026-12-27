@@ -7,7 +7,9 @@ import com.personalos.fitness.dto.DeloadWeekRequest;
 import com.personalos.fitness.dto.ExerciseProgressResponse;
 import com.personalos.fitness.dto.ExerciseResponse;
 import com.personalos.fitness.dto.FinishWorkoutRequest;
+import com.personalos.fitness.dto.FitnessDayScheduleResponse;
 import com.personalos.fitness.dto.FitnessOverviewResponse;
+import com.personalos.fitness.dto.MovePlannedWorkoutRequest;
 import com.personalos.fitness.dto.SaveWeeklyPlanRequest;
 import com.personalos.fitness.dto.UpdateWorkoutRequest;
 import com.personalos.fitness.dto.WeeklyPlanDayDto;
@@ -288,6 +290,33 @@ public class FitnessController {
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStartDate
     ) {
         fitnessService.unmarkDeloadWeek(currentUser.userId(), weekStartDate);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(value = "/schedule/move", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "movePlannedWorkout",
+            summary = "Move a single planned workout to another date without changing the recurring weekly plan",
+            security = {@SecurityRequirement(name = "sessionCookie"), @SecurityRequirement(name = "csrfToken")}
+    )
+    public ResponseEntity<FitnessDayScheduleResponse> movePlannedWorkout(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @Valid @RequestBody MovePlannedWorkoutRequest request
+    ) {
+        return ResponseEntity.ok(fitnessService.movePlannedWorkout(currentUser.userId(), request));
+    }
+
+    @DeleteMapping("/schedule/overrides/{date}")
+    @Operation(
+            operationId = "clearFitnessScheduleOverride",
+            summary = "Clear a one-off fitness schedule override for a date",
+            security = {@SecurityRequirement(name = "sessionCookie"), @SecurityRequirement(name = "csrfToken")}
+    )
+    public ResponseEntity<Void> clearScheduleOverride(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
+    ) {
+        fitnessService.clearScheduleOverride(currentUser.userId(), date);
         return ResponseEntity.noContent().build();
     }
 }

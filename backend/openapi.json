@@ -1991,6 +1991,66 @@
         "tags" : [ "Fitness" ]
       }
     },
+    "/api/v1/fitness/schedule/move" : {
+      "post" : {
+        "operationId" : "movePlannedWorkout",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MovePlannedWorkoutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FitnessDayScheduleResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Move a single planned workout to another date without changing the recurring weekly plan",
+        "tags" : [ "Fitness" ]
+      }
+    },
+    "/api/v1/fitness/schedule/overrides/{date}" : {
+      "delete" : {
+        "operationId" : "clearFitnessScheduleOverride",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "date",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Clear a one-off fitness schedule override for a date",
+        "tags" : [ "Fitness" ]
+      }
+    },
     "/api/v1/fitness/summary" : {
       "get" : {
         "operationId" : "getFitnessOverview",
@@ -8069,6 +8129,32 @@
           }
         },
         "description" : "Single week slice inside a Monthly Review."
+      },
+      "MovePlannedWorkoutRequest" : {
+        "required" : [ "fromDate", "toDate" ],
+        "type" : "object",
+        "properties" : {
+          "fromDate" : {
+            "type" : "string",
+            "description" : "Original date of the planned workout (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-13"
+          },
+          "plannedTime" : {
+            "pattern" : "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type" : "string",
+            "description" : "Optional new planned local start time (HH:mm); keeps original plannedTime when omitted",
+            "nullable" : true,
+            "example" : "18:00"
+          },
+          "toDate" : {
+            "type" : "string",
+            "description" : "Target date to move the workout to (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-14"
+          }
+        },
+        "description" : "Move a single planned workout from one date to another without changing the recurring weekly plan."
       },
       "NotificationPreferences" : {
         "required" : [ "breakEnds", "focusSessionEnds", "meditationTime", "paymentDue", "weeklyReviewReady" ],

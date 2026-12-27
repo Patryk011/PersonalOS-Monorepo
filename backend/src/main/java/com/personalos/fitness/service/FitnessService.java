@@ -7,7 +7,9 @@ import com.personalos.fitness.dto.DeloadWeekRequest;
 import com.personalos.fitness.dto.ExerciseProgressResponse;
 import com.personalos.fitness.dto.ExerciseResponse;
 import com.personalos.fitness.dto.FinishWorkoutRequest;
+import com.personalos.fitness.dto.FitnessDayScheduleResponse;
 import com.personalos.fitness.dto.FitnessOverviewResponse;
+import com.personalos.fitness.dto.MovePlannedWorkoutRequest;
 import com.personalos.fitness.dto.SaveWeeklyPlanRequest;
 import com.personalos.fitness.dto.UpdateWorkoutRequest;
 import com.personalos.fitness.dto.WeeklyPlanDayDto;
@@ -60,4 +62,8 @@ public interface FitnessService {
     void markDeloadWeek(UUID userId, DeloadWeekRequest request);
 
     void unmarkDeloadWeek(UUID userId, LocalDate weekStartDate);
+
+    FitnessDayScheduleResponse movePlannedWorkout(UUID userId, MovePlannedWorkoutRequest request);
+
+    void clearScheduleOverride(UUID userId, LocalDate date);
 }

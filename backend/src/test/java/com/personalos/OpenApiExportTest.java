@@ -81,6 +81,8 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/fitness/workouts")).isTrue();
         assertThat(paths.has("/api/v1/fitness/weekly-plan")).isTrue();
         assertThat(paths.has("/api/v1/fitness/deload-weeks")).isTrue();
+        assertThat(paths.has("/api/v1/fitness/schedule/move")).isTrue();
+        assertThat(paths.has("/api/v1/fitness/schedule/overrides/{date}")).isTrue();
         assertThat(paths.has("/api/v1/finance/summary")).isTrue();
         assertThat(paths.has("/api/v1/finance/transactions")).isTrue();
         assertThat(paths.has("/api/v1/finance/planned-payments")).isTrue();
