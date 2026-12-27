@@ -53,10 +53,15 @@ export const toWorkoutNote = ({
   month,
   workoutsCompleted,
   workoutsPlanned,
-}: Pick<TMonthlyReview, 'month' | 'workoutsCompleted' | 'workoutsPlanned'>) =>
-  workoutsPlanned === 0
-    ? `${toCount(workoutsCompleted, 'workout')} in ${toLongMonth(month)}, nothing planned.`
+}: Pick<TMonthlyReview, 'month' | 'workoutsCompleted' | 'workoutsPlanned'>) => {
+  const done = `${toCount(workoutsCompleted, 'workout')} in ${toLongMonth(month)}`
+  if (workoutsPlanned === 0) {
+    return `${done}, nothing planned.`
+  }
+  return workoutsCompleted > workoutsPlanned
+    ? `${done}, ${workoutsPlanned} planned.`
     : `${workoutsCompleted} of ${toCount(workoutsPlanned, 'workout')} planned in ${toLongMonth(month)} were done.`
+}
 
 export const toExpensesNote = (months: TMonthlyReview['recentMonthsFinance']) => {
   const [previous, current] = months.slice(-2)
