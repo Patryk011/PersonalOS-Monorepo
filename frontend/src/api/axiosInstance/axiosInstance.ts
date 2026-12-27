@@ -1,6 +1,7 @@
 import { create, isAxiosError } from 'axios'
 
 import type { TApiProblem } from '@api/api.types'
+import { isDemo } from '@api/demoMode/demoMode'
 
 const csrfCookieName = 'XSRF-TOKEN'
 
@@ -15,6 +16,10 @@ export const axiosInstance = create({
 })
 
 axiosInstance.interceptors.request.use(async (config) => {
+  if (isDemo() && !config.url?.startsWith('/auth/')) {
+    const { demoAdapter } = await import('@api/demoServer/demoServer')
+    return Object.assign(config, { adapter: demoAdapter })
+  }
   if (isWrite(config.method) && !document.cookie.includes(`${csrfCookieName}=`)) {
     await axiosInstance.get('/auth/csrf')
   }

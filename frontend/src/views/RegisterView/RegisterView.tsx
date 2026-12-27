@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation'
 
+import { hasRegistration } from '@utils/hasRegistration/hasRegistration'
+
 import { useRegister } from '@hooks/api/auth/useRegister/useRegister'
 
 import { TextLink } from '@atoms/TextLink/TextLink'
@@ -10,6 +12,7 @@ import { Typography } from '@atoms/Typography/Typography'
 import { TextField } from '@molecules/TextField/TextField'
 
 import { AuthForm } from '@organisms/AuthForm/AuthForm'
+import { DemoButton } from '@organisms/DemoButton/DemoButton'
 
 import { registerText } from './RegisterView.consts'
 import { validateAccount } from './RegisterView.utils'
@@ -31,17 +34,29 @@ export const RegisterView = () => {
     await register(account, { onSuccess: () => router.replace('/onboarding') })
   }
 
-  return (
-    <AuthForm
-      footer={
-        <Typography as="p" tone="secondary" variant="bodyMd">
-          {registerText.hasAccount} <TextLink href="/sign-in">{registerText.signIn}</TextLink>
+  const signInLink = (
+    <Typography as="p" tone="secondary" variant="bodyMd">
+      {registerText.hasAccount} <TextLink href="/sign-in">{registerText.signIn}</TextLink>
+    </Typography>
+  )
+
+  if (!hasRegistration) {
+    return (
+      <>
+        <Typography as="h1" variant="headingXl">
+          {registerText.closedTitle}
         </Typography>
-      }
-      onSubmit={handleSubmit}
-      submitLabel={registerText.submit}
-      title={registerText.title}
-    >
+        <Typography as="p" tone="secondary" variant="bodyMd">
+          {registerText.closed}
+        </Typography>
+        <DemoButton />
+        {signInLink}
+      </>
+    )
+  }
+
+  return (
+    <AuthForm footer={signInLink} onSubmit={handleSubmit} submitLabel={registerText.submit} title={registerText.title}>
       {(errors) => (
         <>
           <TextField

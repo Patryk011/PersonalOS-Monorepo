@@ -5,6 +5,7 @@ const fetchMock = vi.hoisted(() => {
   vi.stubGlobal('fetch', mock)
   vi.stubGlobal('window', { location: { href: 'http://localhost:3000/' } })
   vi.stubGlobal('document', { cookie: '' })
+  vi.stubGlobal('sessionStorage', { getItem: () => null })
   return mock
 })
 
