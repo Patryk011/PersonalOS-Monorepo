@@ -11,7 +11,7 @@ import type { IBillLedgerProps } from './BillLedger.types'
 import styles from './BillLedger.module.scss'
 
 export const BillLedger = ({ bills, onChoose, today }: IBillLedgerProps) => (
-  <div>
+  <div className={styles.ledger}>
     <Typography aria-hidden="true" as="div" className={styles.head} tone="secondary" variant="labelSm">
       <span>{billLedgerText.bill}</span>
       <span className={styles.end}>{billLedgerText.amount}</span>

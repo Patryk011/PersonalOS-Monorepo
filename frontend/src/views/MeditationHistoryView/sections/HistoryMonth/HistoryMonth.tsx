@@ -48,7 +48,7 @@ export const HistoryMonth = ({ month, today, weekStartsOn }: IHistoryMonthProps)
       {hasFailed && <LoadFailure onRetry={retry} />}
       {!hasFailed && !days && <HistorySkeleton />}
       {days && (
-        <div>
+        <div className={styles.month}>
           <div aria-hidden="true" className={styles.columns}>
             {Array.from({ length: 7 }, (_, index) => (
               <Typography className={styles.weekday} key={index} tone="secondary" variant="labelSm">

@@ -12,10 +12,10 @@ $columns: 3.5rem minmax(0, 1fr) 5rem 5rem 7rem;
   display: none;
 
   @include from('md') {
+    @include table-head;
     display: grid;
     grid-template-columns: $columns;
     gap: var(--spacing-12);
-    padding-bottom: var(--spacing-8);
   }
 }
 
@@ -26,7 +26,6 @@ $columns: 3.5rem minmax(0, 1fr) 5rem 5rem 7rem;
   gap: var(--spacing-4) var(--spacing-12);
   align-items: center;
   padding: var(--spacing-12) 0;
-  border-top: 1px solid var(--colors-border);
   overflow-wrap: anywhere;
 
   @media (hover: hover) {
@@ -35,12 +34,13 @@ $columns: 3.5rem minmax(0, 1fr) 5rem 5rem 7rem;
     }
   }
 
-  &:last-child {
-    border-bottom: 1px solid var(--colors-border);
+  &:not(:first-child) {
+    border-top: 1px solid var(--colors-border);
   }
 
   @include from('md') {
     grid-template-columns: $columns;
+    padding-inline: var(--spacing-12);
   }
 }
 

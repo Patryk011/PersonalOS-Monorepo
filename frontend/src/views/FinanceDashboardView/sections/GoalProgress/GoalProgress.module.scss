@@ -3,10 +3,9 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-8);
   padding: 0.875rem 0;
-  border-top: 1px solid var(--colors-border);
 
-  &:last-child {
-    border-bottom: 1px solid var(--colors-border);
+  &:not(:first-child) {
+    border-top: 1px solid var(--colors-border);
   }
 }
 

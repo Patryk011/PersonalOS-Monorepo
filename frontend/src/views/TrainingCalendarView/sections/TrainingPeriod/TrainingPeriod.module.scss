@@ -1,7 +1,7 @@
 .trainingPeriod {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-32);
+  gap: var(--spacing-16);
 }
 
 .bar {
@@ -14,6 +14,6 @@
 
 .block {
   height: 20rem;
-  border-radius: var(--radii-control);
+  border-radius: var(--radii-card);
   background: var(--colors-surface-muted);
 }

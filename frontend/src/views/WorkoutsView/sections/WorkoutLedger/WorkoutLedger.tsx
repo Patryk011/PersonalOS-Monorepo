@@ -14,7 +14,7 @@ import { rowVariants } from './WorkoutLedger.variants'
 import styles from './WorkoutLedger.module.scss'
 
 export const WorkoutLedger = ({ shownId, workouts }: IWorkoutLedgerProps) => (
-  <div>
+  <div className={styles.ledger}>
     <Typography aria-hidden="true" as="div" className={styles.head} tone="secondary" variant="labelSm">
       <span>{workoutLedgerText.date}</span>
       <span>{workoutLedgerText.workout}</span>

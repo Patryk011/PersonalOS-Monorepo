@@ -13,7 +13,7 @@ import type { IRecentWorkoutsProps } from './RecentWorkouts.types'
 export const RecentWorkouts = ({ workouts }: IRecentWorkoutsProps) => (
   <Section
     aside={
-      <Button href="/fitness/workouts" variant="ghost">
+      <Button href="/fitness/workouts" isSmall variant="secondary">
         {recentWorkoutsText.all}
       </Button>
     }

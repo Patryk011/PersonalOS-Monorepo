@@ -3,7 +3,7 @@
 .journal {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-24);
+  gap: var(--spacing-16);
 }
 
 .bar {
@@ -37,15 +37,11 @@
 
 .results {
   display: grid;
-  gap: var(--spacing-24);
-
-  @include from('md') {
-    gap: var(--spacing-16);
-  }
+  gap: var(--spacing-16);
 }
 
 .block {
   height: 20rem;
-  border-radius: var(--radii-control);
+  border-radius: var(--radii-card);
   background: var(--colors-surface-muted);
 }

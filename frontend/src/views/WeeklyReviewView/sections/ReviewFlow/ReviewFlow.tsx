@@ -74,10 +74,10 @@ export const ReviewFlow = ({ weekStart }: IReviewFlowProps) => {
       <div hidden={step !== 0}>
         <WeekNumbers onContinue={() => openStep(1)} review={review} />
       </div>
-      <div hidden={step !== 1}>
+      <div className={styles.step} hidden={step !== 1}>
         <Reflection onBack={() => openStep(0)} onSave={handleReflection} review={review} />
       </div>
-      <div hidden={step !== 2}>
+      <div className={styles.step} hidden={step !== 2}>
         <NextWeek onBack={() => openStep(1)} onSave={handleFinish} review={review} />
       </div>
     </section>

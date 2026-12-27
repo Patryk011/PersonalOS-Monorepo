@@ -10,7 +10,7 @@ import type { ITodayLeftProps } from './TodayLeft.types'
 import styles from './TodayLeft.module.scss'
 
 export const TodayLeft = ({ progress: { todayActualSeconds, todayPlannedSeconds } }: ITodayLeftProps) => (
-  <section aria-labelledby="today-left-title">
+  <section aria-labelledby="today-left-title" className={styles.todayLeft}>
     <Typography as="h2" id="today-left-title" tone="secondary" variant="bodyMd">
       {todayPlannedSeconds > 0 ? todayLeftText.left : todayLeftText.unplanned}
     </Typography>

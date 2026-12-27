@@ -1,12 +1,9 @@
 @use '@theme/mixins' as *;
 
 .firstStep {
+  @include card;
   display: grid;
   gap: var(--spacing-8);
-  padding: var(--spacing-24) var(--spacing-16);
-  border: 1px solid var(--colors-border);
-  border-radius: var(--radii-card);
-  background: var(--colors-surface);
 
   @include from('md') {
     justify-items: start;

@@ -17,7 +17,7 @@ export const ExerciseSets = ({ name, onAddSet, onRemoveSet, onSaveSet, onToggleS
   const last = sets.at(-1)
 
   return (
-    <section aria-labelledby="exercise-name">
+    <section aria-labelledby="exercise-name" className={styles.exerciseSets}>
       <div className={styles.header}>
         <div>
           <Typography as="h2" id="exercise-name" variant="headingMd">

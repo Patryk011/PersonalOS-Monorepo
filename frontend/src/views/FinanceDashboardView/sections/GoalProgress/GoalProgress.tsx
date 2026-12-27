@@ -15,7 +15,7 @@ export const GoalProgress = ({ goals, month }: IGoalProgressProps) => (
   <Section
     aside={
       goals.length > 0 && (
-        <Button href="/finance/savings" variant="ghost">
+        <Button href="/finance/savings" isSmall variant="secondary">
           {goalProgressText.all}
         </Button>
       )

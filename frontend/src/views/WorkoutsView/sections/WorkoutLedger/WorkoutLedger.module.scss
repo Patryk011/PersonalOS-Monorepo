@@ -1,23 +1,25 @@
 @use '@theme/mixins' as *;
 
+.ledger {
+  @include card;
+}
+
 $columns: 3.5rem minmax(0, 1fr) 7rem 7rem 1rem;
 
 .head {
   display: none;
 
   @include from('md') {
+    @include table-head;
     display: grid;
     grid-template-columns: $columns;
     gap: var(--spacing-24);
-    padding-bottom: var(--spacing-8);
   }
 }
 
 .item {
-  border-top: 1px solid var(--colors-border);
-
-  &:last-child {
-    border-bottom: 1px solid var(--colors-border);
+  &:not(:first-child) {
+    border-top: 1px solid var(--colors-border);
   }
 }
 
@@ -33,7 +35,7 @@ $columns: 3.5rem minmax(0, 1fr) 7rem 7rem 1rem;
     grid-template-columns: $columns;
     gap: var(--spacing-24);
     min-height: 3.25rem;
-    padding: var(--spacing-6) 0;
+    padding: var(--spacing-6) var(--spacing-12);
   }
 
   @media (hover: hover) {

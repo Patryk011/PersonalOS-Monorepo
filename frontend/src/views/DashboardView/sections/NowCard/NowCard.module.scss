@@ -3,7 +3,7 @@
 .nowCard {
   border: 1px solid var(--colors-border);
   border-radius: var(--radii-card);
-  background: var(--colors-surface);
+  background: var(--colors-surface-raised);
 
   @include from('xl') {
     display: grid;

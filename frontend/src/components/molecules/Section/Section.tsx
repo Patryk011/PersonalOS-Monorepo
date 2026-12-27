@@ -5,7 +5,7 @@ import type { ISectionProps } from './Section.types'
 import styles from './Section.module.scss'
 
 export const Section = ({ aside, children, id, title }: ISectionProps) => (
-  <section aria-labelledby={`${id}-title`}>
+  <section aria-labelledby={`${id}-title`} className={styles.section}>
     <div className={styles.header}>
       <Typography as="h2" id={`${id}-title`} variant="headingSm">
         {title}

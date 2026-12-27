@@ -1,10 +1,13 @@
 @use '@theme/mixins' as *;
 
-.item {
-  border-top: 1px solid var(--colors-border);
+.linkList {
+  @include card;
+  padding-block: var(--spacing-4);
+}
 
-  &:last-child {
-    border-bottom: 1px solid var(--colors-border);
+.item {
+  &:not(:first-child) {
+    border-top: 1px solid var(--colors-border);
   }
 }
 
@@ -34,19 +37,26 @@
   @include from('md') {
     display: grid;
     gap: 2px;
+    padding: 0;
+    border: 0;
+    background: none;
 
     .item {
       border: 0;
     }
 
     .link {
-      min-height: 2.25rem;
+      min-height: 2.5rem;
       padding: 0 var(--spacing-12);
+      border: 1px solid transparent;
       border-radius: var(--radii-control);
 
-      &[aria-current='page'],
       &:not(:disabled):hover {
         background: var(--colors-surface-muted);
+      }
+
+      &[aria-current='page'] {
+        @include selected;
       }
     }
 

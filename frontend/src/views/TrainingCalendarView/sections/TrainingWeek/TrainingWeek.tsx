@@ -19,7 +19,7 @@ export const TrainingWeek = ({ onToggleDeload, today, week }: ITrainingWeekProps
   const headingId = `week-${weekFrom}`
 
   return (
-    <section aria-labelledby={headingId}>
+    <section aria-labelledby={headingId} className={styles.trainingWeek}>
       <div className={styles.header}>
         <div>
           <Typography as="h3" id={headingId} variant="headingSm">

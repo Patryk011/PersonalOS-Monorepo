@@ -20,7 +20,7 @@ export const theme: ITheme = {
     shadow: { light: '#16181a1a', dark: '#00000000' },
   },
   opacities: { disabled: 0.45 },
-  radii: { control: '0.375rem', card: '0.625rem' },
+  radii: { bar: '0.375rem', control: '0.625rem', card: '1rem', panel: '1.25rem' },
   sizes: { control: { base: '3rem', md: '2.75rem', xl: '2.5rem' } },
   spacing: {
     4: '0.25rem',

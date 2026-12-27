@@ -26,7 +26,7 @@ export const WeekChart = ({ progress }: IWeekChartProps) => (
           <Typography as="div" variant="bodySm">
             {name}
           </Typography>
-          <Typography as="div" tone="secondary" variant="bodySm">
+          <Typography as="div" className={styles.kind} tone="secondary" variant="bodySm">
             {kind}
           </Typography>
           <Typography as="div" hasTabularNumbers tone="secondary" variant="bodySm">

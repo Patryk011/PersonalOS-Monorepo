@@ -119,14 +119,16 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
                 </DayWriter>
               </div>
               {(!isEmpty || draggedTask) && (
-                <DayGrid
-                  draggedTask={draggedTask}
-                  isToday={isToday}
-                  items={planner.items}
-                  now={now}
-                  onDropTask={scheduleTask}
-                  onItemAction={handleItemAction}
-                />
+                <div className={styles.grid}>
+                  <DayGrid
+                    draggedTask={draggedTask}
+                    isToday={isToday}
+                    items={planner.items}
+                    now={now}
+                    onDropTask={scheduleTask}
+                    onItemAction={handleItemAction}
+                  />
+                </div>
               )}
             </div>
             <TaskList

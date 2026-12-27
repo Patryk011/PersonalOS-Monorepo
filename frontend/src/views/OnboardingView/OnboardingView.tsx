@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 
 import { useOnboarding } from '@hooks/useOnboarding/useOnboarding'
 
+import { BrandMark } from '@atoms/BrandMark/BrandMark'
 import { Typography } from '@atoms/Typography/Typography'
 
 import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
@@ -56,9 +57,12 @@ export const OnboardingView = () => {
   return (
     <div className={styles.onboarding}>
       <div className={styles.header}>
-        <Typography as="p" variant="headingSm">
-          {onboardingText.appName}
-        </Typography>
+        <div className={styles.brand}>
+          <BrandMark />
+          <Typography as="p" variant="headingSm">
+            {onboardingText.appName}
+          </Typography>
+        </div>
         {settings && (
           <Typography as="p" hasTabularNumbers tone="secondary" variant="bodyMd">
             {`Step ${position + 1} of ${steps.length}`}

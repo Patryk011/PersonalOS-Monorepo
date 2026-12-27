@@ -49,7 +49,7 @@ export const YouTube = () => {
   return (
     <Section
       aside={
-        <Button icon="x" onClick={() => setPlayerUrl(undefined)} variant="ghost">
+        <Button icon="x" isSmall onClick={() => setPlayerUrl(undefined)} variant="secondary">
           {youTubeText.close}
         </Button>
       }

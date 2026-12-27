@@ -37,7 +37,7 @@ export const YearReport = ({ today, year }: IYearReportProps) => {
 
   return (
     <div className={styles.yearReport}>
-      <section aria-label={yearReportText.totals}>
+      <section aria-label={yearReportText.totals} className={styles.totals}>
         <FactList facts={toYearFacts(report)} />
       </section>
       <MonthChart

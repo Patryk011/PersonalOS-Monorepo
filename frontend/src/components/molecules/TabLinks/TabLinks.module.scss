@@ -1,23 +1,24 @@
 @use '@theme/mixins' as *;
 
 .tabLinks {
+  @include segments;
   display: flex;
-  gap: var(--spacing-20);
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
   overflow-x: auto;
-  border-bottom: 1px solid var(--colors-border);
-
-  @include from('md') {
-    gap: var(--spacing-24);
-  }
+  scrollbar-width: none;
 }
 
 .tab {
-  @include transition(color);
+  @include transition(background-color, color);
   display: flex;
   flex: none;
   align-items: center;
-  height: 2.75rem;
-  border-bottom: 2px solid transparent;
+  height: 2.5rem;
+  padding: 0 var(--spacing-12);
+  border: 1px solid transparent;
+  border-radius: 0.4375rem;
   color: var(--colors-text-secondary);
 
   &:hover,
@@ -26,7 +27,7 @@
   }
 
   &[aria-current='page'] {
-    border-color: currentcolor;
+    @include selected;
   }
 
   &:focus-visible {
@@ -34,6 +35,6 @@
   }
 
   @include from('md') {
-    height: 2.5rem;
+    height: 2.125rem;
   }
 }

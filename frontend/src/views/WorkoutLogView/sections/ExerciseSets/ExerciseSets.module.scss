@@ -1,3 +1,9 @@
+@use '@theme/mixins' as *;
+
+.exerciseSets {
+  @include card;
+}
+
 .header {
   display: flex;
   align-items: center;
@@ -13,10 +19,9 @@
   gap: var(--spacing-12);
   align-items: center;
   min-height: 3rem;
-  border-top: 1px solid var(--colors-border);
 
-  &:last-child {
-    border-bottom: 1px solid var(--colors-border);
+  &:not(:first-child) {
+    border-top: 1px solid var(--colors-border);
   }
 }
 

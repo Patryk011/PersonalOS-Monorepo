@@ -1,3 +1,9 @@
+@use '@theme/mixins' as *;
+
+.monthBalance {
+  @include card;
+}
+
 .amount {
   margin: var(--spacing-4) 0 var(--spacing-12);
   overflow-wrap: anywhere;

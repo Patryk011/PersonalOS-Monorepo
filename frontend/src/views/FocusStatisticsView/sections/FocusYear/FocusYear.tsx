@@ -20,7 +20,7 @@ export const FocusYear = ({ days, from, today }: TFocusYearProps) => {
   const day = days[index]
 
   return (
-    <section aria-labelledby="focus-year-title">
+    <section aria-labelledby="focus-year-title" className={styles.focusYear}>
       <Typography as="h2" id="focus-year-title" variant="headingMd">
         {focusYearText.title}
       </Typography>

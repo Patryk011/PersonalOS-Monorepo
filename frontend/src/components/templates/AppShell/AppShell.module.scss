@@ -10,6 +10,10 @@
   }
 
   &:has([data-quiet]) {
+    @include from('md') {
+      padding-left: var(--spacing-12);
+    }
+
     > :not(.page),
     > .page > :not(.content) {
       display: none;
@@ -35,20 +39,27 @@
 .page {
   flex: 1;
   min-width: 0;
+
+  @include from('md') {
+    margin: var(--spacing-12) var(--spacing-12) var(--spacing-12) 0;
+    border: 1px solid var(--colors-border);
+    border-radius: var(--radii-panel);
+    background: var(--colors-surface);
+  }
 }
 
 .content {
-  padding: var(--spacing-4) var(--spacing-16) var(--spacing-32);
+  padding: var(--spacing-4) var(--spacing-12) var(--spacing-24);
 
   &:focus {
     outline: none;
   }
 
   @include from('md') {
-    padding: var(--spacing-24) var(--spacing-24) var(--spacing-48);
+    padding: var(--spacing-20) var(--spacing-20) var(--spacing-24);
   }
 
   @include from('xl') {
-    padding-inline: var(--spacing-32);
+    padding-inline: var(--spacing-24);
   }
 }

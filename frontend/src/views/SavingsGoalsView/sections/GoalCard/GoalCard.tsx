@@ -20,7 +20,7 @@ export const GoalCard = ({ goal, onAddContribution, onChooseContribution, onEdit
   const shown = isExpanded ? contributions : contributions.slice(0, shownContributions)
 
   return (
-    <section aria-labelledby={`goal-${id}`}>
+    <section aria-labelledby={`goal-${id}`} className={styles.goalCard}>
       <div className={styles.header}>
         <Typography as="h2" id={`goal-${id}`} variant="headingLg">
           {name}

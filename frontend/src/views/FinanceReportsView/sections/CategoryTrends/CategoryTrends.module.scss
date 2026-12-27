@@ -6,10 +6,10 @@ $columns: minmax(0, 1fr) repeat(3, 6.875rem) 9.375rem;
   display: none;
 
   @include from('md') {
+    @include table-head;
     display: grid;
     grid-template-columns: $columns;
-    gap: var(--spacing-24);
-    padding-bottom: var(--spacing-8);
+    gap: var(--spacing-12);
   }
 }
 
@@ -19,18 +19,17 @@ $columns: minmax(0, 1fr) repeat(3, 6.875rem) 9.375rem;
   gap: var(--spacing-4) var(--spacing-8);
   align-items: center;
   padding: var(--spacing-12) 0;
-  border-top: 1px solid var(--colors-border);
   overflow-wrap: anywhere;
 
-  &:last-child {
-    border-bottom: 1px solid var(--colors-border);
+  &:not(:first-child) {
+    border-top: 1px solid var(--colors-border);
   }
 
   @include from('md') {
     grid-template-columns: $columns;
-    gap: var(--spacing-24);
+    gap: var(--spacing-12);
     min-height: 3.25rem;
-    padding: var(--spacing-6) 0;
+    padding: var(--spacing-6) var(--spacing-12);
   }
 }
 

@@ -9,13 +9,13 @@ import styles from './DayBar.module.scss'
 export const DayBar = ({ children, day }: IDayBarProps) => (
   <div className={styles.dayBar}>
     <div className={styles.group}>
-      <Button href={toDayHref(day, -1)} icon="chevron-left" isIconOnly variant="ghost">
+      <Button href={toDayHref(day, -1)} icon="chevron-left" isIconOnly variant="secondary">
         {dayBarText.previous}
       </Button>
       <Button href="/planner" variant="secondary">
         {dayBarText.today}
       </Button>
-      <Button href={toDayHref(day, 1)} icon="chevron-right" isIconOnly variant="ghost">
+      <Button href={toDayHref(day, 1)} icon="chevron-right" isIconOnly variant="secondary">
         {dayBarText.next}
       </Button>
     </div>

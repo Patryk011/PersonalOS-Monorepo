@@ -45,7 +45,7 @@ export const TodayMeditation = ({ entries, nextTime, overview, runningTime }: IT
           )
         })}
       </div>
-      <div>
+      <div className={styles.total}>
         <div className={styles.marks}>
           <PlanMark kind="actual" tone="meditation">
             Actual {formatDuration(actualSeconds)}
