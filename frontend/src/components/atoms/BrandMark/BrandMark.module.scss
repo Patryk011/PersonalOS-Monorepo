@@ -2,16 +2,23 @@
   display: grid;
   flex: none;
   grid-template-columns: repeat(2, 1fr);
-  gap: 3px;
+  gap: 2px;
   width: 2rem;
   height: 2rem;
-  padding: 6px;
+  padding: 5px;
+  border: 1px solid var(--colors-border);
   border-radius: var(--radii-control);
-  background: var(--colors-text);
+  background: var(--colors-surface-raised);
+}
 
-  > * {
-    border-radius: 2.5px;
-  }
+.finance,
+.focus {
+  border-radius: 2px 65%;
+}
+
+.fitness,
+.meditation {
+  border-radius: 65% 2px;
 }
 
 .finance {
