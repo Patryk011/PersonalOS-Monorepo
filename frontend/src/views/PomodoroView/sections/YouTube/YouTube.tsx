@@ -65,7 +65,9 @@ export const YouTube = () => {
         src={playerUrl}
         title={youTubeText.player}
       />
-      <TextLink href={termsHref}>{youTubeText.terms}</TextLink>
+      <TextLink href={termsHref} isNewTab>
+        {youTubeText.terms}
+      </TextLink>
     </Section>
   )
 }

@@ -58,17 +58,25 @@ export const findNextLink = (links: ReadonlyArray<IFocusLink>, minute: number, c
   )
 }
 
-export const toTask = ({ finished, nextLink, overview, planItems }: ITaskInput): IFocusTask => {
-  const session = finished?.session ?? overview.activeSession
-  const linkId = nextLink?.id ?? noLinkId
+const findSessionLink = (links: ReadonlyArray<IFocusLink>, { planItemId, taskId }: TFocusSession) =>
+  links.find((link) => (planItemId ? link.planItemId === planItemId : !link.planItemId && link.taskId === taskId))
 
+export const toLinkChange = (link?: IFocusLink) => ({
+  clearPlanItem: !link?.planItemId,
+  clearTask: !link?.taskId,
+  planItemId: link?.planItemId,
+  taskId: link?.taskId,
+})
+
+export const toTask = ({ finished, links, nextLink, overview, planItems }: ITaskInput): IFocusTask => {
+  const session = finished?.session ?? overview.activeSession
   if (session?.kind !== 'WORK') {
-    return { isDone: false, linkId, stage: 'next', title: nextLink?.title }
+    return { isDone: false, linkId: nextLink?.id ?? noLinkId, stage: 'next', title: nextLink?.title }
   }
 
   return {
     isDone: finished?.isTaskDone ?? false,
-    linkId,
+    linkId: findSessionLink(links, session)?.id ?? noLinkId,
     stage: finished ? 'worked' : 'running',
     title: session.taskTitle ?? planItems.find(({ id }) => id === session.planItemId)?.title,
   }

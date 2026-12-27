@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/audio-tracks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List curated audio tracks with 6-hour presigned R2 playback URLs */
+        get: operations["listAudioTracks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/csrf": {
         parameters: {
             query?: never;
@@ -1441,6 +1458,57 @@ export interface components {
              * @example false
              */
             replaceExisting?: boolean;
+        };
+        /** @description Curated audio tracks with short-lived presigned URLs. */
+        AudioLibraryResponse: {
+            /**
+             * Format: date-time
+             * @description UTC timestamp when the presigned playback URLs expire
+             */
+            expiresAt: string;
+            /** @description Ordered list of curated audio tracks (empty when R2 audio storage is not configured or catalog is empty) */
+            tracks: components["schemas"]["AudioTrackResponse"][];
+        };
+        /** @description Curated focus/meditation audio track with a short-lived presigned playback URL and license attribution. */
+        AudioTrackResponse: {
+            /**
+             * @description Track artist or creator name
+             * @example Nature Sound Archive
+             */
+            artist: string;
+            /**
+             * Format: int32
+             * @description Track duration in seconds
+             * @example 1800
+             */
+            durationSeconds: number;
+            /**
+             * @description Stable unique track identifier
+             * @example rain-forest-01
+             */
+            id: string;
+            /**
+             * @description Human-readable license name
+             * @example CC BY 4.0
+             */
+            licenseName: string;
+            /**
+             * @description HTTPS URL to the license text
+             * @example https://creativecommons.org/licenses/by/4.0/
+             */
+            licenseUrl: string;
+            /**
+             * @description HTTPS URL to the original track source
+             * @example https://example.org/tracks/rain-forest-01
+             */
+            sourceUrl: string;
+            /**
+             * @description Track title
+             * @example Gentle Forest Rain
+             */
+            title: string;
+            /** @description Short-lived presigned HTTPS GET URL for direct playback */
+            url: string;
         };
         /** @description Single day slice inside a week or month calendar range. */
         CalendarDayResponse: {
@@ -3601,7 +3669,7 @@ export interface components {
              */
             name: string;
         };
-        /** @description Edit a recorded focus session's task, start time, actual duration, or note. */
+        /** @description Edit a focus session's linked task, linked plan item, start time, actual duration, or note. */
         UpdateFocusSessionRequest: {
             /**
              * Format: int32
@@ -3609,10 +3677,17 @@ export interface components {
              * @example 1800
              */
             actualSeconds?: number | null;
+            /** @description If true, unlinks any plan item from this session (allowed also while session is active) */
+            clearPlanItem?: boolean | null;
             /** @description If true, unlinks any task from this session */
             clearTask?: boolean | null;
             /** @description Updated note (empty string clears) */
             note?: string | null;
+            /**
+             * Format: uuid
+             * @description Updated linked plan item identifier (allowed also while session is active)
+             */
+            planItemId?: string | null;
             /**
              * @description Updated local start time (HH:mm)
              * @example 13:00
@@ -4317,6 +4392,35 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listAudioTracks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Audio tracks returned with Cache-Control: no-store */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioLibraryResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
     getCsrfToken: {
         parameters: {
             query?: never;

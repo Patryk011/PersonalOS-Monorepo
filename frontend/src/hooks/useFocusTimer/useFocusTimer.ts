@@ -11,7 +11,16 @@ import { useNow } from '../useNow/useNow'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import { useSettings } from '../useSettings/useSettings'
 import type { IFinishedSession, IFocusLink, TFocusSession } from './useFocusTimer.types'
-import { findNextLink, ignoreConflict, loadFocus, toLinks, toProgress, toTask, toTimer } from './useFocusTimer.utils'
+import {
+  findNextLink,
+  ignoreConflict,
+  loadFocus,
+  toLinkChange,
+  toLinks,
+  toProgress,
+  toTask,
+  toTimer,
+} from './useFocusTimer.utils'
 
 export const useFocusTimer = () => {
   const { data, hasFailed, retry, update } = useLoad(loadFocus)
@@ -72,6 +81,17 @@ export const useFocusTimer = () => {
     return start('WORK', nextLink)
   }
 
+  const chooseLink = (linkId: string) => {
+    setChosenLinkId(linkId)
+    if (session?.kind !== 'WORK') {
+      return
+    }
+    const link = links.find(({ id }) => id === linkId)
+    return send(async () => {
+      await apiRequest('patch', '/api/v1/focus/sessions/{id}', toLinkChange(link), session.id)
+    })
+  }
+
   const skipBreak = () => (finished ? setFinished(undefined) : finish())
 
   const toggleTask = () => {
@@ -106,7 +126,7 @@ export const useFocusTimer = () => {
   }, [overSessionId])
 
   return {
-    chooseLink: setChosenLinkId,
+    chooseLink,
     endSession: () => finish(),
     hasFailed,
     links,
@@ -117,7 +137,7 @@ export const useFocusTimer = () => {
     skipBreak,
     startBreak: () => start('BREAK'),
     startFocus,
-    task: data && toTask({ ...data, finished, nextLink }),
+    task: data && toTask({ ...data, finished, links, nextLink }),
     timer,
     toggleTask,
     unsaved,

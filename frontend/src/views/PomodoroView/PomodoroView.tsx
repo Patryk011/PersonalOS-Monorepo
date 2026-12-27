@@ -47,8 +47,8 @@ export const PomodoroView = () => {
         </div>
         <div className={styles.column}>
           <BackgroundNoise />
-          <Music />
           <YouTube />
+          <Music />
         </div>
       </div>
       <div className={styles.progress}>

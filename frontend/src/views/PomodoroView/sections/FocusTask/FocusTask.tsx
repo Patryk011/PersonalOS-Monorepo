@@ -16,7 +16,7 @@ export const FocusTask = ({ links, onChoose, onToggle, task }: IFocusTaskProps) 
 
   const { isDone, linkId, stage, title } = task
 
-  if (!title && (stage !== 'next' || links.length === 0)) {
+  if (!title && (stage === 'worked' || links.length === 0)) {
     return null
   }
 
@@ -45,20 +45,16 @@ export const FocusTask = ({ links, onChoose, onToggle, task }: IFocusTaskProps) 
       >
         {title ?? focusTaskText.empty}
       </Typography>
-      {stage === 'next' && (
-        <>
-          <Button onClick={() => setIsChoosing(true)} variant="ghost">
-            {focusTaskText.change}
-          </Button>
-          <ChooseTaskDialog
-            isOpen={isChoosing}
-            linkId={linkId}
-            links={links}
-            onChoose={onChoose}
-            onClose={() => setIsChoosing(false)}
-          />
-        </>
-      )}
+      <Button onClick={() => setIsChoosing(true)} variant="ghost">
+        {focusTaskText.change}
+      </Button>
+      <ChooseTaskDialog
+        isOpen={isChoosing}
+        linkId={linkId}
+        links={links}
+        onChoose={onChoose}
+        onClose={() => setIsChoosing(false)}
+      />
     </section>
   )
 }

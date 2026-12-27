@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 export const appName = 'Personal OS'
 
 export const contentPolicy =
-  "base-uri 'none'; frame-src https://www.youtube-nocookie.com; media-src blob:; object-src 'none'"
+  "base-uri 'none'; frame-src https://www.youtube-nocookie.com; media-src blob: https://*.r2.cloudflarestorage.com; object-src 'none'"
 
 export const savedThemeScript =
   "try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}"

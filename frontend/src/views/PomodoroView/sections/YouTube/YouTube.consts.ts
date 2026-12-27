@@ -17,6 +17,6 @@ export const youTubeText = {
   linkInvalid: 'Paste a link to a YouTube video or playlist.',
   open: 'Open player',
   player: 'YouTube player',
-  terms: 'YouTube Terms of Service',
+  terms: 'YouTube Terms of Service (opens in a new tab)',
   title: 'YouTube',
 }

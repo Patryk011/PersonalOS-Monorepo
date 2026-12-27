@@ -6,4 +6,5 @@ export interface ITextLinkProps {
   children: ReactNode
   href: LinkProps['href']
   isDownload?: boolean
+  isNewTab?: boolean
 }

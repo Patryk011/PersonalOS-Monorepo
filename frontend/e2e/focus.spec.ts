@@ -82,6 +82,11 @@ const mockFocus = async (page: Page, first: null | object) => {
     server.activeSession = { ...running, ...input, startedAt: await now(), taskTitle }
     await route.fulfill({ json: server.activeSession, status: 201 })
   })
+  await page.route('**/api/v1/focus/sessions/session', async (route) => {
+    const { planItemId = null, taskId = null } = route.request().postDataJSON()
+    server.activeSession = { ...server.activeSession, planItemId, taskId, taskTitle: taskId && task.title }
+    await route.fulfill({ json: server.activeSession })
+  })
   await page.route('**/api/v1/focus/sessions/session/pause', async (route) => {
     server.activeSession = { ...server.activeSession, pausedAt: await now(), status: 'PAUSED' }
     await route.fulfill({ json: server.activeSession })
@@ -178,6 +183,17 @@ test('A session is linked to a chosen task, which is checked off at the end', as
   const started = page.waitForRequest((request) => request.method() === 'POST')
   await main.getByRole('button', { name: 'Start focus' }).click()
   expect((await started).postDataJSON()).toEqual({ kind: 'WORK', taskId: 'task' })
+
+  await linked.getByRole('button', { name: 'Change' }).click()
+  await expect(dialog.getByLabel('Plan item or task')).toHaveValue('task')
+  await dialog.getByLabel('Plan item or task').selectOption('13:00 Focus sessions 5–6')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(linked).toContainText('Focus sessions 5–6')
+  await linked.getByRole('button', { name: 'Change' }).click()
+  await dialog.getByLabel('Plan item or task').selectOption('Finish client proposal')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(linked).toContainText('Finish client proposal')
+
   await main.getByRole('button', { name: 'End session' }).click()
   await linked.getByRole('checkbox', { name: 'Finish client proposal' }).check()
   await expect(linked).toContainText('Done')

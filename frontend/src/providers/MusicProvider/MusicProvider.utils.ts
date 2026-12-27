@@ -1,5 +1,7 @@
+import { apiRequest } from '@services/api/apiRequest'
+
 import { largestFileMegabytes, mostTracks, shownNames, untitledTrack } from './MusicProvider.consts'
-import type { ITrack } from './MusicProvider.types'
+import type { ILibrary, ITrack } from './MusicProvider.types'
 
 export const isMp3Start = ([first = 0, second = 0, third = 0]: Uint8Array) => {
   const hasTag = String.fromCharCode(first, second, third) === 'ID3'
@@ -25,10 +27,15 @@ export const toTrackName = (fileName: string) =>
     .trim() || untitledTrack
 
 // A blob address belongs to this site's origin, so the fixed type keeps a disguised HTML file from opening as a page.
-export const toTrack = (file: File): ITrack => ({
-  name: toTrackName(file.name),
-  url: URL.createObjectURL(file.slice(0, file.size, 'audio/mpeg')),
-})
+export const toTrack = (file: File): ITrack => {
+  const url = URL.createObjectURL(file.slice(0, file.size, 'audio/mpeg'))
+  return { id: url, name: toTrackName(file.name), url }
+}
+
+export const loadLibrary = async (): Promise<ILibrary> => {
+  const { expiresAt, tracks } = await apiRequest('get', '/api/v1/audio-tracks')
+  return { expiresAt: Date.parse(expiresAt), tracks: tracks.map(({ title, ...track }) => ({ ...track, name: title })) }
+}
 
 export const describeRejected = (fileNames: ReadonlyArray<string>, hiddenCount: number) => {
   const names = fileNames.slice(0, shownNames).map(toTrackName).join(', ')
