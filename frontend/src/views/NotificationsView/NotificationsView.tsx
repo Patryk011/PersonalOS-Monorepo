@@ -1,5 +1,7 @@
 'use client'
 
+import { hasEmail } from '@utils/hasEmail/hasEmail'
+
 import { useSettings } from '@hooks/api/me/useSettings/useSettings'
 import { useModules } from '@hooks/useModules/useModules'
 
@@ -29,7 +31,7 @@ export const NotificationsView = () => {
     <div className={styles.notifications}>
       <ul>
         {toNotificationSettings(weekStartsOn)
-          .filter(({ module }) => isEnabled(module))
+          .filter(({ isEmail, module }) => isEnabled(module) && (hasEmail || !isEmail))
           .map(({ description, label, name }) => (
             <SettingRow controlId={name} description={description} key={name} label={label}>
               <Switch
@@ -41,9 +43,11 @@ export const NotificationsView = () => {
           ))}
         {isEnabled('FOCUS') && (notifications.focusSessionEnds || notifications.breakEnds) && <BrowserMessages />}
       </ul>
-      <Typography as="p" tone="secondary" variant="bodyMd">
-        {notificationsText.footer}
-      </Typography>
+      {hasEmail && (
+        <Typography as="p" tone="secondary" variant="bodyMd">
+          {notificationsText.footer}
+        </Typography>
+      )}
       {unsaved && <UnsavedToast onRetry={unsaved.retry} />}
     </div>
   )

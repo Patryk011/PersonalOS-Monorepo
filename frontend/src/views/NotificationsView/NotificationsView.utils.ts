@@ -9,13 +9,15 @@ export const toNotificationSettings = (
   { description: 'Sound and message', label: 'Break ends', module: 'FOCUS', name: 'breakEnds' },
   {
     description: 'Email at 07:00 and 21:30',
+    isEmail: true,
     label: 'Meditation time',
     module: 'MEDITATION',
     name: 'meditationTime',
   },
-  { description: 'Email two days before', label: 'Payment due', module: 'FINANCE', name: 'paymentDue' },
+  { description: 'Email two days before', isEmail: true, label: 'Payment due', module: 'FINANCE', name: 'paymentDue' },
   {
     description: `Email on ${weekStartsOn === 'SUNDAY' ? 'Saturday' : 'Sunday'} at 18:00`,
+    isEmail: true,
     label: 'Weekly review is ready',
     name: 'weeklyReviewReady',
   },

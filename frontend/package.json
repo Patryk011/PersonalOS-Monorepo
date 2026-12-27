@@ -10,6 +10,7 @@
   "scripts": {
     "api:types": "openapi-typescript ../backend/openapi.json -o src/api/schema.d.ts",
     "build": "node scripts/generate-theme-css.ts && next build",
+    "build:cloudflare": "NEXT_PUBLIC_API_URL= NEXT_PUBLIC_HAS_EMAIL=false pnpm build",
     "check:all": "pnpm check:node && pnpm check:format && pnpm check:lint && pnpm typecheck && pnpm test && pnpm build",
     "check:format": "prettier --check .",
     "check:lint": "oxlint",
@@ -46,6 +47,7 @@
     "prettier": "^3.10.3",
     "sass": "^1.109.0",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }
