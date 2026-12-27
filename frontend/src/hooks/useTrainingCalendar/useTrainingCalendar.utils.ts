@@ -4,11 +4,12 @@ import { stateLabels } from './useTrainingCalendar.consts'
 import type { ITrainingCalendar, TTrainingWeek } from './useTrainingCalendar.types'
 
 export const loadTrainingCalendar = async (weekStarts: ReadonlyArray<string>): Promise<ITrainingCalendar> => {
-  const [plan, ...weeks] = await Promise.all([
+  const [exercises, plan, ...weeks] = await Promise.all([
+    apiRequest('get', '/api/v1/fitness/exercises'),
     apiRequest('get', '/api/v1/fitness/weekly-plan'),
     ...weekStarts.map((date) => apiRequest('get', '/api/v1/fitness/summary', { date })),
   ])
-  return { plan, weeks }
+  return { exercises, plan, weeks }
 }
 
 export const countWorkouts = (schedule: TTrainingWeek['weekSchedule']) => ({

@@ -1,6 +1,6 @@
 import type { TSchemas } from '@services/api/api.types'
 
-import type { TTrainingDay } from '../useWorkoutLog/useWorkoutLog.types'
+import type { TExercise, TTrainingDay } from '../useWorkoutLog/useWorkoutLog.types'
 
 export type TTrainingWeek = Pick<
   TSchemas['FitnessOverviewResponse'],
@@ -8,6 +8,7 @@ export type TTrainingWeek = Pick<
 >
 
 export interface ITrainingCalendar {
+  exercises: ReadonlyArray<TExercise>
   plan: ReadonlyArray<TTrainingDay>
   weeks: ReadonlyArray<TTrainingWeek>
 }

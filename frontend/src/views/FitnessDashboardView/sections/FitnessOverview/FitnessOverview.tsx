@@ -80,6 +80,7 @@ export const FitnessOverview = ({ timeZone, today, weekStartsOn }: IFitnessOverv
         />
       )}
       <WeeklyPlanDialog
+        exercises={log.exercises}
         isOpen={isPlanning}
         onClose={() => setIsPlanning(false)}
         onSave={savePlan}

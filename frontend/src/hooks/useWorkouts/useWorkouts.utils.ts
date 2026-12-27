@@ -3,6 +3,8 @@ import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { formatExactDuration } from '@utils/formatExactDuration/formatExactDuration'
 import { formatWeight } from '@utils/formatWeight/formatWeight'
 
+import type { TSchemas } from '@services/api/api.types'
+
 import type { IExerciseSets, TWorkout, TWorkoutSet } from './useWorkouts.types'
 
 export const toWorkoutLength = ({ durationSeconds, kind }: Pick<TWorkout, 'durationSeconds' | 'kind'>) =>
@@ -57,7 +59,15 @@ export const groupSets = (sets: ReadonlyArray<TWorkoutSet>): ReadonlyArray<IExer
       .toSorted((first, second) => first.setNumber - second.setNumber),
   }))
 
+export const toExercisePlan = ({
+  bodyweight = false,
+  reps,
+  sets,
+  weightKg = null,
+}: Pick<TSchemas['PlannedExerciseDto'], 'bodyweight' | 'reps' | 'sets' | 'weightKg'>) =>
+  [`${sets} × ${reps}`, toLoad({ bodyweight, weightKg })].filter(Boolean).join(', ')
+
 export const toSetsPlan = (sets: ReadonlyArray<TWorkoutSet>) => {
   const next = sets.find(({ completed }) => !completed) ?? sets.at(0)
-  return next ? [`${sets.length} × ${next.reps}`, toLoad(next)].filter(Boolean).join(', ') : ''
+  return next ? toExercisePlan({ ...next, sets: sets.length }) : ''
 }

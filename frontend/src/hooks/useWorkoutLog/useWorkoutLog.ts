@@ -9,7 +9,15 @@ import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import type { TWorkout, TWorkoutSet, TWorkoutValues } from '../useWorkouts/useWorkouts.types'
 import { emptyWorkoutTitle, firstSet } from './useWorkoutLog.consts'
 import type { TNewExercise, TSetInput, TTrainingDay, TWorkoutMove } from './useWorkoutLog.types'
-import { findPlanItemId, isSameName, loadWorkoutLog, toSetInput } from './useWorkoutLog.utils'
+import {
+  findPlanItemId,
+  isSameName,
+  loadWorkoutLog,
+  saveWeeklyPlan,
+  toPlannedSets,
+  toPlannedWorkouts,
+  toSetInput,
+} from './useWorkoutLog.utils'
 
 export const useWorkoutLog = (today: Date) => {
   const router = useRouter()
@@ -35,19 +43,24 @@ export const useWorkoutLog = (today: Date) => {
     setIsSending(false)
   }
 
-  const start = (title: string) =>
+  const begin = (title: string, sets: Array<TSetInput>) =>
     send(async () => {
       show(
         await apiRequest('post', '/api/v1/fitness/workouts', {
           clientId,
           kind: 'STRENGTH',
           planItemId: findPlanItemId(log?.planItems ?? [], title),
-          repeatLastByTitle: true,
           title,
+          ...(sets.length > 0 ? { sets } : { repeatLastByTitle: true }),
         }),
       )
       router.push('/fitness/workouts/log')
     })
+
+  const start = (title: string) => {
+    const planned = log && toPlannedWorkouts(log, today).find((workout) => isSameName(workout.title, title))
+    return begin(title, toPlannedSets(planned?.exercises ?? []))
+  }
 
   const startEmpty = () =>
     send(async () =>
@@ -87,7 +100,7 @@ export const useWorkoutLog = (today: Date) => {
   }
 
   const savePlan = async (days: Array<TTrainingDay>) => {
-    await apiRequest('put', '/api/v1/fitness/weekly-plan', { days })
+    await saveWeeklyPlan(days)
     retry()
   }
 
@@ -133,6 +146,7 @@ export const useWorkoutLog = (today: Date) => {
       send(async () =>
         show(await apiRequest('delete', '/api/v1/fitness/workouts/{id}/sets/{setId}', undefined, [activeId, set.id])),
       ),
+    repeatLast: (title: string) => begin(title, []),
     retry,
     savePlan,
     start,

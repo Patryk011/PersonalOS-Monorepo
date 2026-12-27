@@ -8,6 +8,8 @@ export type TSetInput = TSchemas['WorkoutSetInput']
 
 export type TTrainingDay = TSchemas['WeeklyPlanDayDto']
 
+export type TPlannedExercise = TSchemas['PlannedExerciseDto']
+
 export type TPlanItem = TSchemas['PlanItemResponse']
 
 export type TWorkoutMove = TSchemas['MovePlannedWorkoutRequest']
@@ -27,6 +29,7 @@ export interface IWorkoutLog {
 export interface IPlannedWorkout extends Pick<TTrainingDay, 'kind' | 'plannedTime'> {
   day: Date
   daysAhead: number
+  exercises: ReadonlyArray<TPlannedExercise>
   last?: TWorkout
   title: string
 }

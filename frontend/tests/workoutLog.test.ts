@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest'
 
 import type { TTrainingDay } from '@hooks/useWorkoutLog/useWorkoutLog.types'
+import { toPlannedSets } from '@hooks/useWorkoutLog/useWorkoutLog.utils'
 import type { TWorkout, TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
 import { groupSets } from '@hooks/useWorkouts/useWorkouts.utils'
 
-import { toNextText } from '@views/FitnessDashboardView/sections/NextWorkout/NextWorkout.utils'
+import { toExerciseRows, toNextText } from '@views/FitnessDashboardView/sections/NextWorkout/NextWorkout.utils'
 import { toDayDetail } from '@views/FitnessDashboardView/sections/WeekSchedule/WeekSchedule.utils'
 import { findOpenName } from '@views/WorkoutLogView/sections/ActiveWorkout/ActiveWorkout.utils'
 import { toPlanText, toSummaryText } from '@views/WorkoutLogView/sections/ExerciseSummary/ExerciseSummary.utils'
@@ -155,6 +156,36 @@ test('a set is read with a decimal comma and refused when it is not a number', (
     reps: setCardText.repsError,
     weightKg: setCardText.weightError,
   })
+})
+
+test('planned exercises come before the sets of the last workout and become the sets of a new one', () => {
+  const exercises = [
+    { bodyweight: false, exerciseId: 'bench', exerciseName: 'Bench press', reps: 6, sets: 2, weightKg: 70 },
+    { bodyweight: true, exerciseName: 'Pull-ups', reps: 8, sets: 1, weightKg: null },
+  ]
+  const last = workout('Upper body', '2027-01-06', { sets: [set('Barbell row', 1)] })
+  const next = {
+    day: wednesday,
+    daysAhead: 0,
+    exercises,
+    kind: 'STRENGTH',
+    last,
+    plannedTime: null,
+    title: 'A',
+  } as const
+
+  expect(toExerciseRows({ next })).toEqual([
+    { name: 'Bench press', plan: '2 × 6, 70 kg' },
+    { name: 'Pull-ups', plan: '1 × 8, bodyweight' },
+  ])
+  expect(toExerciseRows({ next: { ...next, exercises: [] } })).toEqual([{ name: 'Barbell row', plan: '1 × 6, 70 kg' }])
+  expect(toExerciseRows({ active: last, next })).toEqual([{ name: 'Barbell row', plan: '1 × 6, 70 kg' }])
+  expect(toExerciseRows({})).toEqual([])
+  expect(toPlannedSets(exercises).map(({ exerciseName, setNumber }) => `${exerciseName} ${setNumber}`)).toEqual([
+    'Bench press 1',
+    'Bench press 2',
+    'Pull-ups 1',
+  ])
 })
 
 test('the next workout says when it is planned', () => {

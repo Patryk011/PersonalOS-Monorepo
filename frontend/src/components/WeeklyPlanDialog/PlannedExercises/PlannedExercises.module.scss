@@ -1,0 +1,47 @@
+@use '@theme/mixins' as *;
+
+.plannedExercises {
+  grid-column: 1 / -1;
+}
+
+.toggle {
+  margin-left: calc(-1 * var(--spacing-12));
+
+  svg {
+    transform: rotate(-90deg);
+  }
+}
+
+.isOpen svg {
+  transform: none;
+}
+
+.exercises {
+  display: grid;
+  gap: var(--spacing-20);
+  padding-top: var(--spacing-8);
+}
+
+.exercise {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--spacing-12) var(--spacing-8);
+}
+
+.name {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--spacing-4);
+}
+
+.remove {
+  margin-top: var(--spacing-24);
+}
+
+.add {
+  justify-self: start;
+  margin-left: calc(-1 * var(--spacing-12));
+}

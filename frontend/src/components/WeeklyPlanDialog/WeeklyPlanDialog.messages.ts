@@ -1,13 +1,28 @@
-import type { IWeeklyPlanDialogMessages } from './WeeklyPlanDialog.types'
+import type { TWeeklyPlanText } from './WeeklyPlanDialog.types'
 
-export const weeklyPlanDialogMessages: Required<NonNullable<IWeeklyPlanDialogMessages['messages']>> = {
+export const weeklyPlanDialogMessages: TWeeklyPlanText = {
   cancel: 'Cancel',
+  exercise: 'Exercise',
+  exerciseAdd: 'Add exercise',
+  exerciseError: 'Enter the exercise',
+  exerciseMany: 'exercises',
+  exerciseOne: 'exercise',
+  exerciseRemove: 'Remove',
+  exercisesEmpty: 'Plan exercises',
+  exerciseUsedError: 'This exercise is already in the workout',
   gym: 'Gym workout',
   name: 'Name',
   nameError: 'Enter a name',
   other: 'Other activity',
+  reps: 'Reps',
+  repsError: '1 to 1000',
   save: 'Save plan',
+  sets: 'Sets',
+  setsError: '1 to 50',
   time: 'Time, optional',
   title: 'Weekly plan',
   type: 'Type',
+  weight: 'Weight, kg',
+  weightError: 'Up to 1000',
+  weightHint: 'Leave the weight empty for bodyweight exercises.',
 }

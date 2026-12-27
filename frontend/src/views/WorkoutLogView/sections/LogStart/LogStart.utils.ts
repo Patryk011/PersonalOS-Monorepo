@@ -2,19 +2,13 @@ import { formatDay } from '@utils/formatDay/formatDay'
 
 import type { IWorkoutLog } from '@hooks/useWorkoutLog/useWorkoutLog.types'
 import { findLastWorkout, isSameName, toPlannedWorkouts } from '@hooks/useWorkoutLog/useWorkoutLog.utils'
-import type { TWorkout } from '@hooks/useWorkouts/useWorkouts.types'
 
 import { mostOptions } from './LogStart.consts'
 import type { ILogOption } from './LogStart.types'
 
 type TWorkouts = IWorkoutLog['workouts']
 
-const toExerciseCount = (workout?: TWorkout) => {
-  if (!workout || workout.exerciseCount === 0) {
-    return ''
-  }
-  return `, ${workout.exerciseCount} ${workout.exerciseCount === 1 ? 'exercise' : 'exercises'}`
-}
+const toExerciseCount = (count = 0) => (count > 0 ? `, ${count} ${count === 1 ? 'exercise' : 'exercises'}` : '')
 
 const toWhen = (day: Date, daysAhead: number) => {
   const names = ['Planned today', 'Planned tomorrow']
@@ -26,8 +20,8 @@ export const toLogOptions = (
   today: Date,
 ): ReadonlyArray<ILogOption> => {
   const planned = toPlannedWorkouts({ plan, schedule, workouts }, today).map(
-    ({ day, daysAhead, kind, last, title }) => ({
-      detail: `${toWhen(day, daysAhead)}${toExerciseCount(last)}`,
+    ({ day, daysAhead, exercises, kind, last, title }) => ({
+      detail: `${toWhen(day, daysAhead)}${toExerciseCount(exercises.length || last?.exerciseCount)}`,
       kind,
       title,
     }),
@@ -35,7 +29,7 @@ export const toLogOptions = (
   const done = workouts
     .filter(({ kind }) => kind === 'STRENGTH')
     .map((workout) => ({
-      detail: `Last done ${new Date(`${workout.date}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${toExerciseCount(workout)}`,
+      detail: `Last done ${new Date(`${workout.date}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${toExerciseCount(workout.exerciseCount)}`,
       kind: workout.kind,
       title: workout.title,
     }))
