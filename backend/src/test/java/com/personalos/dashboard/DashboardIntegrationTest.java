@@ -19,6 +19,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -160,5 +161,32 @@ class DashboardIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType("application/problem+json"))
                 .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+    }
+
+    @Test
+    @DisplayName("Should return 405 ProblemDetail for unsupported HTTP method and 404 ProblemDetail for unknown path")
+    void shouldReturnProblemDetailForMethodNotAllowedAndUnknownPath() throws Exception {
+        AuthSession auth = registerNewUser();
+        String sessionPath = "/api/v1/focus/sessions/" + UUID.randomUUID();
+
+        mockMvc.perform(post(sessionPath)
+                        .cookie(auth.session(), auth.xsrf())
+                        .header("X-XSRF-TOKEN", auth.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(content().contentType("application/problem+json"))
+                .andExpect(header().exists("Allow"))
+                .andExpect(jsonPath("$.status").value(405))
+                .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"))
+                .andExpect(jsonPath("$.instance").value(sessionPath));
+
+        mockMvc.perform(get("/api/v1/nonexistent-endpoint")
+                        .cookie(auth.session()))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType("application/problem+json"))
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"))
+                .andExpect(jsonPath("$.instance").value("/api/v1/nonexistent-endpoint"));
     }
 }
