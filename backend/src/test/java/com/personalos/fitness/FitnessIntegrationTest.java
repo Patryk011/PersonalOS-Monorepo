@@ -503,4 +503,109 @@ class FitnessIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.today.workoutTitle").value("Old Lower body"));
     }
+
+    @Test
+    @DisplayName("Should scale repeatLastByTitle weights in deload week, skip deload workouts as source, and count only completed exercises")
+    void shouldScaleRepeatWeightsInDeloadSkipDeloadSourceAndCountCompletedExercisesOnly() throws Exception {
+        AuthSession user = registerUser("FitDeloadRepeat");
+
+        // 1. Normal completed workout on Wed 2027-01-13: Bench 60kg, OHP 70kg, Pull-ups bodyweight
+        mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Upper body",
+                                  "kind": "STRENGTH",
+                                  "date": "2027-01-13",
+                                  "completed": true,
+                                  "durationSeconds": 3600,
+                                  "sets": [
+                                    {"exerciseName": "Bench press", "setNumber": 1, "reps": 6, "weightKg": 60.0, "bodyweight": false, "completed": true},
+                                    {"exerciseName": "Overhead press", "setNumber": 1, "reps": 8, "weightKg": 70.0, "bodyweight": false, "completed": true},
+                                    {"exerciseName": "Pull-ups", "setNumber": 1, "reps": 8, "bodyweight": true, "completed": true}
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.exerciseCount").value(3));
+
+        // 2. Mark week starting Mon 2027-01-18 as 60% deload
+        mockMvc.perform(post("/api/v1/fitness/deload-weeks")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"weekStartDate": "2027-01-18", "loadPercent": 60}
+                                """))
+                .andExpect(status().isNoContent());
+
+        // 3. Repeat Upper body during deload week (Wed 2027-01-20) -> 60*0.6=36->35.0, 70*0.6=42->42.5, exerciseCount=0
+        MvcResult deloadRes = mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Upper body",
+                                  "kind": "STRENGTH",
+                                  "date": "2027-01-20",
+                                  "completed": false,
+                                  "repeatLastByTitle": true
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.exerciseCount").value(0))
+                .andExpect(jsonPath("$.sets.length()").value(3))
+                .andExpect(jsonPath("$.sets[0].weightKg").value(35.0))
+                .andExpect(jsonPath("$.sets[1].weightKg").value(42.5))
+                .andExpect(jsonPath("$.sets[2].bodyweight").value(true))
+                .andExpect(jsonPath("$.sets[2].weightKg").value(nullValue()))
+                .andReturn();
+        JsonNode deloadWorkout = jsonMapper.readTree(deloadRes.getResponse().getContentAsString());
+        String deloadWorkoutId = deloadWorkout.path("id").asString();
+        String firstSetId = deloadWorkout.path("sets").get(0).path("id").asString();
+
+        // Mark only Bench press set completed -> exerciseCount becomes 1 (ignoring uncompleted OHP and Pull-ups)
+        mockMvc.perform(patch("/api/v1/fitness/workouts/" + deloadWorkoutId + "/sets/" + firstSetId)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"exerciseName": "Bench press", "setNumber": 1, "reps": 6, "weightKg": 35.0, "bodyweight": false, "completed": true}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.exerciseCount").value(1));
+
+        mockMvc.perform(post("/api/v1/fitness/workouts/" + deloadWorkoutId + "/finish")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"durationSeconds": 2400}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.exerciseCount").value(1));
+
+        // 4. Next normal week (Wed 2027-01-27) -> skips deload workout and copies full weights from 2027-01-13
+        mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Upper body",
+                                  "kind": "STRENGTH",
+                                  "date": "2027-01-27",
+                                  "completed": false,
+                                  "repeatLastByTitle": true
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.exerciseCount").value(0))
+                .andExpect(jsonPath("$.sets[0].weightKg").value(60.0))
+                .andExpect(jsonPath("$.sets[1].weightKg").value(70.0))
+                .andExpect(jsonPath("$.sets[2].bodyweight").value(true));
+    }
 }

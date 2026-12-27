@@ -26,7 +26,7 @@ public interface WorkoutRepository extends JpaRepository<WorkoutEntity, UUID> {
     );
 
     @EntityGraph(attributePaths = "sets")
-    Optional<WorkoutEntity> findFirstWithSetsByUserIdAndTitleIgnoreCaseAndStatusOrderByWorkoutDateDescStartedAtDesc(
+    List<WorkoutEntity> findWithSetsByUserIdAndTitleIgnoreCaseAndStatusOrderByWorkoutDateDescStartedAtDesc(
             UUID userId,
             String title,
             WorkoutStatus status
