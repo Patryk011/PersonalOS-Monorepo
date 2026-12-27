@@ -23,7 +23,7 @@ export const navModules: ReadonlyArray<INavModule> = [
       { href: musicHref, label: 'Pomodoro' },
       { href: '/focus/sessions', label: 'Focus Sessions' },
       { href: '/focus/statistics', label: 'Statistics' },
-      { label: 'Progression' },
+      { href: '/focus/progression', label: 'Progression' },
     ],
     label: 'Focus OS',
     module: 'FOCUS',

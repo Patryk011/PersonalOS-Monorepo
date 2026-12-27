@@ -20,6 +20,7 @@ export type TIconName =
   | 'list-todo'
   | 'loader-circle'
   | 'log-out'
+  | 'minus'
   | 'panel-left'
   | 'pause'
   | 'pencil'

@@ -24,6 +24,8 @@ export const dashboardMetadata: Metadata = { title: 'Dashboard' }
 
 export const focusDashboardMetadata: Metadata = { title: 'Focus Dashboard' }
 
+export const focusProgressionMetadata: Metadata = { title: 'Focus Progression' }
+
 export const focusSessionsMetadata: Metadata = { title: 'Focus Sessions' }
 
 export const focusStatisticsMetadata: Metadata = { title: 'Focus Statistics' }
