@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
@@ -29,6 +30,10 @@ public record CreateWorkoutRequest(
 
         @Schema(description = "Local date (defaults to today in user's timezone)", example = "2027-01-13", nullable = true)
         LocalDate date,
+
+        @Pattern(regexp = "^([01]\\d|2[0-3]):[0-5]\\d$", message = "Start time must be in HH:mm format")
+        @Schema(description = "Optional local start time (HH:mm) when logging a completed workout", example = "17:30", nullable = true)
+        String startTime,
 
         @Schema(description = "If true, immediately saves the workout as COMPLETED (e.g. for logging a run or cycling)", example = "false", nullable = true)
         Boolean completed,

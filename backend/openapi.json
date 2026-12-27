@@ -5967,6 +5967,13 @@
               "nullable" : true
             }
           },
+          "startTime" : {
+            "pattern" : "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type" : "string",
+            "description" : "Optional local start time (HH:mm) when logging a completed workout",
+            "nullable" : true,
+            "example" : "17:30"
+          },
           "title" : {
             "maxLength" : 160,
             "minLength" : 1,
@@ -6916,9 +6923,15 @@
         "description" : "Planned vs completed fitness state for one day of the week."
       },
       "FitnessOverviewResponse" : {
-        "required" : [ "completedWorkoutsInWeek", "date", "deloadWeek", "plannedWorkoutsInWeek", "recentWorkouts", "today", "weekFrom", "weekLoadPercent", "weekSchedule", "weekTo" ],
+        "required" : [ "activeWorkoutId", "completedWorkoutsInWeek", "date", "deloadWeek", "plannedWorkoutsInWeek", "recentWorkouts", "today", "weekFrom", "weekLoadPercent", "weekSchedule", "weekTo" ],
         "type" : "object",
         "properties" : {
+          "activeWorkoutId" : {
+            "type" : "string",
+            "description" : "Currently in-progress workout identifier, or null",
+            "format" : "uuid",
+            "nullable" : true
+          },
           "completedWorkoutsInWeek" : {
             "type" : "integer",
             "description" : "Completed workouts in this week",
