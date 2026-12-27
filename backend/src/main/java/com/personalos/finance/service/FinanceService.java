@@ -24,6 +24,7 @@ import com.personalos.finance.dto.TransactionResponse;
 import com.personalos.finance.dto.UpdateCategoryRequest;
 import com.personalos.finance.dto.UpdateIncomeSourceRequest;
 import com.personalos.finance.dto.UpdateRecurringExpenseRequest;
+import com.personalos.finance.dto.UpdateSavingsContributionRequest;
 import com.personalos.finance.dto.UpdateSavingsGoalRequest;
 import com.personalos.finance.dto.UpdateTransactionRequest;
 import com.personalos.finance.model.TransactionType;
@@ -82,6 +83,8 @@ public interface FinanceService {
 
     PlannedPaymentResponse skipPlannedPayment(UUID userId, UUID paymentId);
 
+    PlannedPaymentResponse reopenPlannedPayment(UUID userId, UUID paymentId);
+
     List<TransactionResponse> listTransactions(UUID userId, YearMonth month, UUID categoryId, TransactionType type, String query);
 
     TransactionResponse createTransaction(UUID userId, CreateTransactionRequest request);
@@ -99,6 +102,13 @@ public interface FinanceService {
     void deleteSavingsGoal(UUID userId, UUID goalId);
 
     SavingsContributionResponse addSavingsContribution(UUID userId, UUID goalId, CreateSavingsContributionRequest request);
+
+    SavingsContributionResponse updateSavingsContribution(
+            UUID userId,
+            UUID goalId,
+            UUID contributionId,
+            UpdateSavingsContributionRequest request
+    );
 
     void deleteSavingsContribution(UUID userId, UUID contributionId);
 }

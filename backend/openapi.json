@@ -1151,6 +1151,39 @@
         "tags" : [ "Finance" ]
       }
     },
+    "/api/v1/finance/planned-payments/{id}/reopen" : {
+      "post" : {
+        "operationId" : "reopenPlannedPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlannedPaymentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Reopen a skipped planned payment back to PLANNED",
+        "tags" : [ "Finance" ]
+      }
+    },
     "/api/v1/finance/planned-payments/{id}/skip" : {
       "post" : {
         "operationId" : "skipPlannedPayment",
@@ -1462,6 +1495,57 @@
           "csrfToken" : [ ]
         } ],
         "summary" : "Create a savings goal",
+        "tags" : [ "Finance" ]
+      }
+    },
+    "/api/v1/finance/savings-goals/{goalId}/contributions/{id}" : {
+      "patch" : {
+        "operationId" : "updateSavingsContribution",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "goalId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateSavingsContributionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SavingsContributionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Update or confirm a savings goal contribution",
         "tags" : [ "Finance" ]
       }
     },
@@ -8407,9 +8491,23 @@
         "description" : "Planned exercise prescription (sets, reps, weight) inside a weekly training plan day."
       },
       "PlannedPaymentResponse" : {
-        "required" : [ "confirmedTransactionId", "dueDate", "id", "plannedAmount", "sourceId", "sourceType", "status", "title", "yearMonth" ],
+        "required" : [ "confirmedAmount", "confirmedDate", "confirmedTransactionId", "dueDate", "id", "plannedAmount", "sourceId", "sourceType", "status", "title", "yearMonth" ],
         "type" : "object",
         "properties" : {
+          "confirmedAmount" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            } ],
+            "description" : "Confirmed actual amount if confirmed, else null",
+            "nullable" : true
+          },
+          "confirmedDate" : {
+            "type" : "string",
+            "description" : "Confirmed actual payment date (YYYY-MM-DD) if confirmed, else null",
+            "format" : "date",
+            "nullable" : true,
+            "example" : "2027-01-13"
+          },
           "confirmedTransactionId" : {
             "type" : "string",
             "description" : "Confirmed transaction ID if confirmed, else null",
@@ -9212,6 +9310,41 @@
           }
         },
         "description" : "Edit a recurring monthly bill. Changes to amount, title, category, or due day propagate to PLANNED payments from the current month onward; CONFIRMED and SKIPPED payments remain unchanged."
+      },
+      "UpdateSavingsContributionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "amountMinor" : {
+            "maximum" : 100000000000,
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Updated contribution amount in minor units",
+            "format" : "int64",
+            "nullable" : true,
+            "example" : 50000
+          },
+          "confirmed" : {
+            "type" : "boolean",
+            "description" : "Whether the contribution is confirmed (counts toward saved total)",
+            "nullable" : true,
+            "example" : true
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "Updated contribution date (YYYY-MM-DD)",
+            "format" : "date",
+            "nullable" : true,
+            "example" : "2027-01-15"
+          },
+          "note" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string",
+            "description" : "Optional note",
+            "nullable" : true
+          }
+        },
+        "description" : "Partially update or confirm a savings goal contribution."
       },
       "UpdateSavingsGoalRequest" : {
         "type" : "object",

@@ -86,7 +86,9 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/finance/summary")).isTrue();
         assertThat(paths.has("/api/v1/finance/transactions")).isTrue();
         assertThat(paths.has("/api/v1/finance/planned-payments")).isTrue();
+        assertThat(paths.has("/api/v1/finance/planned-payments/{id}/reopen")).isTrue();
         assertThat(paths.has("/api/v1/finance/savings-goals")).isTrue();
+        assertThat(paths.has("/api/v1/finance/savings-goals/{goalId}/contributions/{id}")).isTrue();
         assertThat(paths.has("/api/v1/weekly-reviews")).isTrue();
         assertThat(paths.has("/api/v1/weekly-reviews/{weekStart}")).isTrue();
         assertThat(paths.has("/api/v1/weekly-reviews/history")).isTrue();
@@ -149,6 +151,7 @@ class OpenApiExportTest {
         assertThat(schemas.has("UpdateRecurringExpenseRequest")).isTrue();
         assertThat(schemas.has("UpdateIncomeSourceRequest")).isTrue();
         assertThat(schemas.has("UpdateSavingsGoalRequest")).isTrue();
+        assertThat(schemas.has("UpdateSavingsContributionRequest")).isTrue();
         assertThat(schemas.has("UpdateCategoryRequest")).isTrue();
         assertThat(schemas.has("UpdateWorkoutRequest")).isTrue();
         assertThat(schemas.has("AudioLibraryResponse")).isTrue();

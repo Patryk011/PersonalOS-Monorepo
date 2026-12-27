@@ -35,5 +35,11 @@ public record PlannedPaymentResponse(
         PlannedPaymentStatus status,
 
         @Schema(description = "Confirmed transaction ID if confirmed, else null", format = "uuid", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
-        UUID confirmedTransactionId
+        UUID confirmedTransactionId,
+
+        @Schema(description = "Confirmed actual amount if confirmed, else null", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
+        Money confirmedAmount,
+
+        @Schema(description = "Confirmed actual payment date (YYYY-MM-DD) if confirmed, else null", example = "2027-01-13", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
+        LocalDate confirmedDate
 ) {}
