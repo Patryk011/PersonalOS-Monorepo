@@ -1,4 +1,4 @@
-import type { TWorkout } from '@hooks/useWorkouts/useWorkouts.types'
+import type { TWorkout } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
 
 export interface IWorkoutDetailProps {
   onEdit: () => void

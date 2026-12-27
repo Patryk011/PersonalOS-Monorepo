@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { addDays } from '@utils/addDays/addDays'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
+import { useWorkouts } from '@hooks/api/workouts/useWorkouts/useWorkouts'
 import { useSelectedId } from '@hooks/useSelectedId/useSelectedId'
-import { useWorkouts } from '@hooks/useWorkouts/useWorkouts'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
@@ -83,7 +83,7 @@ export const WorkoutJournal = ({ timeZone, today, weekStartsOn }: IWorkoutJourna
           >
             <WorkoutForm
               onSave={async (change) => {
-                await changeWorkout(shown.id, change)
+                await changeWorkout({ ...change, id: shown.id })
                 closeDialog()
               }}
               secondaryAction={
@@ -100,7 +100,7 @@ export const WorkoutJournal = ({ timeZone, today, weekStartsOn }: IWorkoutJourna
             id="delete-workout"
             isOpen={openDialog === 'delete'}
             onClose={closeDialog}
-            onDelete={() => deleteWorkout(shown.id)}
+            onDelete={() => deleteWorkout({ id: shown.id })}
             title={workoutJournalText.deleteTitle}
           />
         </div>

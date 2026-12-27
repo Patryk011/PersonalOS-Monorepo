@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { isSameName } from '@hooks/useWorkoutLog/useWorkoutLog.utils'
+import { isSameName } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.utils'
 
 import { Button } from '@atoms/Button/Button'
 import { Checkbox } from '@atoms/Checkbox/Checkbox'

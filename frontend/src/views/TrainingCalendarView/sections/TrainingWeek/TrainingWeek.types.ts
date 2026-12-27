@@ -1,4 +1,4 @@
-import type { TTrainingWeek } from '@hooks/useTrainingCalendar/useTrainingCalendar.types'
+import type { TTrainingWeek } from '@hooks/api/fitness/useTrainingCalendar/useTrainingCalendar.types'
 
 export interface ITrainingWeekProps {
   onToggleDeload: () => void

@@ -1,13 +1,14 @@
-import { apiRequest } from '@services/api/apiRequest'
+import { getExercises } from '@api/exercises/exercises.api'
+import { getFitnessSummary, getWeeklyPlan } from '@api/fitness/fitness.api'
 
 import { stateLabels } from './useTrainingCalendar.consts'
 import type { ITrainingCalendar, TTrainingWeek } from './useTrainingCalendar.types'
 
 export const loadTrainingCalendar = async (weekStarts: ReadonlyArray<string>): Promise<ITrainingCalendar> => {
   const [exercises, plan, ...weeks] = await Promise.all([
-    apiRequest('get', '/api/v1/fitness/exercises'),
-    apiRequest('get', '/api/v1/fitness/weekly-plan'),
-    ...weekStarts.map((date) => apiRequest('get', '/api/v1/fitness/summary', { date })),
+    getExercises(),
+    getWeeklyPlan(),
+    ...weekStarts.map((date) => getFitnessSummary({ date })),
   ])
   return { exercises, plan, weeks }
 }

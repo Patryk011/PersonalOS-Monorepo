@@ -4,7 +4,7 @@ import { addDays } from '@utils/addDays/addDays'
 import { formatDayRange } from '@utils/formatDayRange/formatDayRange'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { useTrainingCalendar } from '@hooks/useTrainingCalendar/useTrainingCalendar'
+import { useTrainingCalendar } from '@hooks/api/fitness/useTrainingCalendar/useTrainingCalendar'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'

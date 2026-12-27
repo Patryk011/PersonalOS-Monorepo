@@ -2,9 +2,9 @@ import { useState } from 'react'
 
 import { toHour } from '@utils/toHour/toHour'
 
-import type { TSetInput } from '@hooks/useWorkoutLog/useWorkoutLog.types'
-import type { TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
-import { groupSets } from '@hooks/useWorkouts/useWorkouts.utils'
+import type { TSetInput } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.types'
+import type { TWorkoutSet } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
+import { groupSets } from '@hooks/api/workouts/useWorkouts/useWorkouts.utils'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
@@ -43,7 +43,7 @@ export const ActiveWorkout = ({
   const closeDialog = () => setOpenDialog(undefined)
 
   const handleSaveSet = async (set: TWorkoutSet, change: Partial<TSetInput>) => {
-    await onChangeSet(set, change)
+    await onChangeSet({ change, set })
     const isExerciseOver = workout.sets.every(
       ({ completed, exerciseName, id }) => completed || id === set.id || exerciseName !== set.exerciseName,
     )

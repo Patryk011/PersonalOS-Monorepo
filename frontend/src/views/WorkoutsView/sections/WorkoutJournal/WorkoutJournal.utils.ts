@@ -2,7 +2,7 @@ import { addDays } from '@utils/addDays/addDays'
 import { findWeekStart } from '@utils/findWeekStart/findWeekStart'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import type { TWorkout } from '@hooks/useWorkouts/useWorkouts.types'
+import type { TWorkout } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
 
 import type { IWorkoutJournalProps } from './WorkoutJournal.types'
 

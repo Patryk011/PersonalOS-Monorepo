@@ -1,4 +1,4 @@
-import { toLastText } from '@hooks/useWorkouts/useWorkouts.utils'
+import { toLastText } from '@hooks/api/workouts/useWorkouts/useWorkouts.utils'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'

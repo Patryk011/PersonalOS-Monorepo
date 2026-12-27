@@ -10,6 +10,6 @@ export interface IDeleteDialogProps extends IDeleteDialogMessages {
   id: string
   isOpen: boolean
   onClose: () => void
-  onDelete: () => Promise<void>
+  onDelete: () => Promise<unknown>
   title: string
 }

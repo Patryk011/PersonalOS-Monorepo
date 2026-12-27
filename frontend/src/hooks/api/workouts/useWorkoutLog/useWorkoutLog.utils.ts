@@ -1,9 +1,13 @@
 import { addDays } from '@utils/addDays/addDays'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { apiRequest } from '@services/api/apiRequest'
+import { getCalendar } from '@api/calendar/calendar.api'
+import { createExercise, getExercises } from '@api/exercises/exercises.api'
+import { getFitnessSummary, getWeeklyPlan, saveWeeklyPlan } from '@api/fitness/fitness.api'
+import { getWorkout, getWorkouts } from '@api/workouts/workouts.api'
 
-import type { TWorkoutSet } from '../useWorkouts/useWorkouts.types'
+import type { TWorkoutSet } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
+
 import { historyDays } from './useWorkoutLog.consts'
 import type {
   IPlannedWorkout,
@@ -19,18 +23,16 @@ export const isSameName = (first: string, second: string) => first.trim().toLowe
 export const loadWorkoutLog = async (day: Date): Promise<IWorkoutLog> => {
   const today = toIsoDay(day)
   const [workouts, plan, calendar, exercises, week, nextWeek] = await Promise.all([
-    apiRequest('get', '/api/v1/fitness/workouts', { from: toIsoDay(addDays(day, 1 - historyDays)), to: today }),
-    apiRequest('get', '/api/v1/fitness/weekly-plan'),
-    apiRequest('get', '/api/v1/calendar', { from: today, to: today }),
-    apiRequest('get', '/api/v1/fitness/exercises'),
-    apiRequest('get', '/api/v1/fitness/summary', { date: today }),
-    apiRequest('get', '/api/v1/fitness/summary', { date: toIsoDay(addDays(day, 7)) }),
+    getWorkouts({ from: toIsoDay(addDays(day, 1 - historyDays)), to: today }),
+    getWeeklyPlan(),
+    getCalendar({ from: today, to: today }),
+    getExercises(),
+    getFitnessSummary({ date: today }),
+    getFitnessSummary({ date: toIsoDay(addDays(day, 7)) }),
   ])
   const { activeWorkoutId } = week
   return {
-    active: activeWorkoutId
-      ? await apiRequest('get', '/api/v1/fitness/workouts/{id}', undefined, activeWorkoutId)
-      : undefined,
+    active: activeWorkoutId ? await getWorkout({ id: activeWorkoutId }) : undefined,
     exercises,
     plan,
     planItems: calendar.days.flatMap(({ items }) => items),
@@ -90,8 +92,8 @@ export const toPlannedSets = (exercises: ReadonlyArray<TPlannedExercise>): Array
     })),
   )
 
-export const saveWeeklyPlan = async (days: ReadonlyArray<TTrainingDay>) => {
-  const known = await apiRequest('get', '/api/v1/fitness/exercises')
+export const saveTrainingPlan = async (days: ReadonlyArray<TTrainingDay>) => {
+  const known = await getExercises()
   const planned = days.flatMap(({ exercises = [] }) => exercises)
   const added = await Promise.all(
     planned
@@ -100,12 +102,10 @@ export const saveWeeklyPlan = async (days: ReadonlyArray<TTrainingDay>) => {
           !known.some(({ name }) => isSameName(name, exerciseName)) &&
           planned.findIndex((other) => isSameName(other.exerciseName, exerciseName)) === index,
       )
-      .map(({ bodyweight = false, exerciseName }) =>
-        apiRequest('post', '/api/v1/fitness/exercises', { bodyweight, name: exerciseName }),
-      ),
+      .map(({ bodyweight = false, exerciseName }) => createExercise({ bodyweight, name: exerciseName })),
   )
   const catalog = [...known, ...added]
-  await apiRequest('put', '/api/v1/fitness/weekly-plan', {
+  await saveWeeklyPlan({
     days: days.map((day) => ({
       ...day,
       exercises: day.exercises?.map((exercise) => ({

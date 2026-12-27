@@ -1,6 +1,6 @@
 import { formatWeight } from '@utils/formatWeight/formatWeight'
 
-import type { TPlannedPoint, TProgressPoint } from '@hooks/useExerciseProgress/useExerciseProgress.types'
+import type { TPlannedPoint, TProgressPoint } from '@hooks/api/exercises/useExerciseProgress/useExerciseProgress.types'
 
 import { mostPoints } from './ExerciseHistory.consts'
 

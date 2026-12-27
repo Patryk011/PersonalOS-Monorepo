@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
-import type { TProgressPoint } from '@hooks/useExerciseProgress/useExerciseProgress.types'
-import { findLatestExerciseId } from '@hooks/useTrainedExercises/useTrainedExercises.utils'
+import type { TProgressPoint } from '@hooks/api/exercises/useExerciseProgress/useExerciseProgress.types'
+import { findLatestExerciseId } from '@hooks/api/exercises/useTrainedExercises/useTrainedExercises.utils'
 
 import { toScale } from '@views/ExerciseProgressView/sections/DotChart/DotChart.utils'
 import {

@@ -1,6 +1,6 @@
 import type { TSchemas } from '@api/api.types'
 
-import type { TWorkout } from '../useWorkouts/useWorkouts.types'
+import type { TWorkout, TWorkoutSet } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
 
 export type TExercise = TSchemas['ExerciseResponse']
 
@@ -32,4 +32,9 @@ export interface IPlannedWorkout extends Pick<TTrainingDay, 'kind' | 'plannedTim
   exercises: ReadonlyArray<TPlannedExercise>
   last?: TWorkout
   title: string
+}
+
+export interface ISetChange {
+  change: Partial<TSetInput>
+  set: TWorkoutSet
 }

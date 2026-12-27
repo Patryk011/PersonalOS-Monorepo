@@ -1,5 +1,5 @@
-import type { TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
-import { toLoad, toSetsPlan, toSetsText } from '@hooks/useWorkouts/useWorkouts.utils'
+import type { TWorkoutSet } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
+import { toLoad, toSetsPlan, toSetsText } from '@hooks/api/workouts/useWorkouts/useWorkouts.utils'
 
 export const toPlanText = (sets: ReadonlyArray<TWorkoutSet>) =>
   sets.some(({ completed }) => !completed) ? `Planned ${toSetsPlan(sets)}` : undefined

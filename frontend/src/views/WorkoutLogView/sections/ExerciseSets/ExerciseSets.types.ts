@@ -1,5 +1,5 @@
-import type { TSetInput } from '@hooks/useWorkoutLog/useWorkoutLog.types'
-import type { IExerciseSets, TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
+import type { TSetInput } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.types'
+import type { IExerciseSets, TWorkoutSet } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
 
 export interface IExerciseSetsProps extends IExerciseSets {
   onAddSet: (last: TWorkoutSet) => void

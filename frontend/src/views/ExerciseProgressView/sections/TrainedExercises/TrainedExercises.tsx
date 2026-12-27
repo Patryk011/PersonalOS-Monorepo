@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { useTrainedExercises } from '@hooks/useTrainedExercises/useTrainedExercises'
+import { useTrainedExercises } from '@hooks/api/exercises/useTrainedExercises/useTrainedExercises'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'

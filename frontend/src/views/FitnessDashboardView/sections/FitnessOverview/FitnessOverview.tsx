@@ -2,8 +2,8 @@ import { useState } from 'react'
 
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { useWorkoutLog } from '@hooks/useWorkoutLog/useWorkoutLog'
-import { toPlannedWorkouts } from '@hooks/useWorkoutLog/useWorkoutLog.utils'
+import { useWorkoutLog } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog'
+import { toPlannedWorkouts } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.utils'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'

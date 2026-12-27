@@ -1,4 +1,4 @@
-import { countWorkouts, toDayState } from '@hooks/useTrainingCalendar/useTrainingCalendar.utils'
+import { countWorkouts, toDayState } from '@hooks/api/fitness/useTrainingCalendar/useTrainingCalendar.utils'
 
 import { Button } from '@atoms/Button/Button'
 import { PlanBar } from '@atoms/PlanBar/PlanBar'

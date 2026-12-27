@@ -1,5 +1,5 @@
-import type { TTrainingWeek } from '@hooks/useTrainingCalendar/useTrainingCalendar.types'
-import type { TWorkout } from '@hooks/useWorkouts/useWorkouts.types'
+import type { TTrainingWeek } from '@hooks/api/fitness/useTrainingCalendar/useTrainingCalendar.types'
+import type { TWorkout } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
 
 export interface IWeekScheduleProps {
   today: string

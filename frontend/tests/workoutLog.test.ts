@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest'
 
-import type { TTrainingDay } from '@hooks/useWorkoutLog/useWorkoutLog.types'
-import { toPlannedSets } from '@hooks/useWorkoutLog/useWorkoutLog.utils'
-import type { TWorkout, TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
-import { groupSets } from '@hooks/useWorkouts/useWorkouts.utils'
+import type { TTrainingDay } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.types'
+import { toPlannedSets } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.utils'
+import type { TWorkout, TWorkoutSet } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
+import { groupSets } from '@hooks/api/workouts/useWorkouts/useWorkouts.utils'
 
 import { toExerciseRows, toNextText } from '@views/FitnessDashboardView/sections/NextWorkout/NextWorkout.utils'
 import { toDayDetail } from '@views/FitnessDashboardView/sections/WeekSchedule/WeekSchedule.utils'

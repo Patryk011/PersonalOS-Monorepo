@@ -1,6 +1,6 @@
 import type { TSchemas } from '@api/api.types'
 
-import type { TExercise, TTrainingDay } from '../useWorkoutLog/useWorkoutLog.types'
+import type { TExercise, TTrainingDay } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog.types'
 
 export type TTrainingWeek = Pick<
   TSchemas['FitnessOverviewResponse'],

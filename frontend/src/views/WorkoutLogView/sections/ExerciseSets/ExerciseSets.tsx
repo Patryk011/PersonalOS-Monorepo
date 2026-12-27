@@ -1,4 +1,4 @@
-import { toLastText, toSetText } from '@hooks/useWorkouts/useWorkouts.utils'
+import { toLastText, toSetText } from '@hooks/api/workouts/useWorkouts/useWorkouts.utils'
 
 import { Button } from '@atoms/Button/Button'
 import { Checkbox } from '@atoms/Checkbox/Checkbox'

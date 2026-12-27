@@ -1,4 +1,4 @@
-import { useWorkoutLog } from '@hooks/useWorkoutLog/useWorkoutLog'
+import { useWorkoutLog } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog'
 
 import { Typography } from '@atoms/Typography/Typography'
 

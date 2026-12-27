@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
-import type { TTrainingWeek } from '@hooks/useTrainingCalendar/useTrainingCalendar.types'
-import { countWorkouts, toDayState } from '@hooks/useTrainingCalendar/useTrainingCalendar.utils'
+import type { TTrainingWeek } from '@hooks/api/fitness/useTrainingCalendar/useTrainingCalendar.types'
+import { countWorkouts, toDayState } from '@hooks/api/fitness/useTrainingCalendar/useTrainingCalendar.utils'
 
 import { weeklyPlanDialogMessages as text } from '@organisms/WeeklyPlanDialog/WeeklyPlanDialog.messages'
 import {
