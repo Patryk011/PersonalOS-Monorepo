@@ -1,6 +1,7 @@
 node_modules
 .next
 out
+.wrangler
 test-results
 playwright-report
 .claude

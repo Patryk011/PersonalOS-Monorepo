@@ -3,7 +3,7 @@
   "plugins": ["typescript", "react", "nextjs", "jsx-a11y", "import", "unicorn", "oxc"],
   "jsPlugins": ["eslint-plugin-perfectionist"],
   "categories": { "correctness": "error", "suspicious": "error" },
-  "ignorePatterns": [".next", "out", "next-env.d.ts", "src/api/schema.d.ts"],
+  "ignorePatterns": [".next", ".wrangler", "out", "next-env.d.ts", "src/api/schema.d.ts"],
   "rules": {
     "import/no-unassigned-import": "off",
     "no-else-return": ["error", { "allowElseIf": false }],
