@@ -45,8 +45,6 @@ export const useFocusProgression = () => {
       request: () =>
         sendInOrder(async () => {
           await apiRequest('post', '/api/v1/focus/progression/suggestions/{id}/accept', undefined, suggestion.id)
-          // The API accepts from the start of the week, where targets changed later in that week still win.
-          await saveFocusTargets(targets)
           await refresh()
         }),
       show: () => update((current) => ({ ...current, suggestion: null, targets })),

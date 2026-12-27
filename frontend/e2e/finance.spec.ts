@@ -257,7 +257,10 @@ const mockFinance = async (page: Page, start = usedData) => {
       return
     }
     if (resource === 'summary') {
-      await route.fulfill({ json: toSummary(data) })
+      const isUsed = searchParams.get('month') === '2027-01'
+      await route.fulfill({
+        json: { ...toSummary(data), ...(!isUsed && { plannedExpenses: toMoney(0), plannedIncome: toMoney(0) }) },
+      })
       return
     }
     if (method === 'GET') {

@@ -13,8 +13,10 @@ export const isMonthEmpty = ({ plan, total }: IMonthFigures) =>
     total.confirmedExpenses,
     total.confirmedIncome,
     total.confirmedSavings,
-    ...(plan ? [plan.expenses, plan.income, plan.savings] : []),
-  ].every(({ amountMinor }) => amountMinor === 0)
+    plan?.expenses,
+    plan?.income,
+    plan?.savings,
+  ].every((money) => !money?.amountMinor)
 
 export const toFlows = ({ plan, total }: IMonthFigures) => [
   { actual: total.confirmedIncome, label: monthReportText.income, planned: plan?.income },
@@ -38,21 +40,22 @@ const toRateFact = (label: string, total?: TMonthTotal) => {
   ]
 }
 
-export const toEndBalance = ({ plan, total }: IMonthFigures) =>
+export const toEndBalance = ({ isPast, plan, total }: IMonthFigures) =>
+  !isPast &&
   plan && {
     amount: formatMoney(
-      plan.income.amountMinor - plan.expenses.amountMinor - plan.savings.amountMinor,
+      plan.income.amountMinor - plan.expenses.amountMinor - (plan.savings?.amountMinor ?? 0),
       total.balance.currency,
     ),
     label: `At the end of ${toLongMonth(total.month)}`,
   }
 
-export const toBalance = ({ plan, total }: IMonthFigures) => ({
-  label: plan ? 'So far' : `At the end of ${toLongMonth(total.month)}`,
+export const toBalance = ({ isPast, total }: IMonthFigures) => ({
+  label: isPast ? `At the end of ${toLongMonth(total.month)}` : 'So far',
   value: formatMoney(total.balance.amountMinor, total.balance.currency),
 })
 
-export const toRateFacts = ({ plan, previous, total }: IMonthFigures) => [
-  ...toRateFact(plan ? 'Savings rate so far' : 'Savings rate', total),
+export const toRateFacts = ({ isPast, previous, total }: IMonthFigures) => [
+  ...toRateFact(isPast ? 'Savings rate' : 'Savings rate so far', total),
   ...toRateFact(`Savings rate in ${previous ? toLongMonth(previous.month) : ''}`, previous),
 ]

@@ -29,6 +29,8 @@ const planItem = (type: TPlanItem['type']): TPlanItem => ({
 })
 
 const payment = (status: TPayment['status'], sourceType: TPayment['sourceType'] = 'EXPENSE'): TPayment => ({
+  confirmedAmount: null,
+  confirmedDate: null,
   confirmedTransactionId: null,
   dueDate: '2027-03-28',
   id: status,

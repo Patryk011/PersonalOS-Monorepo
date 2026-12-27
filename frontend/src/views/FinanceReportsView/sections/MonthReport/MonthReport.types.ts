@@ -6,6 +6,7 @@ export interface IMonthReportProps {
 }
 
 export interface IMonthFigures {
+  isPast: boolean
   plan?: IMonthPlan
   previous?: TMonthTotal
   total: TMonthTotal

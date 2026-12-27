@@ -21,7 +21,8 @@ import styles from './MonthReport.module.scss'
 
 export const MonthReport = ({ day, today }: IMonthReportProps) => {
   const month = toMonthKey(day)
-  const { hasFailed, report, retry } = useMonthReport(day, month < toMonthKey(today))
+  const isPast = month < toMonthKey(today)
+  const { hasFailed, report, retry } = useMonthReport(day, isPast)
 
   if (hasFailed) {
     return <LoadFailure onRetry={retry} />
@@ -33,7 +34,7 @@ export const MonthReport = ({ day, today }: IMonthReportProps) => {
 
   const { plan, previous, total, trends } = report
 
-  if (!total || isMonthEmpty({ plan, total })) {
+  if (!total || isMonthEmpty({ isPast, plan, total })) {
     return (
       <Typography as="p" tone="secondary" variant="bodyMd">
         {`Nothing recorded in ${day.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}.`}
@@ -41,7 +42,7 @@ export const MonthReport = ({ day, today }: IMonthReportProps) => {
     )
   }
 
-  const figures = { plan, previous, total }
+  const figures = { isPast, plan, previous, total }
   const end = toEndBalance(figures)
 
   return (

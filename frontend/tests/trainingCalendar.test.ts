@@ -9,6 +9,7 @@ import { toWeekHeading, toWeekNote } from '@views/TrainingCalendarView/sections/
 
 const day = (date: string, workoutTitle: null | string, status: 'DONE' | 'PLANNED' | null = null) => ({
   date,
+  plannedExercises: [],
   summary: {
     completedWorkoutId: null,
     deloadWeek: false,

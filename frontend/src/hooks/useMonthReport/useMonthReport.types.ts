@@ -9,5 +9,5 @@ export type TTrends = TSchemas['FinanceCategoryTrendsResponse']
 export interface IMonthPlan {
   expenses: TMoney
   income: TMoney
-  savings: TMoney
+  savings?: TMoney
 }

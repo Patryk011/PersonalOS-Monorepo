@@ -35,25 +35,28 @@ const december = toTotal('2026-12', 930000, 541230, 150000)
 const plan = { expenses: toMoney(580000), income: toMoney(970000), savings: toMoney(150000) }
 
 test('forecasts the end of a month with a plan', () => {
-  expect(toBalance({ plan, total: january })).toEqual({ label: 'So far', value: '3,642.00 PLN' })
-  expect(toEndBalance({ plan, total: january })).toEqual({ amount: '2,400.00 PLN', label: 'At the end of January' })
-  expect(toBalance({ total: december }).label).toBe('At the end of December')
-  expect(toEndBalance({ total: december })).toBeUndefined()
+  expect(toBalance({ isPast: false, plan, total: january })).toEqual({ label: 'So far', value: '3,642.00 PLN' })
+  expect(toEndBalance({ isPast: false, plan, total: january })).toEqual({
+    amount: '2,400.00 PLN',
+    label: 'At the end of January',
+  })
+  expect(toBalance({ isPast: true, plan, total: december }).label).toBe('At the end of December')
+  expect(toEndBalance({ isPast: true, plan, total: december })).toBeFalsy()
 })
 
 test('leaves out the savings rate of a month without income', () => {
-  expect(toRateFacts({ plan, previous: december, total: january })).toEqual([
+  expect(toRateFacts({ isPast: false, plan, previous: december, total: january })).toEqual([
     { label: 'Savings rate so far', note: '1,000.00 of 8,500.00 PLN', value: '11.8%' },
     { label: 'Savings rate in December', note: '1,500.00 of 9,300.00 PLN', value: '16.1%' },
   ])
-  expect(toRateFacts({ previous: toTotal('2026-11', 0, 100, 0), total: december })).toHaveLength(1)
+  expect(toRateFacts({ isPast: true, previous: toTotal('2026-11', 0, 100, 0), total: december })).toHaveLength(1)
 })
 
 test('treats a month with only a plan as not empty', () => {
   const total = toTotal('2027-02', 0, 0, 0)
 
-  expect(isMonthEmpty({ total })).toBe(true)
-  expect(isMonthEmpty({ plan, total })).toBe(false)
+  expect(isMonthEmpty({ isPast: true, total })).toBe(true)
+  expect(isMonthEmpty({ isPast: false, plan, total })).toBe(false)
 })
 
 test('sorts trends by the last month and skips unused categories', () => {

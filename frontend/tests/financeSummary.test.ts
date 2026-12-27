@@ -107,6 +107,8 @@ test('compares with the same day of a shorter month', () => {
 
 test('shows what was received and when', () => {
   const payment = {
+    confirmedAmount: null,
+    confirmedDate: null,
     confirmedTransactionId: 'paid',
     dueDate: '2027-01-10',
     id: 'salary',

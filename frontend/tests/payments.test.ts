@@ -21,6 +21,8 @@ import { toBillsLead } from '@views/RecurringExpensesView/sections/Bills/Bills.u
 const toMoney = (amountMinor: number) => ({ amountMinor, currency: 'PLN' })
 
 const payment = (values: Partial<TPayment> = {}): TPayment => ({
+  confirmedAmount: null,
+  confirmedDate: null,
   confirmedTransactionId: null,
   dueDate: '2027-01-15',
   id: 'electricity-01',

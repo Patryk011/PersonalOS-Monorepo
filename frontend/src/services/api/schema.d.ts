@@ -363,6 +363,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/planned-payments/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen a skipped planned payment back to PLANNED */
+        post: operations["reopenPlannedPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/finance/planned-payments/{id}/skip": {
         parameters: {
             query?: never;
@@ -483,6 +500,23 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/savings-goals/{goalId}/contributions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update or confirm a savings goal contribution */
+        patch: operations["updateSavingsContribution"];
         trace?: never;
     };
     "/api/v1/finance/savings-goals/{id}": {
@@ -671,6 +705,40 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fitness/schedule/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move a single planned workout to another date without changing the recurring weekly plan */
+        post: operations["movePlannedWorkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fitness/schedule/overrides/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Clear a one-off fitness schedule override for a date */
+        delete: operations["clearFitnessScheduleOverride"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1978,6 +2046,11 @@ export interface components {
             /** @description Optional initial sets */
             sets?: (components["schemas"]["WorkoutSetInput"] | null)[] | null;
             /**
+             * @description Optional local start time (HH:mm) when logging a completed workout
+             * @example 17:30
+             */
+            startTime?: string | null;
+            /**
              * @description Workout name
              * @example Upper body
              */
@@ -2128,7 +2201,7 @@ export interface components {
              * @example 21:30
              */
             plannedTime: string | null;
-            status: components["schemas"]["PlanItemStatus"];
+            status: components["schemas"]["MeditationSlotStatus"];
         };
         /** @description Morning and evening meditation progress for the selected day. */
         DashboardMeditationSummary: {
@@ -2373,6 +2446,43 @@ export interface components {
              */
             weekStartDate: string;
         };
+        /** @description Planned exercise prescription for today on an exercise progress chart. */
+        ExercisePlannedPoint: {
+            /**
+             * Format: date
+             * @description Planned date (YYYY-MM-DD)
+             * @example 2027-01-13
+             */
+            date: string;
+            /**
+             * Format: int32
+             * @description Planned repetitions per set
+             * @example 6
+             */
+            reps: number;
+            /**
+             * Format: int32
+             * @description Planned total repetitions (totalSets * reps)
+             * @example 24
+             */
+            totalReps: number;
+            /**
+             * Format: int32
+             * @description Planned number of sets
+             * @example 4
+             */
+            totalSets: number;
+            /**
+             * @description Planned total volume (totalSets * reps * weightKg) in kg
+             * @example 1680
+             */
+            totalVolumeKg: number;
+            /**
+             * @description Planned weight per set in kg (deload-adjusted when applicable), or null for bodyweight
+             * @example 70
+             */
+            weightKg: number | null;
+        };
         /** @description Single workout performance point for an exercise progress chart. */
         ExerciseProgressPoint: {
             /**
@@ -2429,6 +2539,8 @@ export interface components {
              * @example Bench press
              */
             exerciseName: string;
+            /** @description Planned prescription for today if scheduled and not yet completed today, or null */
+            plannedToday: components["schemas"]["ExercisePlannedPoint"] | null;
             /** @description Completed workout points ordered oldest to newest */
             points: components["schemas"]["ExerciseProgressPoint"][];
         };
@@ -2581,10 +2693,17 @@ export interface components {
              * @description Local date (YYYY-MM-DD)
              */
             date: string;
+            /** @description Planned exercises for this day (deload-adjusted when applicable) */
+            plannedExercises: components["schemas"]["PlannedExerciseDto"][];
             summary: components["schemas"]["DashboardFitnessSummary"];
         };
         /** @description Fitness Dashboard overview: today's workout/recovery status, weekly schedule, deload load %, and recent workouts. */
         FitnessOverviewResponse: {
+            /**
+             * Format: uuid
+             * @description Currently in-progress workout identifier, or null
+             */
+            activeWorkoutId: string | null;
             /**
              * Format: int32
              * @description Completed workouts in this week
@@ -3342,6 +3461,11 @@ export interface components {
          */
         MeditationSessionStatus: "RUNNING" | "PAUSED" | "COMPLETED" | "SKIPPED" | "CANCELLED";
         /**
+         * @description Execution status of a morning or evening meditation slot.
+         * @enum {string}
+         */
+        MeditationSlotStatus: "NOT_PLANNED" | "PLANNED" | "RUNNING" | "DONE" | "SKIPPED";
+        /**
          * @description Whether a meditation session is the morning or evening slot
          * @enum {string}
          */
@@ -3438,6 +3562,26 @@ export interface components {
              * @description Planned workouts for the week
              */
             workoutsPlanned: number;
+        };
+        /** @description Move a single planned workout from one date to another without changing the recurring weekly plan. */
+        MovePlannedWorkoutRequest: {
+            /**
+             * Format: date
+             * @description Original date of the planned workout (YYYY-MM-DD)
+             * @example 2027-01-13
+             */
+            fromDate: string;
+            /**
+             * @description Optional new planned local start time (HH:mm); keeps original plannedTime when omitted
+             * @example 18:00
+             */
+            plannedTime?: string | null;
+            /**
+             * Format: date
+             * @description Target date to move the workout to (YYYY-MM-DD)
+             * @example 2027-01-14
+             */
+            toDate: string;
         };
         /** @description Per-event notification preferences (skipped items never trigger reminders). */
         NotificationPreferences: {
@@ -3555,8 +3699,51 @@ export interface components {
              */
             secondItemId: string;
         };
+        /** @description Planned exercise prescription (sets, reps, weight) inside a weekly training plan day. */
+        PlannedExerciseDto: {
+            /**
+             * @description Whether the exercise uses bodyweight
+             * @example false
+             */
+            bodyweight?: boolean;
+            /**
+             * Format: uuid
+             * @description Optional exercise catalog identifier
+             */
+            exerciseId?: string | null;
+            /**
+             * @description Exercise name
+             * @example Bench press
+             */
+            exerciseName: string;
+            /**
+             * Format: int32
+             * @description Planned repetitions per set
+             * @example 6
+             */
+            reps: number;
+            /**
+             * Format: int32
+             * @description Planned number of sets
+             * @example 4
+             */
+            sets: number;
+            /**
+             * @description Planned weight per set in kg, or null for bodyweight
+             * @example 70
+             */
+            weightKg?: number | null;
+        };
         /** @description A materialized monthly planned income or recurring bill awaiting confirmation. */
         PlannedPaymentResponse: {
+            /** @description Confirmed actual amount if confirmed, else null */
+            confirmedAmount: components["schemas"]["Money"] | null;
+            /**
+             * Format: date
+             * @description Confirmed actual payment date (YYYY-MM-DD) if confirmed, else null
+             * @example 2027-01-13
+             */
+            confirmedDate: string | null;
             /**
              * Format: uuid
              * @description Confirmed transaction ID if confirmed, else null
@@ -4057,6 +4244,28 @@ export interface components {
              */
             name?: string | null;
         };
+        /** @description Partially update or confirm a savings goal contribution. */
+        UpdateSavingsContributionRequest: {
+            /**
+             * Format: int64
+             * @description Updated contribution amount in minor units
+             * @example 50000
+             */
+            amountMinor?: number | null;
+            /**
+             * @description Whether the contribution is confirmed (counts toward saved total)
+             * @example true
+             */
+            confirmed?: boolean | null;
+            /**
+             * Format: date
+             * @description Updated contribution date (YYYY-MM-DD)
+             * @example 2027-01-15
+             */
+            date?: string | null;
+            /** @description Optional note */
+            note?: string | null;
+        };
         /** @description Edit a savings goal. */
         UpdateSavingsGoalRequest: {
             /** @description If true, clears targetDate */
@@ -4326,6 +4535,8 @@ export interface components {
              * @example 3
              */
             dayOfWeek: number;
+            /** @description Optional planned exercises (sets, reps, weight) for this workout day */
+            exercises?: components["schemas"]["PlannedExerciseDto"][];
             kind: components["schemas"]["WorkoutKind"];
             /**
              * @description Planned local start time (HH:mm), or null
@@ -4342,6 +4553,15 @@ export interface components {
              * @example Upper body
              */
             workoutTitle: string | null;
+        };
+        /** @description Largest confirmed expense recorded during the reviewed week. */
+        WeeklyReviewExpenseHighlight: {
+            amount: components["schemas"]["Money"];
+            /**
+             * @description Transaction title
+             * @example Rent
+             */
+            title: string;
         };
         /** @description Compact summary of a previously saved weekly review. */
         WeeklyReviewHistoryItem: {
@@ -4367,6 +4587,21 @@ export interface components {
              * @description Reviewed week start date
              */
             weekStart: string;
+        };
+        /** @description Confirmed income transaction recorded during the reviewed week. */
+        WeeklyReviewIncomeItem: {
+            amount: components["schemas"]["Money"];
+            /**
+             * Format: date
+             * @description Transaction date (YYYY-MM-DD)
+             * @example 2027-01-08
+             */
+            date: string;
+            /**
+             * @description Income title
+             * @example Salary
+             */
+            title: string;
         };
         /** @description Cross-module weekly numbers, reflection answers, and synced next-week priorities. */
         WeeklyReviewResponse: {
@@ -4402,6 +4637,10 @@ export interface components {
              * @description Saved review ID, or null if not yet saved
              */
             id: string | null;
+            /** @description Confirmed income transactions recorded during the week */
+            incomeItems: components["schemas"]["WeeklyReviewIncomeItem"][];
+            /** @description Largest confirmed expense in the week, or null if none */
+            largestExpense: components["schemas"]["WeeklyReviewExpenseHighlight"] | null;
             /** @description Reflection: lessons */
             lessons: string | null;
             /**
@@ -4416,7 +4655,7 @@ export interface components {
             meditationCompletedSessions: number;
             /**
              * Format: int32
-             * @description Total planned meditation slots for the week (14 for 2/day)
+             * @description Total planned meditation slots for the week based on scheduled meditation plan items
              */
             meditationPlannedSlots: number;
             /** @description Live planner priority tasks for nextWeekStart */
@@ -5488,6 +5727,28 @@ export interface operations {
             };
         };
     };
+    reopenPlannedPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannedPaymentResponse"];
+                };
+            };
+        };
+    };
     skipPlannedPayment: {
         parameters: {
             query?: never;
@@ -5713,6 +5974,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SavingsGoalResponse"];
+                };
+            };
+        };
+    };
+    updateSavingsContribution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goalId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSavingsContributionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsContributionResponse"];
                 };
             };
         };
@@ -6073,6 +6361,50 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ExerciseProgressResponse"];
                 };
+            };
+        };
+    };
+    movePlannedWorkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MovePlannedWorkoutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FitnessDayScheduleResponse"];
+                };
+            };
+        };
+    };
+    clearFitnessScheduleOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -146,6 +146,7 @@ test('the next workout says when it is planned', () => {
 
 const toDay = (date: string, status: 'DONE' | 'PLANNED' | 'RUNNING') => ({
   date,
+  plannedExercises: [],
   summary: {
     completedWorkoutId: status === 'DONE' ? 'Lower body 2027-01-11' : null,
     deloadWeek: false,

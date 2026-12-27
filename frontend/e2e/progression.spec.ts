@@ -54,6 +54,7 @@ const mockProgression = async (page: Page) => {
     await route.fulfill({ json: saved.targets })
   })
   await page.route('**/api/v1/focus/progression/suggestions/suggestion/accept', async (route) => {
+    saved.targets = { ...saved.targets, mondaySeconds: 21_000, tuesdaySeconds: 21_000 }
     server.suggestion = null
     await route.fulfill({ json: saved.targets })
   })
@@ -105,7 +106,7 @@ test('A higher target is accepted', async ({ page }) => {
   await card.getByRole('button', { name: 'Accept 31 h 40 min' }).click()
   await expect(card).toBeHidden()
   await expect(main.getByRole('status')).toHaveText('31 h 40 min a week')
-  await expect.poll(() => sent).toHaveLength(1)
+  expect(sent).toHaveLength(0)
   await page.reload()
   await expect(main.getByRole('status')).toHaveText('31 h 40 min a week')
 })
