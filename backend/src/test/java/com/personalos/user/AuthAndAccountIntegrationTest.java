@@ -5,11 +5,15 @@ import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.mail.MailSendException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -22,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -36,6 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@ExtendWith(OutputCaptureExtension.class)
 @DisplayName("Stage 1 Auth and Account API")
 class AuthAndAccountIntegrationTest {
 
@@ -341,6 +347,42 @@ class AuthAndAccountIntegrationTest {
                                     """.formatted(email)))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.email").value(email));
+        }
+
+        @Test
+        @DisplayName("Should return 202 and log warning without email or token when password reset email fails")
+        void shouldReturnAcceptedWhenPasswordResetEmailDeliveryFails(CapturedOutput output) throws Exception {
+            CsrfContext csrf = fetchCsrf();
+            String email = "mailfail-" + UUID.randomUUID() + "@example.com";
+            registerAndGetSessionCookie("MailFailUser", email, "initialPass123!");
+
+            doThrow(new MailSendException("SMTP unavailable for " + email))
+                    .when(passwordResetEmailSender)
+                    .sendPasswordResetEmail(eq(email), eq("MailFailUser"), any(String.class), any(Instant.class));
+
+            mockMvc.perform(post("/api/v1/auth/password-reset")
+                            .cookie(csrf.cookie())
+                            .header("X-XSRF-TOKEN", csrf.token())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"email": "%s"}
+                                    """.formatted(email)))
+                    .andExpect(status().isAccepted())
+                    .andExpect(content().string(""));
+
+            ArgumentCaptor<String> tokenCaptor = ArgumentCaptor.forClass(String.class);
+            verify(passwordResetEmailSender).sendPasswordResetEmail(
+                    eq(email),
+                    eq("MailFailUser"),
+                    tokenCaptor.capture(),
+                    any(Instant.class)
+            );
+            String rawToken = tokenCaptor.getValue();
+            assertThat(rawToken).isNotBlank();
+            assertThat(output.getOut())
+                    .contains("Password reset email delivery failed")
+                    .doesNotContain(email)
+                    .doesNotContain(rawToken);
         }
 
         @Test

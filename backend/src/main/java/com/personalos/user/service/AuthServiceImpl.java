@@ -19,6 +19,7 @@ import com.personalos.user.repository.UserAccountRepository;
 import com.personalos.user.repository.UserSettingsRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.mail.MailException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -150,12 +151,19 @@ public class AuthServiceImpl implements AuthService {
         );
         passwordResetTokenRepository.save(entity);
 
-        passwordResetEmailSender.sendPasswordResetEmail(user.getEmail(), user.getName(), rawToken, expiresAt);
-
-        log.atInfo()
-                .addKeyValue("userId", user.getId().toString())
-                .addKeyValue("step", "password_reset_requested")
-                .log("Password reset token issued");
+        try {
+            passwordResetEmailSender.sendPasswordResetEmail(user.getEmail(), user.getName(), rawToken, expiresAt);
+            log.atInfo()
+                    .addKeyValue("userId", user.getId().toString())
+                    .addKeyValue("step", "password_reset_requested")
+                    .log("Password reset token issued");
+        } catch (MailException ex) {
+            log.atWarn()
+                    .addKeyValue("userId", user.getId().toString())
+                    .addKeyValue("step", "password_reset_email_failed")
+                    .addKeyValue("errorType", ex.getClass().getSimpleName())
+                    .log("Password reset email delivery failed");
+        }
     }
 
     @Override
