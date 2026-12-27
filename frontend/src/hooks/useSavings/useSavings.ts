@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation'
 import { apiRequest } from '@services/api/apiRequest'
 
 import { useLoad } from '../useLoad/useLoad'
-import type { IContributionValues, IGoalValues } from './useSavings.types'
+import type { IContributionValues, IGoalValues, TContribution } from './useSavings.types'
 
 const loadGoals = () => apiRequest('get', '/api/v1/finance/savings-goals').then((goals) => ({ goals }))
 
@@ -35,11 +35,17 @@ export const useSavings = () => {
     await refresh()
   }
 
-  const addContribution = async (goalId: string, values: IContributionValues, replacedId?: string) => {
+  const addContribution = async (goalId: string, values: IContributionValues) => {
     await apiRequest('post', '/api/v1/finance/savings-goals/{id}/contributions', values, goalId)
-    if (replacedId) {
-      await apiRequest('delete', '/api/v1/finance/savings-contributions/{id}', undefined, replacedId)
-    }
+    await refresh()
+  }
+
+  const changeContribution = async (
+    { goalId, id }: TContribution,
+    { amountMinor, confirmed, date }: IContributionValues,
+  ) => {
+    const change = { amountMinor, confirmed, date }
+    await apiRequest('patch', '/api/v1/finance/savings-goals/{goalId}/contributions/{id}', change, [goalId, id])
     await refresh()
   }
 
@@ -52,6 +58,7 @@ export const useSavings = () => {
     ...data,
     addContribution,
     addGoal,
+    changeContribution,
     changeGoal,
     changeMonthlyPlan,
     deleteContribution,
