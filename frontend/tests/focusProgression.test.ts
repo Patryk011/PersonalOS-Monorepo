@@ -1,9 +1,14 @@
 import { expect, test } from 'vitest'
 
+import { formatDayRange } from '@utils/formatDayRange/formatDayRange'
+
 import type { TDayTargets, TFocusSuggestion } from '@hooks/useFocusProgression/useFocusProgression.types'
 import { toTargetDays } from '@hooks/useFocusProgression/useFocusProgression.utils'
 
+import type { TDaySettings } from '@views/FocusProgressionView/sections/DayFit/DayFit.types'
+import { toDayParts, toFits } from '@views/FocusProgressionView/sections/DayFit/DayFit.utils'
 import { toDayNote } from '@views/FocusProgressionView/sections/DayTargets/DayTargets.utils'
+import { toDeloadText, toWeekOptions } from '@views/FocusProgressionView/sections/LighterWeek/LighterWeek.utils'
 import {
   toDismissText,
   toSuggestionText,
@@ -30,6 +35,13 @@ const suggestion: TFocusSuggestion = {
   tuesdaySeconds: 21_000,
   weeklyTotalSeconds: 114_000,
   weekStart: '2027-01-11',
+}
+
+const settings: TDaySettings = {
+  enabledModules: ['FOCUS', 'MEDITATION'],
+  focusBreakSeconds: 600,
+  focusWorkSeconds: 3000,
+  meditationDurationSeconds: 1200,
 }
 
 const lastWeek = { actualSeconds: 96_000, targetSeconds: 100_800 }
@@ -73,4 +85,39 @@ test('a day is intense when its target is at least the average one', () => {
   expect(toDayNote(12_000, days, 3000)).toBe('Low intensity, 4 sessions')
   expect(toDayNote(3000, days, 3000)).toBe('Low intensity, 1 session')
   expect(toDayNote(0, days, 3000)).toBe('No sessions')
+})
+
+test('the rest of the day is what sleep, focus, breaks and meditation leave', () => {
+  const [longest, peak] = toFits({ days, peakDaySeconds: 36_000, settings })
+  expect(longest).toMatchObject({
+    left: 34_200,
+    note: 'Sleep 8 h, Focus 5 h, Breaks 50 min, Meditation 40 min',
+    title: 'Monday, 5 h',
+  })
+  expect(peak).toMatchObject({ left: 12_600, title: 'Long-term direction, 10 h' })
+})
+
+test('a day without breaks or meditation leaves them out, a day that is too long leaves nothing', () => {
+  const withoutMeditation = { ...settings, enabledModules: ['FOCUS' as const] }
+  expect(toDayParts(3000, withoutMeditation).note).toBe('Sleep 8 h, Focus 50 min')
+  expect(toDayParts(57_600, settings).left).toBe(0)
+  expect(toFits({ days: days.map((day) => ({ ...day, seconds: 0 })), peakDaySeconds: null, settings })).toEqual([])
+})
+
+test('the deload week is compared with the usual target', () => {
+  const deloadWeek = { scheduled: true, targetSeconds: 64_800, weekStart: '2027-01-25' }
+  expect(toDeloadText({ days, deloadWeek })).toBe(
+    '25–31 January is planned as a deload week: 18 h, 60% of your usual target.',
+  )
+  expect(toDeloadText({ days, deloadWeek: { ...deloadWeek, scheduled: false } })).toContain('is suggested as')
+  expect(toWeekOptions(new Date(2027, 0, 11)).slice(1, 4)).toEqual([
+    { label: '18–24 January', value: '2027-01-18' },
+    { label: '25–31 January', value: '2027-01-25' },
+    { label: '1–7 February', value: '2027-02-01' },
+  ])
+})
+
+test('a range names both months only when they differ', () => {
+  expect(formatDayRange(new Date(2026, 11, 28), new Date(2027, 0, 3), 'short')).toBe('28 Dec–3 Jan')
+  expect(formatDayRange(new Date(2027, 0, 11), new Date(2027, 0, 17), 'short')).toBe('11–17 Jan')
 })

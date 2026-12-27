@@ -1,8 +1,11 @@
 'use client'
 
+import { findWeekStart } from '@utils/findWeekStart/findWeekStart'
+
 import { useFocusProgression } from '@hooks/useFocusProgression/useFocusProgression'
 import { toTargetDays } from '@hooks/useFocusProgression/useFocusProgression.utils'
 import { useSettings } from '@hooks/useSettings/useSettings'
+import { useToday } from '@hooks/useToday/useToday'
 
 import { Typography } from '@ui/Typography/Typography'
 
@@ -10,21 +13,24 @@ import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
 import { focusProgressionText } from './FocusProgressionView.consts'
+import { DayFit } from './sections/DayFit/DayFit'
 import { DayTargets } from './sections/DayTargets/DayTargets'
+import { LighterWeek } from './sections/LighterWeek/LighterWeek'
 import { Suggestion } from './sections/Suggestion/Suggestion'
 
 import styles from './FocusProgressionView.module.scss'
 
 export const FocusProgressionView = () => {
-  const { acceptSuggestion, changeTargets, dismissSuggestion, hasFailed, progression, retry, unsaved } =
+  const { acceptSuggestion, changeTargets, dismissSuggestion, hasFailed, planDeloadWeek, progression, retry, unsaved } =
     useFocusProgression()
   const { settings } = useSettings()
+  const today = useToday()
 
   if (hasFailed) {
     return <LoadFailure onRetry={retry} />
   }
 
-  if (!progression || !settings) {
+  if (!progression || !settings || !today) {
     return (
       <div aria-busy="true">
         <Typography as="p" tone="secondary" variant="bodyMd">
@@ -35,7 +41,7 @@ export const FocusProgressionView = () => {
     )
   }
 
-  const { lastWeek, suggestion, suggestionBase, targets } = progression
+  const { deloadWeek, lastWeek, suggestion, suggestionBase, targets } = progression
   const days = toTargetDays(targets, settings.weekStartsOn)
 
   return (
@@ -57,6 +63,22 @@ export const FocusProgressionView = () => {
             onChange={(key, seconds) => changeTargets({ [key]: seconds })}
             workSeconds={settings.focusWorkSeconds}
           />
+        </div>
+        <div className={styles.column}>
+          <DayFit
+            days={days}
+            onPeakChange={(peakDaySeconds) => changeTargets({ peakDaySeconds })}
+            peakDaySeconds={targets.peakDaySeconds}
+            settings={settings}
+          />
+          {deloadWeek && (
+            <LighterWeek
+              days={days}
+              deloadWeek={deloadWeek}
+              onPlan={planDeloadWeek}
+              thisWeek={findWeekStart(today, settings.weekStartsOn)}
+            />
+          )}
         </div>
       </div>
       {unsaved && <UnsavedToast onRetry={unsaved.retry} />}

@@ -62,11 +62,17 @@ export const useFocusProgression = () => {
       undo: refresh,
     })
 
+  const planDeloadWeek = async (weekStart: string) => {
+    await apiRequest('put', '/api/v1/focus/progression/deload-week', { weekStart })
+    await refresh()
+  }
+
   return {
     acceptSuggestion,
     changeTargets,
     dismissSuggestion,
     hasFailed,
+    planDeloadWeek,
     progression: data,
     retry,
     unsaved,

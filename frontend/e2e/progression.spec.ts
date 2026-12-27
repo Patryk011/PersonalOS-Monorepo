@@ -57,6 +57,11 @@ const mockProgression = async (page: Page) => {
     server.suggestion = null
     await route.fulfill({ json: saved.targets })
   })
+  await page.route('**/api/v1/focus/progression/deload-week', async (route) => {
+    const { weekStart } = route.request().postDataJSON()
+    server.deloadWeek = { ...server.deloadWeek, scheduled: true, weekStart }
+    await route.fulfill({ json: server.deloadWeek })
+  })
   return sent
 }
 
@@ -67,7 +72,7 @@ test.beforeEach(async ({ page }) => {
 
 test.afterEach(saveVideo)
 
-test('Daily targets are changed and saved', async ({ page }) => {
+test('Daily targets and the long-term direction are changed and saved', async ({ page }) => {
   await page.setViewportSize({ height: 800, width: 320 })
   const sent = await mockProgression(page)
   const main = await openPage(page, '/focus/progression')
@@ -81,10 +86,12 @@ test('Daily targets are changed and saved', async ({ page }) => {
   await expect(main.getByRole('region', { name: 'Try 32 h 30 min this week?' })).toContainText(
     'The suggestion adds one session on Monday and one on Tuesday.',
   )
+  await main.getByLabel('Long-term direction').selectOption('10 h')
+  await expect(main.getByRole('heading', { name: 'Long-term direction, 10 h' })).toBeVisible()
   await expect
     .poll(() => sent.at(-1))
-    .toMatchObject({ mondaySeconds: 18_000, saturdaySeconds: 9000, sundaySeconds: 12_000 })
-  expect(sent).toHaveLength(3)
+    .toMatchObject({ mondaySeconds: 18_000, peakDaySeconds: 36_000, saturdaySeconds: 9000, sundaySeconds: 12_000 })
+  expect(sent).toHaveLength(4)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
 
@@ -101,4 +108,20 @@ test('A higher target is accepted', async ({ page }) => {
   await expect.poll(() => sent).toHaveLength(1)
   await page.reload()
   await expect(main.getByRole('status')).toHaveText('31 h 40 min a week')
+})
+
+test('A suggested deload week is moved and planned', async ({ page }) => {
+  await mockProgression(page)
+  const main = await openPage(page, '/focus/progression')
+  const lighter = main.getByRole('region', { name: 'Lighter week' })
+
+  await expect(lighter).toContainText('25–31 January is suggested as a deload week: 18 h, 60% of your usual target.')
+  await lighter.getByRole('button', { name: 'Plan deload week' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Plan deload week' })
+  await expect(dialog.getByLabel('Week')).toHaveValue('2027-01-25')
+  await dialog.getByLabel('Week').selectOption('18–24 January')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(lighter).toContainText('18–24 January is planned as a deload week')
+  await expect(lighter.getByRole('button', { name: 'Move deload week' })).toBeVisible()
 })
