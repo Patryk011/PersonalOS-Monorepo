@@ -8,5 +8,5 @@ export const useExerciseProgress = (exerciseId: string) => {
     apiRequest('get', '/api/v1/fitness/exercises/{id}/progress', { limit: shownPoints }, exerciseId),
   )
 
-  return { hasFailed, points: data?.points, retry }
+  return { hasFailed, progress: data, retry }
 }

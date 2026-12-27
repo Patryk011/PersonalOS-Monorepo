@@ -1,6 +1,8 @@
 import { formatWeight } from '@utils/formatWeight/formatWeight'
 
-import type { TProgressPoint } from '@hooks/useExerciseProgress/useExerciseProgress.types'
+import type { TPlannedPoint, TProgressPoint } from '@hooks/useExerciseProgress/useExerciseProgress.types'
+
+import { mostPoints } from './ExerciseHistory.consts'
 
 const toDayAndMonth = (date: string) =>
   new Date(`${date}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
@@ -50,4 +52,37 @@ export const toVolumeNote = (points: ReadonlyArray<TProgressPoint>) => {
   return days.length > 0
     ? `Volume fell on ${new Intl.ListFormat('en-GB').format(days)}, when the weight went up.`
     : undefined
+}
+
+export const toCharts = (points: ReadonlyArray<TProgressPoint>, plannedToday: null | TPlannedPoint) => {
+  const isWeighted = hasWeights(points)
+  const plan = isWeighted === (plannedToday?.weightKg !== null) ? plannedToday : null
+  const planned = plan && {
+    date: plan.date,
+    id: 'planned',
+    isPlanned: true,
+    maxWeightKg: plan.weightKg,
+    repsAtMaxWeight: plan.reps,
+    totalReps: plan.totalReps,
+    totalVolumeKg: plan.totalVolumeKg,
+  }
+  const shown = [
+    ...points.map((point) => ({ ...point, id: point.workoutId, isPlanned: false })),
+    ...(planned ? [planned] : []),
+  ].slice(-mostPoints)
+  return {
+    best: shown.map(({ date, id, isPlanned, maxWeightKg, repsAtMaxWeight }) => ({
+      date,
+      id,
+      isPlanned,
+      value: isWeighted ? (maxWeightKg ?? 0) : repsAtMaxWeight,
+    })),
+    hasPlan: planned !== null,
+    volume: shown.map(({ date, id, isPlanned, totalReps, totalVolumeKg }) => ({
+      date,
+      id,
+      isPlanned,
+      value: isWeighted ? totalVolumeKg : totalReps,
+    })),
+  }
 }

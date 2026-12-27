@@ -3,24 +3,25 @@ import { useExerciseProgress } from '@hooks/useExerciseProgress/useExerciseProgr
 import { Typography } from '@ui/Typography/Typography'
 
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+import { PlanLegend } from '@components/PlanLegend/PlanLegend'
 import { Section } from '@components/Section/Section'
 
 import { BarChart } from '../BarChart/BarChart'
 import { DotChart } from '../DotChart/DotChart'
 import { exerciseHistoryText } from './ExerciseHistory.consts'
 import type { IExerciseHistoryProps } from './ExerciseHistory.types'
-import { hasWeights, toLeadText, toVolumeNote } from './ExerciseHistory.utils'
+import { hasWeights, toCharts, toLeadText, toVolumeNote } from './ExerciseHistory.utils'
 
 import styles from './ExerciseHistory.module.scss'
 
 export const ExerciseHistory = ({ exerciseId }: IExerciseHistoryProps) => {
-  const { hasFailed, points, retry } = useExerciseProgress(exerciseId)
+  const { hasFailed, progress, retry } = useExerciseProgress(exerciseId)
 
   if (hasFailed) {
     return <LoadFailure onRetry={retry} />
   }
 
-  if (!points) {
+  if (!progress) {
     return (
       <div aria-busy="true">
         <Typography as="p" tone="secondary" variant="bodyMd">
@@ -31,6 +32,8 @@ export const ExerciseHistory = ({ exerciseId }: IExerciseHistoryProps) => {
     )
   }
 
+  const { plannedToday, points } = progress
+
   if (points.length === 0) {
     return (
       <Typography as="p" tone="secondary" variant="bodyMd">
@@ -40,6 +43,7 @@ export const ExerciseHistory = ({ exerciseId }: IExerciseHistoryProps) => {
   }
 
   const isWeighted = hasWeights(points)
+  const charts = toCharts(points, plannedToday)
   const note = isWeighted ? toVolumeNote(points) : undefined
 
   return (
@@ -48,24 +52,15 @@ export const ExerciseHistory = ({ exerciseId }: IExerciseHistoryProps) => {
         {toLeadText(points)}
       </Typography>
       <div className={styles.charts}>
-        <Section id="best-set" title={isWeighted ? exerciseHistoryText.weight : exerciseHistoryText.reps}>
-          <DotChart
-            points={points.map(({ date, maxWeightKg, repsAtMaxWeight, workoutId }) => ({
-              date,
-              id: workoutId,
-              value: isWeighted ? (maxWeightKg ?? 0) : repsAtMaxWeight,
-            }))}
-            unit={isWeighted ? 'kg' : undefined}
-          />
+        <Section
+          aside={charts.hasPlan && <PlanLegend messages={{ planned: exerciseHistoryText.planned }} />}
+          id="best-set"
+          title={isWeighted ? exerciseHistoryText.weight : exerciseHistoryText.reps}
+        >
+          <DotChart points={charts.best} unit={isWeighted ? 'kg' : undefined} />
         </Section>
         <Section id="volume" title={isWeighted ? exerciseHistoryText.volume : exerciseHistoryText.totalReps}>
-          <BarChart
-            points={points.map(({ date, totalReps, totalVolumeKg, workoutId }) => ({
-              date,
-              id: workoutId,
-              value: isWeighted ? totalVolumeKg : totalReps,
-            }))}
-          />
+          <BarChart points={charts.volume} />
           {note && (
             <Typography as="p" className={styles.note} tone="secondary" variant="bodyMd">
               {note}

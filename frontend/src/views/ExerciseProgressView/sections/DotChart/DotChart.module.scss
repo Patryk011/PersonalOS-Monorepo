@@ -1,3 +1,5 @@
+@use '@theme/mixins' as *;
+
 .dotChart {
   position: relative;
   padding-left: var(--spacing-48);
@@ -52,11 +54,20 @@
 }
 
 .dot {
+  --accent: var(--colors-fitness);
+
   position: absolute;
   left: 50%;
   width: 0.875rem;
   height: 0.875rem;
   border-radius: 50%;
-  background: var(--colors-fitness);
   transform: translate(-50%, 50%);
+}
+
+.actual {
+  background: var(--accent);
+}
+
+.planned {
+  @include planned;
 }

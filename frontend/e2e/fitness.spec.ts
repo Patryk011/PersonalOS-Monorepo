@@ -199,6 +199,9 @@ const mockFitness = async (page: Page) => {
   await page.route('**/api/v1/fitness/exercises/*/progress?*', (route) =>
     route.fulfill({
       json: {
+        plannedToday: route.request().url().includes('Bench')
+          ? { date: '2027-01-13', reps: 6, totalReps: 24, totalSets: 4, totalVolumeKg: 1680, weightKg: 70 }
+          : null,
         points: route.request().url().includes('Bench')
           ? [toPoint('2026-11-18', 60, 6), toPoint('2026-12-02', 62.5, 5), toPoint('2027-01-06', 67.5, 6)]
           : [],
@@ -559,9 +562,9 @@ test('Progress shows how the weight and the volume of an exercise change', async
 
   await expect(main.getByLabel('Exercise')).toHaveValue('Bench press')
   await expect(main.getByText('67.5 kg for 4 sets of 6, up from 60 kg on 18 November.')).toBeVisible()
-  await expect(main.getByRole('region', { name: 'Weight per set, kg' }).getByRole('listitem').last()).toHaveText(
-    '6 Jan 67.5',
-  )
+  const weight = main.getByRole('region', { name: 'Weight per set, kg' })
+  await expect(weight.getByRole('listitem').nth(2)).toHaveText('6 Jan 67.5')
+  await expect(weight.getByRole('listitem').last()).toHaveText('13 Jan Planned today: 70')
   const volume = main.getByRole('region', { name: 'Volume, sets × reps × kg' })
   await expect(volume.getByRole('listitem').nth(1)).toHaveText('2 Dec 1,250')
   await expect(volume).toContainText('Volume fell on 2 December, when the weight went up.')

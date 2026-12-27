@@ -3,6 +3,7 @@ import { Typography } from '@ui/Typography/Typography'
 import { PointLabel } from '../PointLabel/PointLabel'
 import type { IDotChartProps } from './DotChart.types'
 import { toScale } from './DotChart.utils'
+import { dotVariants } from './DotChart.variants'
 
 import styles from './DotChart.module.scss'
 
@@ -21,12 +22,12 @@ export const DotChart = ({ points, unit }: IDotChartProps) => {
         ))}
       </div>
       <ol className={styles.points}>
-        {points.map(({ date, id, value }) => (
+        {points.map(({ date, id, isPlanned, value }) => (
           <li className={styles.point} key={id}>
             <div aria-hidden="true" className={styles.plot}>
-              <div className={styles.dot} style={{ bottom: `${toPercent(value)}%` }} />
+              <div className={dotVariants({ isPlanned })} style={{ bottom: `${toPercent(value)}%` }} />
             </div>
-            <PointLabel date={date} value={value} />
+            <PointLabel date={date} isPlanned={isPlanned} value={value} />
           </li>
         ))}
       </ol>
