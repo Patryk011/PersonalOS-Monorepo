@@ -809,6 +809,30 @@ public class FitnessServiceImpl implements FitnessService {
         scheduleOverrideRepository.deleteByUserIdAndOverrideDate(userId, date);
     }
 
+    @Override
+    public Set<LocalDate> getPlannedWorkoutDatesInRange(UUID userId, LocalDate from, LocalDate to) {
+        if (to.isBefore(from)) {
+            return Set.of();
+        }
+        List<PlanVersion> planVersionsDesc = loadPlanVersionsUpTo(userId, to);
+        Map<LocalDate, FitnessScheduleOverrideEntity> overridesByDate = scheduleOverrideRepository
+                .findByUserIdAndOverrideDateBetween(userId, from, to)
+                .stream()
+                .collect(Collectors.toMap(FitnessScheduleOverrideEntity::getOverrideDate, o -> o, (a, b) -> a));
+
+        Set<LocalDate> plannedDates = new HashSet<>();
+        for (LocalDate cursor = from; !cursor.isAfter(to); cursor = cursor.plusDays(1)) {
+            ResolvedPlanDay planDay = resolveEffectivePlanDay(planVersionsDesc, overridesByDate.get(cursor), cursor);
+            if (planDay != null
+                    && !planDay.recoveryDay()
+                    && planDay.workoutTitle() != null
+                    && !planDay.workoutTitle().isBlank()) {
+                plannedDates.add(cursor);
+            }
+        }
+        return plannedDates;
+    }
+
     private void saveScheduleOverride(
             UUID userId,
             LocalDate overrideDate,

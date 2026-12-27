@@ -19,6 +19,7 @@ import com.personalos.fitness.dto.WorkoutSetResponse;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public interface FitnessService {
@@ -66,4 +67,6 @@ public interface FitnessService {
     FitnessDayScheduleResponse movePlannedWorkout(UUID userId, MovePlannedWorkoutRequest request);
 
     void clearScheduleOverride(UUID userId, LocalDate date);
+
+    Set<LocalDate> getPlannedWorkoutDatesInRange(UUID userId, LocalDate from, LocalDate to);
 }
