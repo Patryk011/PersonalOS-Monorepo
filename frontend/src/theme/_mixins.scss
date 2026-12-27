@@ -44,8 +44,9 @@
 
 @mixin planned {
   border: 1px solid var(--accent);
+  // Without "in srgb" Firefox blends color-mix() stops in another colour space and drops most 1px lines.
   background-image: repeating-linear-gradient(
-    135deg,
+    135deg in srgb,
     color-mix(in srgb, var(--accent) 50%, transparent) 0 1px,
     transparent 1px 5px
   );
