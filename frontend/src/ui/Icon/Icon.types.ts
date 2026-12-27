@@ -26,6 +26,7 @@ export type TIconName =
   | 'pencil'
   | 'play'
   | 'plus'
+  | 'repeat'
   | 'settings'
   | 'skip-forward'
   | 'sliders-horizontal'

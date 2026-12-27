@@ -4,11 +4,22 @@ import { readDistance } from '@utils/readDistance/readDistance'
 import { readDuration } from '@utils/readDuration/readDuration'
 
 import type { TFormErrors } from '@hooks/useFormSubmit/useFormSubmit.types'
-import type { TWorkout, TWorkoutChange } from '@hooks/useWorkouts/useWorkouts.types'
+import type { TWorkout, TWorkoutValues } from '@hooks/useWorkouts/useWorkouts.types'
 
-import { longestMeters, longestSeconds } from './WorkoutForm.consts'
+import { activityTypes, longestMeters, longestSeconds } from './WorkoutForm.consts'
 import type { workoutFormMessages } from './WorkoutForm.messages'
 import type { IWorkoutDraft } from './WorkoutForm.types'
+
+export const toActivityTypes = (activity?: string) =>
+  activity ? [...new Set([activity, ...activityTypes])] : activityTypes
+
+export const toNewDraft = (date: string, activity?: string): IWorkoutDraft => ({
+  date,
+  distance: '',
+  duration: '',
+  note: '',
+  title: toActivityTypes(activity)[0] ?? '',
+})
 
 export const toWorkoutDraft = ({ date, distanceMeters, durationSeconds, note, title }: TWorkout): IWorkoutDraft => ({
   date,
@@ -36,7 +47,7 @@ export const validateWorkout = (
   return Object.keys(errors).length > 0 ? errors : undefined
 }
 
-export const toWorkoutChange = ({ date, distance, duration, note, title }: IWorkoutDraft): TWorkoutChange => ({
+export const toWorkoutChange = ({ date, distance, duration, note, title }: IWorkoutDraft): TWorkoutValues => ({
   date,
   durationSeconds: readDuration(duration),
   note: note.trim(),

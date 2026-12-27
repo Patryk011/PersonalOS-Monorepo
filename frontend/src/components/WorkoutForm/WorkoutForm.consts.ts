@@ -1,3 +1,5 @@
+export const activityTypes = ['Cycling', 'Running', 'Walking', 'Swimming', 'Hiking', 'Rowing', 'Yoga', 'Other activity']
+
 export const longestName = 160
 
 export const longestNote = 2000

@@ -18,3 +18,9 @@ test('a settings page has its own title on a phone and leads back to the list', 
   expect(findPage('/settings')).toEqual({ title: 'Settings' })
   expect(findPage('/missing')).toBeUndefined()
 })
+
+test('a page below an item keeps the item open and has its own title on a phone', () => {
+  expect(findActiveNav('/fitness/workouts/log').activeItem?.label).toBe('Workouts')
+  expect(findPage('/fitness/workouts/log')).toEqual({ mobileTitle: 'Log workout', title: 'Workouts' })
+  expect(findPage('/fitness/workouts')).toEqual({ title: 'Workouts' })
+})

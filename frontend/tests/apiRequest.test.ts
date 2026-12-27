@@ -66,3 +66,11 @@ test('an error page that is not JSON still becomes a CApiError', async () => {
 
   await expect(apiRequest('get', '/api/v1/me')).rejects.toMatchObject({ code: 'UNKNOWN', status: 502 })
 })
+
+test('a path with two ids gets both of them in order', async () => {
+  fetchMock.mockResolvedValue(Response.json({}))
+
+  await apiRequest('delete', '/api/v1/fitness/workouts/{id}/sets/{setId}', undefined, ['workout', 'set'])
+
+  expect(fetchMock.mock.calls.at(-1)?.[0]).toMatch(/\/fitness\/workouts\/workout\/sets\/set$/)
+})

@@ -14,3 +14,6 @@ export const getCsrfToken = async () => {
 
 export const toQuery = (input: object) =>
   new URLSearchParams(Object.entries(input).map(([name, value]) => [name, String(value)])).toString()
+
+export const toFilledPath = (path: string, ids: ReadonlyArray<string> | string) =>
+  [ids].flat().reduce((filled, id) => filled.replace(/\{\w+\}/, () => id), path)

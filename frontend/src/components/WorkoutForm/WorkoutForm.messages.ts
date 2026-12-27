@@ -12,4 +12,5 @@ export const workoutFormMessages: Required<NonNullable<IWorkoutFormMessages['mes
   nameError: 'Enter a name',
   note: 'Note, optional',
   save: 'Save changes',
+  type: 'Type',
 }

@@ -6,12 +6,12 @@ import { readDistance } from '@utils/readDistance/readDistance'
 import { readDuration } from '@utils/readDuration/readDuration'
 
 import type { TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
-import { toPace, toWorkoutLength, toWorkoutTotal } from '@hooks/useWorkouts/useWorkouts.utils'
+import { toPace, toSetsText, toWorkoutLength, toWorkoutTotal } from '@hooks/useWorkouts/useWorkouts.utils'
 
 import { workoutFormMessages } from '@components/WorkoutForm/WorkoutForm.messages'
 import { toWorkoutChange, validateWorkout } from '@components/WorkoutForm/WorkoutForm.utils'
 
-import { toExercises, toSetsText, toWorkoutTime } from '@views/WorkoutsView/sections/WorkoutDetail/WorkoutDetail.utils'
+import { toExercises, toWorkoutTime } from '@views/WorkoutsView/sections/WorkoutDetail/WorkoutDetail.utils'
 import { toWeeksText } from '@views/WorkoutsView/sections/WorkoutJournal/WorkoutJournal.utils'
 
 const set = (values: Partial<TWorkoutSet> = {}): TWorkoutSet => ({

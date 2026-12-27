@@ -4,7 +4,7 @@ import { formatWeight } from '@utils/formatWeight/formatWeight'
 import { toHour } from '@utils/toHour/toHour'
 
 import type { TWorkout, TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
-import { toPace, toWorkoutLength } from '@hooks/useWorkouts/useWorkouts.utils'
+import { toPace, toSetsText, toWorkoutLength } from '@hooks/useWorkouts/useWorkouts.utils'
 
 import { workoutDetailText } from './WorkoutDetail.consts'
 
@@ -20,26 +20,6 @@ export const toWorkoutTime = (
   return isMeasured && durationSeconds > 0
     ? `${day}, ${toHour(Number(start), timeZone)}–${toHour(Number(end), timeZone)}`
     : day
-}
-
-const toLoad = ({ bodyweight, weightKg }: TWorkoutSet) => {
-  if (bodyweight) {
-    return 'bodyweight'
-  }
-  return weightKg === null ? undefined : formatWeight(weightKg)
-}
-
-export const toSetsText = (sets: ReadonlyArray<TWorkoutSet>) => {
-  const [first] = sets
-  if (!first) {
-    return ''
-  }
-  const isEven = sets.every((set) => set.reps === first.reps && toLoad(set) === toLoad(first))
-  return isEven
-    ? [`${sets.length} ${sets.length === 1 ? 'set' : 'sets'} of ${first.reps}`, toLoad(first)]
-        .filter(Boolean)
-        .join(', ')
-    : sets.map((set) => [toLoad(set), set.reps].filter((part) => part !== undefined).join(' × ')).join(', ')
 }
 
 export const toExercises = (sets: ReadonlyArray<TWorkoutSet>) => {

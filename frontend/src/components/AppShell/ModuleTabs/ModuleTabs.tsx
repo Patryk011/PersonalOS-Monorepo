@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 
 import { TabLinks } from '@components/TabLinks/TabLinks'
 
-import { findTabs } from '../AppShell.utils'
+import { findActiveNav, findTabs } from '../AppShell.utils'
 import { moduleTabsMessages } from './ModuleTabs.messages'
 import type { IModuleTabsMessages } from './ModuleTabs.types'
 
@@ -22,7 +22,7 @@ export const ModuleTabs = ({ messages }: IModuleTabsMessages) => {
 
   return (
     <div className={styles.moduleTabs}>
-      <TabLinks currentHref={pathname} label={modulePages} links={tabs} />
+      <TabLinks currentHref={findActiveNav(pathname).activeItem?.href ?? pathname} label={modulePages} links={tabs} />
     </div>
   )
 }

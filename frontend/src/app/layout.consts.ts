@@ -58,4 +58,6 @@ export const settingsMetadata: Metadata = { title: 'Settings' }
 
 export const signInMetadata: Metadata = { title: 'Sign in' }
 
+export const workoutLogMetadata: Metadata = { title: 'Log workout' }
+
 export const workoutsMetadata: Metadata = { title: 'Workouts' }

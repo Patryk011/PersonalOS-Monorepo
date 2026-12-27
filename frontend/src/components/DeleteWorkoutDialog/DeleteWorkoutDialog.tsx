@@ -1,34 +1,35 @@
 import { Button } from '@ui/Button/Button'
 import { Typography } from '@ui/Typography/Typography'
 
-import { Dialog } from '@components/Dialog/Dialog'
-import { Form } from '@components/Form/Form'
-
-import { deleteWorkoutText } from './DeleteWorkoutDialog.consts'
+import { Dialog } from '../Dialog/Dialog'
+import { Form } from '../Form/Form'
+import { deleteWorkoutDialogMessages } from './DeleteWorkoutDialog.messages'
 import type { IDeleteWorkoutDialogProps } from './DeleteWorkoutDialog.types'
 
-export const DeleteWorkoutDialog = ({ isOpen, onClose, onDelete }: IDeleteWorkoutDialogProps) => {
+export const DeleteWorkoutDialog = ({ isOpen, messages, onClose, onDelete }: IDeleteWorkoutDialogProps) => {
+  const { cancel, description, submit, title } = { ...deleteWorkoutDialogMessages, ...messages }
+
   const handleSubmit = async () => {
     await onDelete()
     onClose()
   }
 
   return (
-    <Dialog id="delete-workout" isOpen={isOpen} onClose={onClose} title={deleteWorkoutText.title}>
+    <Dialog id="delete-workout" isOpen={isOpen} onClose={onClose} title={title}>
       <Form
         actionsLayout="dialog"
         onSubmit={handleSubmit}
         secondaryAction={
           <Button onClick={onClose} variant="secondary">
-            {deleteWorkoutText.cancel}
+            {cancel}
           </Button>
         }
-        submitLabel={deleteWorkoutText.submit}
+        submitLabel={submit}
         submitVariant="destructive"
       >
         {() => (
           <Typography as="p" tone="secondary" variant="bodyMd">
-            {deleteWorkoutText.description}
+            {description}
           </Typography>
         )}
       </Form>

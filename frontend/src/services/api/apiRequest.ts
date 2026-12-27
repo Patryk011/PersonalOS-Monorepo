@@ -1,12 +1,12 @@
 import type { TApiArguments, TApiMethod, TApiPath, TApiResult } from './api.types'
 import { baseUrl } from './apiRequest.consts'
-import { getCsrfToken, toQuery } from './apiRequest.utils'
+import { getCsrfToken, toFilledPath, toQuery } from './apiRequest.utils'
 import { CApiError } from './CApiError'
 
 export const apiRequest = async <TMethod extends TApiMethod, TPath extends TApiPath<TMethod>>(
   method: TMethod,
   path: TPath,
-  ...[input, id = '']: TApiArguments<TMethod, TPath>
+  ...[input, ids = '']: TApiArguments<TMethod, TPath>
 ): Promise<TApiResult<TMethod, TPath>> => {
   const isRead = method === 'get'
   const body = isRead ? undefined : input
@@ -19,7 +19,7 @@ export const apiRequest = async <TMethod extends TApiMethod, TPath extends TApiP
     headers.set('X-XSRF-TOKEN', await getCsrfToken())
   }
 
-  const response = await fetch(`${baseUrl}${path.replace('{id}', id)}${query}`, {
+  const response = await fetch(`${baseUrl}${toFilledPath(path, ids)}${query}`, {
     body: body && JSON.stringify(body),
     credentials: 'include',
     headers,

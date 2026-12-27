@@ -5,3 +5,5 @@ export type TWorkout = TSchemas['WorkoutResponse']
 export type TWorkoutSet = TSchemas['WorkoutSetResponse']
 
 export type TWorkoutChange = TSchemas['UpdateWorkoutRequest']
+
+export type TWorkoutValues = TWorkoutChange & { title: string }

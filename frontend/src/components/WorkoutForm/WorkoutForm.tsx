@@ -3,15 +3,16 @@ import { useState } from 'react'
 import { TextField } from '@ui/TextField/TextField'
 
 import { Form } from '../Form/Form'
+import { SelectField } from '../SelectField/SelectField'
 import { longestName, longestNote } from './WorkoutForm.consts'
 import { workoutFormMessages } from './WorkoutForm.messages'
 import type { IWorkoutDraft, IWorkoutFormProps } from './WorkoutForm.types'
-import { toWorkoutChange, toWorkoutDraft, validateWorkout } from './WorkoutForm.utils'
+import { toActivityTypes, toNewDraft, toWorkoutChange, toWorkoutDraft, validateWorkout } from './WorkoutForm.utils'
 
 import styles from './WorkoutForm.module.scss'
 
-export const WorkoutForm = ({ messages, onSave, secondaryAction, today, workout }: IWorkoutFormProps) => {
-  const [draft, setDraft] = useState(() => toWorkoutDraft(workout))
+export const WorkoutForm = ({ activity, messages, onSave, secondaryAction, today, workout }: IWorkoutFormProps) => {
+  const [draft, setDraft] = useState(() => (workout ? toWorkoutDraft(workout) : toNewDraft(today, activity)))
 
   const text = { ...workoutFormMessages, ...messages }
 
@@ -29,27 +30,39 @@ export const WorkoutForm = ({ messages, onSave, secondaryAction, today, workout 
     <Form actionsLayout="dialog" onSubmit={handleSubmit} secondaryAction={secondaryAction} submitLabel={text.save}>
       {(errors) => (
         <>
-          <TextField
-            autoComplete="off"
-            error={errors.title}
-            id="workout-title"
-            label={text.name}
-            maxLength={longestName}
-            name="title"
-            onChange={(event) => change({ title: event.target.value })}
-            value={draft.title}
-          />
-          <div className={styles.pair}>
+          {workout ? (
             <TextField
-              error={errors.date}
-              id="workout-date"
-              label={text.date}
-              max={today}
-              name="date"
-              onChange={(event) => change({ date: event.target.value })}
-              type="date"
-              value={draft.date}
+              autoComplete="off"
+              error={errors.title}
+              id="workout-title"
+              label={text.name}
+              maxLength={longestName}
+              name="title"
+              onChange={(event) => change({ title: event.target.value })}
+              value={draft.title}
             />
+          ) : (
+            <SelectField
+              id="workout-type"
+              label={text.type}
+              onChange={(event) => change({ title: event.target.value })}
+              options={toActivityTypes(activity).map((type) => ({ label: type, value: type }))}
+              value={draft.title}
+            />
+          )}
+          <div className={styles.pair}>
+            {workout && (
+              <TextField
+                error={errors.date}
+                id="workout-date"
+                label={text.date}
+                max={today}
+                name="date"
+                onChange={(event) => change({ date: event.target.value })}
+                type="date"
+                value={draft.date}
+              />
+            )}
             <TextField
               autoComplete="off"
               error={errors.duration ?? errors.durationSeconds}
@@ -59,7 +72,7 @@ export const WorkoutForm = ({ messages, onSave, secondaryAction, today, workout 
               onChange={(event) => change({ duration: event.target.value })}
               value={draft.duration}
             />
-            {workout.kind === 'OTHER' && (
+            {workout?.kind !== 'STRENGTH' && (
               <TextField
                 autoComplete="off"
                 error={errors.distance ?? errors.distanceMeters}

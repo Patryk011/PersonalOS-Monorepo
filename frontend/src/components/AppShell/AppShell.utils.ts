@@ -1,11 +1,12 @@
 import { settingsPages } from '@components/SettingsLayout/SettingsLayout.consts'
 
 import { homeHref, navModules, pagesOutsideModules, settingsPage } from './AppShell.consts'
-import type { IPage } from './AppShell.types'
+import type { INavItem, IPage } from './AppShell.types'
 
 export const findActiveNav = (pathname: string) => {
-  const activeModule = navModules.find(({ items }) => items.some(({ href }) => href === pathname))
-  return { activeItem: activeModule?.items.find(({ href }) => href === pathname), activeModule }
+  const isActive = ({ href, subpage }: INavItem) => href === pathname || subpage?.href === pathname
+  const activeModule = navModules.find(({ items }) => items.some(isActive))
+  return { activeItem: activeModule?.items.find(isActive), activeModule }
 }
 
 export const findTabs = (pathname: string) => {
@@ -17,7 +18,8 @@ export const findTabs = (pathname: string) => {
 export const findPage = (pathname: string): IPage | undefined => {
   const { activeItem } = findActiveNav(pathname)
   if (activeItem) {
-    return { mobileTitle: activeItem.mobileTitle, title: activeItem.label }
+    const { label, mobileTitle, subpage } = activeItem
+    return { mobileTitle: subpage?.href === pathname ? subpage.mobileTitle : mobileTitle, title: label }
   }
   const openSettings = settingsPages.find(({ href }) => href === pathname)
   if (openSettings) {

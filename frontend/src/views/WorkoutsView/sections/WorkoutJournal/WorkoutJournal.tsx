@@ -9,11 +9,11 @@ import { useWorkouts } from '@hooks/useWorkouts/useWorkouts'
 import { Button } from '@ui/Button/Button'
 import { Typography } from '@ui/Typography/Typography'
 
+import { DeleteWorkoutDialog } from '@components/DeleteWorkoutDialog/DeleteWorkoutDialog'
 import { Dialog } from '@components/Dialog/Dialog'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { WorkoutForm } from '@components/WorkoutForm/WorkoutForm'
 
-import { DeleteWorkoutDialog } from '../DeleteWorkoutDialog/DeleteWorkoutDialog'
 import { WorkoutDetail } from '../WorkoutDetail/WorkoutDetail'
 import { WorkoutLedger } from '../WorkoutLedger/WorkoutLedger'
 import { shownDays, workoutJournalText, workoutsHref } from './WorkoutJournal.consts'
@@ -34,6 +34,7 @@ export const WorkoutJournal = ({ timeZone, today, weekStartsOn }: IWorkoutJourna
   const done = workouts?.filter(({ status }) => status === 'COMPLETED') ?? []
   const chosen = done.find(({ id }) => id === chosenId)
   const shown = chosen ?? done.at(0)
+  const isActive = workouts?.some(({ status }) => status === 'IN_PROGRESS')
   const isChosen = chosen !== undefined
   const isEditing = openDialog === 'edit'
 
@@ -57,9 +58,14 @@ export const WorkoutJournal = ({ timeZone, today, weekStartsOn }: IWorkoutJourna
   return (
     <div className={styles.journal}>
       <div className={listVariants({ isChosen })}>
-        <Typography as="p" tone="secondary" variant="bodyMd">
-          {shown ? toWeeksText(done, { today, weekStartsOn }) : workoutJournalText.empty}
-        </Typography>
+        <div className={styles.bar}>
+          <Typography as="p" tone="secondary" variant="bodyMd">
+            {shown ? toWeeksText(done, { today, weekStartsOn }) : workoutJournalText.empty}
+          </Typography>
+          <Button href={`${workoutsHref}/log`} icon={isActive ? 'play' : 'plus'}>
+            {isActive ? workoutJournalText.continue : workoutJournalText.log}
+          </Button>
+        </div>
         {shown && <WorkoutLedger shownId={shown.id} workouts={done} />}
       </div>
       {shown && (

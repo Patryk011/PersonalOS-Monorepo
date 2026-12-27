@@ -49,6 +49,25 @@ const run = {
   totalVolumeKg: 0,
 }
 
+const weeklyPlan = [
+  { dayOfWeek: 3, kind: 'STRENGTH', plannedTime: '17:30', recoveryDay: false, workoutTitle: 'Upper body' },
+  { dayOfWeek: 7, kind: 'OTHER', plannedTime: '10:00', recoveryDay: false, workoutTitle: '5 km run' },
+]
+
+const planItem = {
+  actualSeconds: null,
+  date: '2027-01-13',
+  detail: null,
+  durationSeconds: 3600,
+  endTime: '18:30',
+  id: 'plan',
+  startTime: '17:30',
+  status: 'PLANNED',
+  taskId: null,
+  title: 'Upper body',
+  type: 'WORKOUT',
+}
+
 const mockFitness = async (page: Page) => {
   const server = { sent: {}, workouts: [run, upperBody] }
 
@@ -63,6 +82,68 @@ const mockFitness = async (page: Page) => {
     server.sent = route.request().postDataJSON()
     server.workouts = server.workouts.map((workout) => (workout.id === id ? { ...workout, ...server.sent } : workout))
     await route.fulfill({ json: server.workouts.find((workout) => workout.id === id) })
+  })
+  await page.route('**/api/v1/fitness/weekly-plan', (route) => route.fulfill({ json: weeklyPlan }))
+  await page.route('**/api/v1/fitness/summary?*', (route) => route.fulfill({ json: { weekLoadPercent: 60 } }))
+  await page.route('**/api/v1/calendar?*', (route) =>
+    route.fulfill({ json: { days: [{ date: '2027-01-13', items: [planItem] }] } }),
+  )
+  await page.route('**/api/v1/fitness/exercises', (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({ json: { ...route.request().postDataJSON(), id: 'dips' }, status: 201 })
+      : route.fulfill({ json: [{ bodyweight: false, id: 'Bench press', name: 'Bench press' }] }),
+  )
+  await page.route('**/api/v1/fitness/exercises/*/last-sets', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/v1/fitness/workouts', async (route) => {
+    server.sent = route.request().postDataJSON()
+    const { completed, kind, repeatLastByTitle, title } = route.request().postDataJSON()
+    const created = {
+      ...upperBody,
+      date: '2027-01-13',
+      durationSeconds: 0,
+      endedAt: completed ? '2027-01-13T10:00:00Z' : (null as null | string),
+      id: 'new',
+      kind,
+      note: null,
+      sets: repeatLastByTitle ? upperBody.sets.map((set) => ({ ...set, completed: false, lastReps: set.reps })) : [],
+      startedAt: '2027-01-13T10:00:00Z',
+      status: completed ? 'COMPLETED' : 'IN_PROGRESS',
+      title,
+      ...(completed && server.sent),
+    }
+    server.workouts = [created, ...server.workouts] as typeof server.workouts
+    await route.fulfill({ json: created, status: 201 })
+  })
+  const changeSets = (change: (sets: typeof upperBody.sets) => typeof upperBody.sets) => {
+    server.workouts = server.workouts.map((workout) =>
+      workout.id === 'new' ? { ...workout, sets: change(workout.sets) } : workout,
+    )
+    return { json: server.workouts[0] }
+  }
+  await page.route('**/api/v1/fitness/workouts/new/sets', async (route) => {
+    server.sent = route.request().postDataJSON()
+    const added = {
+      ...route.request().postDataJSON(),
+      id: `added ${Math.random()}`,
+      lastReps: null,
+      lastWeightKg: null,
+    }
+    await route.fulfill(changeSets((sets) => [...sets, added]))
+  })
+  await page.route('**/api/v1/fitness/workouts/new/sets/*', async (route) => {
+    const id = decodeURIComponent(route.request().url().split('/').at(-1) ?? '')
+    if (route.request().method() === 'DELETE') {
+      await route.fulfill(changeSets((sets) => sets.filter((set) => set.id !== id)))
+      return
+    }
+    server.sent = route.request().postDataJSON()
+    await route.fulfill(changeSets((sets) => sets.map((set) => (set.id === id ? { ...set, ...server.sent } : set))))
+  })
+  await page.route('**/api/v1/fitness/workouts/new/finish', async (route) => {
+    server.workouts = server.workouts.map((workout) =>
+      workout.id === 'new' ? { ...workout, durationSeconds: 3000, status: 'COMPLETED' } : workout,
+    )
+    await route.fulfill({ json: server.workouts[0] })
   })
   return server
 }
@@ -121,4 +202,91 @@ test('On a desktop the chosen workout opens next to the list', async ({ page }) 
   await main.getByRole('link', { name: 'Upper body' }).click()
   await expect(main.getByRole('article', { name: 'Upper body' })).toBeVisible()
   await expect(main.getByRole('link', { name: '5 km run' })).toBeVisible()
+})
+
+test('A planned workout is logged set by set on a phone and saved', async ({ page }) => {
+  await page.setViewportSize({ height: 640, width: 320 })
+  const server = await mockFitness(page)
+  const main = await openPage(page, '/fitness/workouts')
+  await main.getByRole('link', { name: 'Log workout' }).click()
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Log workout/)
+  await expect(main).toContainText('Copies the exercises and weights from Wednesday, 6 January.')
+  await expect(main).toContainText('Deload week: use about 60% of the usual weight.')
+  await expect(main.getByRole('listitem').first()).toContainText('Planned today, 2 exercises')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await main.getByRole('button', { exact: true, name: 'Upper body' }).click()
+
+  await expect(main).toContainText('Upper body, started 11:00')
+  expect(server.sent).toMatchObject({ planItemId: 'plan', repeatLastByTitle: true, title: 'Upper body' })
+  const bench = main.getByRole('region', { name: 'Bench press' })
+  await expect(bench).toContainText('0 of 4 sets')
+  await bench.getByRole('button', { name: 'More weight' }).click()
+  await bench.getByLabel('Reps', { exact: true }).fill('five')
+  await bench.getByRole('button', { name: 'Save set 1' }).click()
+  await expect(bench.getByLabel('Reps', { exact: true })).toBeFocused()
+  await expect(bench).toContainText('Enter whole reps, up to 1000')
+  await bench.getByLabel('Reps', { exact: true }).fill('5')
+  await bench.getByRole('button', { name: 'Save set 1' }).click()
+  await expect(bench).toContainText('1 of 4 sets')
+  await expect(bench).toContainText('70 kg × 5')
+  await expect(bench.getByLabel('Weight, kg')).toHaveValue('67.5')
+  await expect(bench.getByRole('button', { name: 'Save set 2' })).toBeFocused()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+
+  await bench.getByRole('checkbox', { name: 'Set 3 done' }).click()
+  await expect(bench).toContainText('2 of 4 sets')
+  await bench.getByRole('button', { name: 'Remove set 2' }).click()
+  await expect(bench).toContainText('2 of 3 sets')
+  await bench.getByRole('button', { name: 'Save set 4' }).click()
+  await expect(main.getByRole('region', { name: 'Pull-ups' })).toContainText('0 of 3 sets')
+  await expect(main).toContainText('Done, 70 kg × 5, 67.5 kg × 6, 67.5 kg × 6')
+
+  await page.reload()
+  await expect(main.getByRole('region', { name: 'Pull-ups' })).toBeVisible()
+  await main.getByRole('button', { name: 'Finish workout' }).click()
+  await expect(main.getByRole('article', { name: 'Upper body' })).toContainText('50 min')
+  await expect(main.getByRole('article', { name: 'Upper body' })).toContainText('70 kg × 5')
+})
+
+test('An empty workout takes a new exercise and can be discarded', async ({ page }) => {
+  const server = await mockFitness(page)
+  server.workouts = []
+  const main = await openPage(page, '/fitness/workouts/log')
+  await main.getByRole('button', { name: 'Empty workout' }).click()
+  await main.getByRole('button', { name: 'Add exercise' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Add exercise' })
+  await dialog.getByRole('button', { name: 'Add exercise' }).click()
+  await expect(dialog).toContainText('Enter the exercise')
+  await dialog.getByLabel('Exercise').fill('Dips')
+  await dialog.getByLabel('Bodyweight only, no added weight').check()
+  await dialog.getByRole('button', { name: 'Add exercise' }).click()
+
+  const dips = main.getByRole('region', { name: 'Dips' })
+  await expect(dips).toContainText('0 of 1 sets')
+  await expect(dips.getByLabel('Weight, kg')).toHaveCount(0)
+  expect(server.sent).toMatchObject({ bodyweight: true, exerciseId: 'dips', setNumber: 1 })
+  await dips.getByRole('button', { name: 'Add set' }).click()
+  await expect(dips).toContainText('0 of 2 sets')
+
+  await main.getByRole('button', { name: 'Finish workout' }).click()
+  await page.getByRole('dialog', { name: 'Discard this workout?' }).getByRole('button', { name: 'Discard' }).click()
+  await expect(main.getByRole('heading', { name: 'Log a workout' })).toBeVisible()
+})
+
+test('Another activity is saved with its time and distance', async ({ page }) => {
+  const server = await mockFitness(page)
+  const main = await openPage(page, '/fitness/workouts/log')
+  await main.getByRole('button', { exact: true, name: '5 km run' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Log other activity' })
+  await expect(dialog.getByLabel('Type')).toHaveValue('5 km run')
+  await dialog.getByLabel('Type').selectOption('Cycling')
+  await dialog.getByLabel('Duration').fill('1 h 10 min')
+  await dialog.getByLabel('Distance, optional').fill('24')
+  await dialog.getByRole('button', { name: 'Save activity' }).click()
+
+  await expect(main.getByRole('article', { name: 'Cycling' })).toContainText('24 km')
+  expect(server.sent).toMatchObject({ completed: true, distanceMeters: 24_000, durationSeconds: 4200, kind: 'OTHER' })
 })
