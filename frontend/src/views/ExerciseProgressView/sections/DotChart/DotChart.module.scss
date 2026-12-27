@@ -1,0 +1,62 @@
+.dotChart {
+  position: relative;
+  padding-left: var(--spacing-48);
+}
+
+.lines {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 12.5rem;
+}
+
+.line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  height: 0;
+
+  &::after {
+    flex: 1;
+    border-top: 1px solid var(--colors-border);
+    content: '';
+  }
+}
+
+.label {
+  flex: none;
+  width: 3rem;
+  white-space: nowrap;
+}
+
+.points {
+  position: relative;
+  display: grid;
+  grid-template-rows: 13.25rem auto auto;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  text-align: center;
+}
+
+.point {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+
+.plot {
+  position: relative;
+  margin-bottom: var(--spacing-12);
+}
+
+.dot {
+  position: absolute;
+  left: 50%;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--colors-fitness);
+  transform: translate(-50%, 50%);
+}

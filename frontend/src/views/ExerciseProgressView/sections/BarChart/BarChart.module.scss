@@ -1,0 +1,28 @@
+@use '@theme/mixins' as *;
+
+.barChart {
+  display: grid;
+  grid-template-rows: 13.25rem auto auto;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  column-gap: var(--spacing-6);
+
+  @include from('md') {
+    column-gap: var(--spacing-12);
+  }
+}
+
+.point {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+
+.plot {
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: var(--spacing-12);
+}
+
+.bar {
+  width: 100%;
+}

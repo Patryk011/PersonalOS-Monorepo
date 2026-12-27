@@ -97,6 +97,16 @@ const toWeek = (
   weekTo: dates[6],
 })
 
+const toPoint = (date: string, maxWeightKg: number, reps: number) => ({
+  date,
+  maxWeightKg,
+  repsAtMaxWeight: reps,
+  totalReps: reps * 4,
+  totalSets: 4,
+  totalVolumeKg: maxWeightKg * reps * 4,
+  workoutId: date,
+})
+
 const mockFitness = async (page: Page) => {
   const server = { deloadWeek: '', plan: weeklyPlan, sent: {}, workouts: [run, upperBody] }
 
@@ -140,7 +150,21 @@ const mockFitness = async (page: Page) => {
   await page.route('**/api/v1/fitness/exercises', (route) =>
     route.request().method() === 'POST'
       ? route.fulfill({ json: { ...route.request().postDataJSON(), id: 'dips' }, status: 201 })
-      : route.fulfill({ json: [{ bodyweight: false, id: 'Bench press', name: 'Bench press' }] }),
+      : route.fulfill({
+          json: [
+            { bodyweight: false, id: 'Bench press', name: 'Bench press' },
+            { bodyweight: true, id: 'Pull-ups', name: 'Pull-ups' },
+          ],
+        }),
+  )
+  await page.route('**/api/v1/fitness/exercises/*/progress?*', (route) =>
+    route.fulfill({
+      json: {
+        points: route.request().url().includes('Bench')
+          ? [toPoint('2026-11-18', 60, 6), toPoint('2026-12-02', 62.5, 5), toPoint('2027-01-06', 67.5, 6)]
+          : [],
+      },
+    }),
   )
   await page.route('**/api/v1/fitness/exercises/*/last-sets', (route) => route.fulfill({ json: [] }))
   await page.route('**/api/v1/fitness/workouts', async (route) => {
@@ -423,4 +447,23 @@ test('A new user plans the training week from the dashboard', async ({ page }) =
   await dialog.getByLabel('Name').fill('Full body')
   await dialog.getByRole('button', { name: 'Save plan' }).click()
   await expect(main.getByRole('region', { name: 'Full body' })).toContainText('Next, on Friday, 15 January')
+})
+
+test('Progress shows how the weight and the volume of an exercise change', async ({ page }) => {
+  await page.setViewportSize({ height: 640, width: 320 })
+  await mockFitness(page)
+  const main = await openPage(page, '/fitness/progress')
+
+  await expect(main.getByLabel('Exercise')).toHaveValue('Bench press')
+  await expect(main.getByText('67.5 kg for 4 sets of 6, up from 60 kg on 18 November.')).toBeVisible()
+  await expect(main.getByRole('region', { name: 'Weight per set, kg' }).getByRole('listitem').last()).toHaveText(
+    '6 Jan 67.5',
+  )
+  const volume = main.getByRole('region', { name: 'Volume, sets × reps × kg' })
+  await expect(volume.getByRole('listitem').nth(1)).toHaveText('2 Dec 1,250')
+  await expect(volume).toContainText('Volume fell on 2 December, when the weight went up.')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+
+  await main.getByLabel('Exercise').selectOption('Pull-ups')
+  await expect(main.getByText('No saved sets of this exercise yet.')).toBeVisible()
 })
