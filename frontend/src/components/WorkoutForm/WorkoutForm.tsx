@@ -83,6 +83,17 @@ export const WorkoutForm = ({ activity, messages, onSave, secondaryAction, today
                 value={draft.distance}
               />
             )}
+            {!workout && (
+              <TextField
+                error={errors.startTime}
+                id="workout-start"
+                label={text.startTime}
+                name="startTime"
+                onChange={(event) => change({ startTime: event.target.value })}
+                type="time"
+                value={draft.startTime}
+              />
+            )}
           </div>
           <TextField
             autoComplete="off"

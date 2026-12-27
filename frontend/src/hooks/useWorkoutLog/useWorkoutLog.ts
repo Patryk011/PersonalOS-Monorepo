@@ -69,7 +69,7 @@ export const useWorkoutLog = (today: Date) => {
       ),
     )
 
-  const logActivity = async ({ distanceMeters, durationSeconds, note, title }: TWorkoutValues) =>
+  const logActivity = async ({ distanceMeters, durationSeconds, note, startTime, title }: TWorkoutValues) =>
     openWorkout(
       await apiRequest('post', '/api/v1/fitness/workouts', {
         clientId,
@@ -79,6 +79,7 @@ export const useWorkoutLog = (today: Date) => {
         kind: 'OTHER',
         note,
         planItemId: findPlanItemId(log?.planItems ?? [], title),
+        startTime,
         title,
       }),
     )
