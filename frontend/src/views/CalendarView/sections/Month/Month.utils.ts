@@ -1,6 +1,5 @@
 import { addDays } from '@utils/addDays/addDays'
-
-export const findMonthStart = (day: Date, monthsAway = 0) => new Date(day.getFullYear(), day.getMonth() + monthsAway, 1)
+import { findMonthStart } from '@utils/findMonthStart/findMonthStart'
 
 export const findGridEnd = (gridStart: Date, day: Date) => {
   const nextMonth = findMonthStart(day, 1)

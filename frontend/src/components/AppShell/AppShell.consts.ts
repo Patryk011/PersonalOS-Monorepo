@@ -34,7 +34,7 @@ export const navModules: ReadonlyArray<INavModule> = [
     items: [
       { href: '/meditation', label: 'Dashboard', mobileTitle: 'Meditation OS' },
       { href: '/meditation/session', label: 'Session' },
-      { label: 'History' },
+      { href: '/meditation/history', label: 'History' },
     ],
     label: 'Meditation OS',
     module: 'MEDITATION',

@@ -1,0 +1,31 @@
+@use '@theme/mixins' as *;
+
+.days {
+  display: grid;
+  gap: var(--spacing-40);
+
+  @include from('md') {
+    gap: var(--spacing-48);
+    margin-top: var(--spacing-24);
+  }
+}
+
+.entries {
+  display: grid;
+  gap: var(--spacing-16);
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 1fr) auto;
+  gap: var(--spacing-12);
+}
+
+.mark {
+  margin-top: 1px;
+}
+
+.note {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

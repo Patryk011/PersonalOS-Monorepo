@@ -13,6 +13,12 @@ import {
 } from '@views/MeditationDashboardView/MeditationDashboardView.utils'
 import { toHalfText } from '@views/MeditationDashboardView/sections/TodayMeditation/TodayMeditation.utils'
 import { toWeekText } from '@views/MeditationDashboardView/sections/WeekMeditation/WeekMeditation.utils'
+import {
+  toDayTitle,
+  toEntryResult,
+  toEntryTitle,
+} from '@views/MeditationHistoryView/sections/HistoryList/HistoryList.utils'
+import { toMonthText } from '@views/MeditationHistoryView/sections/HistoryMonth/HistoryMonth.utils'
 import { toSavedText } from '@views/MeditationSessionView/sections/SavedSession/SavedSession.utils'
 
 type TItem = IMeditationRecords['calendarDays'][number]['items'][number]
@@ -144,4 +150,27 @@ test('the first meditation is offered until something is planned or done', () =>
   expect(isFirstMeditation([], 5)).toBe(false)
   expect(toFirstTitle(1200)).toBe('Sit for 20 minutes')
   expect(toTotalText('142 h 20 min', 427)).toBe('142 h 20 min in total, over 427 sessions.')
+})
+
+test('the history names each day, time and result', () => {
+  const rowsOf = (entries: ReturnType<typeof entriesOf>) =>
+    entries.map((entry) => [toEntryTitle(entry), toEntryResult(entry)])
+
+  expect(toDayTitle('2027-01-13', '2027-01-13')).toBe('Wednesday, 13 January, today')
+  expect(toDayTitle('2027-01-12', '2027-01-13')).toBe('Tuesday, 12 January')
+  expect(rowsOf(entriesOf([item], [session]))).toEqual([
+    ['Morning, 07:00', '20 min'],
+    ['Evening, 21:30', 'Planned'],
+  ])
+  expect(rowsOf(entriesOf([{ ...item, status: 'SKIPPED' }], [{ ...session, status: 'PAUSED' }]))).toEqual([
+    ['Morning, 07:00', 'In progress'],
+    ['Evening', 'Skipped'],
+  ])
+})
+
+test('a month counts only finished sessions', () => {
+  const days = [{ date: '2027-01-13', entries: entriesOf([item], [session]) }]
+
+  expect(toMonthText(days, '2027-01-13')).toBe('1 session so far, 20 min')
+  expect(toMonthText([...days, ...days], '2027-02-01')).toBe('2 sessions, 40 min')
 })

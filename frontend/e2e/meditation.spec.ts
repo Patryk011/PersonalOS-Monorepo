@@ -31,6 +31,15 @@ const evening = {
   type: 'MEDITATION',
 }
 
+const toDays = (range: URLSearchParams) => {
+  const from = Date.parse(range.get('from') ?? '')
+  const count = (Date.parse(range.get('to') ?? '') - from) / 86_400_000 + 1
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date(from + index * 86_400_000).toISOString().slice(0, 10)
+    return { date, items: date < '2027-01-13' ? [] : [{ ...evening, date, id: date === '2027-01-13' ? 'plan' : date }] }
+  })
+}
+
 const mockMeditation = async (page: Page) => {
   const server = { active: null as null | typeof morning, sessions: [morning], started: {} }
   const now = async () => new Date(await page.evaluate(() => Date.now())).toISOString()
@@ -52,7 +61,7 @@ const mockMeditation = async (page: Page) => {
     }),
   )
   await page.route('**/api/v1/calendar?*', (route) =>
-    route.fulfill({ json: { days: [{ date: '2027-01-13', items: [evening] }] } }),
+    route.fulfill({ json: { days: toDays(new URL(route.request().url()).searchParams) } }),
   )
   await page.route('**/api/v1/meditation/sessions?*', (route) =>
     route.fulfill({ json: server.active ? [server.active, ...server.sessions] : server.sessions }),
@@ -112,7 +121,7 @@ test('A planned session runs without the rest of the app and is saved with a not
   await expect(main.getByRole('region', { name: 'Morning' })).toContainText('Done at 07:00, 20 min')
   await expect(main.getByRole('region', { name: 'Evening' })).toContainText('Planned at 21:30, 25 min')
   await expect(main.getByRole('row', { name: 'Morning' })).toContainText('Done')
-  await expect(main.getByRole('row', { name: 'Evening' })).toContainText('Planned')
+  await expect(main.getByRole('row', { name: 'Evening' }).getByText('Planned', { exact: true })).toHaveCount(5)
   await expect(main).toContainText('142 h 20 min in total, over 427 sessions.')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   await main.getByRole('link', { name: 'Start evening session' }).click()
@@ -181,4 +190,28 @@ test('A new account is led from the dashboard to its first meditation', async ({
   await expect(main.getByRole('link', { name: 'Set times' })).toHaveAttribute('href', '/planner')
   await main.getByRole('link', { name: 'Start session' }).click()
   await expect(main.getByRole('status')).toHaveText('Not planned today')
+})
+
+test('Past sessions are listed by day and shown by month', async ({ page }) => {
+  await page.setViewportSize({ height: 640, width: 320 })
+  await mockMeditation(page)
+  const main = await openPage(page, '/meditation')
+  await page.getByRole('link', { name: 'History' }).click()
+
+  const today = main.getByRole('region', { name: 'Wednesday, 13 January, today' })
+  await expect(today.getByRole('listitem')).toHaveCount(2)
+  await expect(today).toContainText('Morning, 07:00')
+  await expect(today).toContainText('Slept well.')
+  await expect(today).toContainText('Evening, 21:30')
+  await main.getByRole('link', { name: 'Month' }).click()
+  await expect(main.getByRole('heading', { name: 'January 2027' })).toBeVisible()
+  await expect(main).toContainText('1 session so far, 20 min')
+  await expect(main.getByText('Morning, done')).toBeAttached()
+  await expect(main.getByText('Evening, planned')).toHaveCount(19)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+
+  await main.getByRole('link', { name: 'Previous month' }).click()
+  await expect(main.getByRole('heading', { name: 'December 2026' })).toBeVisible()
+  await main.getByRole('link', { name: 'List' }).click()
+  await expect(today).toBeVisible()
 })

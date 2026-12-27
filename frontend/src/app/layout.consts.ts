@@ -32,6 +32,8 @@ export const focusStatisticsMetadata: Metadata = { title: 'Focus Statistics' }
 
 export const meditationDashboardMetadata: Metadata = { title: 'Meditation Dashboard' }
 
+export const meditationHistoryMetadata: Metadata = { title: 'Meditation History' }
+
 export const meditationSessionMetadata: Metadata = { title: 'Meditation Session' }
 
 export const modulesMetadata: Metadata = { title: 'Modules' }

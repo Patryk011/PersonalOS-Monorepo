@@ -1,3 +1,4 @@
+import { findMonthStart } from '@utils/findMonthStart/findMonthStart'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
 import { useCalendar } from '@hooks/useCalendar/useCalendar'
@@ -11,7 +12,7 @@ import { MonthGrid } from '../MonthGrid/MonthGrid'
 import { PeriodBar } from '../PeriodBar/PeriodBar'
 import { monthText } from './Month.consts'
 import type { IMonthProps } from './Month.types'
-import { findGridEnd, findMonthStart } from './Month.utils'
+import { findGridEnd } from './Month.utils'
 
 import styles from './Month.module.scss'
 
