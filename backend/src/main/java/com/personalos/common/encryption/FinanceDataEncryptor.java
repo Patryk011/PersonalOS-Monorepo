@@ -11,6 +11,7 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Base64;
@@ -28,6 +29,8 @@ public class FinanceDataEncryptor {
     private static final String HMAC_ALGORITHM = "HmacSHA256";
     private static final byte[] CATEGORY_KEY_DERIVATION_LABEL =
             "personal-os:finance-category-name-key:v1".getBytes(StandardCharsets.UTF_8);
+    private static final byte[] SESSION_COOKIE_KEY_DERIVATION_LABEL =
+            "personal-os:session-cookie:v1".getBytes(StandardCharsets.UTF_8);
 
     private static final int AES_KEY_BYTES = 32;
     private static final int NONCE_BYTES = 12;
@@ -36,6 +39,7 @@ public class FinanceDataEncryptor {
 
     private final SecretKey aesKey;
     private final SecretKey categoryHmacKey;
+    private final SecretKey sessionCookieHmacKey;
     private final SecureRandom secureRandom = new SecureRandom();
 
     @Autowired
@@ -71,12 +75,8 @@ public class FinanceDataEncryptor {
 
         try {
             this.aesKey = new SecretKeySpec(masterKey, AES_ALGORITHM);
-            byte[] derivedHmacKey = hmacSha256(new SecretKeySpec(masterKey, HMAC_ALGORITHM), CATEGORY_KEY_DERIVATION_LABEL);
-            try {
-                this.categoryHmacKey = new SecretKeySpec(derivedHmacKey, HMAC_ALGORITHM);
-            } finally {
-                Arrays.fill(derivedHmacKey, (byte) 0);
-            }
+            this.categoryHmacKey = deriveHmacKey(masterKey, CATEGORY_KEY_DERIVATION_LABEL);
+            this.sessionCookieHmacKey = deriveHmacKey(masterKey, SESSION_COOKIE_KEY_DERIVATION_LABEL);
         } finally {
             Arrays.fill(masterKey, (byte) 0);
         }
@@ -128,6 +128,23 @@ public class FinanceDataEncryptor {
         return HexFormat.of().formatHex(hmacSha256(categoryHmacKey, input));
     }
 
+    public String signSessionId(String sessionId) {
+        Objects.requireNonNull(sessionId, "sessionId must not be null");
+        byte[] mac = hmacSha256(sessionCookieHmacKey, sessionId.getBytes(StandardCharsets.UTF_8));
+        return HexFormat.of().formatHex(mac);
+    }
+
+    public boolean verifySessionIdSignature(String sessionId, String providedSignature) {
+        if (sessionId == null || sessionId.isEmpty() || providedSignature == null || providedSignature.isEmpty()) {
+            return false;
+        }
+        String expected = signSessionId(sessionId);
+        return MessageDigest.isEqual(
+                expected.getBytes(StandardCharsets.UTF_8),
+                providedSignature.getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
     private String encryptBytes(byte[] plaintext) {
         byte[] nonce = new byte[NONCE_BYTES];
         secureRandom.nextBytes(nonce);
@@ -164,6 +181,15 @@ public class FinanceDataEncryptor {
             return cipher.doFinal(combined, NONCE_BYTES, combined.length - NONCE_BYTES);
         } catch (GeneralSecurityException ex) {
             throw new DataEncryptionException("Failed to decrypt protected data");
+        }
+    }
+
+    private static SecretKey deriveHmacKey(byte[] masterKey, byte[] label) {
+        byte[] derived = hmacSha256(new SecretKeySpec(masterKey, HMAC_ALGORITHM), label);
+        try {
+            return new SecretKeySpec(derived, HMAC_ALGORITHM);
+        } finally {
+            Arrays.fill(derived, (byte) 0);
         }
     }
 

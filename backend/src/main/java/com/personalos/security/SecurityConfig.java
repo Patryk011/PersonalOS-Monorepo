@@ -1,6 +1,7 @@
 package com.personalos.security;
 
 import com.personalos.common.config.AppProperties;
+import com.personalos.common.encryption.FinanceDataEncryptor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,6 +35,7 @@ public class SecurityConfig {
     private final AppProperties appProperties;
     private final ProblemAuthenticationEntryPoint authenticationEntryPoint;
     private final ProblemAccessDeniedHandler accessDeniedHandler;
+    private final FinanceDataEncryptor dataEncryptor;
 
     @Bean
     public SecurityContextRepository securityContextRepository() {
@@ -115,7 +117,7 @@ public class SecurityConfig {
         serializer.setUseHttpOnlyCookie(true);
         serializer.setUseSecureCookie(appProperties.security().cookieSecure());
         serializer.setSameSite("Lax");
-        return serializer;
+        return new SigningCookieSerializer(serializer, dataEncryptor);
     }
 
     @Bean
