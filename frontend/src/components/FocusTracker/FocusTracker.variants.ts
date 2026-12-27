@@ -1,11 +1,11 @@
 import { cva } from 'class-variance-authority'
 
-import styles from './FocusHistory.module.scss'
+import styles from './FocusTracker.module.scss'
 
 export const cellVariants = cva(styles.cell, {
   variants: {
+    isOutlined: { true: styles.outlined },
     isPlanned: { true: styles.planned },
-    isToday: { true: styles.today },
     level: {
       0: styles.level0,
       1: styles.level1,
@@ -15,3 +15,5 @@ export const cellVariants = cva(styles.cell, {
     },
   },
 })
+
+export const trackerVariants = cva(styles.tracker, { variants: { isYear: { true: styles.year } } })
