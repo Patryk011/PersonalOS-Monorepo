@@ -9,6 +9,25 @@ const toSong = (name: string) => ({
   name,
 })
 
+const listenToNoise = () => {
+  const connect = AudioNode.prototype.connect as (this: AudioNode, target: AudioNode) => AudioNode
+  AudioNode.prototype.connect = function connectWithMeter(this: AudioNode, target: AudioNode) {
+    if (target instanceof AudioDestinationNode) {
+      const meter = new AnalyserNode(this.context)
+      connect.call(this, meter)
+      Object.assign(globalThis, { meter })
+    }
+    return connect.call(this, target)
+  } as typeof AudioNode.prototype.connect
+}
+
+const readLoudness = (page: Page) =>
+  page.evaluate(() => {
+    const samples = new Float32Array(1024)
+    ;(globalThis as unknown as { meter: AnalyserNode }).meter.getFloatTimeDomainData(samples)
+    return Math.max(...samples)
+  })
+
 const isSilent = (page: Page) => page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.paused)
 
 test.beforeEach(async ({ page }) => {
@@ -77,6 +96,28 @@ test('Music starts and pauses with the timer and keeps playing on other pages', 
   await main.getByRole('button', { exact: true, name: 'Pause' }).click()
   await expect(music.getByRole('button', { name: /^Play Lofi/ })).toBeVisible()
   expect(await isSilent(page)).toBe(true)
+})
+
+test('Rain plays with the timer and can be stopped on other pages', async ({ page }) => {
+  await page.setViewportSize({ height: 800, width: 320 })
+  await page.addInitScript(listenToNoise)
+  const main = await openPage(page, '/focus/pomodoro')
+  const noise = main.getByRole('region', { name: 'Background noise' })
+  await noise.getByText('Rain').click()
+  await expect.poll(() => readLoudness(page)).toBeGreaterThan(0.01)
+  await noise.getByLabel('Noise volume').fill('0.2')
+  await main.getByRole('button', { name: 'Start focus' }).click()
+  await main.getByRole('button', { exact: true, name: 'Pause' }).click()
+
+  await page.getByRole('link', { name: 'Today' }).click()
+  await page.getByRole('button', { name: 'Play music' }).click()
+  await page.getByRole('button', { name: 'Pause music' }).click()
+  await expect(page.getByRole('button', { name: 'Play music' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Focus' }).click()
+  await expect(noise.getByRole('radio', { name: 'Rain' })).toBeChecked()
+  await noise.getByText('None').click()
+  await expect(noise.getByLabel('Noise volume')).toHaveCount(0)
 })
 
 test('A damaged file is removed and the next one plays', async ({ page }) => {

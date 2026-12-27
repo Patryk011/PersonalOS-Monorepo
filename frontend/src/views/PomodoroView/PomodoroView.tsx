@@ -8,6 +8,7 @@ import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
 import { pomodoroText } from './PomodoroView.consts'
+import { BackgroundNoise } from './sections/BackgroundNoise/BackgroundNoise'
 import { FocusHistory } from './sections/FocusHistory/FocusHistory'
 import { FocusTask } from './sections/FocusTask/FocusTask'
 import { Music } from './sections/Music/Music'
@@ -45,6 +46,7 @@ export const PomodoroView = () => {
           <FocusTask links={links} onChoose={chooseLink} onToggle={toggleTask} task={task} />
         </div>
         <div className={styles.column}>
+          <BackgroundNoise />
           <Music />
           <YouTube />
         </div>

@@ -20,7 +20,8 @@ export const Music = () => {
     return null
   }
 
-  const { addFiles, currentUrl, isPlaying, pause, playTrack, problem, removeTrack, setVolume, tracks, volume } = music
+  const { addFiles, currentUrl, isPlaying, pauseTrack, playTrack, problem, removeTrack, setVolume, tracks, volume } =
+    music
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const field = event.target
@@ -43,7 +44,7 @@ export const Music = () => {
                     <Button
                       icon={isHeard ? 'pause' : 'play'}
                       isIconOnly
-                      onClick={() => (isHeard ? pause() : playTrack(track))}
+                      onClick={() => (isHeard ? pauseTrack() : playTrack(track))}
                       variant="ghost"
                     >
                       {`${isHeard ? 'Pause' : 'Play'} ${track.name}`}

@@ -38,6 +38,6 @@ test('a track is always served as audio and its name has no hidden characters', 
 test('files that were left out are named, a long list is shortened', () => {
   expect(describeRejected([], 0)).toBe('')
   expect(describeRejected(['a.txt', 'b.mp3', 'c', 'd', 'e'], 2)).toBe(
-    'Not added: a.txt, b, c and 2 more. Choose mp3 files up to 200 MB. The list holds up to 50 files.',
+    'Not added: a.txt, b, c and 2 more. Choose mp3 files up to 100 MB. The list holds up to 50 files.',
   )
 })

@@ -1,15 +1,23 @@
 import type { ReactNode } from 'react'
 
+import type { useNoise } from '@hooks/useNoise/useNoise'
+
 export interface ITrack {
   name: string
   url: string
 }
 
-export interface IMusicContextValue {
+export interface IMusicContextValue extends Omit<
+  ReturnType<typeof useNoise>,
+  'isNoisePlaying' | 'pauseNoise' | 'playNoise'
+> {
   addFiles: (files: ReadonlyArray<File>) => Promise<void>
   currentUrl?: string
+  hasSound: boolean
+  isHeard: boolean
   isPlaying: boolean
   pause: () => void
+  pauseTrack: () => void
   play: () => void
   playTrack: (track: ITrack) => void
   problem?: string
