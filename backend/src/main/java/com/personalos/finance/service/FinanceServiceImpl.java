@@ -571,21 +571,23 @@ public class FinanceServiceImpl implements FinanceService {
         entity.setUpdatedAt(now);
         IncomeSourceEntity saved = incomeSourceRepository.save(entity);
 
-        String currentYearMonth = YearMonth.from(
-                now.atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate()
-        ).toString();
+        String currentYearMonth = currentYearMonth(userId, now);
         List<PlannedPaymentEntity> futurePlanned = plannedPaymentRepository
                 .findByUserIdAndSourceTypeAndSourceIdAndStatusAndYearMonthGreaterThanEqual(
                         userId, TransactionType.INCOME, saved.getId(), PlannedPaymentStatus.PLANNED, currentYearMonth
                 );
-        for (PlannedPaymentEntity payment : futurePlanned) {
-            YearMonth ym = YearMonth.parse(payment.getYearMonth());
-            payment.setTitle(saved.getName());
-            payment.setPlannedAmountMinor(saved.getExpectedAmountMinor());
-            payment.setDueDate(ym.atDay(Math.min(saved.getDayOfMonth(), ym.lengthOfMonth())));
-            payment.setUpdatedAt(now);
-        }
-        if (!futurePlanned.isEmpty()) {
+        if (!saved.isActive()) {
+            if (!futurePlanned.isEmpty()) {
+                plannedPaymentRepository.deleteAll(futurePlanned);
+            }
+        } else if (!futurePlanned.isEmpty()) {
+            for (PlannedPaymentEntity payment : futurePlanned) {
+                YearMonth ym = YearMonth.parse(payment.getYearMonth());
+                payment.setTitle(saved.getName());
+                payment.setPlannedAmountMinor(saved.getExpectedAmountMinor());
+                payment.setDueDate(ym.atDay(Math.min(saved.getDayOfMonth(), ym.lengthOfMonth())));
+                payment.setUpdatedAt(now);
+            }
             plannedPaymentRepository.saveAll(futurePlanned);
         }
 
@@ -597,6 +599,7 @@ public class FinanceServiceImpl implements FinanceService {
     public void deleteIncomeSource(UUID userId, UUID sourceId) {
         IncomeSourceEntity entity = incomeSourceRepository.findByIdAndUserId(sourceId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("INCOME_SOURCE_NOT_FOUND", "Income source not found"));
+        deleteFuturePlannedPayments(userId, TransactionType.INCOME, sourceId, clock.instant());
         incomeSourceRepository.delete(entity);
     }
 
@@ -663,22 +666,24 @@ public class FinanceServiceImpl implements FinanceService {
         entity.setUpdatedAt(now);
         RecurringExpenseEntity saved = recurringExpenseRepository.save(entity);
 
-        String currentYearMonth = YearMonth.from(
-                now.atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate()
-        ).toString();
+        String currentYearMonth = currentYearMonth(userId, now);
         List<PlannedPaymentEntity> futurePlanned = plannedPaymentRepository
                 .findByUserIdAndSourceTypeAndSourceIdAndStatusAndYearMonthGreaterThanEqual(
                         userId, TransactionType.EXPENSE, saved.getId(), PlannedPaymentStatus.PLANNED, currentYearMonth
                 );
-        for (PlannedPaymentEntity payment : futurePlanned) {
-            YearMonth ym = YearMonth.parse(payment.getYearMonth());
-            payment.setTitle(saved.getName());
-            payment.setCategoryId(saved.getCategoryId());
-            payment.setPlannedAmountMinor(saved.getExpectedAmountMinor());
-            payment.setDueDate(ym.atDay(Math.min(saved.getDayOfMonth(), ym.lengthOfMonth())));
-            payment.setUpdatedAt(now);
-        }
-        if (!futurePlanned.isEmpty()) {
+        if (!saved.isActive()) {
+            if (!futurePlanned.isEmpty()) {
+                plannedPaymentRepository.deleteAll(futurePlanned);
+            }
+        } else if (!futurePlanned.isEmpty()) {
+            for (PlannedPaymentEntity payment : futurePlanned) {
+                YearMonth ym = YearMonth.parse(payment.getYearMonth());
+                payment.setTitle(saved.getName());
+                payment.setCategoryId(saved.getCategoryId());
+                payment.setPlannedAmountMinor(saved.getExpectedAmountMinor());
+                payment.setDueDate(ym.atDay(Math.min(saved.getDayOfMonth(), ym.lengthOfMonth())));
+                payment.setUpdatedAt(now);
+            }
             plannedPaymentRepository.saveAll(futurePlanned);
         }
 
@@ -690,6 +695,7 @@ public class FinanceServiceImpl implements FinanceService {
     public void deleteRecurringExpense(UUID userId, UUID expenseId) {
         RecurringExpenseEntity entity = recurringExpenseRepository.findByIdAndUserId(expenseId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("RECURRING_EXPENSE_NOT_FOUND", "Recurring expense not found"));
+        deleteFuturePlannedPayments(userId, TransactionType.EXPENSE, expenseId, clock.instant());
         recurringExpenseRepository.delete(entity);
     }
 
@@ -891,7 +897,31 @@ public class FinanceServiceImpl implements FinanceService {
     public void deleteTransaction(UUID userId, UUID transactionId) {
         FinanceTransactionEntity entity = transactionRepository.findByIdAndUserId(transactionId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("TRANSACTION_NOT_FOUND", "Transaction not found"));
+        Instant now = clock.instant();
+        plannedPaymentRepository.findByUserIdAndConfirmedTransactionId(userId, transactionId)
+                .ifPresent(payment -> {
+                    payment.setStatus(PlannedPaymentStatus.PLANNED);
+                    payment.setConfirmedTransactionId(null);
+                    payment.setUpdatedAt(now);
+                    plannedPaymentRepository.saveAndFlush(payment);
+                });
         transactionRepository.delete(entity);
+    }
+
+    private String currentYearMonth(UUID userId, Instant now) {
+        return YearMonth.from(
+                now.atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate()
+        ).toString();
+    }
+
+    private void deleteFuturePlannedPayments(UUID userId, TransactionType sourceType, UUID sourceId, Instant now) {
+        List<PlannedPaymentEntity> futurePlanned = plannedPaymentRepository
+                .findByUserIdAndSourceTypeAndSourceIdAndStatusAndYearMonthGreaterThanEqual(
+                        userId, sourceType, sourceId, PlannedPaymentStatus.PLANNED, currentYearMonth(userId, now)
+                );
+        if (!futurePlanned.isEmpty()) {
+            plannedPaymentRepository.deleteAll(futurePlanned);
+        }
     }
 
     @Override
