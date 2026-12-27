@@ -4,6 +4,7 @@ export interface IChoice<TValue extends string> {
 }
 
 export interface IChoicesProps<TValue extends string> {
+  isSegmented?: boolean
   legend: string
   name: string
   onChange: (value: TValue) => void

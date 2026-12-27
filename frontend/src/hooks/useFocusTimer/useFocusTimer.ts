@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
 import { apiRequest } from '@services/api/apiRequest'
+import { ignoreConflict } from '@services/api/ignoreConflict'
 
 import { useClock } from '../useClock/useClock'
 import { useLoad } from '../useLoad/useLoad'
@@ -11,16 +12,7 @@ import { useNow } from '../useNow/useNow'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import { useSettings } from '../useSettings/useSettings'
 import type { IFinishedSession, IFocusLink, TFocusSession } from './useFocusTimer.types'
-import {
-  findNextLink,
-  ignoreConflict,
-  loadFocus,
-  toLinkChange,
-  toLinks,
-  toProgress,
-  toTask,
-  toTimer,
-} from './useFocusTimer.utils'
+import { findNextLink, loadFocus, toLinkChange, toLinks, toProgress, toTask, toTimer } from './useFocusTimer.utils'
 
 export const useFocusTimer = () => {
   const { data, hasFailed, retry, update } = useLoad(loadFocus)

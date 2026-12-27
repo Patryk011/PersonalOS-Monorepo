@@ -1,9 +1,9 @@
 import { addDays } from '@utils/addDays/addDays'
+import { countElapsed } from '@utils/countElapsed/countElapsed'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
 import { apiRequest } from '@services/api/apiRequest'
-import { CApiError } from '@services/api/CApiError'
 
 import { chosenFirstTypes, historyWeeks, linkableTypes, mostRecent, noLinkId } from './useFocusTimer.consts'
 import type {
@@ -85,13 +85,6 @@ export const toTask = ({ finished, links, nextLink, overview, planItems }: ITask
   }
 }
 
-export const ignoreConflict = (error: unknown) => {
-  if (error instanceof CApiError && error.status === 409) {
-    return
-  }
-  throw error
-}
-
 const findStage = ({ kind, status }: Pick<TFocusSession, 'kind' | 'status'>) => {
   if (kind === 'BREAK') {
     return 'break'
@@ -130,10 +123,8 @@ export const toTimer = ({ clockOffset, finished, now, overview, workSeconds }: I
     }
   }
 
-  const { kind, pausedAt, pausedSeconds, plannedSeconds, startedAt } = activeSession
-  const countedUntil = pausedAt ? Date.parse(pausedAt) : serverNow
-  const passed = Math.floor((countedUntil - Date.parse(startedAt)) / 1000) - pausedSeconds
-  const elapsedSeconds = Math.min(Math.max(passed, 0), plannedSeconds)
+  const { kind, pausedAt, plannedSeconds } = activeSession
+  const elapsedSeconds = countElapsed(activeSession, serverNow)
   const remainingSeconds = plannedSeconds - elapsedSeconds
 
   return {

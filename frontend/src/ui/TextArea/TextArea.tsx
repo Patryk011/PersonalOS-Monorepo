@@ -2,11 +2,11 @@ import { Icon } from '@ui/Icon/Icon'
 import { Typography } from '@ui/Typography/Typography'
 
 import type { ITextAreaProps } from './TextArea.types'
-import { messageVariants } from './TextArea.variants'
+import { inputVariants, messageVariants } from './TextArea.variants'
 
 import styles from './TextArea.module.scss'
 
-export const TextArea = ({ error, hint, id, label, ...props }: ITextAreaProps) => {
+export const TextArea = ({ error, hint, id, label, size, ...props }: ITextAreaProps) => {
   const message = error ?? hint
   const messageId = `${id}-message`
 
@@ -20,7 +20,7 @@ export const TextArea = ({ error, hint, id, label, ...props }: ITextAreaProps) =
           {...props}
           aria-describedby={message ? messageId : undefined}
           aria-invalid={error ? true : undefined}
-          className={styles.input}
+          className={inputVariants({ size })}
           id={id}
         />
       </Typography>

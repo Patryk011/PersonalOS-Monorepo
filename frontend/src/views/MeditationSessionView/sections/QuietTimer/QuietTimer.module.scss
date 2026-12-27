@@ -1,0 +1,36 @@
+@use '@theme/mixins' as *;
+
+.quietTimer {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--spacing-24);
+  min-height: calc(100dvh - 2.25rem);
+  text-align: center;
+
+  @include from('md') {
+    min-height: calc(100dvh - 4.5rem);
+  }
+}
+
+.title {
+  @include visually-hidden;
+}
+
+.note:empty {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  gap: var(--spacing-8);
+}
+
+.action {
+  min-width: 8rem;
+  height: 3rem;
+
+  @include from('md') {
+    min-width: 9.5rem;
+  }
+}

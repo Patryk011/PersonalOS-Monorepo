@@ -35,7 +35,7 @@ export const Form = ({
         )}
       </div>
       <div className={actionsVariants({ layout: actionsLayout })}>
-        {secondaryAction}
+        {actionsLayout !== 'start' && secondaryAction}
         <Button
           aria-busy={isPending}
           disabled={isSubmitDisabled}
@@ -45,6 +45,7 @@ export const Form = ({
         >
           {submitLabel}
         </Button>
+        {actionsLayout === 'start' && secondaryAction}
         {savedText && (
           <Typography as="output" tone="secondary" variant="bodyMd">
             {isSaved && savedText}

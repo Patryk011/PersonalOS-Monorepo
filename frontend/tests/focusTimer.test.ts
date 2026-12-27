@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest'
 
+import { toCountdown } from '@utils/toCountdown/toCountdown'
+
 import type { IFocusData, ITimerInput, TFocusSession } from '@hooks/useFocusTimer/useFocusTimer.types'
 import {
   findNextLink,
@@ -10,12 +12,7 @@ import {
   toTimer,
 } from '@hooks/useFocusTimer/useFocusTimer.utils'
 
-import {
-  toCountdown,
-  toNote,
-  toStatusText,
-  toTicks,
-} from '@views/PomodoroView/sections/SessionTimer/SessionTimer.utils'
+import { toNote, toStatusText, toTicks } from '@views/PomodoroView/sections/SessionTimer/SessionTimer.utils'
 
 const session: TFocusSession = {
   actualSeconds: 0,

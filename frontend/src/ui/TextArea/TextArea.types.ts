@@ -6,4 +6,5 @@ export interface ITextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaEleme
   id: string
   label: string
   name: string
+  size?: 'lg'
 }
