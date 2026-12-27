@@ -145,6 +145,23 @@ public class GlobalExceptionHandler {
         return problemResponse(HttpStatus.UNAUTHORIZED, problem);
     }
 
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ProblemDetail> handleForbidden(
+            ForbiddenException ex,
+            HttpServletRequest request
+    ) {
+        ProblemDetail problem = ApiProblemDetail.toSpringProblemDetail(
+                HttpStatus.FORBIDDEN,
+                "forbidden",
+                "Forbidden",
+                ex.getMessage(),
+                ex.getCode(),
+                request.getRequestURI(),
+                List.of()
+        );
+        return problemResponse(HttpStatus.FORBIDDEN, problem);
+    }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ProblemDetail> handleNotFound(
             ResourceNotFoundException ex,

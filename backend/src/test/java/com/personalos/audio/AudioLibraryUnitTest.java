@@ -29,7 +29,7 @@ class AudioLibraryUnitTest {
     private AppProperties propsWithAudio(String accountId, String bucket, String accessKey, String secretKey) {
         return new AppProperties(
                 new AppProperties.CorsProperties(List.of("http://localhost:3000")),
-                new AppProperties.SecurityProperties(false, 10, 15, 60),
+                new AppProperties.SecurityProperties(false, true, 10, 15, 60),
                 new AppProperties.MailProperties("no-reply@example.com", "http://localhost:3000"),
                 new AppProperties.AudioProperties(accountId, bucket, accessKey, secretKey),
                 new AppProperties.MobileProperties("1.0.0")

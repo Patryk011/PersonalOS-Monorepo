@@ -2,6 +2,7 @@ package com.personalos.user.service;
 
 import com.personalos.common.config.AppProperties;
 import com.personalos.common.exception.ConflictException;
+import com.personalos.common.exception.ForbiddenException;
 import com.personalos.common.exception.InvalidRequestException;
 import com.personalos.common.exception.UnauthorizedException;
 import com.personalos.security.LoginRateLimiter;
@@ -63,6 +64,13 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public UserProfileResponse register(RegisterRequest request) {
+        if (!appProperties.security().registrationEnabled()) {
+            throw new ForbiddenException(
+                    "REGISTRATION_CLOSED",
+                    "Registration is currently closed"
+            );
+        }
+
         String normalizedEmail = normalizeEmail(request.email());
         if (userAccountRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new ConflictException(

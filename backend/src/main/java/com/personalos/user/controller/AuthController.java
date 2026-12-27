@@ -65,7 +65,7 @@ public class AuthController {
             @ApiResponse(responseCode = "201", description = "Account created and signed in"),
             @ApiResponse(responseCode = "400", description = "Validation error",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class))),
-            @ApiResponse(responseCode = "403", description = "Invalid CSRF token",
+            @ApiResponse(responseCode = "403", description = "Invalid CSRF token or registration closed",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class))),
             @ApiResponse(responseCode = "409", description = "Email already registered",
                     content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class)))

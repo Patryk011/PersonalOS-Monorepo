@@ -26,6 +26,7 @@ public record AppProperties(
 
     public record SecurityProperties(
             boolean cookieSecure,
+            boolean registrationEnabled,
             @Min(1) int loginRateLimitMaxAttempts,
             @Min(1) int loginRateLimitWindowMinutes,
             @Min(1) int passwordResetTokenTtlMinutes

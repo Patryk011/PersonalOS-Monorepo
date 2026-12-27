@@ -79,6 +79,7 @@ app:
       - ${FRONTEND_ORIGIN:http://localhost:3000}
   security:
     cookie-secure: ${COOKIE_SECURE:false}
+    registration-enabled: ${REGISTRATION_ENABLED:true}
     login-rate-limit-max-attempts: 10
     login-rate-limit-window-minutes: 15
     password-reset-token-ttl-minutes: 60

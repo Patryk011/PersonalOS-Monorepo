@@ -22,6 +22,10 @@ Spring Boot 4 modular monolith API for Personal OS.
    - OpenAPI JSON: `http://localhost:8080/v3/api-docs`
    - Committed contract: `backend/openapi.json`
 
+## Registration switch
+
+Set `REGISTRATION_ENABLED=false` (maps to `app.security.registration-enabled`, defaults to `true`) to close public sign-ups without code changes. When disabled, `POST /api/v1/auth/register` returns `403 Forbidden` with `code: "REGISTRATION_CLOSED"` before checking the database (same response for existing and unused emails), while sign-in and password reset continue to work normally.
+
 ## Audio library (Cloudflare R2)
 
 The focus timer audio library (`GET /api/v1/audio-tracks`) serves tracks declared in `src/main/resources/audio/tracks.json` with short-lived (6-hour) presigned GET URLs for a private Cloudflare R2 bucket.

@@ -335,7 +335,7 @@
                 }
               }
             },
-            "description" : "Invalid CSRF token"
+            "description" : "Invalid CSRF token or registration closed"
           },
           "409" : {
             "content" : {
