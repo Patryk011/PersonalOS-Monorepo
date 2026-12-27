@@ -1,5 +1,6 @@
 package com.personalos.review.service;
 
+import com.personalos.common.model.TaskStatus;
 import com.personalos.finance.dto.FinanceRangeTotals;
 import com.personalos.finance.service.FinanceService;
 import com.personalos.fitness.dto.FitnessOverviewResponse;
@@ -31,7 +32,12 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -115,31 +121,65 @@ public class WeeklyReviewServiceImpl implements WeeklyReviewService {
 
     private void syncPrioritiesIntoPlanner(UUID userId, LocalDate nextWeekStart, List<String> priorities) {
         List<TaskResponse> existing = taskService.getPrioritiesForDate(userId, nextWeekStart);
+        Map<String, List<TaskResponse>> existingByTitle = new HashMap<>();
+        for (TaskResponse task : existing) {
+            String key = task.title().trim().toLowerCase(Locale.ROOT);
+            existingByTitle.computeIfAbsent(key, k -> new ArrayList<>()).add(task);
+        }
+
+        List<TaskResponse> matchedForSlot = new ArrayList<>(priorities.size());
+        Set<UUID> matchedIds = new HashSet<>();
+        for (String title : priorities) {
+            String key = title.toLowerCase(Locale.ROOT);
+            List<TaskResponse> candidates = existingByTitle.getOrDefault(key, List.of());
+            TaskResponse match = candidates.stream()
+                    .filter(t -> !matchedIds.contains(t.id()))
+                    .findFirst()
+                    .orElse(null);
+            matchedForSlot.add(match);
+            if (match != null) {
+                matchedIds.add(match.id());
+            }
+        }
+
+        int occupiedSlots = existing.size();
+        for (TaskResponse task : existing) {
+            if (!matchedIds.contains(task.id()) && task.status() != TaskStatus.DONE) {
+                taskService.updateTask(
+                        userId,
+                        task.id(),
+                        new UpdateTaskRequest(null, null, null, null, null, null, true)
+                );
+                occupiedSlots--;
+            }
+        }
 
         for (int i = 0; i < priorities.size(); i++) {
             String title = priorities.get(i);
             int rank = i + 1;
-            if (i < existing.size()) {
-                TaskResponse existingTask = existing.get(i);
-                taskService.updateTask(
-                        userId,
-                        existingTask.id(),
-                        new UpdateTaskRequest(title, null, null, null, nextWeekStart, rank, false)
-                );
+            TaskResponse matched = matchedForSlot.get(i);
+            if (matched != null) {
+                if (matched.status() == TaskStatus.DONE) {
+                    continue;
+                }
+                if (!Integer.valueOf(rank).equals(matched.priorityRank())) {
+                    taskService.updateTask(
+                            userId,
+                            matched.id(),
+                            new UpdateTaskRequest(null, null, null, null, nextWeekStart, rank, false)
+                    );
+                }
             } else {
+                LocalDate priorityDate = occupiedSlots < 3 ? nextWeekStart : null;
+                Integer priorityRank = occupiedSlots < 3 ? rank : null;
                 taskService.createTask(
                         userId,
-                        new CreateTaskRequest(title, null, null, nextWeekStart, rank)
+                        new CreateTaskRequest(title, null, null, priorityDate, priorityRank)
                 );
+                if (priorityDate != null) {
+                    occupiedSlots++;
+                }
             }
-        }
-
-        for (int i = priorities.size(); i < existing.size(); i++) {
-            taskService.updateTask(
-                    userId,
-                    existing.get(i).id(),
-                    new UpdateTaskRequest(null, null, null, null, null, null, true)
-            );
         }
     }
 

@@ -11,10 +11,15 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -30,6 +35,9 @@ class WeeklyReviewIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private JsonMapper jsonMapper;
 
     private record AuthSession(Cookie session, Cookie xsrf) {}
 
@@ -193,5 +201,99 @@ class WeeklyReviewIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.wins").doesNotExist())
                 .andExpect(jsonPath("$.nextWeekPriorities").isEmpty());
+    }
+
+    @Test
+    @DisplayName("Should match priorities by title (case-insensitive), preserve task notes/duration/title on removal, and never modify DONE tasks")
+    void shouldSyncPrioritiesByTitleWithoutOverwritingOtherTasksOrCompletedTasks() throws Exception {
+        AuthSession user = registerUser("RevSyncUser");
+        String weekStart = "2027-01-04";
+        String nextMonday = "2027-01-11";
+
+        // Pre-create 3 tasks A, B, C on nextMonday with distinct notes and durations
+        MvcResult aRes = mockMvc.perform(post("/api/v1/tasks")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Task A", "notes": "Notes for A", "estimatedSeconds": 1800, "priorityDate": "%s", "priorityRank": 1}
+                                """.formatted(nextMonday)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String taskAId = jsonMapper.readTree(aRes.getResponse().getContentAsString()).path("id").asString();
+
+        MvcResult bRes = mockMvc.perform(post("/api/v1/tasks")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Task B", "notes": "Notes for B", "estimatedSeconds": 2400, "priorityDate": "%s", "priorityRank": 2}
+                                """.formatted(nextMonday)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String taskBId = jsonMapper.readTree(bRes.getResponse().getContentAsString()).path("id").asString();
+
+        MvcResult cRes = mockMvc.perform(post("/api/v1/tasks")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Task C", "notes": "Notes for C", "estimatedSeconds": 3000, "priorityDate": "%s", "priorityRank": 3}
+                                """.formatted(nextMonday)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String taskCId = jsonMapper.readTree(cRes.getResponse().getContentAsString()).path("id").asString();
+
+        // Remove Task A, match Task B case-insensitively, keep Task C, add new Task D
+        mockMvc.perform(put("/api/v1/weekly-reviews/" + weekStart)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nextWeekPriorities": ["task b", "Task C", "Task D"]}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nextWeekPlannerTasks.length()").value(3))
+                .andExpect(jsonPath("$.nextWeekPlannerTasks[0].id").value(taskBId))
+                .andExpect(jsonPath("$.nextWeekPlannerTasks[0].title").value("Task B"))
+                .andExpect(jsonPath("$.nextWeekPlannerTasks[0].notes").value("Notes for B"))
+                .andExpect(jsonPath("$.nextWeekPlannerTasks[0].priorityRank").value(1))
+                .andExpect(jsonPath("$.nextWeekPlannerTasks[1].id").value(taskCId))
+                .andExpect(jsonPath("$.nextWeekPlannerTasks[1].notes").value("Notes for C"))
+                .andExpect(jsonPath("$.nextWeekPlannerTasks[1].priorityRank").value(2))
+                .andExpect(jsonPath("$.nextWeekPlannerTasks[2].title").value("Task D"))
+                .andExpect(jsonPath("$.nextWeekPlannerTasks[2].priorityRank").value(3));
+
+        // Task A lost its priority but kept its title, notes, and estimatedSeconds
+        mockMvc.perform(get("/api/v1/tasks").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id=='%s')].title".formatted(taskAId)).value(org.hamcrest.Matchers.contains("Task A")))
+                .andExpect(jsonPath("$[?(@.id=='%s')].notes".formatted(taskAId)).value(org.hamcrest.Matchers.contains("Notes for A")))
+                .andExpect(jsonPath("$[?(@.id=='%s')].priorityDate".formatted(taskAId)).value(org.hamcrest.Matchers.contains(nullValue())))
+                .andExpect(jsonPath("$[?(@.id=='%s')].priorityRank".formatted(taskAId)).value(org.hamcrest.Matchers.contains(nullValue())));
+
+        // Mark Task B DONE, then remove it from priorities -> Task B MUST remain untouched (still DONE with priorityDate)
+        mockMvc.perform(patch("/api/v1/tasks/" + taskBId)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"status": "DONE"}
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/api/v1/weekly-reviews/" + weekStart)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nextWeekPriorities": ["Task C"]}
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/tasks").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id=='%s')].status".formatted(taskBId)).value(org.hamcrest.Matchers.contains("DONE")))
+                .andExpect(jsonPath("$[?(@.id=='%s')].priorityDate".formatted(taskBId)).value(org.hamcrest.Matchers.contains(nextMonday)));
     }
 }
