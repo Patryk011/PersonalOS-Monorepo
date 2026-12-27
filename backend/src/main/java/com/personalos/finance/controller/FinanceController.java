@@ -22,6 +22,7 @@ import com.personalos.finance.dto.TransactionResponse;
 import com.personalos.finance.dto.UpdateCategoryRequest;
 import com.personalos.finance.dto.UpdateIncomeSourceRequest;
 import com.personalos.finance.dto.UpdateRecurringExpenseRequest;
+import com.personalos.finance.dto.UpdateSavingsContributionRequest;
 import com.personalos.finance.dto.UpdateSavingsGoalRequest;
 import com.personalos.finance.dto.UpdateTransactionRequest;
 import com.personalos.finance.model.TransactionType;
@@ -303,6 +304,19 @@ public class FinanceController {
         return ResponseEntity.ok(financeService.skipPlannedPayment(currentUser.userId(), id));
     }
 
+    @PostMapping(value = "/planned-payments/{id}/reopen", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "reopenPlannedPayment",
+            summary = "Reopen a skipped planned payment back to PLANNED",
+            security = {@SecurityRequirement(name = "sessionCookie"), @SecurityRequirement(name = "csrfToken")}
+    )
+    public ResponseEntity<PlannedPaymentResponse> reopenPlannedPayment(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @PathVariable UUID id
+    ) {
+        return ResponseEntity.ok(financeService.reopenPlannedPayment(currentUser.userId(), id));
+    }
+
     @GetMapping(value = "/transactions", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(operationId = "listTransactions", summary = "List confirmed transactions for a month with optional filters")
     public ResponseEntity<List<TransactionResponse>> listTransactions(
@@ -424,6 +438,21 @@ public class FinanceController {
                 .buildAndExpand(created.id())
                 .toUri();
         return ResponseEntity.created(location).body(created);
+    }
+
+    @PatchMapping(value = "/savings-goals/{goalId}/contributions/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "updateSavingsContribution",
+            summary = "Update or confirm a savings goal contribution",
+            security = {@SecurityRequirement(name = "sessionCookie"), @SecurityRequirement(name = "csrfToken")}
+    )
+    public ResponseEntity<SavingsContributionResponse> updateSavingsContribution(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @PathVariable UUID goalId,
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateSavingsContributionRequest request
+    ) {
+        return ResponseEntity.ok(financeService.updateSavingsContribution(currentUser.userId(), goalId, id, request));
     }
 
     @DeleteMapping("/savings-contributions/{id}")

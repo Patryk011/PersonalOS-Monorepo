@@ -737,4 +737,125 @@ class FinanceIntegrationTest {
                 .andExpect(jsonPath("$.nextPayment.title").value("Rent"))
                 .andExpect(jsonPath("$.nextPayment.dueDate").value(expectedDueDate));
     }
+
+    @Test
+    @DisplayName("Should reopen skipped payments, expose confirmedAmount/confirmedDate, and patch savings contributions")
+    void shouldReopenSkippedPaymentExposeConfirmedDetailsAndUpdateSavingsContribution() throws Exception {
+        AuthSession alice = registerUser("FinContribReopen");
+        AuthSession bob = registerUser("FinContribBob");
+        YearMonth currentMonth = YearMonth.now(ZoneId.of("Europe/Warsaw"));
+        String paidDate = currentMonth.atDay(13).toString();
+
+        // Create recurring bill Electricity (21000)
+        mockMvc.perform(post("/api/v1/finance/recurring-expenses")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Electricity", "expectedAmountMinor": 21000, "dayOfMonth": 15}
+                                """))
+                .andExpect(status().isCreated());
+
+        MvcResult listRes = mockMvc.perform(get("/api/v1/finance/planned-payments")
+                        .param("month", currentMonth.toString())
+                        .cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].confirmedAmount").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$[0].confirmedDate").value(org.hamcrest.Matchers.nullValue()))
+                .andReturn();
+        String paymentId = jsonMapper.readTree(listRes.getResponse().getContentAsString()).get(0).path("id").asString();
+
+        // Reopen when PLANNED -> 409 PAYMENT_NOT_SKIPPED
+        mockMvc.perform(post("/api/v1/finance/planned-payments/" + paymentId + "/reopen")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PAYMENT_NOT_SKIPPED"));
+
+        // Skip -> Reopen -> returns to PLANNED
+        mockMvc.perform(post("/api/v1/finance/planned-payments/" + paymentId + "/skip")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SKIPPED"));
+
+        mockMvc.perform(post("/api/v1/finance/planned-payments/" + paymentId + "/reopen")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PLANNED"));
+
+        // Confirm with actual amount 19640 on paidDate -> planned-payments & summary expose confirmedAmount & confirmedDate
+        mockMvc.perform(post("/api/v1/finance/planned-payments/" + paymentId + "/confirm")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"actualAmountMinor": 19640, "paidDate": "%s"}
+                                """.formatted(paidDate)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/finance/planned-payments")
+                        .param("month", currentMonth.toString())
+                        .cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].status").value("CONFIRMED"))
+                .andExpect(jsonPath("$[0].confirmedAmount.amountMinor").value(19640))
+                .andExpect(jsonPath("$[0].confirmedDate").value(paidDate));
+
+        // Savings goal with planned (unconfirmed) contribution -> PATCH to confirm & adjust amount/date
+        MvcResult goalRes = mockMvc.perform(post("/api/v1/finance/savings-goals")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Trip to Japan", "targetAmountMinor": 900000, "monthlyPlanMinor": 50000}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String goalId = jsonMapper.readTree(goalRes.getResponse().getContentAsString()).path("id").asString();
+
+        MvcResult contribRes = mockMvc.perform(post("/api/v1/finance/savings-goals/" + goalId + "/contributions")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"amountMinor": 50000, "date": "%s", "confirmed": false}
+                                """.formatted(currentMonth.atDay(15))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.confirmed").value(false))
+                .andReturn();
+        String contribId = jsonMapper.readTree(contribRes.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(patch("/api/v1/finance/savings-goals/" + goalId + "/contributions/" + contribId)
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"amountMinor": 65000, "date": "%s", "confirmed": true}
+                                """.formatted(paidDate)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.amount.amountMinor").value(65000))
+                .andExpect(jsonPath("$.date").value(paidDate))
+                .andExpect(jsonPath("$.confirmed").value(true));
+
+        // Goal savedAmount now includes the 65000 confirmed contribution
+        mockMvc.perform(get("/api/v1/finance/savings-goals").cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].savedAmount.amountMinor").value(65000));
+
+        // Bob cannot patch Alice's contribution or reopen Alice's payment (404)
+        mockMvc.perform(patch("/api/v1/finance/savings-goals/" + goalId + "/contributions/" + contribId)
+                        .cookie(bob.session(), bob.xsrf())
+                        .header("X-XSRF-TOKEN", bob.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"confirmed": false}
+                                """))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/v1/finance/planned-payments/" + paymentId + "/reopen")
+                        .cookie(bob.session(), bob.xsrf())
+                        .header("X-XSRF-TOKEN", bob.xsrf().getValue()))
+                .andExpect(status().isNotFound());
+    }
 }

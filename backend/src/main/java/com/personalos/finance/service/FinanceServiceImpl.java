@@ -31,6 +31,7 @@ import com.personalos.finance.dto.TransactionResponse;
 import com.personalos.finance.dto.UpdateCategoryRequest;
 import com.personalos.finance.dto.UpdateIncomeSourceRequest;
 import com.personalos.finance.dto.UpdateRecurringExpenseRequest;
+import com.personalos.finance.dto.UpdateSavingsContributionRequest;
 import com.personalos.finance.dto.UpdateSavingsGoalRequest;
 import com.personalos.finance.dto.UpdateTransactionRequest;
 import com.personalos.finance.model.FinanceBudgetEntity;
@@ -193,13 +194,14 @@ public class FinanceServiceImpl implements FinanceService {
                 .sum();
         BigDecimal prevSavingsRate = computeSavingsRate(prevConfirmedSavings, prevConfirmedIncome);
 
+        Map<UUID, FinanceTransactionEntity> confirmedTxById = loadConfirmedTransactionsById(userId, payments);
         List<PlannedPaymentResponse> recurringBills = payments.stream()
                 .filter(p -> p.getSourceType() == TransactionType.EXPENSE)
-                .map(this::toPlannedPaymentResponse)
+                .map(p -> toPlannedPaymentResponse(p, confirmedTxById))
                 .toList();
         List<PlannedPaymentResponse> plannedIncomeItems = payments.stream()
                 .filter(p -> p.getSourceType() == TransactionType.INCOME)
-                .map(this::toPlannedPaymentResponse)
+                .map(p -> toPlannedPaymentResponse(p, confirmedTxById))
                 .toList();
 
         return new FinanceMonthlySummaryResponse(
@@ -724,9 +726,11 @@ public class FinanceServiceImpl implements FinanceService {
                 ? requestedMonth
                 : YearMonth.from(clock.instant().atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate());
         materializer.ensureMonthMaterialized(userId, month);
-        return plannedPaymentRepository.findByUserIdAndYearMonthOrderByDueDateAscTitleAsc(userId, month.toString())
-                .stream()
-                .map(this::toPlannedPaymentResponse)
+        List<PlannedPaymentEntity> payments = plannedPaymentRepository
+                .findByUserIdAndYearMonthOrderByDueDateAscTitleAsc(userId, month.toString());
+        Map<UUID, FinanceTransactionEntity> confirmedTxById = loadConfirmedTransactionsById(userId, payments);
+        return payments.stream()
+                .map(p -> toPlannedPaymentResponse(p, confirmedTxById))
                 .toList();
     }
 
@@ -737,10 +741,11 @@ public class FinanceServiceImpl implements FinanceService {
         for (YearMonth cursor = startMonth; !cursor.isAfter(endMonth); cursor = cursor.plusMonths(1)) {
             materializer.ensureMonthMaterialized(userId, cursor);
         }
-        return plannedPaymentRepository
-                .findByUserIdAndDueDateBetweenOrderByDueDateAscTitleAsc(userId, from, to)
-                .stream()
-                .map(this::toPlannedPaymentResponse)
+        List<PlannedPaymentEntity> payments = plannedPaymentRepository
+                .findByUserIdAndDueDateBetweenOrderByDueDateAscTitleAsc(userId, from, to);
+        Map<UUID, FinanceTransactionEntity> confirmedTxById = loadConfirmedTransactionsById(userId, payments);
+        return payments.stream()
+                .map(p -> toPlannedPaymentResponse(p, confirmedTxById))
                 .toList();
     }
 
@@ -812,7 +817,22 @@ public class FinanceServiceImpl implements FinanceService {
 
         payment.setStatus(PlannedPaymentStatus.SKIPPED);
         payment.setUpdatedAt(clock.instant());
-        return toPlannedPaymentResponse(plannedPaymentRepository.save(payment));
+        return toPlannedPaymentResponse(plannedPaymentRepository.save(payment), Map.of());
+    }
+
+    @Override
+    @Transactional
+    public PlannedPaymentResponse reopenPlannedPayment(UUID userId, UUID paymentId) {
+        PlannedPaymentEntity payment = plannedPaymentRepository.findByIdAndUserId(paymentId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("PLANNED_PAYMENT_NOT_FOUND", "Planned payment not found"));
+
+        if (payment.getStatus() != PlannedPaymentStatus.SKIPPED) {
+            throw new ConflictException("PAYMENT_NOT_SKIPPED", "Only skipped planned payments can be reopened");
+        }
+
+        payment.setStatus(PlannedPaymentStatus.PLANNED);
+        payment.setUpdatedAt(clock.instant());
+        return toPlannedPaymentResponse(plannedPaymentRepository.save(payment), Map.of());
     }
 
     @Override
@@ -1057,6 +1077,37 @@ public class FinanceServiceImpl implements FinanceService {
 
     @Override
     @Transactional
+    public SavingsContributionResponse updateSavingsContribution(
+            UUID userId,
+            UUID goalId,
+            UUID contributionId,
+            UpdateSavingsContributionRequest request
+    ) {
+        SavingsContributionEntity entity = savingsContributionRepository
+                .findByIdAndGoalIdAndUserId(contributionId, goalId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "SAVINGS_CONTRIBUTION_NOT_FOUND",
+                        "Savings contribution not found"
+                ));
+
+        if (request.amountMinor() != null) {
+            entity.setAmountMinor(request.amountMinor());
+        }
+        if (request.date() != null) {
+            entity.setContributionDate(request.date());
+        }
+        if (request.confirmed() != null) {
+            entity.setConfirmed(request.confirmed());
+        }
+        if (request.note() != null) {
+            entity.setNote(trimToNull(request.note()));
+        }
+
+        return toSavingsContributionResponse(savingsContributionRepository.save(entity));
+    }
+
+    @Override
+    @Transactional
     public void deleteSavingsContribution(UUID userId, UUID contributionId) {
         SavingsContributionEntity entity = savingsContributionRepository.findByIdAndUserId(contributionId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("SAVINGS_CONTRIBUTION_NOT_FOUND", "Savings contribution not found"));
@@ -1136,7 +1187,29 @@ public class FinanceServiceImpl implements FinanceService {
         );
     }
 
-    private PlannedPaymentResponse toPlannedPaymentResponse(PlannedPaymentEntity p) {
+    private Map<UUID, FinanceTransactionEntity> loadConfirmedTransactionsById(
+            UUID userId,
+            List<PlannedPaymentEntity> payments
+    ) {
+        List<UUID> txIds = payments.stream()
+                .map(PlannedPaymentEntity::getConfirmedTransactionId)
+                .filter(id -> id != null)
+                .distinct()
+                .toList();
+        if (txIds.isEmpty()) {
+            return Map.of();
+        }
+        return transactionRepository.findByUserIdAndIdIn(userId, txIds).stream()
+                .collect(Collectors.toMap(FinanceTransactionEntity::getId, tx -> tx));
+    }
+
+    private PlannedPaymentResponse toPlannedPaymentResponse(
+            PlannedPaymentEntity p,
+            Map<UUID, FinanceTransactionEntity> confirmedTxById
+    ) {
+        FinanceTransactionEntity confirmedTx = p.getConfirmedTransactionId() != null
+                ? confirmedTxById.get(p.getConfirmedTransactionId())
+                : null;
         return new PlannedPaymentResponse(
                 p.getId(),
                 p.getSourceType(),
@@ -1146,7 +1219,9 @@ public class FinanceServiceImpl implements FinanceService {
                 new Money(p.getPlannedAmountMinor(), p.getCurrency()),
                 p.getDueDate(),
                 p.getStatus(),
-                p.getConfirmedTransactionId()
+                p.getConfirmedTransactionId(),
+                confirmedTx != null ? new Money(confirmedTx.getAmountMinor(), confirmedTx.getCurrency()) : null,
+                confirmedTx != null ? confirmedTx.getTransactionDate() : null
         );
     }
 

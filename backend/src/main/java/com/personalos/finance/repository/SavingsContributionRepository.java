@@ -14,6 +14,8 @@ public interface SavingsContributionRepository extends JpaRepository<SavingsCont
 
     Optional<SavingsContributionEntity> findByIdAndUserId(UUID id, UUID userId);
 
+    Optional<SavingsContributionEntity> findByIdAndGoalIdAndUserId(UUID id, UUID goalId, UUID userId);
+
     List<SavingsContributionEntity> findByUserIdOrderByContributionDateDescCreatedAtDesc(UUID userId);
 
     List<SavingsContributionEntity> findByUserIdAndGoalIdOrderByContributionDateDescCreatedAtDesc(UUID userId, UUID goalId);
