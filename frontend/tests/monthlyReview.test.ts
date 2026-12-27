@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { TMonthlyReview } from '@hooks/useMonthlyReview/useMonthlyReview.types'
+import type { TMonthlyReview } from '@hooks/api/reviews/useMonthlyReview/useMonthlyReview.types'
 
 import {
   toCharts,

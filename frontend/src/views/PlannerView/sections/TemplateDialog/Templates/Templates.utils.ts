@@ -1,5 +1,5 @@
-import type { TNewDayTemplate } from '@hooks/useDayTemplates/useDayTemplates.types'
-import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
+import type { TNewDayTemplate } from '@hooks/api/dayTemplates/useDayTemplates/useDayTemplates.types'
+import type { TPlanItem } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 export const toTemplateItems = (items: ReadonlyArray<TPlanItem>): TNewDayTemplate['items'] =>
   items

@@ -2,9 +2,10 @@ import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 
 import { apiRequest } from '@services/api/apiRequest'
 
+import { usePaymentActions } from '@hooks/api/plannedPayments/usePaymentActions/usePaymentActions'
+import { toPaymentRows } from '@hooks/api/plannedPayments/usePaymentActions/usePaymentActions.utils'
+
 import { useLoad } from '../useLoad/useLoad'
-import { usePaymentActions } from '../usePaymentActions/usePaymentActions'
-import { toPaymentRows } from '../usePaymentActions/usePaymentActions.utils'
 import type { IRecurringExpenseValues } from './useRecurringExpenses.types'
 
 export const useRecurringExpenses = (today: Date) => {

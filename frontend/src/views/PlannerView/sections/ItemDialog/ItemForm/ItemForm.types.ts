@@ -1,4 +1,4 @@
-import type { TNewPlanItem } from '@hooks/usePlanner/usePlanner.types'
+import type { TNewPlanItem } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 import type { TItemEditor } from '../../../PlannerView.types'
 
@@ -8,6 +8,6 @@ export interface IItemFormProps {
   initialDraft: TItemDraft
   kind: TItemEditor['kind']
   onClose: () => void
-  onSave: (draft: TItemDraft) => Promise<void>
+  onSave: (draft: TItemDraft) => Promise<unknown>
   submitLabel: string
 }

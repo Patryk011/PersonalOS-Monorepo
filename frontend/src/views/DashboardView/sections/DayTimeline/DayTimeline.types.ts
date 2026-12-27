@@ -1,4 +1,4 @@
-import type { TTimelineItem } from '@hooks/useDashboard/useDashboard.types'
+import type { TTimelineItem } from '@hooks/api/dashboard/useDashboard/useDashboard.types'
 
 export interface IDayTimelineProps {
   items: ReadonlyArray<TTimelineItem>

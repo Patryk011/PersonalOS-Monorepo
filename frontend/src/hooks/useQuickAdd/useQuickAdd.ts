@@ -1,24 +1,25 @@
 import { useState } from 'react'
 
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+
+import { createTask } from '@api/tasks/tasks.api'
+
 import { apiRequest } from '@services/api/apiRequest'
 
-import type { TActiveSession } from '../useDashboard/useDashboard.types'
-import { loadDashboard } from '../useDashboard/useDashboard.utils'
+import { dashboardQuery } from '@hooks/api/dashboard/useDashboard/useDashboard.consts'
+import type { TActiveSession } from '@hooks/api/dashboard/useDashboard/useDashboard.types'
+
 import { announceChange } from '../useLoad/useLoad.utils'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
-import type { TNewTask } from '../usePlanner/usePlanner.types'
-
-const addTask = async (task: TNewTask) => {
-  await apiRequest('post', '/api/v1/tasks', task)
-  announceChange()
-}
 
 export const useQuickAdd = () => {
+  const queryClient = useQueryClient()
+  const { mutateAsync: addTask } = useMutation({ mutationFn: createTask, onSuccess: announceChange })
   const { save, unsaved } = useOptimisticSave()
   const [activeSession, setActiveSession] = useState<null | TActiveSession>(null)
 
   const refreshSession = () =>
-    loadDashboard().then(
+    queryClient.fetchQuery({ ...dashboardQuery, staleTime: 0 }).then(
       (dashboard) => setActiveSession(dashboard.activeSession),
       () => setActiveSession(null),
     )

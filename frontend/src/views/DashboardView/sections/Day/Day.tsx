@@ -1,4 +1,4 @@
-import { useDashboard } from '@hooks/useDashboard/useDashboard'
+import { useDashboard } from '@hooks/api/dashboard/useDashboard/useDashboard'
 
 import { Button } from '@atoms/Button/Button'
 
@@ -16,7 +16,7 @@ import { firstStepText } from './Day.consts'
 import styles from './Day.module.scss'
 
 export const Day = () => {
-  const { confirmPayment, dashboard, hasFailed, refresh, retry, skipPayment, togglePriority, unsaved } = useDashboard()
+  const { confirmPayment, dashboard, hasFailed, retry, skipPayment, togglePriority, unsaved } = useDashboard()
 
   if (hasFailed) {
     return <LoadFailure onRetry={retry} />
@@ -38,7 +38,6 @@ export const Day = () => {
         <NowCard
           clockOffset={dashboard.clockOffset}
           key={dashboard.activeSession.id}
-          onChange={refresh}
           session={dashboard.activeSession}
           timezone={dashboard.timezone}
           upcoming={dashboard.upcoming}

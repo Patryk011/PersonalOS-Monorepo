@@ -2,8 +2,9 @@ import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 
 import { apiRequest } from '@services/api/apiRequest'
 
+import { usePaymentActions } from '@hooks/api/plannedPayments/usePaymentActions/usePaymentActions'
+
 import { useLoad } from '../useLoad/useLoad'
-import { usePaymentActions } from '../usePaymentActions/usePaymentActions'
 
 export const useFinanceSummary = (today: Date) => {
   const loadSummary = () => apiRequest('get', '/api/v1/finance/summary', { month: toMonthKey(today) })

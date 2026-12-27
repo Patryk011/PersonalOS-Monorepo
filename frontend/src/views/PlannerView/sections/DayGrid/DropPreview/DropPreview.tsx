@@ -1,7 +1,7 @@
 import { toGridLength } from '@utils/toGridLength/toGridLength'
 import { toTime } from '@utils/toTime/toTime'
 
-import { defaultItemSeconds } from '@hooks/usePlanner/usePlanner.consts'
+import { defaultItemSeconds } from '@hooks/api/planItems/usePlanner/usePlanner.consts'
 
 import { Typography } from '@atoms/Typography/Typography'
 

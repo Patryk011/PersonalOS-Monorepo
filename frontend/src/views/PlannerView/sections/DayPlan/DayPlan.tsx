@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
 import { useSettings } from '@hooks/api/me/useSettings/useSettings'
+import { usePlanner } from '@hooks/api/planItems/usePlanner/usePlanner'
+import type { TPlanItem, TTask } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 import { useClock } from '@hooks/useClock/useClock'
-import { usePlanner } from '@hooks/usePlanner/usePlanner'
-import type { TPlanItem, TTask } from '@hooks/usePlanner/usePlanner.types'
 
 import { Button } from '@atoms/Button/Button'
 
@@ -159,7 +159,7 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
       <TemplateDialog
         isOpen={isTemplateOpen}
         items={planner?.items ?? []}
-        onApply={applyTemplate}
+        onApply={(template) => applyTemplate({ ...template, date })}
         onClose={() => setIsTemplateOpen(false)}
       />
       {unsaved && <UnsavedToast onRetry={unsaved.retry} />}

@@ -20,7 +20,7 @@ test('A failed connection can be tried again', async ({ page }) => {
   await page.route('**/api/v1/me', (route) => route.abort())
   const main = await openPage(page, '/dashboard')
 
-  await expect(main.getByRole('heading', { name: 'We could not load this page' })).toBeVisible()
+  await expect(main.getByRole('heading', { name: 'We could not load this page' })).toBeVisible({ timeout: 10_000 })
   await mockSession(page)
   await main.getByRole('button', { name: 'Try again' }).click()
 

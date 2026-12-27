@@ -1,7 +1,7 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { TWeeklyReview } from '@hooks/useWeeklyReview/useWeeklyReview.types'
+import type { TWeeklyReview } from '@hooks/api/reviews/useWeeklyReview/useWeeklyReview.types'
 
 import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
 

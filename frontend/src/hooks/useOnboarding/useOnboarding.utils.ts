@@ -1,5 +1,7 @@
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
+import { createDayTemplate, getDayTemplates, updateDayTemplate } from '@api/dayTemplates/dayTemplates.api'
+
 import { apiRequest } from '@services/api/apiRequest'
 
 import { incomeName, lunchTitle, normalDayName, rentName } from './useOnboarding.consts'
@@ -13,11 +15,9 @@ export const saveNormalDay = async ({ lunchEndTime, lunchStartTime }: IDayValues
     type: 'BREAK' as const,
   }
   const template = { defaultTemplate: true, items: [lunch], name: normalDayName }
-  const templates = await apiRequest('get', '/api/v1/day-templates')
+  const templates = await getDayTemplates()
   const saved = templates.find(({ name }) => name === normalDayName)
-  return saved
-    ? apiRequest('put', '/api/v1/day-templates/{id}', template, saved.id)
-    : apiRequest('post', '/api/v1/day-templates', template)
+  return saved ? updateDayTemplate({ ...template, id: saved.id }) : createDayTemplate(template)
 }
 
 const saveIncome = async (payment: IMonthlyPayment) => {

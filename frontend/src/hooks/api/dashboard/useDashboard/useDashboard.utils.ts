@@ -1,8 +1,8 @@
-import { apiRequest } from '@services/api/apiRequest'
+import { getDashboard } from '@api/dashboard/dashboard.api'
 
 import type { TDashboard } from './useDashboard.types'
 
 export const loadDashboard = async (): Promise<TDashboard> => {
-  const dashboard = await apiRequest('get', '/api/v1/dashboard')
+  const dashboard = await getDashboard()
   return { ...dashboard, clockOffset: Date.parse(dashboard.serverTime) - Date.now() }
 }

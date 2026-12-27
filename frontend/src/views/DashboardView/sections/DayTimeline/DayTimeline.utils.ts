@@ -1,6 +1,6 @@
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
-import type { TTimelineItem } from '@hooks/useDashboard/useDashboard.types'
+import type { TTimelineItem } from '@hooks/api/dashboard/useDashboard/useDashboard.types'
 
 import type { TTimelineMoment } from './DayTimeline.types'
 

@@ -1,4 +1,4 @@
-import type { TPlanItem, TTask } from '@hooks/usePlanner/usePlanner.types'
+import type { TPlanItem, TTask } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 import type { THandleItemAction } from '../../PlannerView.types'
 

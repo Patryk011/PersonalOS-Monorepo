@@ -301,6 +301,7 @@ test('A past session is added, edited and deleted', async ({ page }) => {
 })
 
 test('The dashboard shows what is left today, the week and recent sessions', async ({ page }) => {
+  await page.clock.setFixedTime('2027-01-13T10:00:00Z')
   await page.setViewportSize({ height: 800, width: 320 })
   await mockFocus(page, { ...running, planItemId: 'block', startedAt: '2027-01-13T09:42:00Z' })
   const main = await openPage(page, '/focus/pomodoro')

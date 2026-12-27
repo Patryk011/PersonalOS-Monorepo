@@ -1,6 +1,6 @@
 import type { TSchemas } from '@api/api.types'
 
-import type { IPaymentRow } from '../usePaymentActions/usePaymentActions.types'
+import type { IPaymentRow } from '@hooks/api/plannedPayments/usePaymentActions/usePaymentActions.types'
 
 export type TRecurringExpense = TSchemas['RecurringExpenseResponse']
 

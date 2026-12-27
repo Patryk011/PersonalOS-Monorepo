@@ -1,6 +1,6 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 
-import type { TTimelineItem } from '@hooks/useDashboard/useDashboard.types'
+import type { TTimelineItem } from '@hooks/api/dashboard/useDashboard/useDashboard.types'
 
 import { timelineItemText } from './TimelineItem.consts'
 

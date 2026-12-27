@@ -1,7 +1,7 @@
 import { formatDay } from '@utils/formatDay/formatDay'
 import { formatDayRange } from '@utils/formatDayRange/formatDayRange'
 
-import type { TWeeklyReview } from '@hooks/useWeeklyReview/useWeeklyReview.types'
+import type { TWeeklyReview } from '@hooks/api/reviews/useWeeklyReview/useWeeklyReview.types'
 
 export const toSteps = ({
   nextWeekStart,

@@ -1,7 +1,7 @@
 import { addDays } from '@utils/addDays/addDays'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import type { TPayment } from '@hooks/useCalendar/useCalendar.types'
+import type { TPayment } from '@hooks/api/calendar/useCalendar/useCalendar.types'
 import type { TCalendarView } from '@hooks/useCalendarView/useCalendarView.types'
 
 import { dayMilliseconds } from './CalendarView.consts'

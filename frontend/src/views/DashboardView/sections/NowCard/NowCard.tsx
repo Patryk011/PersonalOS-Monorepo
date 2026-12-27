@@ -17,11 +17,10 @@ import { toNow, toPlanText, toTimeNote } from './NowCard.utils'
 
 import styles from './NowCard.module.scss'
 
-export const NowCard = ({ clockOffset, onChange, session, timezone, upcoming }: INowCardProps) => {
+export const NowCard = ({ clockOffset, session, timezone, upcoming }: INowCardProps) => {
   const { elapsedSeconds, endsAt, endSession, pause, remainingSeconds, resume, unsaved } = useActiveSession(
     session,
     clockOffset,
-    onChange,
   )
 
   const { pausedAt, plannedSeconds } = session

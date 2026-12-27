@@ -4,7 +4,7 @@ import { findHours } from '@utils/findHours/findHours'
 import { placeItems } from '@utils/placeItems/placeItems'
 import { toProgressText } from '@utils/toProgressText/toProgressText'
 
-import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
+import type { TPlanItem } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 import { parseDay } from '@hooks/useSelectedDay/useSelectedDay.utils'
 
 import { toBlockStyle } from '@molecules/PlanBlock/PlanBlock.utils'

@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
 
+import type { TPayment } from '@hooks/api/plannedPayments/usePaymentActions/usePaymentActions.types'
+import { toPaymentRows, toPaymentState } from '@hooks/api/plannedPayments/usePaymentActions/usePaymentActions.utils'
 import { findIrregular } from '@hooks/useIncome/useIncome.utils'
-import type { TPayment } from '@hooks/usePaymentActions/usePaymentActions.types'
-import { toPaymentRows, toPaymentState } from '@hooks/usePaymentActions/usePaymentActions.utils'
 
 import { paymentDialogMessages } from '@organisms/PaymentDialog/PaymentDialog.messages'
 import {

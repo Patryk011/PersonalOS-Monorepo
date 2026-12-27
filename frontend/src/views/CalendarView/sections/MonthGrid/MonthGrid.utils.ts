@@ -1,8 +1,8 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { toneByType } from '@utils/toneByType/toneByType'
 
-import type { TPayment } from '@hooks/useCalendar/useCalendar.types'
-import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
+import type { TPayment } from '@hooks/api/calendar/useCalendar/useCalendar.types'
+import type { TPlanItem } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 import type { ICalendarDay } from '../../CalendarView.types'
 import { toPaymentKind } from '../../CalendarView.utils'

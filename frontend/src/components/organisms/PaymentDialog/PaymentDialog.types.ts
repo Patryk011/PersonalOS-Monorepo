@@ -1,4 +1,4 @@
-import type { IPaymentValues, TPayment } from '@hooks/usePaymentActions/usePaymentActions.types'
+import type { IPaymentValues, TPayment } from '@hooks/api/plannedPayments/usePaymentActions/usePaymentActions.types'
 
 export interface IPaymentDialogMessages {
   messages?: {
@@ -22,9 +22,9 @@ export type TPlannedPayment = Partial<Pick<TPayment, 'status'>> &
 export interface IPaymentDialogProps extends IPaymentDialogMessages {
   isOpen: boolean
   onClose: () => void
-  onConfirm: (id: string, values: IPaymentValues) => Promise<void>
-  onReopen?: (id: string) => Promise<void>
-  onSkip: (id: string) => Promise<void>
+  onConfirm: (values: IPaymentValues & Pick<TPayment, 'id'>) => Promise<unknown>
+  onReopen?: (payment: Pick<TPayment, 'id'>) => Promise<unknown>
+  onSkip: (payment: Pick<TPayment, 'id'>) => Promise<unknown>
   payment: TPlannedPayment
   today: string
 }

@@ -1,4 +1,4 @@
-import type { TNewPlanItem } from '@hooks/usePlanner/usePlanner.types'
+import type { TNewPlanItem } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 import type { IChoice } from '@molecules/Choices/Choices.types'
 

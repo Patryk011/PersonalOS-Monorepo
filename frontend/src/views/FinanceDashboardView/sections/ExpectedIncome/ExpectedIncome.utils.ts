@@ -1,8 +1,8 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 import { formatShortDay } from '@utils/formatShortDay/formatShortDay'
 
-import type { TPayment } from '@hooks/usePaymentActions/usePaymentActions.types'
-import { toPaymentState } from '@hooks/usePaymentActions/usePaymentActions.utils'
+import type { TPayment } from '@hooks/api/plannedPayments/usePaymentActions/usePaymentActions.types'
+import { toPaymentState } from '@hooks/api/plannedPayments/usePaymentActions/usePaymentActions.utils'
 
 const notes = { confirmed: 'Received', planned: 'Planned for', skipped: 'Skipped,' }
 

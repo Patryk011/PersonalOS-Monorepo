@@ -4,7 +4,7 @@ import { readSheet } from '@utils/readSheet/readSheet'
 import type { ISheetRow } from '@utils/readSheet/readSheet.types'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import type { TPlanImportResult } from '@hooks/usePlanner/usePlanner.types'
+import type { TPlanImportResult } from '@hooks/api/planItems/usePlanner/usePlanner.types'
 
 import { Button } from '@atoms/Button/Button'
 import { Checkbox } from '@atoms/Checkbox/Checkbox'

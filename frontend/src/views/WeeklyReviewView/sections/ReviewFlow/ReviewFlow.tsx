@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import { useWeeklyReview } from '@hooks/useWeeklyReview/useWeeklyReview'
-import type { TReflection } from '@hooks/useWeeklyReview/useWeeklyReview.types'
+import { useWeeklyReview } from '@hooks/api/reviews/useWeeklyReview/useWeeklyReview'
+import type { TReflection } from '@hooks/api/reviews/useWeeklyReview/useWeeklyReview.types'
 
 import { Typography } from '@atoms/Typography/Typography'
 

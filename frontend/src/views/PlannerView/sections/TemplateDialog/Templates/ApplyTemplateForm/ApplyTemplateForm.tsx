@@ -18,7 +18,7 @@ export const ApplyTemplateForm = ({ isDayPlanned, onApply, onClose, templates }:
   const [isReplacing, setIsReplacing] = useState(false)
 
   const handleSubmit = async () => {
-    await onApply(templateId, isReplacing)
+    await onApply({ id: templateId, replaceExisting: isReplacing })
     onClose()
   }
 

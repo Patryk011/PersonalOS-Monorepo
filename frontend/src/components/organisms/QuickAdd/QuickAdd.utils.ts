@@ -1,4 +1,4 @@
-import type { TActiveSession } from '@hooks/useDashboard/useDashboard.types'
+import type { TActiveSession } from '@hooks/api/dashboard/useDashboard/useDashboard.types'
 
 import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
 
