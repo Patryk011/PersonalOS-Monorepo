@@ -15,21 +15,39 @@ export const PaymentDialog = ({
   messages,
   onClose,
   onConfirm,
+  onReopen,
   onSkip,
   payment,
   today,
 }: IPaymentDialogProps) => {
-  const [isSkipping, setIsSkipping] = useState(false)
+  const [isReplanning, setIsReplanning] = useState(false)
 
   const text = { ...paymentDialogMessages[payment.sourceType], ...messages }
+  const month = toMonthOf(payment)
+  const replan =
+    onReopen && payment.status === 'SKIPPED'
+      ? {
+          description: text.reopenDescription,
+          label: text.reopen,
+          save: onReopen,
+          submitLabel: text.reopen,
+          title: `Plan ${payment.title} in ${month} again?`,
+        }
+      : {
+          description: `${text.skipDescription} ${toNextText(payment)}`,
+          label: text.skip,
+          save: onSkip,
+          submitLabel: `Skip ${month}`,
+          title: `Skip ${payment.title} in ${month}?`,
+        }
 
   const close = () => {
-    setIsSkipping(false)
+    setIsReplanning(false)
     onClose()
   }
 
-  const handleSkip = async () => {
-    await onSkip(payment.id)
+  const handleReplan = async () => {
+    await replan.save(payment.id)
     close()
   }
 
@@ -37,8 +55,8 @@ export const PaymentDialog = ({
     <>
       <Dialog
         id="confirm-payment"
-        isOpen={isOpen && !isSkipping}
-        onClose={() => !isSkipping && close()}
+        isOpen={isOpen && !isReplanning}
+        onClose={() => !isReplanning && close()}
         title={`Confirm ${payment.title}`}
       >
         <PaymentForm
@@ -46,31 +64,35 @@ export const PaymentDialog = ({
             await onConfirm(payment.id, values)
             close()
           }}
-          onSkip={() => setIsSkipping(true)}
           payment={payment}
+          secondaryAction={
+            <Button onClick={() => setIsReplanning(true)} variant="ghost">
+              {replan.label}
+            </Button>
+          }
           text={text}
           today={today}
         />
       </Dialog>
       <Dialog
-        id="skip-payment"
-        isOpen={isOpen && isSkipping}
-        onClose={() => isSkipping && close()}
-        title={`Skip ${payment.title} in ${toMonthOf(payment)}?`}
+        id="replan-payment"
+        isOpen={isOpen && isReplanning}
+        onClose={() => isReplanning && close()}
+        title={replan.title}
       >
         <Form
           actionsLayout="dialog"
-          onSubmit={handleSkip}
+          onSubmit={handleReplan}
           secondaryAction={
-            <Button onClick={() => setIsSkipping(false)} variant="secondary">
+            <Button onClick={() => setIsReplanning(false)} variant="secondary">
               {text.back}
             </Button>
           }
-          submitLabel={`Skip ${toMonthOf(payment)}`}
+          submitLabel={replan.submitLabel}
         >
           {() => (
             <Typography as="p" hasTabularNumbers tone="secondary" variant="bodyMd">
-              {`${text.skipDescription} ${toNextText(payment)}`}
+              {replan.description}
             </Typography>
           )}
         </Form>

@@ -20,8 +20,8 @@ export const BillLedger = ({ bills, onChoose, today }: IBillLedgerProps) => (
     </Typography>
     <ul>
       {bills.map((bill) => {
-        const { paid, payment, source, state } = bill
-        const { amountMinor, currency } = paid?.amount ?? payment.plannedAmount
+        const { payment, source, state } = bill
+        const { amountMinor, currency } = payment.confirmedAmount ?? payment.plannedAmount
         const { kind, label } = billMarks[state]
 
         return (

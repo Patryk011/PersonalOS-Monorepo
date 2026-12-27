@@ -122,11 +122,15 @@ const toAdded = (resource: string, body: Record<string, unknown>, data: TData): 
   return { id: 'added', ...body }
 }
 
-const settlePayment = (data: TData, id: string, body: null | Record<string, unknown>) => {
+const settlePayment = (data: TData, id: string, action: string, body: null | Record<string, unknown>) => {
+  const change = {
+    confirmedAmount: body && toMoney(Number(body.actualAmountMinor)),
+    confirmedDate: body && body.paidDate,
+    confirmedTransactionId: body && 'paid',
+    status: { confirm: 'CONFIRMED', reopen: 'PLANNED', skip: 'SKIPPED' }[action],
+  }
   data['planned-payments'] = data['planned-payments'].map((payment) =>
-    payment.id === id
-      ? { ...payment, confirmedTransactionId: body && 'paid', status: body ? 'CONFIRMED' : 'SKIPPED' }
-      : payment,
+    payment.id === id ? { ...payment, ...change } : payment,
   )
   if (body) {
     const payment = data['planned-payments'].find((item) => item.id === id)
@@ -300,7 +304,7 @@ const mockFinance = async (page: Page, start = usedData) => {
       return
     }
     if (action) {
-      settlePayment(data, id, action === 'confirm' ? body : null)
+      settlePayment(data, id, action, body)
       await route.fulfill({ json: {} })
       return
     }
@@ -418,7 +422,7 @@ test('finds, changes and deletes a transaction', async ({ page }) => {
   await expect(main.getByText('0 transactions in December 2026')).toBeVisible()
 })
 
-test('confirms one bill and skips another', async ({ page }) => {
+test('confirms one bill, skips another and plans it again', async ({ page }) => {
   const sent = await mockFinance(page)
   const main = await openPage(page, '/finance/recurring')
 
@@ -445,6 +449,12 @@ test('confirms one bill and skips another', async ({ page }) => {
   await skip.getByRole('button', { name: 'Skip January' }).click()
   await expect(main.getByRole('listitem').filter({ hasText: 'Phone' })).toContainText('Skipped')
   await expect(main.getByRole('heading', { name: '0.00 PLN to confirm' })).toBeVisible()
+
+  await main.getByRole('button', { name: 'Confirm Phone' }).click()
+  await page.getByRole('dialog', { name: 'Confirm Phone' }).getByRole('button', { name: 'Plan again' }).click()
+  const reopen = page.getByRole('dialog', { name: 'Plan Phone in January again?' })
+  await reopen.getByRole('button', { name: 'Plan again' }).click()
+  await expect(main.getByRole('heading', { name: '50.00 PLN to confirm' })).toBeVisible()
 })
 
 test('adds, changes and deletes a recurring expense', async ({ page }) => {

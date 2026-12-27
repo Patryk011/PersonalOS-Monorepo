@@ -56,7 +56,12 @@ const paid = {
   type: 'EXPENSE' as const,
 }
 
-const confirmed = payment({ confirmedTransactionId: 'paid', status: 'CONFIRMED' })
+const confirmed = payment({
+  confirmedAmount: toMoney(19640),
+  confirmedDate: '2027-01-13',
+  confirmedTransactionId: 'paid',
+  status: 'CONFIRMED',
+})
 
 test('a payment whose transaction was deleted waits again', () => {
   expect(toPaymentState(payment())).toBe('planned')
@@ -66,17 +71,14 @@ test('a payment whose transaction was deleted waits again', () => {
 })
 
 test('shows what was paid, and only bills that still exist or were confirmed', () => {
-  expect(toPaymentRows([confirmed], [source], [paid])).toEqual([
-    { paid, payment: confirmed, source, state: 'confirmed' },
-  ])
-  expect(toPaymentRows([confirmed], [source], [])[0]?.paid).toBeUndefined()
-  expect(toPaymentRows([payment()], [], [])).toEqual([])
-  expect(toPaymentRows([confirmed], [], [paid])).toHaveLength(1)
+  expect(toPaymentRows([confirmed], [source])).toEqual([{ payment: confirmed, source, state: 'confirmed' }])
+  expect(toPaymentRows([payment()], [])).toEqual([])
+  expect(toPaymentRows([confirmed], [])).toHaveLength(1)
 })
 
 test('adds up what waits and leaves out skipped bills', () => {
   const skipped = payment({ sourceId: 'phone', status: 'SKIPPED' })
-  const bills = toPaymentRows([payment(), confirmed, skipped], [source, { ...source, id: 'phone' }], [paid])
+  const bills = toPaymentRows([payment(), confirmed, skipped], [source, { ...source, id: 'phone' }])
 
   expect(toBillsLead(bills, 'PLN')).toEqual({
     description: '210.00 PLN of 420.00 PLN planned is confirmed',
@@ -123,11 +125,7 @@ test('reads and checks a regular payment', () => {
 test('keeps income that is not planned this month apart', () => {
   const salary = payment({ confirmedTransactionId: 'paid', sourceType: 'INCOME', status: 'CONFIRMED' })
   const sold = { ...paid, amount: toMoney(5000), id: 'sold', title: 'Sold a bike' }
-  const rows = toPaymentRows(
-    [salary, payment({ id: 'skipped', status: 'SKIPPED' })],
-    [{ ...source, note: null }],
-    [paid],
-  )
+  const rows = toPaymentRows([salary, payment({ id: 'skipped', status: 'SKIPPED' })], [{ ...source, note: null }])
 
   expect(findIrregular(rows, [paid, sold])).toEqual([sold])
   expect(toIncomeLead({ received: [paid, sold], rows }, { currency: 'PLN', month: 'January' })).toEqual({

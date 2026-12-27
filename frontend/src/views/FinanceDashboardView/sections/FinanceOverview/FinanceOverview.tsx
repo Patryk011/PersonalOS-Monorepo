@@ -26,7 +26,7 @@ import { isSummaryEmpty } from './FinanceOverview.utils'
 import styles from './FinanceOverview.module.scss'
 
 export const FinanceOverview = ({ today }: IFinanceOverviewProps) => {
-  const { confirmPayment, hasFailed, received, retry, skipPayment, summary } = useFinanceSummary(today)
+  const { confirmPayment, hasFailed, retry, skipPayment, summary } = useFinanceSummary(today)
   const [isConfirming, setIsConfirming] = useState(false)
   const [chosen, setChosen] = useState<TPayment>()
 
@@ -39,7 +39,7 @@ export const FinanceOverview = ({ today }: IFinanceOverviewProps) => {
     return <LoadFailure onRetry={retry} />
   }
 
-  if (!summary || !received) {
+  if (!summary) {
     return (
       <div aria-busy="true" className={styles.column}>
         <Typography as="p" tone="secondary" variant="bodyMd">
@@ -73,7 +73,7 @@ export const FinanceOverview = ({ today }: IFinanceOverviewProps) => {
       </div>
       <div className={styles.column}>
         <AwaitingBills bills={summary.recurringBills} onConfirm={handleConfirm} />
-        <ExpectedIncome onConfirm={handleConfirm} payments={summary.plannedIncomeItems} received={received} />
+        <ExpectedIncome onConfirm={handleConfirm} payments={summary.plannedIncomeItems} />
         <GoalProgress goals={summary.savingsGoals} month={summary.month} />
       </div>
       {chosen && (

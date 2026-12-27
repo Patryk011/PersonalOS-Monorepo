@@ -24,8 +24,18 @@ import { toBillsLead } from './Bills.utils'
 import styles from './Bills.module.scss'
 
 export const Bills = ({ currency, today }: IBillsProps) => {
-  const { addExpense, bills, categories, changeExpense, confirmPayment, deleteExpense, hasFailed, retry, skipPayment } =
-    useRecurringExpenses(today)
+  const {
+    addExpense,
+    bills,
+    categories,
+    changeExpense,
+    confirmPayment,
+    deleteExpense,
+    hasFailed,
+    reopenPayment,
+    retry,
+    skipPayment,
+  } = useRecurringExpenses(today)
   const [openDialog, setOpenDialog] = useState<'add' | 'confirm' | 'delete' | 'edit'>()
   const [chosen, setChosen] = useState<TBill>()
 
@@ -95,6 +105,7 @@ export const Bills = ({ currency, today }: IBillsProps) => {
           isOpen={openDialog === 'confirm'}
           onClose={closeDialog}
           onConfirm={confirmPayment}
+          onReopen={reopenPayment}
           onSkip={skipPayment}
           payment={chosen.payment}
           today={toIsoDay(today)}

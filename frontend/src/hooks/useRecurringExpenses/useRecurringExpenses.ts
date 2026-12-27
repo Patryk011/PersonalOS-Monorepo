@@ -1,4 +1,3 @@
-import { findMonthStart } from '@utils/findMonthStart/findMonthStart'
 import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 
 import { apiRequest } from '@services/api/apiRequest'
@@ -10,16 +9,13 @@ import type { IRecurringExpenseValues } from './useRecurringExpenses.types'
 
 export const useRecurringExpenses = (today: Date) => {
   const loadBills = async () => {
-    const [categories, sources, payments, ...transactions] = await Promise.all([
+    const [categories, sources, payments] = await Promise.all([
       apiRequest('get', '/api/v1/finance/categories'),
       apiRequest('get', '/api/v1/finance/recurring-expenses'),
       apiRequest('get', '/api/v1/finance/planned-payments', { month: toMonthKey(today) }),
-      ...[today, findMonthStart(today, -1)].map((day) =>
-        apiRequest('get', '/api/v1/finance/transactions', { month: toMonthKey(day), type: 'EXPENSE' }),
-      ),
     ])
     const bills = payments.filter(({ sourceType }) => sourceType === 'EXPENSE')
-    return { bills: toPaymentRows(bills, sources, transactions.flat()), categories }
+    return { bills: toPaymentRows(bills, sources), categories }
   }
 
   const { data, hasFailed, retry, update } = useLoad(loadBills)

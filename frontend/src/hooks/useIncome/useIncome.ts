@@ -1,4 +1,3 @@
-import { findMonthStart } from '@utils/findMonthStart/findMonthStart'
 import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 
 import { apiRequest } from '@services/api/apiRequest'
@@ -10,21 +9,16 @@ import type { TTransactionValues } from '../useTransactions/useTransactions.type
 import type { IIncomeSourceValues } from './useIncome.types'
 import { findIrregular } from './useIncome.utils'
 
-const loadReceived = (day: Date) =>
-  apiRequest('get', '/api/v1/finance/transactions', { month: toMonthKey(day), type: 'INCOME' })
-
 export const useIncome = (today: Date) => {
   const loadIncome = async () => {
-    const [sources, payments, received, receivedEarlier] = await Promise.all([
+    const [sources, payments, received] = await Promise.all([
       apiRequest('get', '/api/v1/finance/income-sources'),
       apiRequest('get', '/api/v1/finance/planned-payments', { month: toMonthKey(today) }),
-      loadReceived(today),
-      loadReceived(findMonthStart(today, -1)),
+      apiRequest('get', '/api/v1/finance/transactions', { month: toMonthKey(today), type: 'INCOME' }),
     ])
     const rows = toPaymentRows(
       payments.filter(({ sourceType }) => sourceType === 'INCOME'),
       sources,
-      [...received, ...receivedEarlier],
     )
     return { irregular: findIrregular(rows, received), received, rows }
   }
