@@ -6,4 +6,5 @@ export const dashboardQuery = queryOptions({
   gcTime: 0,
   queryFn: loadDashboard,
   queryKey: ['dashboard'],
+  staleTime: 0,
 })

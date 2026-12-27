@@ -17,7 +17,7 @@ export const useQuickAdd = () => {
   const [activeSession, setActiveSession] = useState<null | TActiveSession>(null)
 
   const refreshSession = () =>
-    queryClient.fetchQuery({ ...dashboardQuery, staleTime: 0 }).then(
+    queryClient.fetchQuery(dashboardQuery).then(
       (dashboard) => setActiveSession(dashboard.activeSession),
       () => setActiveSession(null),
     )

@@ -88,3 +88,20 @@ test('an ended session leads to sign-in, a wrong password does not', async () =>
   await expect(change(() => Promise.reject(toError(401, 'UNAUTHORIZED')))).rejects.toThrow()
   expect(onSignedOut).toHaveBeenCalledOnce()
 })
+
+test('data of a page that was just left is shown again without a new request, until a change or sign-out', async () => {
+  const { change, client } = await showList(async () => [])
+  cleanUp.push(() => client.clear())
+  const leftPage = { queryFn: vi.fn().mockResolvedValue(['item']), queryKey: ['left-page'] }
+
+  await client.fetchQuery(leftPage)
+  await client.fetchQuery(leftPage)
+  expect(leftPage.queryFn).toHaveBeenCalledOnce()
+
+  await change(async () => undefined)
+  expect(client.getQueryData(leftPage.queryKey)).toBeUndefined()
+
+  await client.fetchQuery(leftPage)
+  await expect(client.fetchQuery({ queryFn: () => Promise.reject(toError(401)), queryKey: ['next'] })).rejects.toThrow()
+  expect(client.getQueryData(leftPage.queryKey)).toBeUndefined()
+})

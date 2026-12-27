@@ -12,6 +12,8 @@ export const createQueryClient = (onSignedOut: () => void) => {
 
   const handleError = (error: unknown) => {
     if (isSignedOut(error)) {
+      // Another person may use this browser next.
+      queryClient.removeQueries({ type: 'inactive' })
       onSignedOut()
     }
   }
@@ -29,11 +31,11 @@ export const createQueryClient = (onSignedOut: () => void) => {
     defaultOptions: {
       mutations: { networkMode: 'always' },
       queries: {
-        gcTime: 0,
         networkMode: 'always',
         refetchOnReconnect: 'always',
         refetchOnWindowFocus: false,
         retry: shouldRetry,
+        staleTime: 30_000,
       },
     },
     mutationCache: new MutationCache({
