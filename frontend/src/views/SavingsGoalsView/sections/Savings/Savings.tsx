@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { useRouter } from 'next/navigation'
+
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
 import { useSavings } from '@hooks/api/savingsGoals/useSavings/useSavings'
@@ -38,6 +40,7 @@ export const Savings = ({ currency, today }: ISavingsProps) => {
     hasFailed,
     retry,
   } = useSavings()
+  const router = useRouter()
   const whatIfId = useSelectedId()
   const [openDialog, setOpenDialog] = useState<TSavingsDialog>()
   const [chosen, setChosen] = useState<TGoal>()
@@ -64,7 +67,14 @@ export const Savings = ({ currency, today }: ISavingsProps) => {
   const [firstOpenGoal] = openGoals
 
   if (openGoals.some(({ id }) => id === whatIfId)) {
-    return <WhatIf goals={openGoals} onUse={changeMonthlyPlan} startId={whatIfId} today={today} />
+    return (
+      <WhatIf
+        goals={openGoals}
+        onUse={(plan) => changeMonthlyPlan(plan, { onSuccess: () => router.push('/finance/savings') })}
+        startId={whatIfId}
+        today={today}
+      />
+    )
   }
 
   const openForm = (dialog: TSavingsDialog, goal: TGoal, item?: TContribution) => {

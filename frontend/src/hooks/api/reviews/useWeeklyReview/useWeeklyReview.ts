@@ -1,12 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useRouter } from 'next/navigation'
 
 import { getWeeklyReview, saveWeeklyReview } from '@api/reviews/reviews.api'
 
 import type { TReflection } from './useWeeklyReview.types'
 
 export const useWeeklyReview = (weekStart: string) => {
-  const router = useRouter()
   const {
     data: review,
     isLoadingError: hasFailed,
@@ -18,14 +16,13 @@ export const useWeeklyReview = (weekStart: string) => {
     queryFn: () => getWeeklyReview({ weekStart }),
     queryKey: ['weekly-review', weekStart],
   })
-  const { mutateAsync: saveReview } = useMutation({ mutationFn: saveWeeklyReview })
-
-  const finishReview = async (nextWeekPriorities: Array<string>) => {
-    const { nextWeekStart } = await saveReview({ markCompleted: true, nextWeekPriorities, weekStart })
-    router.push(`/planner?date=${nextWeekStart}`)
-  }
-
-  const saveReflection = (reflection: TReflection) => saveReview({ ...reflection, weekStart })
+  const { mutateAsync: saveReflection } = useMutation({
+    mutationFn: (reflection: TReflection) => saveWeeklyReview({ ...reflection, weekStart }),
+  })
+  const { mutateAsync: finishReview } = useMutation({
+    mutationFn: (nextWeekPriorities: Array<string>) =>
+      saveWeeklyReview({ markCompleted: true, nextWeekPriorities, weekStart }),
+  })
 
   return { finishReview, hasFailed, retry, review, saveReflection }
 }

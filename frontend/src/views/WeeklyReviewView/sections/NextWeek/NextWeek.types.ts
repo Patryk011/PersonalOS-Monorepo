@@ -2,6 +2,6 @@ import type { TWeeklyReview } from '@hooks/api/reviews/useWeeklyReview/useWeekly
 
 export interface INextWeekProps {
   onBack: () => void
-  onSave: (priorities: Array<string>) => Promise<void>
+  onSave: (priorities: Array<string>) => Promise<unknown>
   review: TWeeklyReview
 }

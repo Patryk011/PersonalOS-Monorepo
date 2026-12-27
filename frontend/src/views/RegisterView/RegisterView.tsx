@@ -1,5 +1,7 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
+
 import { useRegister } from '@hooks/api/auth/useRegister/useRegister'
 
 import { TextLink } from '@atoms/TextLink/TextLink'
@@ -10,9 +12,24 @@ import { TextField } from '@molecules/TextField/TextField'
 import { AuthForm } from '@organisms/AuthForm/AuthForm'
 
 import { registerText } from './RegisterView.consts'
+import { validateAccount } from './RegisterView.utils'
 
 export const RegisterView = () => {
-  const register = useRegister()
+  const router = useRouter()
+  const { mutateAsync: register } = useRegister()
+
+  const handleSubmit = async (data: FormData) => {
+    const account = {
+      email: String(data.get('email')).trim(),
+      name: String(data.get('name')).trim(),
+      password: String(data.get('password')),
+    }
+    const errors = validateAccount(account)
+    if (errors) {
+      return errors
+    }
+    await register(account, { onSuccess: () => router.replace('/onboarding') })
+  }
 
   return (
     <AuthForm
@@ -21,7 +38,7 @@ export const RegisterView = () => {
           {registerText.hasAccount} <TextLink href="/sign-in">{registerText.signIn}</TextLink>
         </Typography>
       }
-      onSubmit={register}
+      onSubmit={handleSubmit}
       submitLabel={registerText.submit}
       title={registerText.title}
     >

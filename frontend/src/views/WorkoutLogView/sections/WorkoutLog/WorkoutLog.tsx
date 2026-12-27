@@ -1,4 +1,7 @@
+import { useRouter } from 'next/navigation'
+
 import { useWorkoutLog } from '@hooks/api/workouts/useWorkoutLog/useWorkoutLog'
+import type { TWorkout } from '@hooks/api/workouts/useWorkouts/useWorkouts.types'
 
 import { Typography } from '@atoms/Typography/Typography'
 
@@ -13,6 +16,7 @@ import type { IWorkoutLogProps } from './WorkoutLog.types'
 import styles from './WorkoutLog.module.scss'
 
 export const WorkoutLog = ({ timeZone, today }: IWorkoutLogProps) => {
+  const router = useRouter()
   const {
     addExercise,
     addSet,
@@ -30,6 +34,8 @@ export const WorkoutLog = ({ timeZone, today }: IWorkoutLogProps) => {
     toggleSet,
     unsaved,
   } = useWorkoutLog(today)
+
+  const openWorkout = ({ id }: TWorkout) => router.push(`/fitness/workouts?id=${id}`)
 
   if (hasFailed) {
     return <LoadFailure onRetry={retry} />
@@ -56,7 +62,7 @@ export const WorkoutLog = ({ timeZone, today }: IWorkoutLogProps) => {
           onAddSet={addSet}
           onChangeSet={changeSet}
           onDiscard={discard}
-          onFinish={finish}
+          onFinish={() => finish(openWorkout)}
           onRemoveSet={removeSet}
           onToggleSet={toggleSet}
           timeZone={timeZone}
@@ -65,7 +71,7 @@ export const WorkoutLog = ({ timeZone, today }: IWorkoutLogProps) => {
       ) : (
         <LogStart
           log={log}
-          onLogActivity={logActivity}
+          onLogActivity={(activity) => logActivity(activity, { onSuccess: openWorkout })}
           onRepeat={repeatLast}
           onStart={start}
           onStartEmpty={startEmpty}

@@ -1,5 +1,4 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useRouter } from 'next/navigation'
 
 import {
   createContribution,
@@ -14,7 +13,6 @@ import {
 import type { IContributionChange, IGoalChange, IGoalValues } from './useSavings.types'
 
 export const useSavings = () => {
-  const { push } = useRouter()
   const {
     data: goals,
     isLoadingError: hasFailed,
@@ -28,10 +26,7 @@ export const useSavings = () => {
     mutationFn: ({ targetDate, ...values }: IGoalChange) =>
       updateSavingsGoal({ ...values, ...(targetDate ? { targetDate } : { clearTargetDate: true }) }),
   })
-  const { mutateAsync: changeMonthlyPlan } = useMutation({
-    mutationFn: updateSavingsGoal,
-    onSuccess: () => push('/finance/savings'),
-  })
+  const { mutateAsync: changeMonthlyPlan } = useMutation({ mutationFn: updateSavingsGoal })
   const { mutateAsync: deleteGoal } = useMutation({ mutationFn: deleteSavingsGoal })
   const { mutateAsync: addContribution } = useMutation({ mutationFn: createContribution })
   const { mutateAsync: changeContribution } = useMutation({

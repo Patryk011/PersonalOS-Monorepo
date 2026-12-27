@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
+import { useRouter } from 'next/navigation'
+
 import { useWeeklyReview } from '@hooks/api/reviews/useWeeklyReview/useWeeklyReview'
 import type { TReflection } from '@hooks/api/reviews/useWeeklyReview/useWeeklyReview.types'
 
@@ -18,6 +20,7 @@ import { toSteps } from './ReviewFlow.utils'
 import styles from './ReviewFlow.module.scss'
 
 export const ReviewFlow = ({ weekStart }: IReviewFlowProps) => {
+  const router = useRouter()
   const flowRef = useRef<HTMLElement>(null)
   const { finishReview, hasFailed, retry, review, saveReflection } = useWeeklyReview(weekStart)
   const [step, setStep] = useState(0)
@@ -32,6 +35,11 @@ export const ReviewFlow = ({ weekStart }: IReviewFlowProps) => {
     await saveReflection(reflection)
     openStep(2)
   }
+
+  const handleFinish = (priorities: Array<string>) =>
+    finishReview(priorities, {
+      onSuccess: ({ nextWeekStart }) => router.push(`/planner?date=${nextWeekStart}`),
+    })
 
   if (hasFailed) {
     return <LoadFailure onRetry={retry} />
@@ -70,7 +78,7 @@ export const ReviewFlow = ({ weekStart }: IReviewFlowProps) => {
         <Reflection onBack={() => openStep(0)} onSave={handleReflection} review={review} />
       </div>
       <div hidden={step !== 2}>
-        <NextWeek onBack={() => openStep(1)} onSave={finishReview} review={review} />
+        <NextWeek onBack={() => openStep(1)} onSave={handleFinish} review={review} />
       </div>
     </section>
   )

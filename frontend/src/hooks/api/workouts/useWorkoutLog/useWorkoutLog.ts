@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useRouter } from 'next/navigation'
 
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
@@ -33,7 +32,6 @@ import {
 
 export const useWorkoutLog = (today: Date) => {
   const queryClient = useQueryClient()
-  const router = useRouter()
 
   const queryKey = ['workout-log', toIsoDay(today)]
   const {
@@ -66,8 +64,6 @@ export const useWorkoutLog = (today: Date) => {
     }
   }
 
-  const openWorkout = (workout: TWorkout) => router.push(`/fitness/workouts?id=${workout.id}`)
-
   const send = async (request: () => Promise<unknown>) => {
     if (isSending) {
       return
@@ -77,7 +73,7 @@ export const useWorkoutLog = (today: Date) => {
     setIsSending(false)
   }
 
-  const begin = (title: string, sets: Array<TSetInput>) =>
+  const begin = (title: string, sets: Array<TSetInput>, onStarted?: () => void) =>
     send(async () => {
       show(
         await createWorkout({
@@ -88,12 +84,12 @@ export const useWorkoutLog = (today: Date) => {
           ...(sets.length > 0 ? { sets } : { repeatLastByTitle: true }),
         }),
       )
-      router.push('/fitness/workouts/log')
+      onStarted?.()
     })
 
-  const start = (title: string) => {
+  const start = (title: string, onStarted?: () => void) => {
     const planned = log && toPlannedWorkouts(log, today).find((workout) => isSameName(workout.title, title))
-    return begin(title, toPlannedSets(planned?.exercises ?? []))
+    return begin(title, toPlannedSets(planned?.exercises ?? []), onStarted)
   }
 
   const startEmpty = () =>
@@ -142,7 +138,6 @@ export const useWorkoutLog = (today: Date) => {
         startTime,
         title,
       }),
-    onSuccess: openWorkout,
   })
   const { mutateAsync: moveWorkout } = useMutation({ mutationFn: movePlannedWorkout, onSuccess: refresh })
   const { mutateAsync: savePlan } = useMutation({ mutationFn: saveTrainingPlan, onSuccess: refresh })
@@ -153,7 +148,7 @@ export const useWorkoutLog = (today: Date) => {
       send(() => createSet(toSetInput(last, { completed: false, setNumber: last.setNumber + 1 }))),
     changeSet,
     discard,
-    finish: () => send(async () => openWorkout(await finishWorkout({ id: activeId }))),
+    finish: (onFinished: (workout: TWorkout) => void) => send(() => finishWorkout({ id: activeId }).then(onFinished)),
     hasFailed,
     log,
     logActivity,

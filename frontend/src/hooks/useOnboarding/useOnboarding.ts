@@ -1,5 +1,4 @@
 import { useMutation } from '@tanstack/react-query'
-import { useRouter } from 'next/navigation'
 
 import type { TSchemas } from '@api/api.types'
 import { getFocusTargets } from '@api/focus/focus.api'
@@ -15,7 +14,6 @@ import type { IDayValues, IFocusValues } from './useOnboarding.types'
 import { saveMoney as saveMoneyValues, saveNormalDay } from './useOnboarding.utils'
 
 export const useOnboarding = () => {
-  const router = useRouter()
   const { save, unsaved } = useOptimisticSave()
   const session = useSession()
 
@@ -58,12 +56,11 @@ export const useOnboarding = () => {
   const completeSetup = async () => {
     const profile = await updateMe({ onboardingCompleted: true })
     session?.update((current) => ({ ...current, profile }))
-    router.replace('/dashboard')
   }
 
   const { mutateAsync: finishSetup } = useMutation({ mutationFn: completeSetup })
 
-  const skipSetup = () => save({ request: completeSetup })
+  const skipSetup = (onSkipped: () => void) => save({ onSaved: onSkipped, request: completeSetup })
 
   return {
     finishSetup,

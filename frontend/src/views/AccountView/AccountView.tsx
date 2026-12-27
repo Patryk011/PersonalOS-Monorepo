@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 
+import { useRouter } from 'next/navigation'
+
 import { useSignOut } from '@hooks/api/auth/useSignOut/useSignOut'
 import { useExport } from '@hooks/api/me/useExport/useExport'
 
@@ -16,6 +18,7 @@ import { ChangePasswordDialog } from './sections/ChangePasswordDialog/ChangePass
 import { DeleteAccountDialog } from './sections/DeleteAccountDialog/DeleteAccountDialog'
 
 export const AccountView = () => {
+  const router = useRouter()
   const { exportData, status } = useExport()
   const { hasFailed, signOut } = useSignOut()
   const [openDialog, setOpenDialog] = useState<TAccountDialog>()
@@ -43,7 +46,10 @@ export const AccountView = () => {
           description={hasFailed ? accountText.signOutFailed : accountText.signOutDescription}
           label={accountText.signOut}
         >
-          <Button onClick={signOut} variant="secondary">
+          <Button
+            onClick={() => signOut(undefined, { onSuccess: () => router.replace('/sign-in') })}
+            variant="secondary"
+          >
             {accountText.signOut}
           </Button>
         </SettingRow>
