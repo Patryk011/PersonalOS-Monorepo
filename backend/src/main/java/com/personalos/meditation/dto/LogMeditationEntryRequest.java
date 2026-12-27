@@ -25,7 +25,7 @@ public record LogMeditationEntryRequest(
         MeditationTimeOfDay timeOfDay,
 
         @Schema(description = "If true, records this slot as skipped rather than completed", example = "false")
-        boolean skipped,
+        Boolean skipped,
 
         @Pattern(regexp = "^([01]\\d|2[0-3]):[0-5]\\d$", message = "Start time must be in HH:mm format")
         @Schema(description = "Optional local start time (HH:mm)", example = "07:05", nullable = true)
@@ -42,4 +42,10 @@ public record LogMeditationEntryRequest(
 
         @Schema(description = "Optional linked plan item identifier", format = "uuid", nullable = true)
         UUID planItemId
-) {}
+) {
+    public LogMeditationEntryRequest {
+        if (skipped == null) {
+            skipped = Boolean.FALSE;
+        }
+    }
+}

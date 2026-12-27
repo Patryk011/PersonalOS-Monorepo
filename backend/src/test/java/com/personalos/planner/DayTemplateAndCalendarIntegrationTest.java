@@ -470,4 +470,47 @@ class DayTemplateAndCalendarIntegrationTest {
                 .andExpect(jsonPath("$.days[0].payments").isArray())
                 .andExpect(jsonPath("$.days[0].payments").isEmpty());
     }
+
+    @Test
+    @DisplayName("Should default omitted defaultTemplate and replaceExisting flags to false")
+    void shouldDefaultOmittedTemplateBooleansToFalse() throws Exception {
+        AuthSession user = registerUser("TplDefaultBools");
+
+        MvcResult created = mockMvc.perform(post("/api/v1/day-templates")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "Light day",
+                                  "items": [
+                                    {"title": "Morning walk", "type": "EVENT", "startTime": "08:00", "durationSeconds": 1800}
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.defaultTemplate").value(false))
+                .andReturn();
+        String templateId = jsonMapper.readTree(created.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(post("/api/v1/plan-items")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Existing block", "type": "TASK", "date": "2027-02-01", "startTime": "10:00", "durationSeconds": 1800}
+                                """))
+                .andExpect(status().isCreated());
+
+        // Omit replaceExisting -> defaults to false, keeping Existing block alongside template item
+        mockMvc.perform(post("/api/v1/day-templates/" + templateId + "/apply")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"date": "2027-02-01"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(2));
+    }
 }

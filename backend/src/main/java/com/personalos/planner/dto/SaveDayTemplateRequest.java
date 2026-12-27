@@ -16,10 +16,16 @@ public record SaveDayTemplateRequest(
         String name,
 
         @Schema(description = "Whether this template is the default day template", example = "true")
-        boolean defaultTemplate,
+        Boolean defaultTemplate,
 
         @NotNull(message = "Items list is required")
         @Size(max = 50, message = "A day template can contain at most 50 items")
         @Schema(description = "Blocks included in this template", requiredMode = Schema.RequiredMode.REQUIRED)
         List<@Valid DayTemplateItemDto> items
-) {}
+) {
+    public SaveDayTemplateRequest {
+        if (defaultTemplate == null) {
+            defaultTemplate = Boolean.FALSE;
+        }
+    }
+}
