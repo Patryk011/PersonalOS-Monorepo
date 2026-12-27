@@ -40,6 +40,9 @@ public record LogManualFocusSessionRequest(
         @Schema(description = "Optional linked task identifier", format = "uuid", nullable = true)
         UUID taskId,
 
+        @Schema(description = "Optional linked plan item identifier", format = "uuid", nullable = true)
+        UUID planItemId,
+
         @Size(max = 1000, message = "Note must be at most 1000 characters")
         @Schema(description = "Optional session note", nullable = true)
         String note

@@ -60,34 +60,34 @@ class WeeklyReviewIntegrationTest {
     void shouldAggregateWeekAndSyncNextWeekPriorities() throws Exception {
         AuthSession user = registerUser("ReviewUser");
 
-        // Seed week 2027-01-04 .. 2027-01-10 across all modules
-        // 1. Focus: 1 completed 50-min session on 2027-01-05
+        // Seed week 2026-12-07 .. 2026-12-13 across all modules
+        // 1. Focus: 1 completed 50-min session on 2026-12-08
         mockMvc.perform(post("/api/v1/focus/sessions/manual")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"date": "2027-01-05", "startTime": "09:00", "plannedSeconds": 3000, "actualSeconds": 3000}
+                                {"date": "2026-12-08", "startTime": "09:00", "plannedSeconds": 3000, "actualSeconds": 3000}
                                 """))
                 .andExpect(status().isCreated());
 
-        // 2. Meditation: 1 completed 20-min morning session on 2027-01-06
+        // 2. Meditation: 1 completed 20-min morning session on 2026-12-09
         mockMvc.perform(post("/api/v1/meditation/sessions/log")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"date": "2027-01-06", "timeOfDay": "MORNING", "skipped": false, "actualSeconds": 1200}
+                                {"date": "2026-12-09", "timeOfDay": "MORNING", "skipped": false, "actualSeconds": 1200}
                                 """))
                 .andExpect(status().isCreated());
 
-        // 3. Fitness: 1 completed workout on 2027-01-07
+        // 3. Fitness: 1 completed workout on 2026-12-10
         mockMvc.perform(post("/api/v1/fitness/workouts")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"title": "Upper body", "kind": "STRENGTH", "date": "2027-01-07", "completed": true, "durationSeconds": 3600}
+                                {"title": "Upper body", "kind": "STRENGTH", "date": "2026-12-10", "completed": true, "durationSeconds": 3600}
                                 """))
                 .andExpect(status().isCreated());
 
@@ -97,7 +97,7 @@ class WeeklyReviewIntegrationTest {
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"type": "INCOME", "title": "Salary", "amountMinor": 850000, "date": "2027-01-08"}
+                                {"type": "INCOME", "title": "Salary", "amountMinor": 850000, "date": "2026-12-11"}
                                 """))
                 .andExpect(status().isCreated());
         mockMvc.perform(post("/api/v1/finance/transactions")
@@ -105,18 +105,18 @@ class WeeklyReviewIntegrationTest {
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"type": "EXPENSE", "title": "Rent", "amountMinor": 240000, "date": "2027-01-05"}
+                                {"type": "EXPENSE", "title": "Rent", "amountMinor": 240000, "date": "2026-12-08"}
                                 """))
                 .andExpect(status().isCreated());
 
-        // Fetch Weekly Review for 2027-01-04..2027-01-10 -> verifies all 4 modules aggregated
+        // Fetch Weekly Review for 2026-12-07..2026-12-13 -> verifies all 4 modules aggregated
         mockMvc.perform(get("/api/v1/weekly-reviews")
-                        .param("weekStart", "2027-01-04")
+                        .param("weekStart", "2026-12-07")
                         .cookie(user.session()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.weekStart").value("2027-01-04"))
-                .andExpect(jsonPath("$.weekEnd").value("2027-01-10"))
-                .andExpect(jsonPath("$.nextWeekStart").value("2027-01-11"))
+                .andExpect(jsonPath("$.weekStart").value("2026-12-07"))
+                .andExpect(jsonPath("$.weekEnd").value("2026-12-13"))
+                .andExpect(jsonPath("$.nextWeekStart").value("2026-12-14"))
                 .andExpect(jsonPath("$.focusActualSeconds").value(3000))
                 .andExpect(jsonPath("$.focusCompletedSessions").value(1))
                 .andExpect(jsonPath("$.meditationCompletedSessions").value(1))
@@ -125,8 +125,8 @@ class WeeklyReviewIntegrationTest {
                 .andExpect(jsonPath("$.confirmedIncome.amountMinor").value(850000))
                 .andExpect(jsonPath("$.confirmedExpenses.amountMinor").value(240000));
 
-        // Save reflection and 3 priorities for next week (2027-01-11)
-        mockMvc.perform(put("/api/v1/weekly-reviews/2027-01-04")
+        // Save reflection and 3 priorities for next week (2026-12-14)
+        mockMvc.perform(put("/api/v1/weekly-reviews/2026-12-07")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -148,9 +148,9 @@ class WeeklyReviewIntegrationTest {
                 .andExpect(jsonPath("$.nextWeekPriorities.length()").value(3))
                 .andExpect(jsonPath("$.nextWeekPlannerTasks.length()").value(3));
 
-        // Verify the 3 priorities appear in Planner tasks AND Dashboard for Monday 2027-01-11!
+        // Verify the 3 priorities appear in Planner tasks AND Dashboard for Monday 2026-12-14!
         mockMvc.perform(get("/api/v1/tasks")
-                        .param("priorityDate", "2027-01-11")
+                        .param("priorityDate", "2026-12-14")
                         .cookie(user.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(3))
@@ -159,7 +159,7 @@ class WeeklyReviewIntegrationTest {
                 .andExpect(jsonPath("$[2].title").value("Book dentist appointment"));
 
         mockMvc.perform(get("/api/v1/dashboard")
-                        .param("date", "2027-01-11")
+                        .param("date", "2026-12-14")
                         .cookie(user.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.priorities.length()").value(3))
@@ -169,7 +169,7 @@ class WeeklyReviewIntegrationTest {
         mockMvc.perform(get("/api/v1/weekly-reviews/history").cookie(user.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].weekStart").value("2027-01-04"));
+                .andExpect(jsonPath("$[0].weekStart").value("2026-12-07"));
     }
 
     @Test

@@ -6826,7 +6826,7 @@
         "enum" : [ "WORK", "BREAK" ]
       },
       "FocusSessionResponse" : {
-        "required" : [ "actualSeconds", "endedAt", "id", "kind", "note", "pausedAt", "pausedSeconds", "planItemId", "plannedSeconds", "serverTime", "sessionDate", "startedAt", "status", "taskId", "taskTitle" ],
+        "required" : [ "actualSeconds", "endedAt", "id", "kind", "note", "pausedAt", "pausedSeconds", "planItemId", "planItemTitle", "plannedSeconds", "serverTime", "sessionDate", "startedAt", "status", "taskId", "taskTitle" ],
         "type" : "object",
         "properties" : {
           "actualSeconds" : {
@@ -6869,6 +6869,11 @@
             "type" : "string",
             "description" : "Linked plan item identifier, or null",
             "format" : "uuid",
+            "nullable" : true
+          },
+          "planItemTitle" : {
+            "type" : "string",
+            "description" : "Linked plan item title, or null",
             "nullable" : true
           },
           "plannedSeconds" : {
@@ -7210,6 +7215,12 @@
             "minLength" : 0,
             "type" : "string",
             "description" : "Optional session note",
+            "nullable" : true
+          },
+          "planItemId" : {
+            "type" : "string",
+            "description" : "Optional linked plan item identifier",
+            "format" : "uuid",
             "nullable" : true
           },
           "plannedSeconds" : {
