@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -27,6 +28,9 @@ public class FitnessWeeklyPlanEntity {
 
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
+
+    @Column(name = "effective_from", nullable = false)
+    private LocalDate effectiveFrom;
 
     @Column(name = "day_of_week", nullable = false)
     private short dayOfWeek;
@@ -50,6 +54,7 @@ public class FitnessWeeklyPlanEntity {
     public FitnessWeeklyPlanEntity(
             UUID id,
             UUID userId,
+            LocalDate effectiveFrom,
             short dayOfWeek,
             String workoutTitle,
             WorkoutKind kind,
@@ -59,12 +64,17 @@ public class FitnessWeeklyPlanEntity {
     ) {
         this.id = Objects.requireNonNull(id, "id must not be null");
         this.userId = Objects.requireNonNull(userId, "userId must not be null");
+        this.effectiveFrom = Objects.requireNonNull(effectiveFrom, "effectiveFrom must not be null");
         this.dayOfWeek = dayOfWeek;
         this.workoutTitle = workoutTitle;
         this.kind = Objects.requireNonNull(kind, "kind must not be null");
         this.plannedTime = plannedTime;
         this.recoveryDay = recoveryDay;
         this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
+    }
+
+    public boolean isConfigured() {
+        return recoveryDay || workoutTitle != null;
     }
 
     @Override

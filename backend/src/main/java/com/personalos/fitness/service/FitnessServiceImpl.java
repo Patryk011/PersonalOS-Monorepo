@@ -24,6 +24,7 @@ import com.personalos.fitness.model.ExerciseEntity;
 import com.personalos.fitness.model.FitnessDeloadWeekEntity;
 import com.personalos.fitness.model.FitnessWeeklyPlanEntity;
 import com.personalos.fitness.model.WorkoutEntity;
+import com.personalos.fitness.model.WorkoutKind;
 import com.personalos.fitness.model.WorkoutSetEntity;
 import com.personalos.fitness.model.WorkoutStatus;
 import com.personalos.fitness.repository.ExerciseRepository;
@@ -94,9 +95,7 @@ public class FitnessServiceImpl implements FitnessService {
         boolean isDeload = deload.isPresent();
         int loadPercent = deload.map(FitnessDeloadWeekEntity::getLoadPercent).orElse(100);
 
-        Map<Integer, FitnessWeeklyPlanEntity> planByDow = weeklyPlanRepository.findByUserIdOrderByDayOfWeekAsc(userId)
-                .stream()
-                .collect(Collectors.toMap(p -> (int) p.getDayOfWeek(), p -> p, (a, b) -> a));
+        List<PlanVersion> planVersionsDesc = loadPlanVersionsUpTo(userId, weekTo);
 
         List<WorkoutEntity> weekWorkouts = workoutRepository
                 .findWithSetsByUserIdAndWorkoutDateBetweenOrderByWorkoutDateDescStartedAtDesc(userId, weekFrom, weekTo);
@@ -109,7 +108,7 @@ public class FitnessServiceImpl implements FitnessService {
         int completedCount = 0;
 
         for (LocalDate cursor = weekFrom; !cursor.isAfter(weekTo); cursor = cursor.plusDays(1)) {
-            FitnessWeeklyPlanEntity planDay = planByDow.get(cursor.getDayOfWeek().getValue());
+            FitnessWeeklyPlanEntity planDay = resolvePlanDay(planVersionsDesc, cursor);
             List<WorkoutEntity> dayWorkouts = workoutsByDate.getOrDefault(cursor, List.of());
             DashboardFitnessSummary daySummary = buildDaySummary(planDay, dayWorkouts, isDeload);
 
@@ -151,10 +150,7 @@ public class FitnessServiceImpl implements FitnessService {
         LocalDate weekStart = resolveWeekStart(date, settings.weekStartsOn());
         boolean isDeload = deloadWeekRepository.findByUserIdAndWeekStartDate(userId, weekStart).isPresent();
 
-        FitnessWeeklyPlanEntity planDay = weeklyPlanRepository.findByUserIdOrderByDayOfWeekAsc(userId).stream()
-                .filter(p -> p.getDayOfWeek() == date.getDayOfWeek().getValue())
-                .findFirst()
-                .orElse(null);
+        FitnessWeeklyPlanEntity planDay = resolvePlanDay(loadPlanVersionsUpTo(userId, date), date);
 
         List<WorkoutEntity> dayWorkouts = workoutRepository
                 .findWithSetsByUserIdAndWorkoutDateBetweenOrderByWorkoutDateDescStartedAtDesc(userId, date, date);
@@ -494,7 +490,16 @@ public class FitnessServiceImpl implements FitnessService {
 
     @Override
     public List<WeeklyPlanDayDto> getWeeklyPlan(UUID userId) {
-        return weeklyPlanRepository.findByUserIdOrderByDayOfWeekAsc(userId).stream()
+        Optional<LocalDate> latestEffectiveFrom = weeklyPlanRepository
+                .findFirstByUserIdOrderByEffectiveFromDesc(userId)
+                .map(FitnessWeeklyPlanEntity::getEffectiveFrom);
+        if (latestEffectiveFrom.isEmpty()) {
+            return List.of();
+        }
+        return weeklyPlanRepository
+                .findByUserIdAndEffectiveFromOrderByDayOfWeekAsc(userId, latestEffectiveFrom.get())
+                .stream()
+                .filter(FitnessWeeklyPlanEntity::isConfigured)
                 .map(p -> new WeeklyPlanDayDto(
                         (int) p.getDayOfWeek(),
                         p.getWorkoutTitle(),
@@ -508,31 +513,76 @@ public class FitnessServiceImpl implements FitnessService {
     @Override
     @Transactional
     public List<WeeklyPlanDayDto> saveWeeklyPlan(UUID userId, SaveWeeklyPlanRequest request) {
-        Set<Integer> seenDays = new HashSet<>();
+        Map<Integer, WeeklyPlanDayDto> byDow = new HashMap<>();
         for (WeeklyPlanDayDto day : request.days()) {
-            if (!seenDays.add(day.dayOfWeek())) {
+            if (byDow.put(day.dayOfWeek(), day) != null) {
                 throw new InvalidRequestException("DUPLICATE_WEEKDAY", "Duplicate dayOfWeek in weekly plan");
             }
         }
 
-        weeklyPlanRepository.deleteByUserId(userId);
+        Instant now = clock.instant();
+        UserSettingsResponse settings = accountService.getSettings(userId);
+        LocalDate effectiveFrom = now.atZone(ZoneId.of(settings.timezone())).toLocalDate();
+
+        weeklyPlanRepository.deleteByUserIdAndEffectiveFrom(userId, effectiveFrom);
         weeklyPlanRepository.flush();
 
-        Instant now = clock.instant();
-        List<FitnessWeeklyPlanEntity> entities = request.days().stream()
-                .map(day -> new FitnessWeeklyPlanEntity(
+        List<FitnessWeeklyPlanEntity> entities = new ArrayList<>(7);
+        for (int dow = 1; dow <= 7; dow++) {
+            WeeklyPlanDayDto day = byDow.get(dow);
+            if (day != null) {
+                entities.add(new FitnessWeeklyPlanEntity(
                         UUID.randomUUID(),
                         userId,
-                        day.dayOfWeek().shortValue(),
+                        effectiveFrom,
+                        (short) dow,
                         day.recoveryDay() ? null : trimToNull(day.workoutTitle()),
                         day.kind(),
                         day.recoveryDay() ? null : day.plannedTime(),
                         day.recoveryDay(),
                         now
-                ))
-                .toList();
+                ));
+            } else {
+                entities.add(new FitnessWeeklyPlanEntity(
+                        UUID.randomUUID(),
+                        userId,
+                        effectiveFrom,
+                        (short) dow,
+                        null,
+                        WorkoutKind.STRENGTH,
+                        null,
+                        false,
+                        now
+                ));
+            }
+        }
         weeklyPlanRepository.saveAll(entities);
         return getWeeklyPlan(userId);
+    }
+
+    private record PlanVersion(LocalDate effectiveFrom, Map<Integer, FitnessWeeklyPlanEntity> byDow) {}
+
+    private List<PlanVersion> loadPlanVersionsUpTo(UUID userId, LocalDate upToDate) {
+        List<FitnessWeeklyPlanEntity> rows = weeklyPlanRepository
+                .findByUserIdAndEffectiveFromLessThanEqualOrderByEffectiveFromDescDayOfWeekAsc(userId, upToDate);
+        Map<LocalDate, Map<Integer, FitnessWeeklyPlanEntity>> grouped = new LinkedHashMap<>();
+        for (FitnessWeeklyPlanEntity row : rows) {
+            grouped.computeIfAbsent(row.getEffectiveFrom(), k -> new HashMap<>())
+                    .put((int) row.getDayOfWeek(), row);
+        }
+        return grouped.entrySet().stream()
+                .map(e -> new PlanVersion(e.getKey(), e.getValue()))
+                .toList();
+    }
+
+    private FitnessWeeklyPlanEntity resolvePlanDay(List<PlanVersion> versionsDesc, LocalDate date) {
+        int dow = date.getDayOfWeek().getValue();
+        for (PlanVersion version : versionsDesc) {
+            if (!version.effectiveFrom().isAfter(date)) {
+                return version.byDow().get(dow);
+            }
+        }
+        return null;
     }
 
     @Override

@@ -1,5 +1,8 @@
 package com.personalos.fitness;
 
+import com.personalos.fitness.model.FitnessWeeklyPlanEntity;
+import com.personalos.fitness.model.WorkoutKind;
+import com.personalos.fitness.repository.FitnessWeeklyPlanRepository;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,9 +16,13 @@ import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -37,6 +44,9 @@ class FitnessIntegrationTest {
 
     @Autowired
     private JsonMapper jsonMapper;
+
+    @Autowired
+    private FitnessWeeklyPlanRepository weeklyPlanRepository;
 
     private record AuthSession(Cookie session, Cookie xsrf) {}
 
@@ -385,5 +395,112 @@ class FitnessIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value("Overhead press"))
                 .andExpect(jsonPath("$.bodyweight").value(false));
+    }
+
+    @Test
+    @DisplayName("Should apply weekly plan only from effectiveFrom onward and preserve past weeks on updates")
+    void shouldScopeWeeklyPlanByEffectiveFromAndPreserveHistory() throws Exception {
+        AuthSession user = registerUser("FitPlanHistory");
+        MvcResult meRes = mockMvc.perform(get("/api/v1/me").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andReturn();
+        UUID userId = UUID.fromString(jsonMapper.readTree(meRes.getResponse().getContentAsString()).path("id").asString());
+
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Warsaw"));
+        LocalDate monthAgo = today.minusWeeks(4);
+        LocalDate twoWeeksAgo = today.minusWeeks(2);
+        LocalDate lastWeekSameDay = today.minusWeeks(1);
+        LocalDate nextWeekSameDay = today.plusWeeks(1);
+        int todayDow = today.getDayOfWeek().getValue();
+
+        // Seed an older weekly plan effective 2 weeks ago: today's weekday = "Old Lower body"
+        Instant past = Instant.now().minusSeconds(86400L * 14);
+        for (int dow = 1; dow <= 7; dow++) {
+            weeklyPlanRepository.save(new FitnessWeeklyPlanEntity(
+                    UUID.randomUUID(),
+                    userId,
+                    twoWeeksAgo,
+                    (short) dow,
+                    dow == todayDow ? "Old Lower body" : null,
+                    WorkoutKind.STRENGTH,
+                    dow == todayDow ? "18:00" : null,
+                    false,
+                    past
+            ));
+        }
+
+        // Update weekly plan via API today -> effectiveFrom = today, changes today's weekday to "New Upper body"
+        mockMvc.perform(put("/api/v1/fitness/weekly-plan")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "days": [
+                                    {"dayOfWeek": %d, "workoutTitle": "New Upper body", "kind": "STRENGTH", "plannedTime": "17:30", "recoveryDay": false}
+                                  ]
+                                }
+                                """.formatted(todayDow)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].workoutTitle").value("New Upper body"));
+
+        // 1. Date before first plan (4 weeks ago) -> no plan, not PLANNED, recoveryDay=false
+        mockMvc.perform(get("/api/v1/fitness/summary")
+                        .param("date", monthAgo.toString())
+                        .cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plannedWorkoutsInWeek").value(0))
+                .andExpect(jsonPath("$.today.workoutTitle").value(nullValue()))
+                .andExpect(jsonPath("$.today.status").value(nullValue()))
+                .andExpect(jsonPath("$.today.recoveryDay").value(false));
+
+        // 2. Last week (after first plan, before today's update) -> preserves "Old Lower body"
+        mockMvc.perform(get("/api/v1/fitness/summary")
+                        .param("date", lastWeekSameDay.toString())
+                        .cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.today.workoutTitle").value("Old Lower body"))
+                .andExpect(jsonPath("$.today.plannedTime").value("18:00"))
+                .andExpect(jsonPath("$.today.status").value("PLANNED"));
+
+        // 3. Today and next week -> uses "New Upper body"
+        mockMvc.perform(get("/api/v1/fitness/summary")
+                        .param("date", today.toString())
+                        .cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.today.workoutTitle").value("New Upper body"))
+                .andExpect(jsonPath("$.today.status").value("PLANNED"));
+
+        mockMvc.perform(get("/api/v1/fitness/summary")
+                        .param("date", nextWeekSameDay.toString())
+                        .cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.today.workoutTitle").value("New Upper body"));
+
+        // 4. Clearing weekly plan today -> GET /weekly-plan empty, next week has no plan, last week STILL has "Old Lower body"
+        mockMvc.perform(put("/api/v1/fitness/weekly-plan")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"days": []}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        mockMvc.perform(get("/api/v1/fitness/summary")
+                        .param("date", nextWeekSameDay.toString())
+                        .cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plannedWorkoutsInWeek").value(0))
+                .andExpect(jsonPath("$.today.workoutTitle").value(nullValue()))
+                .andExpect(jsonPath("$.today.recoveryDay").value(false));
+
+        mockMvc.perform(get("/api/v1/fitness/summary")
+                        .param("date", lastWeekSameDay.toString())
+                        .cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.today.workoutTitle").value("Old Lower body"));
     }
 }

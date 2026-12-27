@@ -3,12 +3,24 @@ package com.personalos.fitness.repository;
 import com.personalos.fitness.model.FitnessWeeklyPlanEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface FitnessWeeklyPlanRepository extends JpaRepository<FitnessWeeklyPlanEntity, UUID> {
 
-    List<FitnessWeeklyPlanEntity> findByUserIdOrderByDayOfWeekAsc(UUID userId);
+    List<FitnessWeeklyPlanEntity> findByUserIdAndEffectiveFromLessThanEqualOrderByEffectiveFromDescDayOfWeekAsc(
+            UUID userId,
+            LocalDate date
+    );
 
-    void deleteByUserId(UUID userId);
+    Optional<FitnessWeeklyPlanEntity> findFirstByUserIdOrderByEffectiveFromDesc(UUID userId);
+
+    List<FitnessWeeklyPlanEntity> findByUserIdAndEffectiveFromOrderByDayOfWeekAsc(
+            UUID userId,
+            LocalDate effectiveFrom
+    );
+
+    void deleteByUserIdAndEffectiveFrom(UUID userId, LocalDate effectiveFrom);
 }
