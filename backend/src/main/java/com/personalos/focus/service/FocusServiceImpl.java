@@ -427,6 +427,7 @@ public class FocusServiceImpl implements FocusService {
         FocusSessionEntity entity = sessionRepository.findByIdAndUserId(sessionId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("FOCUS_SESSION_NOT_FOUND", "Focus session not found"));
         Instant now = clock.instant();
+        UUID previousPlanItemId = entity.getPlanItemId();
 
         if (Boolean.TRUE.equals(request.clearTask())) {
             entity.setTaskId(null);
@@ -435,6 +436,15 @@ public class FocusServiceImpl implements FocusService {
                 throw new ResourceNotFoundException("TASK_NOT_FOUND", "Linked task not found");
             }
             entity.setTaskId(request.taskId());
+        }
+
+        if (Boolean.TRUE.equals(request.clearPlanItem())) {
+            entity.setPlanItemId(null);
+        } else if (request.planItemId() != null) {
+            if (planItemService.findById(userId, request.planItemId()).isEmpty()) {
+                throw new ResourceNotFoundException("PLAN_ITEM_NOT_FOUND", "Linked plan item not found");
+            }
+            entity.setPlanItemId(request.planItemId());
         }
 
         if (request.startTime() != null && !entity.isActive()) {
@@ -462,6 +472,9 @@ public class FocusServiceImpl implements FocusService {
         entity.setUpdatedAt(now);
         FocusSessionEntity saved = sessionRepository.saveAndFlush(entity);
         if (saved.getKind() == FocusSessionKind.WORK) {
+            if (previousPlanItemId != null && !previousPlanItemId.equals(saved.getPlanItemId())) {
+                recalculateLinkedPlanItem(userId, previousPlanItemId);
+            }
             recalculateLinkedPlanItem(userId, saved.getPlanItemId());
         }
         return toResponse(saved, resolveTaskTitle(userId, saved.getTaskId(), Map.of()), now);
