@@ -63,6 +63,7 @@ test('names the longest week of focus', () => {
 
 test('describes workouts with and without a plan', () => {
   expect(toWorkoutNote(review)).toBe('14 of 18 workouts planned in December were done.')
+  expect(toWorkoutNote({ ...review, workoutsCompleted: 19 })).toBe('19 workouts in December, 18 planned.')
   expect(toWorkoutNote({ ...review, workoutsCompleted: 1, workoutsPlanned: 0 })).toBe(
     '1 workout in December, nothing planned.',
   )

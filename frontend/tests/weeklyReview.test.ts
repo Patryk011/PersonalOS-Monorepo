@@ -48,6 +48,9 @@ test('shows the money of a week and what was not planned', () => {
   expect(expenses).toEqual({ label: 'Confirmed expenses', note: undefined, value: '3,102.00 PLN' })
   expect(income).toMatchObject({ note: '8,500.00 PLN on 8 January', value: 'Salary received' })
 
+  const [, workouts] = toOtherFacts({ ...review, workoutsCompleted: 2, workoutsPlanned: 1 }, () => true)
+  expect(workouts).toMatchObject({ note: '1 planned', value: '2' })
+
   const bike = { ...salary, title: 'Sold a bike' }
   expect(toOtherFacts({ ...review, incomeItems: [salary, bike] }, (name) => name === 'FINANCE')[1]).toMatchObject({
     note: 'Salary, Sold a bike',

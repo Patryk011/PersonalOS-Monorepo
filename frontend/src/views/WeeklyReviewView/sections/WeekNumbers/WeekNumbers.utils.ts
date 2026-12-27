@@ -36,7 +36,10 @@ const toWorkoutFact = (done: number, planned: number) => {
   if (planned === 0) {
     return { note: 'Nothing planned', value: String(done) }
   }
-  return { note: done >= planned ? 'Every planned workout done' : undefined, value: `${done} of ${planned}` }
+  if (done > planned) {
+    return { note: `${planned} planned`, value: String(done) }
+  }
+  return { note: done === planned ? 'Every planned workout done' : undefined, value: `${done} of ${planned}` }
 }
 
 const toMeditationFact = (done: number, planned: number, seconds: number) => ({
