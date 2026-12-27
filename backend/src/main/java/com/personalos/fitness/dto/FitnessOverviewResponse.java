@@ -5,11 +5,15 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 @Schema(name = "FitnessOverviewResponse", description = "Fitness Dashboard overview: today's workout/recovery status, weekly schedule, deload load %, and recent workouts.")
 public record FitnessOverviewResponse(
         @Schema(description = "Requested local date", requiredMode = Schema.RequiredMode.REQUIRED)
         LocalDate date,
+
+        @Schema(description = "Currently in-progress workout identifier, or null", format = "uuid", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
+        UUID activeWorkoutId,
 
         @Schema(description = "Today's fitness summary", requiredMode = Schema.RequiredMode.REQUIRED)
         DashboardFitnessSummary today,

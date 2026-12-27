@@ -42,4 +42,6 @@ public interface WorkoutRepository extends JpaRepository<WorkoutEntity, UUID> {
     );
 
     List<WorkoutEntity> findByUserIdAndPlanItemId(UUID userId, UUID planItemId);
+
+    Optional<WorkoutEntity> findFirstByUserIdAndStatusOrderByStartedAtDesc(UUID userId, WorkoutStatus status);
 }

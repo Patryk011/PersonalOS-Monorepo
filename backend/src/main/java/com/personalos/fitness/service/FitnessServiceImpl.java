@@ -47,7 +47,9 @@ import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
@@ -71,6 +73,7 @@ public class FitnessServiceImpl implements FitnessService {
     private static final long MAX_HISTORY_DAYS = 186;
     private static final int DEFAULT_DELOAD_PERCENT = 60;
     private static final BigDecimal WEIGHT_ROUNDING_STEP = new BigDecimal("2.5");
+    private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
     private final ExerciseRepository exerciseRepository;
     private final WorkoutRepository workoutRepository;
@@ -125,6 +128,11 @@ public class FitnessServiceImpl implements FitnessService {
                     .count();
         }
 
+        UUID activeWorkoutId = workoutRepository
+                .findFirstByUserIdAndStatusOrderByStartedAtDesc(userId, WorkoutStatus.IN_PROGRESS)
+                .map(WorkoutEntity::getId)
+                .orElse(null);
+
         List<WorkoutResponse> recent = workoutRepository
                 .findTop10WithSetsByUserIdAndStatusOrderByWorkoutDateDescStartedAtDesc(userId, WorkoutStatus.COMPLETED)
                 .stream()
@@ -133,6 +141,7 @@ public class FitnessServiceImpl implements FitnessService {
 
         return new FitnessOverviewResponse(
                 effectiveDate,
+                activeWorkoutId,
                 todaySummary,
                 weekFrom,
                 weekTo,
@@ -324,6 +333,19 @@ public class FitnessServiceImpl implements FitnessService {
 
         boolean isCompleted = Boolean.TRUE.equals(request.completed());
         WorkoutStatus status = isCompleted ? WorkoutStatus.COMPLETED : WorkoutStatus.IN_PROGRESS;
+        Instant startedAt = now;
+        Instant endedAt = null;
+        int duration = 0;
+        if (isCompleted) {
+            duration = request.durationSeconds() != null ? request.durationSeconds() : 0;
+            if (request.startTime() != null) {
+                ZoneId zone = ZoneId.of(settings.timezone());
+                startedAt = workoutDate.atTime(LocalTime.parse(request.startTime(), HH_MM)).atZone(zone).toInstant();
+                endedAt = startedAt.plusSeconds(duration);
+            } else {
+                endedAt = now;
+            }
+        }
         WorkoutEntity entity = new WorkoutEntity(
                 UUID.randomUUID(),
                 userId,
@@ -332,16 +354,15 @@ public class FitnessServiceImpl implements FitnessService {
                 request.kind(),
                 status,
                 workoutDate,
-                now,
+                startedAt,
                 now
         );
         entity.setPlanItemId(request.planItemId());
         entity.setDistanceMeters(request.distanceMeters());
         entity.setNote(trimToNull(request.note()));
         if (isCompleted) {
-            int duration = request.durationSeconds() != null ? request.durationSeconds() : 0;
             entity.setDurationSeconds(duration);
-            entity.setEndedAt(now);
+            entity.setEndedAt(endedAt);
         }
 
         if (request.sets() != null && !request.sets().isEmpty()) {

@@ -608,4 +608,82 @@ class FitnessIntegrationTest {
                 .andExpect(jsonPath("$.sets[1].weightKg").value(70.0))
                 .andExpect(jsonPath("$.sets[2].bodyweight").value(true));
     }
+
+    @Test
+    @DisplayName("Should expose activeWorkoutId in fitness summary and compute startedAt/endedAt from startTime on completed workouts")
+    void shouldExposeActiveWorkoutIdAndUseStartTimeForCompletedWorkouts() throws Exception {
+        AuthSession user = registerUser("FitActiveAndStart");
+
+        // Initially no active workout
+        mockMvc.perform(get("/api/v1/fitness/summary").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeWorkoutId").value(nullValue()));
+
+        // Start in-progress workout -> activeWorkoutId populated
+        MvcResult started = mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Upper body", "kind": "STRENGTH", "completed": false}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String activeId = jsonMapper.readTree(started.getResponse().getContentAsString()).path("id").asString();
+
+        mockMvc.perform(get("/api/v1/fitness/summary").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeWorkoutId").value(activeId));
+
+        // Finish workout -> activeWorkoutId returns to null
+        mockMvc.perform(post("/api/v1/fitness/workouts/" + activeId + "/finish")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"durationSeconds": 1800}
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/fitness/summary").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeWorkoutId").value(nullValue()));
+
+        // Completed workout with startTime="17:30" on 2027-01-06 (Europe/Warsaw UTC+1) + durationSeconds=3660
+        mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Evening run",
+                                  "kind": "OTHER",
+                                  "date": "2027-01-06",
+                                  "startTime": "17:30",
+                                  "completed": true,
+                                  "durationSeconds": 3660
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.startedAt").value("2027-01-06T16:30:00Z"))
+                .andExpect(jsonPath("$.endedAt").value("2027-01-06T17:31:00Z"));
+
+        // Invalid startTime rejected
+        mockMvc.perform(post("/api/v1/fitness/workouts")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Bad time",
+                                  "kind": "OTHER",
+                                  "date": "2027-01-06",
+                                  "startTime": "25:99",
+                                  "completed": true,
+                                  "durationSeconds": 600
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
 }
