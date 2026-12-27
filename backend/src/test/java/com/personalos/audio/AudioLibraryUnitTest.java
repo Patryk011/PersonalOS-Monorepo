@@ -31,7 +31,8 @@ class AudioLibraryUnitTest {
                 new AppProperties.CorsProperties(List.of("http://localhost:3000")),
                 new AppProperties.SecurityProperties(false, 10, 15, 60),
                 new AppProperties.MailProperties("no-reply@example.com", "http://localhost:3000"),
-                new AppProperties.AudioProperties(accountId, bucket, accessKey, secretKey)
+                new AppProperties.AudioProperties(accountId, bucket, accessKey, secretKey),
+                new AppProperties.MobileProperties("1.0.0")
         );
     }
 

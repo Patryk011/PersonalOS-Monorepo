@@ -39,6 +39,9 @@
   }, {
     "description" : "Manual personal finance: income sources, recurring bills, planned payment confirmations, transactions, budgets, savings goals, and monthly balance",
     "name" : "Finance"
+  }, {
+    "description" : "Public metadata endpoints for the mobile application",
+    "name" : "Mobile"
   } ],
   "paths" : {
     "/api/v1/audio-tracks" : {
@@ -4556,6 +4559,25 @@
         "tags" : [ "Meditation" ]
       }
     },
+    "/api/v1/mobile/version" : {
+      "get" : {
+        "operationId" : "getMobileVersion",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MobileVersionResponse"
+                }
+              }
+            },
+            "description" : "Minimum supported mobile app version returned"
+          }
+        },
+        "summary" : "Get minimum supported mobile app version",
+        "tags" : [ "Mobile" ]
+      }
+    },
     "/api/v1/monthly-reviews" : {
       "get" : {
         "description" : "Aggregates weekly Focus, Meditation, and Fitness totals plus monthly Finance trends for the requested month (defaults to previous completed month).",
@@ -8151,6 +8173,18 @@
         "type" : "string",
         "description" : "Whether a meditation session is the morning or evening slot",
         "enum" : [ "MORNING", "EVENING" ]
+      },
+      "MobileVersionResponse" : {
+        "required" : [ "minimumVersion" ],
+        "type" : "object",
+        "properties" : {
+          "minimumVersion" : {
+            "type" : "string",
+            "description" : "Minimum required semantic version of the mobile app",
+            "example" : "1.0.0"
+          }
+        },
+        "description" : "Minimum supported mobile app version."
       },
       "Money" : {
         "required" : [ "amountMinor", "currency" ],

@@ -43,7 +43,8 @@ class LoginRateLimiterTest {
                 new AppProperties.CorsProperties(List.of("http://localhost:3000")),
                 new AppProperties.SecurityProperties(false, 3, 15, 60),
                 new AppProperties.MailProperties("no-reply@personalos.local", "http://localhost:3000"),
-                new AppProperties.AudioProperties("", "", "", "")
+                new AppProperties.AudioProperties("", "", "", ""),
+                new AppProperties.MobileProperties("1.0.0")
         );
         LoginRateLimiter limiter = new LoginRateLimiter(mutableClock, properties);
         String key = "alex@example.com|127.0.0.1";

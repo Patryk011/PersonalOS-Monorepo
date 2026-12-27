@@ -16,7 +16,8 @@ public record AppProperties(
         @Valid CorsProperties cors,
         @Valid SecurityProperties security,
         @Valid MailProperties mail,
-        AudioProperties audio
+        AudioProperties audio,
+        @Valid MobileProperties mobile
 ) {
 
     public record CorsProperties(
@@ -73,4 +74,8 @@ public record AppProperties(
             return "AudioProperties{configured=" + isConfigured() + "}";
         }
     }
+
+    public record MobileProperties(
+            @NotBlank String minimumVersion
+    ) {}
 }
