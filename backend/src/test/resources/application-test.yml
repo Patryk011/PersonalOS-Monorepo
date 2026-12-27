@@ -18,6 +18,8 @@ spring:
     port: 1025
 
 app:
+  encryption:
+    key: cGVyc29uYWwtb3MtZGV2LWVuY3J5cHRpb24ta2V5LTA=
   notifications:
     scheduler-enabled: false
 

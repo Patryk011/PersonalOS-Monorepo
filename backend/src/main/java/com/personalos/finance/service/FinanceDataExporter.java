@@ -30,7 +30,7 @@ public class FinanceDataExporter implements ModuleDataExporter {
 
     @Override
     public List<ExportedCsvFile> exportForUser(UUID userId) {
-        Map<UUID, String> categoryNames = categoryRepository.findByUserIdOrderByNameAsc(userId).stream()
+        Map<UUID, String> categoryNames = categoryRepository.findByUserId(userId).stream()
                 .collect(Collectors.toMap(FinanceCategoryEntity::getId, FinanceCategoryEntity::getName));
 
         List<FinanceTransactionEntity> txs = transactionRepository

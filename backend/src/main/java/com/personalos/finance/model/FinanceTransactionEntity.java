@@ -1,10 +1,15 @@
 package com.personalos.finance.model;
 
+import com.personalos.common.encryption.EncryptedLongConverter;
+import com.personalos.common.encryption.EncryptedStringConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import lombok.Getter;
@@ -37,13 +42,15 @@ public class FinanceTransactionEntity {
     @Column(name = "type", nullable = false, length = 16)
     private TransactionType type;
 
-    @Column(name = "title", nullable = false, length = 160)
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "title", nullable = false, columnDefinition = "TEXT")
     private String title;
 
     @Column(name = "category_id")
     private UUID categoryId;
 
-    @Column(name = "amount_minor", nullable = false)
+    @Convert(converter = EncryptedLongConverter.class)
+    @Column(name = "amount_minor", nullable = false, columnDefinition = "TEXT")
     private long amountMinor;
 
     @Column(name = "currency", nullable = false, length = 3)
@@ -55,7 +62,8 @@ public class FinanceTransactionEntity {
     @Column(name = "recurring", nullable = false)
     private boolean recurring;
 
-    @Column(name = "note")
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "note", columnDefinition = "TEXT")
     private String note;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -88,13 +96,28 @@ public class FinanceTransactionEntity {
         this.type = Objects.requireNonNull(type);
         this.title = Objects.requireNonNull(title);
         this.categoryId = categoryId;
-        this.amountMinor = amountMinor;
+        setAmountMinor(amountMinor);
         this.currency = Objects.requireNonNull(currency);
         this.transactionDate = Objects.requireNonNull(transactionDate);
         this.recurring = recurring;
         this.note = note;
         this.createdAt = Objects.requireNonNull(now);
         this.updatedAt = now;
+    }
+
+    public void setAmountMinor(long amountMinor) {
+        if (amountMinor <= 0) {
+            throw new IllegalArgumentException("Transaction amount must be positive");
+        }
+        this.amountMinor = amountMinor;
+    }
+
+    @PrePersist
+    @PreUpdate
+    void validateInvariants() {
+        if (amountMinor <= 0) {
+            throw new IllegalArgumentException("Transaction amount must be positive");
+        }
     }
 
     @Override

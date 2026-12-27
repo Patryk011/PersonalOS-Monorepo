@@ -8,11 +8,16 @@ Spring Boot 4 modular monolith API for Personal OS.
    ```bash
    docker compose up -d
    ```
-2. Run the API (default JSON logs; add `-Dspring-boot.run.profiles=human-logs` for plain console logs):
+2. Export a 32-byte Base64 encryption key for financial data (local development example from `.env.example`; never reuse it in production):
+   ```bash
+   export DATA_ENCRYPTION_KEY=cGVyc29uYWwtb3MtZGV2LWVuY3J5cHRpb24ta2V5LTA=
+   ```
+   Generate a production key with `openssl rand -base64 32` and store it in your secret manager. The backend refuses to start if `DATA_ENCRYPTION_KEY` is missing or does not decode to 32 bytes.
+3. Run the API (default JSON logs; add `-Dspring-boot.run.profiles=human-logs` for plain console logs):
    ```bash
    mvn spring-boot:run
    ```
-3. API runs at `http://localhost:8080/api/v1`.
+4. API runs at `http://localhost:8080/api/v1`.
    - Swagger UI: `http://localhost:8080/swagger-ui.html`
    - OpenAPI JSON: `http://localhost:8080/v3/api-docs`
    - Committed contract: `backend/openapi.json`

@@ -1,11 +1,16 @@
 package com.personalos.finance.model;
 
+import com.personalos.common.encryption.EncryptedLongConverter;
+import com.personalos.common.encryption.EncryptedStringConverter;
 import com.personalos.common.model.PlannedPaymentStatus;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import lombok.Getter;
@@ -41,13 +46,15 @@ public class PlannedPaymentEntity {
     @Column(name = "year_month", nullable = false, length = 7)
     private String yearMonth;
 
-    @Column(name = "title", nullable = false, length = 160)
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "title", nullable = false, columnDefinition = "TEXT")
     private String title;
 
     @Column(name = "category_id")
     private UUID categoryId;
 
-    @Column(name = "planned_amount_minor", nullable = false)
+    @Convert(converter = EncryptedLongConverter.class)
+    @Column(name = "planned_amount_minor", nullable = false, columnDefinition = "TEXT")
     private long plannedAmountMinor;
 
     @Column(name = "currency", nullable = false, length = 3)
@@ -93,12 +100,27 @@ public class PlannedPaymentEntity {
         this.yearMonth = Objects.requireNonNull(yearMonth);
         this.title = Objects.requireNonNull(title);
         this.categoryId = categoryId;
-        this.plannedAmountMinor = plannedAmountMinor;
+        setPlannedAmountMinor(plannedAmountMinor);
         this.currency = Objects.requireNonNull(currency);
         this.dueDate = Objects.requireNonNull(dueDate);
         this.status = PlannedPaymentStatus.PLANNED;
         this.createdAt = Objects.requireNonNull(now);
         this.updatedAt = now;
+    }
+
+    public void setPlannedAmountMinor(long plannedAmountMinor) {
+        if (plannedAmountMinor <= 0) {
+            throw new IllegalArgumentException("Planned payment amount must be positive");
+        }
+        this.plannedAmountMinor = plannedAmountMinor;
+    }
+
+    @PrePersist
+    @PreUpdate
+    void validateInvariants() {
+        if (plannedAmountMinor <= 0) {
+            throw new IllegalArgumentException("Planned payment amount must be positive");
+        }
     }
 
     @Override

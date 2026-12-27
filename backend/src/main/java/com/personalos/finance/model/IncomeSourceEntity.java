@@ -1,8 +1,13 @@
 package com.personalos.finance.model;
 
+import com.personalos.common.encryption.EncryptedLongConverter;
+import com.personalos.common.encryption.EncryptedStringConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,10 +31,12 @@ public class IncomeSourceEntity {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
-    @Column(name = "name", nullable = false, length = 120)
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "name", nullable = false, columnDefinition = "TEXT")
     private String name;
 
-    @Column(name = "expected_amount_minor", nullable = false)
+    @Convert(converter = EncryptedLongConverter.class)
+    @Column(name = "expected_amount_minor", nullable = false, columnDefinition = "TEXT")
     private long expectedAmountMinor;
 
     @Column(name = "currency", nullable = false, length = 3)
@@ -41,7 +48,8 @@ public class IncomeSourceEntity {
     @Column(name = "active", nullable = false)
     private boolean active;
 
-    @Column(name = "note", length = 255)
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "note", columnDefinition = "TEXT")
     private String note;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -63,13 +71,28 @@ public class IncomeSourceEntity {
         this.id = Objects.requireNonNull(id);
         this.userId = Objects.requireNonNull(userId);
         this.name = Objects.requireNonNull(name);
-        this.expectedAmountMinor = expectedAmountMinor;
+        setExpectedAmountMinor(expectedAmountMinor);
         this.currency = Objects.requireNonNull(currency);
         this.dayOfMonth = dayOfMonth;
         this.active = true;
         this.note = note;
         this.createdAt = Objects.requireNonNull(now);
         this.updatedAt = now;
+    }
+
+    public void setExpectedAmountMinor(long expectedAmountMinor) {
+        if (expectedAmountMinor <= 0) {
+            throw new IllegalArgumentException("Income source expected amount must be positive");
+        }
+        this.expectedAmountMinor = expectedAmountMinor;
+    }
+
+    @PrePersist
+    @PreUpdate
+    void validateInvariants() {
+        if (expectedAmountMinor <= 0) {
+            throw new IllegalArgumentException("Income source expected amount must be positive");
+        }
     }
 
     @Override

@@ -42,6 +42,7 @@ services:
     environment:
       DB_URL: jdbc:postgresql://db:5432/personal_os
       DB_PASSWORD: ${DB_PASSWORD:-personal_os_dev}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-cGVyc29uYWwtb3MtZGV2LWVuY3J5cHRpb24ta2V5LTA=}
       FRONTEND_ORIGIN: http://localhost:${APP_PORT:-3100}
       MAIL_HOST: mail
       SPRING_PROFILES_ACTIVE: human-logs

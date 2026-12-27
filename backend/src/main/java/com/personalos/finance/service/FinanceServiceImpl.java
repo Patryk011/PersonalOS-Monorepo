@@ -1,5 +1,6 @@
 package com.personalos.finance.service;
 
+import com.personalos.common.encryption.FinanceDataEncryptor;
 import com.personalos.common.exception.ConflictException;
 import com.personalos.common.exception.InvalidRequestException;
 import com.personalos.common.exception.ResourceNotFoundException;
@@ -89,6 +90,7 @@ public class FinanceServiceImpl implements FinanceService {
     private final SavingsGoalRepository savingsGoalRepository;
     private final SavingsContributionRepository savingsContributionRepository;
     private final PlannedPaymentMaterializer materializer;
+    private final FinanceDataEncryptor dataEncryptor;
     private final AccountService accountService;
     private final Clock clock;
 
@@ -104,8 +106,8 @@ public class FinanceServiceImpl implements FinanceService {
 
         materializer.ensureMonthMaterialized(userId, month);
 
-        List<PlannedPaymentEntity> payments = plannedPaymentRepository
-                .findByUserIdAndYearMonthOrderByDueDateAscTitleAsc(userId, month.toString());
+        List<PlannedPaymentEntity> payments = sortPlannedPayments(plannedPaymentRepository
+                .findByUserIdAndYearMonthOrderByDueDateAsc(userId, month.toString()));
         List<FinanceTransactionEntity> monthTx = transactionRepository
                 .findByUserIdAndTransactionDateBetweenOrderByTransactionDateDescCreatedAtDesc(
                         userId, month.atDay(1), month.atEndOfMonth()
@@ -377,7 +379,7 @@ public class FinanceServiceImpl implements FinanceService {
             window.add(startMonth.plusMonths(i));
         }
 
-        List<FinanceCategoryEntity> categories = categoryRepository.findByUserIdOrderByNameAsc(userId);
+        List<FinanceCategoryEntity> categories = loadCategoriesSorted(userId);
         List<FinanceTransactionEntity> txs = transactionRepository
                 .findByUserIdAndTransactionDateBetweenOrderByTransactionDateDescCreatedAtDesc(
                         userId, startMonth.atDay(1), endMonth.atEndOfMonth()
@@ -459,7 +461,7 @@ public class FinanceServiceImpl implements FinanceService {
 
     @Override
     public List<FinanceCategoryResponse> listCategories(UUID userId) {
-        return categoryRepository.findByUserIdOrderByNameAsc(userId).stream()
+        return loadCategoriesSorted(userId).stream()
                 .map(c -> new FinanceCategoryResponse(c.getId(), c.getName()))
                 .toList();
     }
@@ -468,12 +470,13 @@ public class FinanceServiceImpl implements FinanceService {
     @Transactional
     public FinanceCategoryResponse createCategory(UUID userId, CreateCategoryRequest request) {
         String name = request.name().trim();
-        if (categoryRepository.findByUserIdAndNameIgnoreCase(userId, name).isPresent()) {
+        String nameKey = dataEncryptor.computeCategoryNameKey(userId, name);
+        if (categoryRepository.findByUserIdAndNameKey(userId, nameKey).isPresent()) {
             throw new ConflictException("CATEGORY_ALREADY_EXISTS", "A category with this name already exists");
         }
         Instant now = clock.instant();
         FinanceCategoryEntity category = categoryRepository.save(
-                new FinanceCategoryEntity(UUID.randomUUID(), userId, name, now)
+                new FinanceCategoryEntity(UUID.randomUUID(), userId, name, nameKey, now)
         );
         if (request.monthlyLimitMinor() != null) {
             UserSettingsResponse settings = accountService.getSettings(userId);
@@ -499,12 +502,14 @@ public class FinanceServiceImpl implements FinanceService {
         FinanceCategoryEntity entity = categoryRepository.findByIdAndUserId(categoryId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("CATEGORY_NOT_FOUND", "Category not found"));
         String name = request.name().trim();
-        categoryRepository.findByUserIdAndNameIgnoreCase(userId, name)
+        String nameKey = dataEncryptor.computeCategoryNameKey(userId, name);
+        categoryRepository.findByUserIdAndNameKey(userId, nameKey)
                 .filter(existing -> !existing.getId().equals(categoryId))
                 .ifPresent(existing -> {
                     throw new ConflictException("CATEGORY_ALREADY_EXISTS", "A category with this name already exists");
                 });
         entity.setName(name);
+        entity.setNameKey(nameKey);
         return new FinanceCategoryResponse(categoryRepository.save(entity).getId(), entity.getName());
     }
 
@@ -546,7 +551,9 @@ public class FinanceServiceImpl implements FinanceService {
 
     @Override
     public List<IncomeSourceResponse> listIncomeSources(UUID userId) {
-        return incomeSourceRepository.findByUserIdOrderByDayOfMonthAscNameAsc(userId).stream()
+        return incomeSourceRepository.findByUserIdOrderByDayOfMonthAsc(userId).stream()
+                .sorted(Comparator.comparingInt(IncomeSourceEntity::getDayOfMonth)
+                        .thenComparing(IncomeSourceEntity::getName))
                 .map(this::toIncomeSourceResponse)
                 .toList();
     }
@@ -633,7 +640,9 @@ public class FinanceServiceImpl implements FinanceService {
 
     @Override
     public List<RecurringExpenseResponse> listRecurringExpenses(UUID userId) {
-        return recurringExpenseRepository.findByUserIdOrderByDayOfMonthAscNameAsc(userId).stream()
+        return recurringExpenseRepository.findByUserIdOrderByDayOfMonthAsc(userId).stream()
+                .sorted(Comparator.comparingInt(RecurringExpenseEntity::getDayOfMonth)
+                        .thenComparing(RecurringExpenseEntity::getName))
                 .map(this::toRecurringExpenseResponse)
                 .toList();
     }
@@ -733,8 +742,8 @@ public class FinanceServiceImpl implements FinanceService {
                 ? requestedMonth
                 : YearMonth.from(clock.instant().atZone(ZoneId.of(accountService.getSettings(userId).timezone())).toLocalDate());
         materializer.ensureMonthMaterialized(userId, month);
-        List<PlannedPaymentEntity> payments = plannedPaymentRepository
-                .findByUserIdAndYearMonthOrderByDueDateAscTitleAsc(userId, month.toString());
+        List<PlannedPaymentEntity> payments = sortPlannedPayments(plannedPaymentRepository
+                .findByUserIdAndYearMonthOrderByDueDateAsc(userId, month.toString()));
         Map<UUID, FinanceTransactionEntity> confirmedTxById = loadConfirmedTransactionsById(userId, payments);
         return payments.stream()
                 .map(p -> toPlannedPaymentResponse(p, confirmedTxById))
@@ -748,8 +757,8 @@ public class FinanceServiceImpl implements FinanceService {
         for (YearMonth cursor = startMonth; !cursor.isAfter(endMonth); cursor = cursor.plusMonths(1)) {
             materializer.ensureMonthMaterialized(userId, cursor);
         }
-        List<PlannedPaymentEntity> payments = plannedPaymentRepository
-                .findByUserIdAndDueDateBetweenOrderByDueDateAscTitleAsc(userId, from, to);
+        List<PlannedPaymentEntity> payments = sortPlannedPayments(plannedPaymentRepository
+                .findByUserIdAndDueDateBetweenOrderByDueDateAsc(userId, from, to));
         Map<UUID, FinanceTransactionEntity> confirmedTxById = loadConfirmedTransactionsById(userId, payments);
         return payments.stream()
                 .map(p -> toPlannedPaymentResponse(p, confirmedTxById))
@@ -1127,7 +1136,7 @@ public class FinanceServiceImpl implements FinanceService {
             List<FinanceTransactionEntity> monthTx,
             String currency
     ) {
-        List<FinanceCategoryEntity> categories = categoryRepository.findByUserIdOrderByNameAsc(userId);
+        List<FinanceCategoryEntity> categories = loadCategoriesSorted(userId);
         List<FinanceBudgetEntity> budgetsDesc = budgetRepository
                 .findByUserIdAndEffectiveFromMonthLessThanEqualOrderByEffectiveFromMonthDesc(userId, month.toString());
 
@@ -1168,8 +1177,21 @@ public class FinanceServiceImpl implements FinanceService {
     }
 
     private Map<UUID, String> loadCategoryNames(UUID userId) {
-        return categoryRepository.findByUserIdOrderByNameAsc(userId).stream()
+        return categoryRepository.findByUserId(userId).stream()
                 .collect(Collectors.toMap(FinanceCategoryEntity::getId, FinanceCategoryEntity::getName));
+    }
+
+    private List<FinanceCategoryEntity> loadCategoriesSorted(UUID userId) {
+        return categoryRepository.findByUserId(userId).stream()
+                .sorted(Comparator.comparing(FinanceCategoryEntity::getName))
+                .toList();
+    }
+
+    private List<PlannedPaymentEntity> sortPlannedPayments(List<PlannedPaymentEntity> payments) {
+        return payments.stream()
+                .sorted(Comparator.comparing(PlannedPaymentEntity::getDueDate)
+                        .thenComparing(PlannedPaymentEntity::getTitle))
+                .toList();
     }
 
     private IncomeSourceResponse toIncomeSourceResponse(IncomeSourceEntity e) {

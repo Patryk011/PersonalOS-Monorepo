@@ -1,8 +1,13 @@
 package com.personalos.finance.model;
 
+import com.personalos.common.encryption.EncryptedLongConverter;
+import com.personalos.common.encryption.EncryptedStringConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,7 +38,8 @@ public class SavingsContributionEntity {
     @Column(name = "client_id", updatable = false)
     private UUID clientId;
 
-    @Column(name = "amount_minor", nullable = false)
+    @Convert(converter = EncryptedLongConverter.class)
+    @Column(name = "amount_minor", nullable = false, columnDefinition = "TEXT")
     private long amountMinor;
 
     @Column(name = "currency", nullable = false, length = 3)
@@ -45,7 +51,8 @@ public class SavingsContributionEntity {
     @Column(name = "confirmed", nullable = false)
     private boolean confirmed;
 
-    @Column(name = "note", length = 255)
+    @Convert(converter = EncryptedStringConverter.class)
+    @Column(name = "note", columnDefinition = "TEXT")
     private String note;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -67,12 +74,27 @@ public class SavingsContributionEntity {
         this.userId = Objects.requireNonNull(userId);
         this.goalId = Objects.requireNonNull(goalId);
         this.clientId = clientId;
-        this.amountMinor = amountMinor;
+        setAmountMinor(amountMinor);
         this.currency = Objects.requireNonNull(currency);
         this.contributionDate = Objects.requireNonNull(contributionDate);
         this.confirmed = confirmed;
         this.note = note;
         this.createdAt = Objects.requireNonNull(createdAt);
+    }
+
+    public void setAmountMinor(long amountMinor) {
+        if (amountMinor <= 0) {
+            throw new IllegalArgumentException("Savings contribution amount must be positive");
+        }
+        this.amountMinor = amountMinor;
+    }
+
+    @PrePersist
+    @PreUpdate
+    void validateInvariants() {
+        if (amountMinor <= 0) {
+            throw new IllegalArgumentException("Savings contribution amount must be positive");
+        }
     }
 
     @Override
