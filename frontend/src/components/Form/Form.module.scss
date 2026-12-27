@@ -22,8 +22,9 @@
 
 .start {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing-16);
+  gap: var(--spacing-8) var(--spacing-16);
 }
 
 .dialog {

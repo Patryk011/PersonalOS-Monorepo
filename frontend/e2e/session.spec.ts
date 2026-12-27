@@ -26,3 +26,18 @@ test('A failed connection can be tried again', async ({ page }) => {
 
   await expect(main.getByRole('heading', { name: 'Plan your first day' })).toBeVisible()
 })
+
+test('Losing the connection is shown until it returns', async ({ context, page }) => {
+  await mockSession(page)
+  const main = await openPage(page, '/settings/modules')
+  const banner = main.getByText('You are offline. Changes cannot be saved until you reconnect.')
+  await expect(main.getByRole('switch', { name: 'Focus OS' })).toBeVisible()
+
+  await context.setOffline(true)
+  await expect(banner).toBeVisible()
+
+  const reloading = page.waitForRequest('**/api/v1/me/settings')
+  await context.setOffline(false)
+  await expect(banner).toBeHidden()
+  await reloading
+})

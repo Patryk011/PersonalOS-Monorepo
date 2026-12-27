@@ -1,0 +1,16 @@
+.moneyBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+}
+
+.lg {
+  flex-direction: column-reverse;
+}
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--spacing-4) var(--spacing-16);
+}

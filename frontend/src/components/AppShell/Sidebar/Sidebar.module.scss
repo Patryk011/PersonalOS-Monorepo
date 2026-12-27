@@ -118,8 +118,20 @@
   }
 }
 
+.finance[aria-current='page'] {
+  color: var(--colors-finance);
+}
+
+.fitness[aria-current='page'] {
+  color: color-mix(in srgb, var(--colors-fitness) 85%, var(--colors-text));
+}
+
 .focus[aria-current='page'] {
   color: var(--colors-focus);
+}
+
+.meditation[aria-current='page'] {
+  color: var(--colors-meditation);
 }
 
 .chevron {

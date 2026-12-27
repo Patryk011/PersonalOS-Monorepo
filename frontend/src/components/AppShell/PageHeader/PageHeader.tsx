@@ -13,10 +13,12 @@ import { Typography } from '@ui/Typography/Typography'
 
 import { musicHref, settingsPage } from '../AppShell.consts'
 import { findPage } from '../AppShell.utils'
+import { quickAddId } from '../QuickAdd/QuickAdd.consts'
 import { HeaderDay } from './HeaderDay/HeaderDay'
 import { pageHeaderMessages } from './PageHeader.messages'
 import type { IPageHeaderMessages } from './PageHeader.types'
 import { actionsVariants, dateVariants } from './PageHeader.variants'
+import { RunningTimer } from './RunningTimer/RunningTimer'
 
 import styles from './PageHeader.module.scss'
 
@@ -70,7 +72,8 @@ export const PageHeader = ({ messages }: IPageHeaderMessages) => {
             {music.isHeard ? pauseMusic : playMusic}
           </Button>
         )}
-        <Button className={styles.quickAdd} disabled icon="plus" variant="secondary">
+        <RunningTimer />
+        <Button className={styles.quickAdd} icon="plus" popoverTarget={quickAddId} variant="secondary">
           {quickAdd}
         </Button>
         {session && (

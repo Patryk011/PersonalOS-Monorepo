@@ -1,11 +1,19 @@
 import { Typography } from '@ui/Typography/Typography'
 
 import type { IChoicesProps } from './Choices.types'
+import { choicesVariants } from './Choices.variants'
 
 import styles from './Choices.module.scss'
 
-export const Choices = <TValue extends string>({ legend, name, onChange, options, value }: IChoicesProps<TValue>) => (
-  <fieldset aria-label={legend} className={styles.choices}>
+export const Choices = <TValue extends string>({
+  isSegmented,
+  legend,
+  name,
+  onChange,
+  options,
+  value,
+}: IChoicesProps<TValue>) => (
+  <fieldset aria-label={legend} className={choicesVariants({ isSegmented })}>
     {options.map((option) => (
       <label className={styles.choice} key={option.value}>
         <input

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { findMonthStart } from '@utils/findMonthStart/findMonthStart'
 import { findWeekStart } from '@utils/findWeekStart/findWeekStart'
 
 import { useCalendarView } from '@hooks/useCalendarView/useCalendarView'
@@ -12,7 +13,6 @@ import type { TItemTypes } from './CalendarView.types'
 import { toCalendarHref } from './CalendarView.utils'
 import { CalendarFilters } from './sections/CalendarFilters/CalendarFilters'
 import { Month } from './sections/Month/Month'
-import { findMonthStart } from './sections/Month/Month.utils'
 import { Week } from './sections/Week/Week'
 
 export const CalendarView = () => {

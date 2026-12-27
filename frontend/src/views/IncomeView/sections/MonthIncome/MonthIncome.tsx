@@ -1,0 +1,209 @@
+import { useState } from 'react'
+
+import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
+
+import { useIncome } from '@hooks/useIncome/useIncome'
+import type { TIncomeRow } from '@hooks/useIncome/useIncome.types'
+import type { TTransaction } from '@hooks/useTransactions/useTransactions.types'
+
+import { Button } from '@ui/Button/Button'
+import { Typography } from '@ui/Typography/Typography'
+
+import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
+import { Dialog } from '@components/Dialog/Dialog'
+import { FirstStep } from '@components/FirstStep/FirstStep'
+import { LeadBar } from '@components/LeadBar/LeadBar'
+import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+import { PaymentDialog } from '@components/PaymentDialog/PaymentDialog'
+import { Section } from '@components/Section/Section'
+import { SourceForm } from '@components/SourceForm/SourceForm'
+import { TransactionForm } from '@components/TransactionForm/TransactionForm'
+
+import { IncomeForm } from '../IncomeForm/IncomeForm'
+import { IrregularIncome } from '../IrregularIncome/IrregularIncome'
+import { SourceLedger } from '../SourceLedger/SourceLedger'
+import { monthIncomeText } from './MonthIncome.consts'
+import type { IMonthIncomeProps, TIncomeDialog } from './MonthIncome.types'
+import { toIncomeLead } from './MonthIncome.utils'
+
+import styles from './MonthIncome.module.scss'
+
+export const MonthIncome = ({ currency, today }: IMonthIncomeProps) => {
+  const {
+    addIrregular,
+    addSource,
+    changeIrregular,
+    changeSource,
+    confirmPayment,
+    deleteIrregular,
+    deleteSource,
+    hasFailed,
+    irregular,
+    received,
+    retry,
+    rows,
+    skipPayment,
+  } = useIncome(today)
+  const [openDialog, setOpenDialog] = useState<TIncomeDialog>()
+  const [chosen, setChosen] = useState<TIncomeRow>()
+  const [edited, setEdited] = useState<TTransaction>()
+
+  const closeDialog = () => setOpenDialog(undefined)
+
+  if (hasFailed) {
+    return <LoadFailure onRetry={retry} />
+  }
+
+  if (!rows || !received || !irregular) {
+    return (
+      <div aria-busy="true" className={styles.monthIncome}>
+        <Typography as="p" tone="secondary" variant="bodyMd">
+          {monthIncomeText.loading}
+        </Typography>
+        <div className={styles.block} />
+      </div>
+    )
+  }
+
+  const month = today.toLocaleDateString('en-GB', { month: 'long' })
+  const source = chosen?.source
+  const isEmpty = rows.length === 0 && irregular.length === 0
+
+  const addButton = (
+    <Button icon="plus" onClick={() => setOpenDialog('add')}>
+      {monthIncomeText.add}
+    </Button>
+  )
+
+  return (
+    <div className={styles.monthIncome}>
+      {isEmpty ? (
+        <FirstStep description={monthIncomeText.emptyDescription} title={monthIncomeText.empty}>
+          {addButton}
+        </FirstStep>
+      ) : (
+        <>
+          <LeadBar {...toIncomeLead({ received, rows }, { currency, month })}>{addButton}</LeadBar>
+          <Section id="regular-income" title={monthIncomeText.regular}>
+            {rows.length > 0 ? (
+              <SourceLedger
+                onChoose={(row, dialog) => {
+                  setChosen(row)
+                  setOpenDialog(dialog)
+                }}
+                rows={rows}
+              />
+            ) : (
+              <Typography as="p" tone="secondary" variant="bodyMd">
+                {monthIncomeText.regularEmpty}
+              </Typography>
+            )}
+          </Section>
+          <Section id="irregular-income" title={monthIncomeText.irregular}>
+            <IrregularIncome
+              month={month}
+              onEdit={(transaction) => {
+                setEdited(transaction)
+                setOpenDialog('editIrregular')
+              }}
+              transactions={irregular}
+            />
+          </Section>
+        </>
+      )}
+      <Dialog id="add-income" isOpen={openDialog === 'add'} onClose={closeDialog} title={monthIncomeText.add}>
+        <IncomeForm
+          currency={currency}
+          onCancel={closeDialog}
+          onSaveIrregular={async (values) => {
+            await addIrregular(values)
+            closeDialog()
+          }}
+          onSaveSource={async (values) => {
+            await addSource(values)
+            closeDialog()
+          }}
+          today={toIsoDay(today)}
+        />
+      </Dialog>
+      {chosen && (
+        <PaymentDialog
+          isOpen={openDialog === 'confirm'}
+          onClose={closeDialog}
+          onConfirm={confirmPayment}
+          onSkip={skipPayment}
+          payment={chosen.payment}
+          today={toIsoDay(today)}
+        />
+      )}
+      {source && (
+        <>
+          <Dialog
+            id="edit-source"
+            isOpen={openDialog === 'editSource'}
+            onClose={() => openDialog === 'editSource' && closeDialog()}
+            title={monthIncomeText.editSourceTitle}
+          >
+            <SourceForm
+              currency={currency}
+              hasNote
+              onSave={async (values) => {
+                await changeSource(source.id, values)
+                closeDialog()
+              }}
+              secondaryAction={
+                <Button icon="trash-2" onClick={() => setOpenDialog('deleteSource')} variant="destructive">
+                  {monthIncomeText.delete}
+                </Button>
+              }
+              source={source}
+              submitLabel={monthIncomeText.save}
+            />
+          </Dialog>
+          <DeleteDialog
+            description={monthIncomeText.deleteSourceDescription}
+            id="delete-source"
+            isOpen={openDialog === 'deleteSource'}
+            onClose={closeDialog}
+            onDelete={() => deleteSource(source.id)}
+            title={monthIncomeText.deleteSourceTitle}
+          />
+        </>
+      )}
+      {edited && (
+        <>
+          <Dialog
+            id="edit-irregular"
+            isOpen={openDialog === 'editIrregular'}
+            onClose={() => openDialog === 'editIrregular' && closeDialog()}
+            title={monthIncomeText.editIrregularTitle}
+          >
+            <TransactionForm
+              currency={currency}
+              onSave={async (change) => {
+                await changeIrregular(edited.id, change)
+                closeDialog()
+              }}
+              secondaryAction={
+                <Button icon="trash-2" onClick={() => setOpenDialog('deleteIrregular')} variant="destructive">
+                  {monthIncomeText.delete}
+                </Button>
+              }
+              today={toIsoDay(today)}
+              transaction={edited}
+              type="INCOME"
+            />
+          </Dialog>
+          <DeleteDialog
+            description={monthIncomeText.deleteIrregularDescription}
+            id="delete-irregular"
+            isOpen={openDialog === 'deleteIrregular'}
+            onClose={closeDialog}
+            onDelete={() => deleteIrregular(edited.id)}
+            title={monthIncomeText.deleteIrregularTitle}
+          />
+        </>
+      )}
+    </div>
+  )
+}

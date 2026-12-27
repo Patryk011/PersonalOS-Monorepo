@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { useExport } from '@hooks/useExport/useExport'
 import { useSignOut } from '@hooks/useSignOut/useSignOut'
 
 import { Button } from '@ui/Button/Button'
@@ -10,10 +11,12 @@ import { SettingRow } from '@components/SettingRow/SettingRow'
 
 import { accountText } from './AccountView.consts'
 import type { TAccountDialog } from './AccountView.types'
+import { toExportText } from './AccountView.utils'
 import { ChangePasswordDialog } from './sections/ChangePasswordDialog/ChangePasswordDialog'
 import { DeleteAccountDialog } from './sections/DeleteAccountDialog/DeleteAccountDialog'
 
 export const AccountView = () => {
+  const { exportData, status } = useExport()
   const { hasFailed, signOut } = useSignOut()
   const [openDialog, setOpenDialog] = useState<TAccountDialog>()
   const [isPasswordChanged, setIsPasswordChanged] = useState(false)
@@ -23,8 +26,8 @@ export const AccountView = () => {
   return (
     <>
       <ul>
-        <SettingRow description={accountText.exportDescription} label={accountText.export}>
-          <Button disabled icon="download" variant="secondary">
+        <SettingRow description={toExportText(status)} label={accountText.export}>
+          <Button aria-busy={status === 'pending'} icon="download" onClick={exportData} variant="secondary">
             {accountText.export}
           </Button>
         </SettingRow>

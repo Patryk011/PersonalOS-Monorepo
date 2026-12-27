@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest'
 
+import { toCountdown } from '@utils/toCountdown/toCountdown'
+
+import { toAlarm } from '@hooks/useAlarm/useAlarm.utils'
 import type { IFocusData, ITimerInput, TFocusSession } from '@hooks/useFocusTimer/useFocusTimer.types'
 import {
   findNextLink,
@@ -10,12 +13,7 @@ import {
   toTimer,
 } from '@hooks/useFocusTimer/useFocusTimer.utils'
 
-import {
-  toCountdown,
-  toNote,
-  toStatusText,
-  toTicks,
-} from '@views/PomodoroView/sections/SessionTimer/SessionTimer.utils'
+import { toNote, toStatusText, toTicks } from '@views/PomodoroView/sections/SessionTimer/SessionTimer.utils'
 
 const session: TFocusSession = {
   actualSeconds: 0,
@@ -52,6 +50,15 @@ test('a running session counts down by the clock of the server', () => {
   expect(toCountdown(timer.remainingSeconds)).toBe('32:00')
   expect(toStatusText(timer)).toBe('Session 4 of 6')
   expect(toNote(timer, 'Europe/Warsaw')).toBe('left, ends at 11:50')
+})
+
+test('an alarm is set by the clock of this device and not while paused', () => {
+  expect(toAlarm({ ...session, pausedSeconds: 600 }, 60_000)).toEqual({
+    endsAt: Date.parse('2027-01-13T10:59:00Z'),
+    kind: 'WORK',
+  })
+  expect(toAlarm({ ...session, pausedAt: '2027-01-13T10:18:00Z' }, 60_000)).toBeUndefined()
+  expect(toAlarm(null, 60_000)).toBeUndefined()
 })
 
 test('paused time is not counted', () => {

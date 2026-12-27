@@ -1,7 +1,5 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
-import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import { Button } from '@ui/Button/Button'
 import { PlanBar } from '@ui/PlanBar/PlanBar'
 import { PlanMark } from '@ui/PlanMark/PlanMark'
 
@@ -9,13 +7,14 @@ import { Section } from '@components/Section/Section'
 
 import { daySummaryText } from './DaySummary.consts'
 import type { IDaySummaryProps } from './DaySummary.types'
-import { toDueText, toMeditationMarks, toWorkoutMark } from './DaySummary.utils'
+import { toMeditationMarks, toWorkoutMark } from './DaySummary.utils'
+import { NextPayment } from './NextPayment/NextPayment'
 import { SummaryRow } from './SummaryRow/SummaryRow'
 
 import styles from './DaySummary.module.scss'
 
-export const DaySummary = ({ dashboard }: IDaySummaryProps) => {
-  const { enabledModules, fitness, focus, meditation, nextPayment } = dashboard
+export const DaySummary = ({ dashboard, onConfirm, onSkip }: IDaySummaryProps) => {
+  const { date, enabledModules, fitness, focus, meditation, nextPayment } = dashboard
 
   const hasFocus = focus !== null && focus.plannedSeconds + focus.actualSeconds > 0
   const meditationMarks = meditation ? toMeditationMarks(meditation) : []
@@ -73,29 +72,8 @@ export const DaySummary = ({ dashboard }: IDaySummaryProps) => {
             tone="fitness"
           />
         )}
-        {enabledModules.includes('FINANCE') && !nextPayment && (
-          <SummaryRow
-            emptyText={daySummaryText.nothingPlanned}
-            icon="wallet"
-            label={daySummaryText.nextPayment}
-            tone="finance"
-          />
-        )}
-        {nextPayment && (
-          <SummaryRow
-            aside={
-              <Button disabled variant="secondary">
-                {daySummaryText.confirm}
-              </Button>
-            }
-            icon="wallet"
-            label={`${nextPayment.title}, ${formatMoney(nextPayment.amount.amountMinor, nextPayment.amount.currency)}`}
-            tone="finance"
-          >
-            <PlanMark kind="planned" tone="finance">
-              {toDueText(nextPayment.daysUntilDue)}
-            </PlanMark>
-          </SummaryRow>
+        {enabledModules.includes('FINANCE') && (
+          <NextPayment nextPayment={nextPayment} onConfirm={onConfirm} onSkip={onSkip} today={date} />
         )}
       </ul>
     </Section>

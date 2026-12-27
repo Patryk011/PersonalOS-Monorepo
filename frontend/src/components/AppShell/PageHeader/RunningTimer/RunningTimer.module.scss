@@ -1,0 +1,17 @@
+@use '@theme/mixins' as *;
+
+.runningTimer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  height: 2.75rem;
+  padding: 0 var(--spacing-12);
+  border: 1px solid var(--colors-border);
+  border-radius: var(--radii-control);
+  background: var(--colors-surface);
+  white-space: nowrap;
+
+  @include from('md') {
+    height: 2.5rem;
+  }
+}

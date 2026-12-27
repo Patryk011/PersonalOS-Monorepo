@@ -1,0 +1,29 @@
+@use '@theme/mixins' as *;
+
+.day {
+  display: grid;
+  gap: var(--spacing-12);
+  padding: var(--spacing-12) 0;
+  border-top: 1px solid var(--colors-border);
+
+  &:last-child {
+    border-bottom: 1px solid var(--colors-border);
+  }
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--spacing-12);
+}
+
+.name {
+  grid-column: 1 / -1;
+}

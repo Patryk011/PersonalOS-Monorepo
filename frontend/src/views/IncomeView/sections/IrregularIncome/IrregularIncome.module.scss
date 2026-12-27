@@ -1,0 +1,14 @@
+.row {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--spacing-12);
+  min-height: 3.25rem;
+  padding: var(--spacing-6) 0;
+  border-top: 1px solid var(--colors-border);
+  overflow-wrap: anywhere;
+
+  &:last-child {
+    border-bottom: 1px solid var(--colors-border);
+  }
+}

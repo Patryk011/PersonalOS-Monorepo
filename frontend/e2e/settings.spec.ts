@@ -89,3 +89,22 @@ test('An account is deleted only after typing DELETE', async ({ page }) => {
   expect((await request).postDataJSON()).toEqual({ confirmation: 'DELETE' })
   await expect(page).toHaveURL(/\/sign-in$/)
 })
+
+test('All entries can be exported', async ({ page }) => {
+  await page.route('**/api/v1/me/export', (route) => route.fulfill({ status: 500 }))
+  const main = await openPage(page, '/settings/account')
+  const exportButton = main.getByRole('button', { name: 'Export data' })
+
+  await exportButton.click()
+  await expect(main.getByText('The file was not made. Try again in a moment.')).toBeVisible()
+
+  await page.unroute('**/api/v1/me/export')
+  await page.route('**/api/v1/me/export', (route) =>
+    route.fulfill({ body: 'PK', contentType: 'application/zip', status: 200 }),
+  )
+  const download = page.waitForEvent('download')
+  await exportButton.click()
+
+  expect((await download).suggestedFilename()).toMatch(/^personal-os-\d{4}-\d{2}-\d{2}\.zip$/)
+  await expect(main.getByText('The file is in your downloads')).toBeVisible()
+})

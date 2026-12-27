@@ -1,0 +1,25 @@
+@use '@theme/mixins' as *;
+
+.setCard {
+  margin: var(--spacing-12) 0;
+  padding: var(--spacing-16);
+  border: 1px solid var(--colors-text);
+  border-radius: var(--radii-card);
+  background: var(--colors-surface);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+}
+
+.last {
+  margin-left: auto;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--spacing-12);
+}

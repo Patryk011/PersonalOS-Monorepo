@@ -1,0 +1,20 @@
+@use '@theme/mixins' as *;
+
+.meditationDashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-40);
+  max-width: 45rem;
+  margin-top: var(--spacing-8);
+
+  @include from('md') {
+    gap: var(--spacing-48);
+    margin-top: var(--spacing-24);
+  }
+}
+
+.block {
+  height: 20rem;
+  border-radius: var(--radii-control);
+  background: var(--colors-surface-muted);
+}

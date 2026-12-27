@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 
 import { useRouter } from 'next/navigation'
 
 import { isSignedOut } from '@services/api/isSignedOut'
 
 import type { ILoadResult } from './useLoad.types'
+import { subscribeToChanges } from './useLoad.utils'
 
 export const useLoad = <TData>(load: () => Promise<TData>) => {
   const router = useRouter()
@@ -17,6 +18,15 @@ export const useLoad = <TData>(load: () => Promise<TData>) => {
 
   const update = (change: (data: TData) => TData) =>
     setResult((current) => (current.data ? { data: change(current.data) } : current))
+
+  const reload = useEffectEvent(() => {
+    load().then(
+      (data) => setResult({ data }),
+      () => undefined,
+    )
+  })
+
+  useEffect(() => subscribeToChanges(() => reload()), [])
 
   useEffect(() => {
     if (!isPending) {

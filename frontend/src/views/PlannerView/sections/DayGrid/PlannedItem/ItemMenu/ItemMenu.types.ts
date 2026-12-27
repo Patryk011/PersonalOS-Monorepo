@@ -1,6 +1,6 @@
 import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
 
-import type { TIconName } from '@ui/Icon/Icon.types'
+import type { IMenuAction } from '@components/ActionMenu/ActionMenu.types'
 
 import type { THandleItemAction, TItemAction } from '../../../../PlannerView.types'
 
@@ -11,9 +11,6 @@ export interface IItemMenuProps {
   onAction: THandleItemAction
 }
 
-export interface IItemMenuAction {
-  action: TItemAction
-  icon: TIconName
-  label: string
-  note?: string
+export interface IItemMenuAction extends IMenuAction {
+  id: TItemAction
 }

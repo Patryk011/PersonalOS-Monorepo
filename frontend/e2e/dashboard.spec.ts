@@ -102,3 +102,72 @@ test('The date follows the time zone from Settings', async ({ page }) => {
 
   await expect(page.getByText('Tuesday, 12 January 2027')).toBeVisible()
 })
+
+test('The next payment is confirmed on the Dashboard', async ({ page }) => {
+  const payments = ['Electricity', 'Phone'].map((title, index) => ({
+    amount: { amountMinor: 21_000, currency: 'PLN' },
+    daysUntilDue: 2 + index,
+    dueDate: `2027-01-${15 + index}`,
+    id: title,
+    status: 'PLANNED',
+    title,
+  }))
+  await page.route('**/api/v1/dashboard', (route) =>
+    route.fulfill({ json: { ...fullDay, nextPayment: payments[0] ?? null } }),
+  )
+  await page.route('**/api/v1/finance/planned-payments/Electricity/confirm', async (route) => {
+    expect(route.request().postDataJSON()).toMatchObject({ actualAmountMinor: 19_640, paidDate: '2027-01-13' })
+    payments.shift()
+    await route.fulfill({ json: {} })
+  })
+  const main = await openPage(page, '/dashboard')
+  const summary = main.getByRole('region', { name: 'Today so far' })
+
+  await summary.getByRole('button', { name: 'Confirm Electricity' }).click()
+  await page.getByLabel('Actual amount, PLN').fill('196.40')
+  await page.getByRole('button', { name: 'Confirm payment' }).click()
+
+  await expect(summary).toContainText('Phone, 210.00 PLN')
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('The running session is paused and ended on the Dashboard', async ({ page }) => {
+  const session = {
+    id: 'session',
+    kind: 'FOCUS_WORK',
+    pausedAt: null,
+    pausedSeconds: 0,
+    plannedSeconds: 3000,
+    plannedSessionsToday: 6,
+    serverTime: '2027-01-13T10:18:00Z',
+    sessionNumber: 4,
+    startedAt: '2027-01-13T10:00:00Z',
+    status: 'RUNNING',
+    taskId: 'task',
+    taskTitle: 'Finish client proposal',
+  }
+  const day: { activeSession: null | object } = { activeSession: session }
+  const upcoming = [{ durationSeconds: 3600, id: 'lunch', startTime: '12:00', title: 'Lunch break', type: 'BREAK' }]
+  await page.clock.setFixedTime('2027-01-13T10:18:00Z')
+  await page.route('**/api/v1/dashboard', (route) => route.fulfill({ json: { ...fullDay, ...day, upcoming } }))
+  await page.route('**/api/v1/focus/sessions/session/*', async (route) => {
+    const isPause = route.request().url().endsWith('/pause')
+    day.activeSession = isPause ? { ...session, pausedAt: '2027-01-13T10:18:00Z', status: 'PAUSED' } : null
+    await route.fulfill({ json: {} })
+  })
+  const main = await openPage(page, '/dashboard')
+  const card = main.getByRole('region', { name: 'Current session' })
+
+  await expect(card).toContainText('Now, focus session 4 of 6')
+  await expect(card).toContainText('32:00left, ends at 11:50')
+  await expect(card.getByRole('listitem')).toHaveText('12:00Lunch breakPlanned 1 h')
+
+  await page.getByRole('link', { name: 'Daily Planner' }).click()
+  await expect(page.getByRole('banner').getByRole('link', { name: '32:00' })).toBeVisible()
+  await page.getByRole('link', { name: 'Dashboard' }).click()
+
+  await card.getByRole('button', { name: 'Pause' }).click()
+  await expect(card).toContainText('Paused at 11:18')
+  await card.getByRole('button', { name: 'End session' }).click()
+  await expect(card).toBeHidden()
+})

@@ -1,0 +1,12 @@
+.workoutLog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-32);
+  max-width: 35rem;
+}
+
+.block {
+  height: 20rem;
+  border-radius: var(--radii-control);
+  background: var(--colors-surface-muted);
+}

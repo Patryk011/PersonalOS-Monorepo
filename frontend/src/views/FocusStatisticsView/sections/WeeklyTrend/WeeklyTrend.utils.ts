@@ -1,18 +1,10 @@
+import { formatDayRange } from '@utils/formatDayRange/formatDayRange'
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 
 import { trendWeeks } from './WeeklyTrend.consts'
 import type { TWeeklyTrendProps } from './WeeklyTrend.types'
 
 type TDays = TWeeklyTrendProps['days']
-
-const toRange = (from: string, to: string) => {
-  const [first, last] = [from, to].map((date) => {
-    const day = new Date(`${date}T00:00`)
-    return { day: day.getDate(), month: day.toLocaleDateString('en-GB', { month: 'short' }) }
-  })
-  const start = first?.month === last?.month ? first?.day : `${first?.day} ${first?.month}`
-  return `${start}–${last?.day} ${last?.month}`
-}
 
 const sumActual = (days: TDays) => days.reduce((sum, { actualSeconds }) => sum + actualSeconds, 0)
 
@@ -28,7 +20,7 @@ export const toTrend = (days: TDays) => {
     return {
       actual,
       from,
-      range: toRange(from, to),
+      range: formatDayRange(new Date(`${from}T00:00`), new Date(`${to}T00:00`), 'short'),
       total: Math.max(
         actual,
         week.reduce((sum, { plannedSeconds }) => sum + plannedSeconds, 0),

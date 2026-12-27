@@ -27,11 +27,13 @@ export type TApiInput<TMethod extends TApiMethod, TPath extends TApiPath<TMethod
 export type TApiArguments<
   TMethod extends TApiMethod,
   TPath extends TApiPath<TMethod>,
-> = TPath extends `${string}{id}${string}`
-  ? [input: TApiInput<TMethod, TPath>, id: string]
-  : undefined extends TApiInput<TMethod, TPath>
-    ? [input?: TApiInput<TMethod, TPath>, id?: undefined]
-    : [input: TApiInput<TMethod, TPath>, id?: undefined]
+> = TPath extends `${string}{${string}}${string}{${string}}`
+  ? [input: TApiInput<TMethod, TPath>, ids: readonly [string, string]]
+  : TPath extends `${string}{${string}}${string}`
+    ? [input: TApiInput<TMethod, TPath>, id: string]
+    : undefined extends TApiInput<TMethod, TPath>
+      ? [input?: TApiInput<TMethod, TPath>, id?: undefined]
+      : [input: TApiInput<TMethod, TPath>, id?: undefined]
 
 export type TApiResult<TMethod extends TApiMethod, TPath extends TApiPath<TMethod>> =
   TOperation<TMethod, TPath> extends { responses: infer TResponses }

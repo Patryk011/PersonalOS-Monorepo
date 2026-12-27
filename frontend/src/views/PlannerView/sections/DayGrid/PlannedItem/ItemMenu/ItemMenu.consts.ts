@@ -1,5 +1,4 @@
 export const itemMenuText = {
-  close: 'Close',
   delete: 'Delete',
   duration: 'Duration',
   edit: 'Edit',

@@ -1,0 +1,19 @@
+@use '@theme/mixins' as *;
+
+.loading {
+  display: grid;
+  gap: var(--spacing-16);
+  max-width: 30rem;
+  margin: 0 auto;
+  text-align: center;
+
+  @include from('md') {
+    margin-top: var(--spacing-64);
+  }
+}
+
+.block {
+  height: 16rem;
+  border-radius: var(--radii-control);
+  background: var(--colors-surface-muted);
+}

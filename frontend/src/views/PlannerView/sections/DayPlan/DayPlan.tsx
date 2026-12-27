@@ -7,11 +7,11 @@ import { useSettings } from '@hooks/useSettings/useSettings'
 
 import { Button } from '@ui/Button/Button'
 
+import { AddTaskDialog } from '@components/AddTaskDialog/AddTaskDialog'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
 import type { TItemAction, TItemEditor } from '../../PlannerView.types'
-import { AddTaskDialog } from '../AddTaskDialog/AddTaskDialog'
 import { DayBar } from '../DayBar/DayBar'
 import { DayGrid } from '../DayGrid/DayGrid'
 import { DayWriter } from '../DayWriter/DayWriter'
@@ -147,7 +147,7 @@ export const DayPlan = ({ date, day, isToday }: IDayPlanProps) => {
         onClose={() => setEditor(undefined)}
       />
       <DeleteItemDialog item={deletedItem} onClose={() => setDeletedItem(undefined)} onDelete={deleteItem} />
-      <AddTaskDialog isOpen={isTaskAdded} onAdd={addTask} onClose={() => setIsTaskAdded(false)} />
+      <AddTaskDialog id="add-task" isOpen={isTaskAdded} onAdd={addTask} onClose={() => setIsTaskAdded(false)} />
       <ImportDialog
         day={day}
         isOpen={isImportOpen}

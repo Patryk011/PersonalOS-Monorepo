@@ -1,0 +1,34 @@
+@use '@theme/mixins' as *;
+
+.searchField {
+  position: relative;
+}
+
+.icon {
+  position: absolute;
+  inset-block: 0;
+  left: var(--spacing-12);
+  margin-block: auto;
+  pointer-events: none;
+}
+
+.input {
+  @include responsive-property('height', '--sizes-control');
+  @include transition(border-color);
+  width: 100%;
+  padding: 0 var(--spacing-12) 0 2.25rem;
+  border: 1px solid var(--colors-border-strong);
+  border-radius: var(--radii-control);
+  background: var(--colors-surface);
+
+  &::placeholder {
+    color: var(--colors-text-secondary);
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--colors-text);
+    }
+  }
+}

@@ -1,0 +1,113 @@
+import { formatDuration } from '@utils/formatDuration/formatDuration'
+import { toCountdown } from '@utils/toCountdown/toCountdown'
+
+import { useActiveSession } from '@hooks/useActiveSession/useActiveSession'
+
+import { Button } from '@ui/Button/Button'
+import { Icon } from '@ui/Icon/Icon'
+import { PlanBar } from '@ui/PlanBar/PlanBar'
+import { PlanMark } from '@ui/PlanMark/PlanMark'
+import { Typography } from '@ui/Typography/Typography'
+
+import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
+
+import { nowCardText } from './NowCard.consts'
+import type { INowCardProps } from './NowCard.types'
+import { toNow, toPlanText, toTimeNote } from './NowCard.utils'
+
+import styles from './NowCard.module.scss'
+
+export const NowCard = ({ clockOffset, onChange, session, timezone, upcoming }: INowCardProps) => {
+  const { elapsedSeconds, endsAt, endSession, pause, remainingSeconds, resume, unsaved } = useActiveSession(
+    session,
+    clockOffset,
+    onChange,
+  )
+
+  const { pausedAt, plannedSeconds } = session
+  const { icon, status, title, tone } = toNow(session)
+
+  return (
+    <section aria-label={nowCardText.label} className={styles.nowCard}>
+      <div className={styles.session}>
+        <div>
+          <div className={styles.status}>
+            <Icon name={icon} size="sm" tone={tone} />
+            <Typography hasTabularNumbers tone="secondary" variant="bodyMd">
+              {status}
+            </Typography>
+          </div>
+          <Typography as="h2" className={styles.title} variant="headingLg">
+            {title}
+          </Typography>
+        </div>
+        <div className={styles.controls}>
+          <div className={styles.time}>
+            <Typography as="time" hasTabularNumbers variant="timerLg">
+              {toCountdown(remainingSeconds)}
+            </Typography>
+            <Typography hasTabularNumbers tone="secondary" variant="bodyMd">
+              {toTimeNote(pausedAt, endsAt, timezone)}
+            </Typography>
+          </div>
+          <div className={styles.actions}>
+            {session.kind === 'MEDITATION' ? (
+              <Button className={styles.action} href="/meditation/session">
+                {nowCardText.open}
+              </Button>
+            ) : (
+              <>
+                <Button
+                  className={styles.action}
+                  icon={pausedAt ? 'play' : 'pause'}
+                  onClick={pausedAt ? resume : pause}
+                >
+                  {pausedAt ? nowCardText.resume : nowCardText.pause}
+                </Button>
+                <Button className={styles.action} icon="square" onClick={endSession} variant="secondary">
+                  {nowCardText.end}
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+        <div>
+          <PlanBar actualPercent={(elapsedSeconds / plannedSeconds) * 100} tone={tone} />
+          <div className={styles.marks}>
+            <PlanMark kind="actual" tone={tone}>
+              Actual {formatDuration(elapsedSeconds)}
+            </PlanMark>
+            <PlanMark kind="planned" tone={tone}>
+              Planned {formatDuration(plannedSeconds)}
+            </PlanMark>
+          </div>
+        </div>
+      </div>
+      {upcoming.length > 0 && (
+        <div className={styles.next}>
+          <Typography as="h3" variant="headingSm">
+            {nowCardText.next}
+          </Typography>
+          <ul className={styles.items}>
+            {upcoming.map((item) => (
+              <li className={styles.item} key={item.id}>
+                <Typography hasTabularNumbers tone="secondary" variant="bodyMd">
+                  {item.startTime}
+                </Typography>
+                <div>
+                  <Typography as="p" variant="labelMd">
+                    {item.title}
+                  </Typography>
+                  <Typography as="p" hasTabularNumbers tone="secondary" variant="bodySm">
+                    {toPlanText(item)}
+                  </Typography>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {unsaved && <UnsavedToast onRetry={unsaved.retry} />}
+    </section>
+  )
+}

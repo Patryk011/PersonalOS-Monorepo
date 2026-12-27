@@ -1,0 +1,80 @@
+@use '@theme/mixins' as *;
+
+.historyMonth {
+  display: grid;
+  gap: var(--spacing-16);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8) var(--spacing-16);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekday {
+  padding-bottom: var(--spacing-8);
+  text-align: center;
+
+  @include from('md') {
+    text-align: left;
+  }
+}
+
+.day {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--spacing-6);
+  min-height: 4.75rem;
+  padding: var(--spacing-10) 0 var(--spacing-8);
+  border-top: 1px solid var(--colors-border);
+
+  @include from('md') {
+    justify-items: start;
+    min-height: 6.25rem;
+    padding-right: var(--spacing-8);
+  }
+}
+
+.today .number {
+  padding: 0 var(--spacing-6);
+  border-radius: 4px;
+  background: var(--colors-text);
+  color: var(--colors-background);
+
+  @include from('md') {
+    margin-left: calc(-1 * var(--spacing-6));
+  }
+}
+
+.marks {
+  display: grid;
+  gap: var(--spacing-6);
+}
+
+.mark {
+  position: relative;
+  overflow: hidden;
+  width: 0.75rem;
+
+  @include from('md') {
+    width: auto;
+  }
+}
+
+.hidden {
+  @include visually-hidden;
+}
+
+.explanation {
+  @include from('md') {
+    display: none;
+  }
+}

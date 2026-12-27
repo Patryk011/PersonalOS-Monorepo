@@ -1,0 +1,31 @@
+@use '@theme/mixins' as *;
+
+.monthlyReview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-32);
+}
+
+.lead {
+  max-width: 42.5rem;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-40) var(--spacing-56);
+
+  @include from('md') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.note {
+  margin-top: var(--spacing-12);
+}
+
+.block {
+  height: 20rem;
+  border-radius: var(--radii-control);
+  background: var(--colors-surface-muted);
+}

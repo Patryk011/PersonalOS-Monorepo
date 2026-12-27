@@ -1,0 +1,60 @@
+import { useState } from 'react'
+
+import { useTrainedExercises } from '@hooks/useTrainedExercises/useTrainedExercises'
+
+import { Button } from '@ui/Button/Button'
+import { Typography } from '@ui/Typography/Typography'
+
+import { FirstStep } from '@components/FirstStep/FirstStep'
+import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+import { SelectField } from '@components/SelectField/SelectField'
+
+import { ExerciseHistory } from '../ExerciseHistory/ExerciseHistory'
+import { trainedExercisesText } from './TrainedExercises.consts'
+import type { ITrainedExercisesProps } from './TrainedExercises.types'
+
+import styles from './TrainedExercises.module.scss'
+
+export const TrainedExercises = ({ today }: ITrainedExercisesProps) => {
+  const { hasFailed, retry, trained } = useTrainedExercises(today)
+  const [chosenId, setChosenId] = useState<string>()
+
+  const exerciseId = chosenId ?? trained?.latestId
+
+  if (hasFailed) {
+    return <LoadFailure onRetry={retry} />
+  }
+
+  if (!trained) {
+    return (
+      <Typography aria-busy="true" as="p" tone="secondary" variant="bodyMd">
+        {trainedExercisesText.loading}
+      </Typography>
+    )
+  }
+
+  if (!exerciseId) {
+    return (
+      <FirstStep description={trainedExercisesText.description} title={trainedExercisesText.title}>
+        <Button href="/fitness/workouts/log" icon="plus">
+          {trainedExercisesText.action}
+        </Button>
+      </FirstStep>
+    )
+  }
+
+  return (
+    <div className={styles.trainedExercises}>
+      <div className={styles.exercise}>
+        <SelectField
+          id="progress-exercise"
+          label={trainedExercisesText.exercise}
+          onChange={(event) => setChosenId(event.target.value)}
+          options={trained.exercises.map(({ id, name }) => ({ label: name, value: id }))}
+          value={exerciseId}
+        />
+      </div>
+      <ExerciseHistory exerciseId={exerciseId} key={exerciseId} />
+    </div>
+  )
+}

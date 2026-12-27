@@ -1,0 +1,45 @@
+@use '@theme/mixins' as *;
+
+.start {
+  display: grid;
+  gap: var(--spacing-16);
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-12);
+  min-height: 3.25rem;
+  padding: var(--spacing-6) 0;
+  border-top: 1px solid var(--colors-border);
+  overflow-wrap: anywhere;
+
+  &:last-child {
+    border-bottom: 1px solid var(--colors-border);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--colors-surface-muted);
+    }
+  }
+}
+
+.trigger {
+  text-align: left;
+  cursor: pointer;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8);
+}

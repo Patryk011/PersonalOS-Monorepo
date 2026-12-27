@@ -1,0 +1,26 @@
+.list {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) minmax(4rem, auto);
+  align-items: center;
+  gap: var(--spacing-12);
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  text-align: right;
+}
+
+.bar {
+  height: 0.75rem;
+  border-radius: 3px;
+  background: var(--colors-finance);
+}
+
+.note {
+  margin-top: var(--spacing-12);
+}

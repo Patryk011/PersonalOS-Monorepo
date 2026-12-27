@@ -1,0 +1,19 @@
+.workoutDetail {
+  display: grid;
+  gap: var(--spacing-16);
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-12);
+  overflow-wrap: anywhere;
+}
+
+.sets {
+  display: grid;
+  gap: var(--spacing-16);
+  margin-top: var(--spacing-8);
+}

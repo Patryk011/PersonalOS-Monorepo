@@ -58,7 +58,7 @@ test('Registration checks the form before it asks the server', async ({ page }) 
   await password.fill('long-password')
   await main.getByRole('button', { name: 'Create account' }).click()
 
-  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page).toHaveURL(/\/onboarding$/)
 })
 
 test('A forgotten password leads to an email with a link', async ({ page }) => {

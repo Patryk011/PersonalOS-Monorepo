@@ -1,0 +1,35 @@
+import { formatShortDay } from '@utils/formatShortDay/formatShortDay'
+
+import { toWorkoutLength, toWorkoutTotal } from '@hooks/useWorkouts/useWorkouts.utils'
+
+import { Button } from '@ui/Button/Button'
+
+import { Section } from '@components/Section/Section'
+
+import { TrainingRow } from '../TrainingRow/TrainingRow'
+import { recentWorkoutsText, shownWorkouts } from './RecentWorkouts.consts'
+import type { IRecentWorkoutsProps } from './RecentWorkouts.types'
+
+export const RecentWorkouts = ({ workouts }: IRecentWorkoutsProps) => (
+  <Section
+    aside={
+      <Button href="/fitness/workouts" variant="ghost">
+        {recentWorkoutsText.all}
+      </Button>
+    }
+    id="recent-workouts"
+    title={recentWorkoutsText.title}
+  >
+    <ul>
+      {workouts.slice(0, shownWorkouts).map((workout) => (
+        <TrainingRow
+          day={formatShortDay(new Date(`${workout.date}T00:00`))}
+          detail={[toWorkoutLength(workout), toWorkoutTotal(workout)].filter(Boolean).join(', ')}
+          key={workout.id}
+          kind="actual"
+          title={workout.title}
+        />
+      ))}
+    </ul>
+  </Section>
+)

@@ -18,6 +18,7 @@ export const Form = ({
   onSubmit,
   savedText,
   secondaryAction,
+  submitIcon,
   submitLabel,
   submitVariant,
 }: IFormProps) => {
@@ -35,16 +36,17 @@ export const Form = ({
         )}
       </div>
       <div className={actionsVariants({ layout: actionsLayout })}>
-        {secondaryAction}
+        {actionsLayout !== 'start' && secondaryAction}
         <Button
           aria-busy={isPending}
           disabled={isSubmitDisabled}
-          icon={isPending ? 'loader-circle' : undefined}
+          icon={isPending ? 'loader-circle' : submitIcon}
           type="submit"
           variant={submitVariant}
         >
           {submitLabel}
         </Button>
+        {actionsLayout === 'start' && secondaryAction}
         {savedText && (
           <Typography as="output" tone="secondary" variant="bodyMd">
             {isSaved && savedText}

@@ -1,10 +1,10 @@
 import type { IMorePage } from './MoreView.types'
 
 export const morePages: ReadonlyArray<IMorePage> = [
-  { icon: 'flower-2', label: 'Meditation', module: 'MEDITATION', tone: 'meditation' },
-  { icon: 'dumbbell', label: 'Fitness', module: 'FITNESS', tone: 'fitness' },
-  { icon: 'wallet', label: 'Finance', module: 'FINANCE', tone: 'finance' },
-  { icon: 'calendar-check', label: 'Weekly Review' },
-  { icon: 'calendar-check', label: 'Monthly Review' },
+  { href: '/meditation', icon: 'flower-2', label: 'Meditation', module: 'MEDITATION', tone: 'meditation' },
+  { href: '/fitness', icon: 'dumbbell', label: 'Fitness', module: 'FITNESS', tone: 'fitness' },
+  { href: '/finance', icon: 'wallet', label: 'Finance', module: 'FINANCE', tone: 'finance' },
+  { href: '/weekly-review', icon: 'calendar-check', label: 'Weekly Review' },
+  { href: '/monthly-review', icon: 'calendar-check', label: 'Monthly Review' },
   { href: '/settings', icon: 'settings', label: 'Settings' },
 ]

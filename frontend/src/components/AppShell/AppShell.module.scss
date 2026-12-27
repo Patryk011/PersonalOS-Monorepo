@@ -8,6 +8,13 @@
   @include from('md') {
     flex-direction: row;
   }
+
+  &:has([data-quiet]) {
+    > :not(.page),
+    > .page > :not(.content) {
+      display: none;
+    }
+  }
 }
 
 .skipLink {

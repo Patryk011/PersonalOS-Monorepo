@@ -9,6 +9,7 @@ import { Typography } from '@ui/Typography/Typography'
 
 import { NavLink } from '@components/NavLink/NavLink'
 
+import { quickAddId } from '../QuickAdd/QuickAdd.consts'
 import { bottomNavItems } from './BottomNav.consts'
 import { bottomNavMessages } from './BottomNav.messages'
 import type { IBottomNavMessages } from './BottomNav.types'
@@ -29,7 +30,7 @@ export const BottomNav = ({ messages }: IBottomNavMessages) => {
         .map(({ childPath, href, icon, isQuickAdd, label, module }) => {
           if (isQuickAdd) {
             return (
-              <button className={styles.quickAdd} disabled key={label} type="button">
+              <button className={styles.quickAdd} key={label} popoverTarget={quickAddId} type="button">
                 <Icon name={icon} />
                 <span className={styles.hiddenLabel}>{label}</span>
               </button>

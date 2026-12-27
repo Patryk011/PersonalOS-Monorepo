@@ -8,6 +8,7 @@ export interface INavItem {
   href?: string
   label: string
   mobileTitle?: string
+  subpage?: { href: string; mobileTitle: string }
 }
 
 export interface INavModule {

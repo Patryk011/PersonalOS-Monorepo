@@ -1,0 +1,10 @@
+.reportLoading {
+  display: grid;
+  gap: var(--spacing-24);
+}
+
+.block {
+  height: 20rem;
+  border-radius: var(--radii-control);
+  background: var(--colors-surface-muted);
+}

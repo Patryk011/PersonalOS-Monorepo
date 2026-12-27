@@ -1,0 +1,25 @@
+.dayFit {
+  display: grid;
+  gap: var(--spacing-20);
+}
+
+.fit {
+  display: grid;
+  gap: var(--spacing-8);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-12);
+}
+
+.left {
+  display: flex;
+  gap: var(--spacing-4);
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+}

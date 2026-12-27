@@ -1,0 +1,51 @@
+@use '@theme/mixins' as *;
+
+.journal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-24);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+}
+
+.tools {
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-8);
+
+  @include from('md') {
+    flex: 0 1 29rem;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8);
+}
+
+.chip {
+  flex-direction: row-reverse;
+}
+
+.results {
+  display: grid;
+  gap: var(--spacing-24);
+
+  @include from('md') {
+    gap: var(--spacing-16);
+  }
+}
+
+.block {
+  height: 20rem;
+  border-radius: var(--radii-control);
+  background: var(--colors-surface-muted);
+}

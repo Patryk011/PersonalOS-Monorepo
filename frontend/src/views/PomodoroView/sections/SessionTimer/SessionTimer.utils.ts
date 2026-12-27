@@ -4,9 +4,6 @@ import type { IFocusTimer } from '@hooks/useFocusTimer/useFocusTimer.types'
 
 import { sessionTimerText, tickCount } from './SessionTimer.consts'
 
-export const toCountdown = (seconds: number) =>
-  [Math.floor(seconds / 60), seconds % 60].map((part) => String(part).padStart(2, '0')).join(':')
-
 export const toStatusText = ({
   isEndedEarly,
   plannedCount,

@@ -1,0 +1,25 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-12);
+  margin-bottom: var(--spacing-12);
+  overflow-wrap: anywhere;
+}
+
+.set {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr auto auto;
+  gap: var(--spacing-12);
+  align-items: center;
+  min-height: 3rem;
+  border-top: 1px solid var(--colors-border);
+
+  &:last-child {
+    border-bottom: 1px solid var(--colors-border);
+  }
+}
+
+.add {
+  margin-top: var(--spacing-4);
+}

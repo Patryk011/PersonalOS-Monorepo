@@ -1,0 +1,36 @@
+@use '@theme/mixins' as *;
+
+.nextWorkout {
+  display: grid;
+  gap: var(--spacing-12);
+  padding: var(--spacing-16);
+  border: 1px solid var(--colors-border);
+  border-radius: var(--radii-card);
+  background: var(--colors-surface);
+  overflow-wrap: anywhere;
+
+  @include from('md') {
+    padding: var(--spacing-24);
+  }
+}
+
+.exercise {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-12);
+  min-height: 3rem;
+  border-top: 1px solid var(--colors-border);
+
+  &:last-child {
+    border-bottom: 1px solid var(--colors-border);
+  }
+}
+
+.plan {
+  text-align: right;
+}
+
+.action {
+  justify-self: start;
+}

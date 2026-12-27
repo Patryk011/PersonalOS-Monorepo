@@ -4,6 +4,7 @@
   @include planned;
   --accent: var(--colors-text-secondary);
 
+  position: relative;
   overflow: hidden;
   border-radius: 3px;
 }
@@ -53,6 +54,14 @@
 
 .actual {
   background: var(--accent);
+}
+
+.limit {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: var(--colors-text);
+  box-shadow: 0 0 0 2px var(--colors-background);
 }
 
 .skipped {

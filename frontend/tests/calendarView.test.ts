@@ -29,6 +29,8 @@ const planItem = (type: TPlanItem['type']): TPlanItem => ({
 })
 
 const payment = (status: TPayment['status'], sourceType: TPayment['sourceType'] = 'EXPENSE'): TPayment => ({
+  confirmedAmount: null,
+  confirmedDate: null,
   confirmedTransactionId: null,
   dueDate: '2027-03-28',
   id: status,
@@ -83,7 +85,12 @@ test('a filter hides its types and shows them again', () => {
 })
 
 test('pages of a module get tabs, the Dashboard and a single page do not', () => {
-  expect(findTabs('/calendar').map(({ label }) => label)).toEqual(['Daily Planner', 'Calendar'])
+  expect(findTabs('/calendar').map(({ label }) => label)).toEqual([
+    'Daily Planner',
+    'Calendar',
+    'Weekly Review',
+    'Monthly Review',
+  ])
   expect(findTabs('/dashboard')).toEqual([])
   expect(findTabs('/settings')).toEqual([])
 })

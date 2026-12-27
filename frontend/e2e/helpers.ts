@@ -15,6 +15,13 @@ export const settings = {
   focusBreakSeconds: 600,
   focusWorkSeconds: 3000,
   meditationDurationSeconds: 1200,
+  notifications: {
+    breakEnds: true,
+    focusSessionEnds: true,
+    meditationTime: true,
+    paymentDue: true,
+    weeklyReviewReady: false,
+  },
   theme: 'SYSTEM',
   timezone: 'Europe/Warsaw',
   weekStartsOn: 'MONDAY',

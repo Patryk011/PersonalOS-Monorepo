@@ -158,6 +158,23 @@ test('A session that ran out while the page was closed is saved, then a break st
   await expect(main.getByRole('status')).toHaveText('Session 5 of 6')
 })
 
+test('The end of a session is announced on other pages', async ({ page }) => {
+  await mockFocus(page, null)
+  const main = await openPage(page, '/focus/pomodoro')
+  await main.getByRole('button', { name: 'Start focus' }).click()
+  await expect(main.getByRole('button', { name: 'End session' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await expect(page).toHaveURL(/\/settings/)
+  await page.clock.runFor('50:00')
+  const notice = page.getByRole('alert').filter({ hasText: 'Focus session is complete. Time for a break.' })
+  await expect(notice).toBeVisible()
+
+  await notice.getByRole('button', { name: 'Open timer' }).click()
+  await expect(main.getByRole('status')).toHaveText('Session 4 of 6 complete')
+  await expect(notice).toBeHidden()
+})
+
 test('A session that did not start can be started again', async ({ page }) => {
   await mockFocus(page, null)
   await page.route('**/api/v1/focus/sessions', (route) => route.fulfill({ json: {}, status: 503 }), { times: 1 })

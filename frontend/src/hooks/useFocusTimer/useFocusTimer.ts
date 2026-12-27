@@ -3,7 +3,9 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
 import { apiRequest } from '@services/api/apiRequest'
+import { ignoreConflict } from '@services/api/ignoreConflict'
 
+import { useAlarm } from '../useAlarm/useAlarm'
 import { useClock } from '../useClock/useClock'
 import { useLoad } from '../useLoad/useLoad'
 import { useMusic } from '../useMusic/useMusic'
@@ -11,16 +13,7 @@ import { useNow } from '../useNow/useNow'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import { useSettings } from '../useSettings/useSettings'
 import type { IFinishedSession, IFocusLink, TFocusSession } from './useFocusTimer.types'
-import {
-  findNextLink,
-  ignoreConflict,
-  loadFocus,
-  toLinkChange,
-  toLinks,
-  toProgress,
-  toTask,
-  toTimer,
-} from './useFocusTimer.utils'
+import { findNextLink, loadFocus, toLinkChange, toLinks, toProgress, toTask, toTimer } from './useFocusTimer.utils'
 
 export const useFocusTimer = () => {
   const { data, hasFailed, retry, update } = useLoad(loadFocus)
@@ -33,6 +26,9 @@ export const useFocusTimer = () => {
   const [chosenLinkId, setChosenLinkId] = useState<string>()
 
   const session = data?.overview.activeSession
+
+  useAlarm(session, data?.clockOffset)
+
   const timer = data && settings && toTimer({ ...data, finished, now, workSeconds: settings.focusWorkSeconds })
   const links = data ? toLinks(data) : []
   const nextLink = findNextLink(links, toMinutes(time ?? '00:00'), chosenLinkId)

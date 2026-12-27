@@ -1,0 +1,13 @@
+@use '@theme/mixins' as *;
+
+.savedSession {
+  display: grid;
+  gap: var(--spacing-24);
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: var(--spacing-24) 0;
+
+  @include from('md') {
+    padding: var(--spacing-48) 0;
+  }
+}

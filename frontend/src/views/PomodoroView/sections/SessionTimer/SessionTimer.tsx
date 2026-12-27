@@ -1,4 +1,5 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
+import { toCountdown } from '@utils/toCountdown/toCountdown'
 
 import { useSettings } from '@hooks/useSettings/useSettings'
 
@@ -9,7 +10,7 @@ import { Typography } from '@ui/Typography/Typography'
 
 import { buttonsByStage, sessionTimerText } from './SessionTimer.consts'
 import type { ISessionTimerProps } from './SessionTimer.types'
-import { toCountdown, toNote, toStatusText, toTicks } from './SessionTimer.utils'
+import { toNote, toStatusText, toTicks } from './SessionTimer.utils'
 
 import styles from './SessionTimer.module.scss'
 

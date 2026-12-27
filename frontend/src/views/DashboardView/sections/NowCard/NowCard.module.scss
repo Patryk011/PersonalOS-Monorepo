@@ -1,0 +1,131 @@
+@use '@theme/mixins' as *;
+
+.nowCard {
+  border: 1px solid var(--colors-border);
+  border-radius: var(--radii-card);
+  background: var(--colors-surface);
+
+  @include from('xl') {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+  }
+}
+
+.session {
+  display: grid;
+  gap: var(--spacing-12);
+  padding: var(--spacing-16);
+
+  @include from('md') {
+    gap: var(--spacing-16);
+    padding: var(--spacing-24);
+  }
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+.title {
+  margin-top: var(--spacing-4);
+  overflow-wrap: anywhere;
+}
+
+.controls {
+  display: grid;
+  gap: var(--spacing-12);
+
+  @include from('md') {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spacing-24);
+  }
+}
+
+.time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--spacing-12);
+}
+
+.actions {
+  display: flex;
+  gap: var(--spacing-8);
+}
+
+.action {
+  flex: 1;
+
+  @include from('md') {
+    flex: none;
+  }
+}
+
+.marks {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  margin-top: var(--spacing-8);
+}
+
+.next {
+  padding: 0 var(--spacing-16) var(--spacing-16);
+
+  @include from('md') {
+    padding: var(--spacing-24);
+    border-top: 1px solid var(--colors-border);
+  }
+
+  @include from('xl') {
+    border-top: 0;
+    border-left: 1px solid var(--colors-border);
+  }
+}
+
+.items {
+  margin-top: var(--spacing-8);
+
+  @include from('md') {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-16);
+    margin-top: var(--spacing-12);
+  }
+
+  @include from('xl') {
+    display: block;
+  }
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  padding: var(--spacing-10) 0;
+  border-top: 1px solid var(--colors-border);
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  &:not(:first-child) {
+    display: none;
+  }
+
+  @include from('md') {
+    padding: 0;
+    border-top: 0;
+
+    &:not(:first-child) {
+      display: grid;
+    }
+  }
+
+  @include from('xl') {
+    padding: var(--spacing-10) 0;
+    border-top: 1px solid var(--colors-border);
+  }
+}
