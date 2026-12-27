@@ -174,6 +174,40 @@ const changeContributions = (
   })
 }
 
+const toSummary = (data: TData) => {
+  const sumOf = (list: Array<IRecord>, field = 'amount') =>
+    toMoney(list.reduce((sum, item) => sum + (item[field] as ReturnType<typeof toMoney>).amountMinor, 0))
+  const [income, expenses] = ['INCOME', 'EXPENSE'].map((type) => data.transactions.filter((item) => item.type === type))
+  const [plannedIncomeItems, recurringBills] = ['INCOME', 'EXPENSE'].map((type) =>
+    data['planned-payments'].filter(({ sourceType }) => sourceType === type),
+  )
+  const confirmedIncome = sumOf(income ?? [])
+  const confirmedExpenses = sumOf(expenses ?? [])
+  return {
+    awaitingRecurringExpenses: sumOf(
+      (recurringBills ?? []).filter(({ status }) => status === 'PLANNED'),
+      'plannedAmount',
+    ),
+    balance: toMoney(confirmedIncome.amountMinor - confirmedExpenses.amountMinor),
+    categories: toBudgets(data),
+    confirmedExpenses,
+    confirmedIncome,
+    confirmedRecurringExpenses: toMoney(0),
+    confirmedSavings: toMoney(0),
+    month: '2027-01',
+    plannedExpenses: toMoney(50000),
+    plannedIncome: toMoney(850000),
+    plannedIncomeItems,
+    previousMonth: '2026-12',
+    previousMonthExpensesToSameDay: toMoney(20000),
+    previousMonthSavingsRatePercent: 0,
+    previousMonthTotalExpenses: toMoney(60000),
+    recurringBills,
+    savingsGoals: data['savings-goals'],
+    savingsRatePercent: 0,
+  }
+}
+
 const mockFinance = async (page: Page, start = usedData) => {
   const data = structuredClone(start)
   const sent: Array<{ body: unknown; path: string }> = []
@@ -187,7 +221,7 @@ const mockFinance = async (page: Page, start = usedData) => {
     const key = resource as TResource
 
     if (resource === 'summary') {
-      await route.fulfill({ json: { categories: toBudgets(data) } })
+      await route.fulfill({ json: toSummary(data) })
       return
     }
     if (method === 'GET') {
@@ -552,4 +586,32 @@ test('tries a higher monthly amount and uses it', async ({ page }) => {
 
   await expect(main.getByText('At 1,900.00 PLN a month you reach it in May 2027.')).toBeVisible()
   expect(sent).toEqual([{ body: { monthlyPlanMinor: 190000 }, path: 'PATCH savings-goals/fund' }])
+})
+
+test('shows the month and confirms a bill from the dashboard', async ({ page }) => {
+  await mockFinance(page)
+  const main = await openPage(page, '/finance')
+
+  await expect(main.getByRole('region', { name: 'Balance so far in January' })).toContainText('8,311.40 PLN')
+  await expect(main.getByRole('region', { name: 'Compared with December' })).toContainText('11.40 PLN less')
+  const awaiting = main.getByRole('region', { name: 'Awaiting confirmation' })
+  await expect(awaiting).toContainText('260.00 PLN')
+
+  await awaiting.getByRole('button', { name: 'Confirm Electricity' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Confirm Electricity' })
+  await dialog.getByRole('button', { name: 'Confirm payment' }).click()
+
+  await expect(awaiting.getByRole('listitem')).toHaveCount(1)
+  await expect(main.getByRole('region', { name: 'Balance so far in January' })).toContainText('8,101.40 PLN')
+})
+
+test('leads a new person from the dashboard to the first income', async ({ page }) => {
+  await mockFinance(page, emptyData)
+  const main = await openPage(page, '/finance')
+
+  await expect(main.getByRole('heading', { name: 'Add what you know about this month' })).toBeVisible()
+  await main.getByRole('link', { name: 'Add income' }).click()
+
+  await expect(page).toHaveURL('/finance/income')
+  await expect(main.getByRole('heading', { name: 'No income yet' })).toBeVisible()
 })

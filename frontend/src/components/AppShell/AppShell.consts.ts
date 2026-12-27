@@ -59,7 +59,7 @@ export const navModules: ReadonlyArray<INavModule> = [
   {
     icon: 'wallet',
     items: [
-      { label: 'Dashboard' },
+      { href: '/finance', label: 'Dashboard', mobileTitle: 'Finance OS' },
       { href: '/finance/transactions', label: 'Transactions' },
       { href: '/finance/income', label: 'Income' },
       { href: '/finance/recurring', label: 'Recurring Expenses' },

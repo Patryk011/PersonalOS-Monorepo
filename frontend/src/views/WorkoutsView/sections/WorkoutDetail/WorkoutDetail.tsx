@@ -1,6 +1,8 @@
 import { Button } from '@ui/Button/Button'
 import { Typography } from '@ui/Typography/Typography'
 
+import { FactList } from '@components/FactList/FactList'
+
 import { workoutDetailText } from './WorkoutDetail.consts'
 import type { IWorkoutDetailProps } from './WorkoutDetail.types'
 import { toExercises, toFacts, toWorkoutTime } from './WorkoutDetail.utils'
@@ -25,25 +27,7 @@ export const WorkoutDetail = ({ onEdit, timeZone, workout }: IWorkoutDetailProps
           {workoutDetailText.edit}
         </Button>
       </header>
-      <dl>
-        {toFacts(workout).map(({ label, note, value }) => (
-          <div className={styles.row} key={label}>
-            <Typography as="dt" tone="secondary" variant="bodyMd">
-              {label}
-            </Typography>
-            <dd className={styles.value}>
-              <Typography as="p" hasTabularNumbers variant="labelMd">
-                {value}
-              </Typography>
-              {note && (
-                <Typography as="p" tone="secondary" variant="bodySm">
-                  {note}
-                </Typography>
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <FactList facts={toFacts(workout)} />
       {exercises.length > 0 && (
         <section aria-labelledby="workout-sets" className={styles.sets}>
           <Typography as="h3" id="workout-sets" variant="headingSm">
