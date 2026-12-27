@@ -4,12 +4,15 @@ import com.personalos.common.exception.ApiProblemDetail;
 import com.personalos.focus.dto.ActiveFocusSessionResponse;
 import com.personalos.focus.dto.FinishFocusSessionRequest;
 import com.personalos.focus.dto.FocusDayStatResponse;
+import com.personalos.focus.dto.FocusDeloadWeekResponse;
 import com.personalos.focus.dto.FocusHourStatResponse;
 import com.personalos.focus.dto.FocusOverviewResponse;
+import com.personalos.focus.dto.FocusProgressionResponse;
 import com.personalos.focus.dto.FocusSessionResponse;
 import com.personalos.focus.dto.FocusTargetRequest;
 import com.personalos.focus.dto.FocusTargetResponse;
 import com.personalos.focus.dto.LogManualFocusSessionRequest;
+import com.personalos.focus.dto.ScheduleFocusDeloadWeekRequest;
 import com.personalos.focus.dto.StartFocusSessionRequest;
 import com.personalos.focus.dto.UpdateFocusSessionRequest;
 import com.personalos.focus.service.FocusService;
@@ -381,5 +384,88 @@ public class FocusController {
             @Valid @RequestBody FocusTargetRequest request
     ) {
         return ResponseEntity.ok(focusService.saveTargets(currentUser.userId(), request));
+    }
+
+    @GetMapping(value = "/progression", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "getFocusProgression",
+            summary = "Get Focus progression overview: last week summary, target suggestion, and upcoming deload week"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Focus progression overview returned"),
+            @ApiResponse(responseCode = "401", description = "Not authenticated",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class)))
+    })
+    public ResponseEntity<FocusProgressionResponse> getFocusProgression(
+            @AuthenticationPrincipal AuthenticatedUser currentUser
+    ) {
+        return ResponseEntity.ok(focusService.getProgression(currentUser.userId()));
+    }
+
+    @PostMapping(value = "/progression/suggestions/{id}/accept", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "acceptFocusProgressionSuggestion",
+            summary = "Accept a pending focus progression suggestion and save targets from weekStart",
+            security = {@SecurityRequirement(name = "sessionCookie"), @SecurityRequirement(name = "csrfToken")}
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Suggestion accepted and targets updated"),
+            @ApiResponse(responseCode = "401", description = "Not authenticated",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class))),
+            @ApiResponse(responseCode = "403", description = "Invalid CSRF token",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class))),
+            @ApiResponse(responseCode = "404", description = "Progression suggestion not found or already resolved",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class)))
+    })
+    public ResponseEntity<FocusTargetResponse> acceptFocusProgressionSuggestion(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @PathVariable UUID id
+    ) {
+        return ResponseEntity.ok(focusService.acceptProgressionSuggestion(currentUser.userId(), id));
+    }
+
+    @PostMapping("/progression/suggestions/{id}/dismiss")
+    @Operation(
+            operationId = "dismissFocusProgressionSuggestion",
+            summary = "Dismiss a pending focus progression suggestion for the current week",
+            security = {@SecurityRequirement(name = "sessionCookie"), @SecurityRequirement(name = "csrfToken")}
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Suggestion dismissed"),
+            @ApiResponse(responseCode = "401", description = "Not authenticated",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class))),
+            @ApiResponse(responseCode = "403", description = "Invalid CSRF token",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class))),
+            @ApiResponse(responseCode = "404", description = "Progression suggestion not found or already resolved",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class)))
+    })
+    public ResponseEntity<Void> dismissFocusProgressionSuggestion(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @PathVariable UUID id
+    ) {
+        focusService.dismissProgressionSuggestion(currentUser.userId(), id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping(value = "/progression/deload-week", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "scheduleFocusDeloadWeek",
+            summary = "Schedule or move a 1-week focus deload (~60% target) without overwriting focus_targets",
+            security = {@SecurityRequirement(name = "sessionCookie"), @SecurityRequirement(name = "csrfToken")}
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Focus deload week scheduled"),
+            @ApiResponse(responseCode = "400", description = "Validation error",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class))),
+            @ApiResponse(responseCode = "401", description = "Not authenticated",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class))),
+            @ApiResponse(responseCode = "403", description = "Invalid CSRF token",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class)))
+    })
+    public ResponseEntity<FocusDeloadWeekResponse> scheduleFocusDeloadWeek(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @Valid @RequestBody ScheduleFocusDeloadWeekRequest request
+    ) {
+        return ResponseEntity.ok(focusService.scheduleDeloadWeek(currentUser.userId(), request));
     }
 }

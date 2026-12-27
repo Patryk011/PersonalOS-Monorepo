@@ -53,6 +53,9 @@ public class FocusTargetEntity {
     @Column(name = "sunday_seconds", nullable = false)
     private int sundaySeconds;
 
+    @Column(name = "peak_day_seconds")
+    private Integer peakDaySeconds;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
