@@ -327,3 +327,63 @@ test('adds, changes and deletes a recurring expense', async ({ page }) => {
     .click()
   await expect(main.getByRole('heading', { name: 'No recurring expenses yet' })).toBeVisible()
 })
+
+test('confirms regular income and adds income received once', async ({ page }) => {
+  const sent = await mockFinance(page)
+  const main = await openPage(page, '/finance/income')
+
+  await expect(main.getByRole('heading', { name: '8,500.00 PLN received' })).toBeVisible()
+  await expect(main.getByRole('region', { name: 'Irregular income' })).toContainText('Bonus')
+  await main.getByRole('button', { name: 'Confirm Salary' }).click()
+  const confirm = page.getByRole('dialog', { name: 'Confirm Salary' })
+  await confirm.getByLabel('Received on').fill('2027-01-08')
+  await confirm.getByRole('button', { name: 'Confirm income' }).click()
+  await expect(main.getByRole('heading', { name: '17,000.00 PLN received' })).toBeVisible()
+  await expect(main.getByRole('region', { exact: true, name: 'Regular income' })).toContainText('8 January')
+
+  await main.getByRole('button', { name: 'Add income' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add income' })
+  await dialog.getByText('One time').click()
+  await dialog.getByLabel('Name').fill('Sold a bike')
+  await dialog.getByLabel('Amount, PLN').fill('400')
+  await dialog.getByRole('button', { name: 'Save income' }).click()
+
+  await expect(main.getByRole('region', { name: 'Irregular income' })).toContainText('Sold a bike')
+  expect(sent.at(-1)).toEqual({
+    body: { amountMinor: 40000, date: '2027-01-13', title: 'Sold a bike', type: 'INCOME' },
+    path: 'POST transactions',
+  })
+})
+
+test('adds, changes and deletes regular income', async ({ page }) => {
+  const sent = await mockFinance(page, emptyData)
+  const main = await openPage(page, '/finance/income')
+
+  await main.getByRole('button', { name: 'Add income' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add income' })
+  await dialog.getByLabel('Name').fill('Salary')
+  await dialog.getByLabel('Amount, PLN').fill('8 500')
+  await dialog.getByLabel('Day of the month').fill('10')
+  await dialog.getByLabel('Note, optional').fill('Payday')
+  await dialog.getByRole('button', { name: 'Save income' }).click()
+  await expect(main.getByText('of 8,500.00 PLN planned in January')).toBeVisible()
+  expect(sent.at(-1)).toEqual({
+    body: { dayOfMonth: 10, expectedAmountMinor: 850000, name: 'Salary', note: 'Payday' },
+    path: 'POST income-sources',
+  })
+
+  await main.getByRole('button', { name: 'Options for Salary' }).click()
+  const edit = page.getByRole('dialog', { name: 'Edit regular income' })
+  await edit.getByLabel('Day of the month').fill('8')
+  await edit.getByRole('button', { name: 'Save changes' }).click()
+  await expect(edit).toBeHidden()
+  expect(sent.at(-1)?.path).toBe('PATCH income-sources/added')
+
+  await main.getByRole('button', { name: 'Options for Salary' }).click()
+  await edit.getByRole('button', { name: 'Delete' }).click()
+  await page
+    .getByRole('dialog', { name: 'Delete this regular income?' })
+    .getByRole('button', { name: 'Delete' })
+    .click()
+  await expect(main.getByRole('heading', { name: 'No income yet' })).toBeVisible()
+})

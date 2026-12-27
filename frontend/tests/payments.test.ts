@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
 
+import { findIrregular } from '@hooks/useIncome/useIncome.utils'
 import type { TPayment } from '@hooks/usePaymentActions/usePaymentActions.types'
-import { toPaymentState } from '@hooks/usePaymentActions/usePaymentActions.utils'
-import { toBills } from '@hooks/useRecurringExpenses/useRecurringExpenses.utils'
+import { toPaymentRows, toPaymentState } from '@hooks/usePaymentActions/usePaymentActions.utils'
 
 import { paymentDialogMessages } from '@components/PaymentDialog/PaymentDialog.messages'
 import {
@@ -15,6 +15,7 @@ import {
 import { sourceFormMessages } from '@components/SourceForm/SourceForm.messages'
 import { readSource, validateSource } from '@components/SourceForm/SourceForm.utils'
 
+import { toIncomeLead } from '@views/IncomeView/sections/MonthIncome/MonthIncome.utils'
 import { toBillsLead } from '@views/RecurringExpensesView/sections/Bills/Bills.utils'
 
 const toMoney = (amountMinor: number) => ({ amountMinor, currency: 'PLN' })
@@ -63,18 +64,17 @@ test('a payment whose transaction was deleted waits again', () => {
 })
 
 test('shows what was paid, and only bills that still exist or were confirmed', () => {
-  const income = payment({ sourceType: 'INCOME' })
-
-  expect(toBills([confirmed, income], [source], [paid])[0]?.amount).toEqual(toMoney(19640))
-  expect(toBills([confirmed, income], [source], [])).toHaveLength(1)
-  expect(toBills([confirmed], [source], [])[0]?.amount).toEqual(toMoney(21000))
-  expect(toBills([payment()], [], [])).toEqual([])
-  expect(toBills([confirmed], [], [paid])).toHaveLength(1)
+  expect(toPaymentRows([confirmed], [source], [paid])).toEqual([
+    { paid, payment: confirmed, source, state: 'confirmed' },
+  ])
+  expect(toPaymentRows([confirmed], [source], [])[0]?.paid).toBeUndefined()
+  expect(toPaymentRows([payment()], [], [])).toEqual([])
+  expect(toPaymentRows([confirmed], [], [paid])).toHaveLength(1)
 })
 
 test('adds up what waits and leaves out skipped bills', () => {
   const skipped = payment({ sourceId: 'phone', status: 'SKIPPED' })
-  const bills = toBills([payment(), confirmed, skipped], [source, { ...source, id: 'phone' }], [paid])
+  const bills = toPaymentRows([payment(), confirmed, skipped], [source, { ...source, id: 'phone' }], [paid])
 
   expect(toBillsLead(bills, 'PLN')).toEqual({
     description: '210.00 PLN of 420.00 PLN planned is confirmed',
@@ -115,5 +115,21 @@ test('reads and checks a regular payment', () => {
   expect(validateSource({ ...values, dayOfMonth: 32, name: '' }, sourceFormMessages)).toEqual({
     dayOfMonth: 'Enter a day from 1 to 31',
     name: 'Enter a name',
+  })
+})
+
+test('keeps income that is not planned this month apart', () => {
+  const salary = payment({ confirmedTransactionId: 'paid', sourceType: 'INCOME', status: 'CONFIRMED' })
+  const sold = { ...paid, amount: toMoney(5000), id: 'sold', title: 'Sold a bike' }
+  const rows = toPaymentRows(
+    [salary, payment({ id: 'skipped', status: 'SKIPPED' })],
+    [{ ...source, note: null }],
+    [paid],
+  )
+
+  expect(findIrregular(rows, [paid, sold])).toEqual([sold])
+  expect(toIncomeLead({ received: [paid, sold], rows }, { currency: 'PLN', month: 'January' })).toEqual({
+    description: 'of 210.00 PLN planned in January',
+    title: '246.40 PLN received',
   })
 })

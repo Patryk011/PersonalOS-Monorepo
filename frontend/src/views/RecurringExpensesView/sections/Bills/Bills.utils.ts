@@ -1,11 +1,11 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { IBill } from '@hooks/useRecurringExpenses/useRecurringExpenses.types'
+import type { TBill } from '@hooks/useRecurringExpenses/useRecurringExpenses.types'
 
-const addUp = (bills: ReadonlyArray<IBill>) =>
+const addUp = (bills: ReadonlyArray<TBill>) =>
   bills.reduce((sum, { payment }) => sum + payment.plannedAmount.amountMinor, 0)
 
-export const toBillsLead = (bills: ReadonlyArray<IBill>, currency: string) => {
+export const toBillsLead = (bills: ReadonlyArray<TBill>, currency: string) => {
   const waiting = addUp(bills.filter(({ state }) => state === 'planned'))
   const confirmed = addUp(bills.filter(({ state }) => state === 'confirmed'))
   return {

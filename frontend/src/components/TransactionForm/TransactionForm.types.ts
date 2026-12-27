@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { TCategory, TTransaction, TTransactionChange } from '@hooks/useTransactions/useTransactions.types'
+import type { TCategory, TTransaction, TTransactionValues } from '@hooks/useTransactions/useTransactions.types'
 
 export interface ITransactionFormMessages {
   messages?: {
@@ -25,9 +25,12 @@ export interface ITransactionValues {
 }
 
 export interface ITransactionFormProps extends ITransactionFormMessages {
-  categories: ReadonlyArray<TCategory>
-  onSave: (change: TTransactionChange) => Promise<void>
+  categories?: ReadonlyArray<TCategory>
+  currency: string
+  onSave: (change: TTransactionValues) => Promise<void>
   secondaryAction: ReactNode
+  submitLabel?: string
   today: string
-  transaction: TTransaction
+  transaction?: TTransaction
+  type: TTransaction['type']
 }

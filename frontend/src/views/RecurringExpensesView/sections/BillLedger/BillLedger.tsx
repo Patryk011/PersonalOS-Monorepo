@@ -20,7 +20,8 @@ export const BillLedger = ({ bills, onChoose, today }: IBillLedgerProps) => (
     </Typography>
     <ul>
       {bills.map((bill) => {
-        const { amount, payment, source, state } = bill
+        const { paid, payment, source, state } = bill
+        const { amountMinor, currency } = paid?.amount ?? payment.plannedAmount
         const { kind, label } = billMarks[state]
 
         return (
@@ -31,7 +32,7 @@ export const BillLedger = ({ bills, onChoose, today }: IBillLedgerProps) => (
             <div className={styles.facts}>
               <Typography className={styles.end} hasTabularNumbers variant="bodyMd">
                 <span className={styles.label}>{billLedgerText.amount} </span>
-                {formatMoney(amount.amountMinor, amount.currency)}
+                {formatMoney(amountMinor, currency)}
               </Typography>
               <Typography hasTabularNumbers variant="bodyMd">
                 <span className={styles.label}>{billLedgerText.due} </span>

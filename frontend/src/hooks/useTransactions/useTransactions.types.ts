@@ -8,6 +8,8 @@ export type TTransaction = TSchemas['TransactionResponse']
 
 export type TTransactionChange = TSchemas['UpdateTransactionRequest']
 
+export type TTransactionValues = TTransactionChange & { amountMinor: number; date: string; title: string }
+
 export type TSavingsGoal = TSchemas['SavingsGoalResponse']
 
 export type TEntryKind = 'expense' | 'income' | 'savings'

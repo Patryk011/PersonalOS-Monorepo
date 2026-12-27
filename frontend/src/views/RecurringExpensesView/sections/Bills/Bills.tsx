@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
 import { useRecurringExpenses } from '@hooks/useRecurringExpenses/useRecurringExpenses'
-import type { IBill } from '@hooks/useRecurringExpenses/useRecurringExpenses.types'
+import type { TBill } from '@hooks/useRecurringExpenses/useRecurringExpenses.types'
 
 import { Button } from '@ui/Button/Button'
 import { Typography } from '@ui/Typography/Typography'
@@ -27,7 +27,7 @@ export const Bills = ({ currency, today }: IBillsProps) => {
   const { addExpense, bills, categories, changeExpense, confirmPayment, deleteExpense, hasFailed, retry, skipPayment } =
     useRecurringExpenses(today)
   const [openDialog, setOpenDialog] = useState<'add' | 'confirm' | 'delete' | 'edit'>()
-  const [chosen, setChosen] = useState<IBill>()
+  const [chosen, setChosen] = useState<TBill>()
 
   const closeDialog = () => setOpenDialog(undefined)
 

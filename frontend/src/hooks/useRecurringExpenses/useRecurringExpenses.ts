@@ -5,8 +5,8 @@ import { apiRequest } from '@services/api/apiRequest'
 
 import { useLoad } from '../useLoad/useLoad'
 import { usePaymentActions } from '../usePaymentActions/usePaymentActions'
+import { toPaymentRows } from '../usePaymentActions/usePaymentActions.utils'
 import type { IRecurringExpenseValues } from './useRecurringExpenses.types'
-import { toBills } from './useRecurringExpenses.utils'
 
 export const useRecurringExpenses = (today: Date) => {
   const loadBills = async () => {
@@ -18,7 +18,8 @@ export const useRecurringExpenses = (today: Date) => {
         apiRequest('get', '/api/v1/finance/transactions', { month: toMonthKey(day), type: 'EXPENSE' }),
       ),
     ])
-    return { bills: toBills(payments, sources, transactions.flat()), categories }
+    const bills = payments.filter(({ sourceType }) => sourceType === 'EXPENSE')
+    return { bills: toPaymentRows(bills, sources, transactions.flat()), categories }
   }
 
   const { data, hasFailed, retry, update } = useLoad(loadBills)

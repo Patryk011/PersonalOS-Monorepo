@@ -12,19 +12,22 @@ import { readTransaction, toTransactionChange, validateTransaction } from './Tra
 import styles from './TransactionForm.module.scss'
 
 export const TransactionForm = ({
-  categories,
+  categories = [],
+  currency,
   messages,
   onSave,
   secondaryAction,
+  submitLabel,
   today,
   transaction,
+  type,
 }: ITransactionFormProps) => {
   const text = { ...transactionFormMessages, ...messages }
-  const { amount, categoryId, date, title, type } = transaction
+  const usedCurrency = transaction?.amount.currency ?? currency
   const isIncome = type === 'INCOME'
 
   const handleSubmit = async (data: FormData) => {
-    const values = readTransaction(data, amount.currency)
+    const values = readTransaction(data, usedCurrency)
     const errors = validateTransaction(values, today, text)
     if (errors) {
       return errors
@@ -33,12 +36,17 @@ export const TransactionForm = ({
   }
 
   return (
-    <Form actionsLayout="dialog" onSubmit={handleSubmit} secondaryAction={secondaryAction} submitLabel={text.save}>
+    <Form
+      actionsLayout="dialog"
+      onSubmit={handleSubmit}
+      secondaryAction={secondaryAction}
+      submitLabel={submitLabel ?? text.save}
+    >
       {(errors) => (
         <>
           <TextField
             autoComplete="off"
-            defaultValue={title}
+            defaultValue={transaction?.title}
             error={errors.title}
             id="transaction-title"
             label={text.name}
@@ -48,15 +56,15 @@ export const TransactionForm = ({
           <div className={styles.pair}>
             <TextField
               autoComplete="off"
-              defaultValue={toAmountText(amount.amountMinor, amount.currency)}
+              defaultValue={transaction && toAmountText(transaction.amount.amountMinor, usedCurrency)}
               error={errors.amount ?? errors.amountMinor}
               id="transaction-amount"
               inputMode="decimal"
-              label={`${text.amount}, ${amount.currency}`}
+              label={`${text.amount}, ${usedCurrency}`}
               name="amount"
             />
             <TextField
-              defaultValue={date}
+              defaultValue={transaction?.date ?? today}
               error={errors.date}
               id="transaction-date"
               label={text.date}
@@ -67,7 +75,7 @@ export const TransactionForm = ({
           </div>
           {!isIncome && (
             <SelectField
-              defaultValue={categoryId ?? ''}
+              defaultValue={transaction?.categoryId ?? ''}
               id="transaction-category"
               label={text.category}
               name="category"

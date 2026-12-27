@@ -1,7 +1,7 @@
 import { readMoney } from '@utils/readMoney/readMoney'
 
 import type { TFormErrors } from '@hooks/useFormSubmit/useFormSubmit.types'
-import type { TTransactionChange } from '@hooks/useTransactions/useTransactions.types'
+import type { TTransactionValues } from '@hooks/useTransactions/useTransactions.types'
 
 import type { transactionFormMessages } from './TransactionForm.messages'
 import type { ITransactionValues } from './TransactionForm.types'
@@ -32,7 +32,7 @@ export const validateTransaction = (
 export const toTransactionChange = (
   { categoryId, ...values }: ITransactionValues,
   isIncome: boolean,
-): TTransactionChange => ({
+): TTransactionValues => ({
   ...values,
   ...(!isIncome && (categoryId ? { categoryId } : { clearCategory: true })),
 })

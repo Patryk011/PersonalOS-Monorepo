@@ -176,6 +176,7 @@ export const TransactionJournal = ({ currency, filters, month, onFilter, today }
           >
             <TransactionForm
               categories={categories}
+              currency={currency}
               onSave={async (change) => {
                 await changeTransaction(edited.id, change)
                 closeDialog()
@@ -187,6 +188,7 @@ export const TransactionJournal = ({ currency, filters, month, onFilter, today }
               }
               today={toIsoDay(today)}
               transaction={edited}
+              type={edited.type}
             />
           </Dialog>
           <DeleteDialog
