@@ -9,6 +9,7 @@ import { theme } from '@theme/theme'
 
 import { useModules } from '@hooks/useModules/useModules'
 
+import { BrandMark } from '@atoms/BrandMark/BrandMark'
 import { Button } from '@atoms/Button/Button'
 import { Icon } from '@atoms/Icon/Icon'
 import { NavLink } from '@atoms/NavLink/NavLink'
@@ -39,10 +40,11 @@ export const Sidebar = ({ messages }: ISidebarMessages) => {
   return (
     <nav aria-label={mainNavigation} className={sidebarVariants({ isCollapsed: isCollapsed ?? 'auto' })}>
       <div className={styles.brand}>
-        <Typography className={styles.brandName} variant="headingSm">
-          {appName}
-        </Typography>
-        <Button icon="panel-left" isIconOnly onClick={handleToggle} variant="ghost">
+        <div className={styles.brandName}>
+          <BrandMark />
+          <Typography variant="headingSm">{appName}</Typography>
+        </div>
+        <Button icon="panel-left" isIconOnly isSmall onClick={handleToggle} variant="secondary">
           {toggleSidebar}
         </Button>
       </div>

@@ -1,5 +1,9 @@
 @use '@theme/mixins' as *;
 
+.trainingWeek {
+  @include card;
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;

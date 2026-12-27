@@ -1,6 +1,7 @@
 @use '@theme/mixins' as *;
 
 .whatIf {
+  @include card;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-24);

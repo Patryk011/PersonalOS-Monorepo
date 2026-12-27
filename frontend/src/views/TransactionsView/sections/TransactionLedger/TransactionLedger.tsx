@@ -8,7 +8,7 @@ import { groupByDay, toAmountLabel, toDayText, toDayTitle } from './TransactionL
 import styles from './TransactionLedger.module.scss'
 
 export const TransactionLedger = ({ entries, onEdit, today }: ITransactionLedgerProps) => (
-  <div>
+  <div className={styles.ledger}>
     <Typography aria-hidden="true" as="div" className={styles.head} tone="secondary" variant="labelSm">
       <span>{transactionLedgerText.date}</span>
       <span>{transactionLedgerText.name}</span>

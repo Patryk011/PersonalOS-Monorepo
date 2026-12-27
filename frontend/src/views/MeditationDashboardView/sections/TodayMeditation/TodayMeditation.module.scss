@@ -2,15 +2,15 @@
 
 .halves {
   display: grid;
-  gap: var(--spacing-32);
+  gap: var(--spacing-16);
 
   @include from('md') {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--spacing-56);
   }
 }
 
 .half {
+  @include card;
   display: grid;
   align-content: start;
   justify-items: start;
@@ -25,6 +25,10 @@
 
 .action {
   margin-top: var(--spacing-12);
+}
+
+.total {
+  @include card;
 }
 
 .marks {

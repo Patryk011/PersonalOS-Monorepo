@@ -3,12 +3,9 @@
 .settings {
   @include from('md') {
     display: grid;
-    grid-template-columns: 12.5rem minmax(0, 40rem);
-    gap: var(--spacing-32);
-  }
-
-  @include from('xl') {
-    gap: var(--spacing-56);
+    grid-template-columns: 12.5rem minmax(0, 45rem);
+    align-items: start;
+    gap: var(--spacing-16);
   }
 }
 
@@ -20,7 +17,8 @@
   }
 }
 
-.page {
+.page:not(:empty) {
+  @include card;
   display: grid;
   align-content: start;
   gap: var(--spacing-16);

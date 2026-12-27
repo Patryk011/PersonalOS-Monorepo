@@ -1,8 +1,8 @@
 @use '@theme/mixins' as *;
 
 .moduleTabs {
-  margin-bottom: var(--spacing-16);
-  padding: 0 var(--spacing-16);
+  margin-bottom: var(--spacing-12);
+  padding: 0 var(--spacing-12);
 
   @include from('md') {
     display: none;

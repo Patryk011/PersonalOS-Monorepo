@@ -60,7 +60,7 @@ export const MonthBudgets = ({ currency, today }: IMonthBudgetsProps) => {
       {budgets.length > 0 ? (
         <>
           <LeadBar {...toBudgetsLead(budgets, currency)}>{addButton}</LeadBar>
-          <ul>
+          <ul className={styles.budgets}>
             {budgets.map((budget) => (
               <BudgetRow
                 budget={budget}

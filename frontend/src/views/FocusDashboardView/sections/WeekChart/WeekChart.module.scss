@@ -1,8 +1,13 @@
+@use '@theme/mixins' as *;
+
+$narrow: 28rem;
+
 .columns {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--spacing-8);
   margin-top: var(--spacing-16);
+  container-type: inline-size;
 }
 
 .bar {
@@ -14,5 +19,11 @@
 
   > * {
     width: 100%;
+  }
+}
+
+.kind {
+  @container (max-width: #{$narrow}) {
+    @include visually-hidden;
   }
 }

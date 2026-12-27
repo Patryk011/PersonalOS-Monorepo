@@ -1,6 +1,10 @@
+@use '@theme/mixins' as *;
+
 .weekStrip {
+  @include card;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
+  padding: var(--spacing-6);
 }
 
 .day {

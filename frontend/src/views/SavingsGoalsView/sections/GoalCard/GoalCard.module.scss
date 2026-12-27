@@ -1,5 +1,9 @@
 @use '@theme/mixins' as *;
 
+.goalCard {
+  @include card;
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;
@@ -31,10 +35,9 @@
   gap: 0 var(--spacing-12);
   min-height: 3.25rem;
   padding: var(--spacing-4) 0;
-  border-top: 1px solid var(--colors-border);
 
-  &:last-child {
-    border-bottom: 1px solid var(--colors-border);
+  &:not(:first-child) {
+    border-top: 1px solid var(--colors-border);
   }
 
   @include from('md') {

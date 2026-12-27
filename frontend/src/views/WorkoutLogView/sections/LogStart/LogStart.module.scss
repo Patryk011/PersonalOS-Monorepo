@@ -13,11 +13,10 @@
   gap: var(--spacing-12);
   min-height: 3.25rem;
   padding: var(--spacing-6) 0;
-  border-top: 1px solid var(--colors-border);
   overflow-wrap: anywhere;
 
-  &:last-child {
-    border-bottom: 1px solid var(--colors-border);
+  &:not(:first-child) {
+    border-top: 1px solid var(--colors-border);
   }
 
   @media (hover: hover) {

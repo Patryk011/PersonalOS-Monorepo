@@ -2,10 +2,10 @@
 
 .days {
   display: grid;
-  gap: var(--spacing-40);
+  gap: var(--spacing-16);
 
   @include from('md') {
-    gap: var(--spacing-48);
+    gap: var(--spacing-16);
     margin-top: var(--spacing-24);
   }
 }

@@ -1,3 +1,9 @@
+@use '@theme/mixins' as *;
+
+.todayLeft {
+  @include card;
+}
+
 .marks {
   display: flex;
   flex-wrap: wrap;

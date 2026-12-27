@@ -3,7 +3,7 @@
 .financeOverview {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-32) var(--spacing-56);
+  gap: var(--spacing-16);
   align-items: start;
 
   @include from('xl') {
@@ -14,11 +14,11 @@
 .column {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-32);
+  gap: var(--spacing-16);
 }
 
 .block {
   height: 20rem;
-  border-radius: var(--radii-control);
+  border-radius: var(--radii-card);
   background: var(--colors-surface-muted);
 }

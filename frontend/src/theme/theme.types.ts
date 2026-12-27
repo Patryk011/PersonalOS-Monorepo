@@ -40,7 +40,7 @@ export interface ITheme {
     IThemeColor
   >
   opacities: Record<'disabled', number>
-  radii: Record<'card' | 'control', TRem>
+  radii: Record<'bar' | 'card' | 'control' | 'panel', TRem>
   sizes: { control: IResponsiveValue<TRem> }
   spacing: Record<10 | 12 | 16 | 160 | 20 | 24 | 28 | 32 | 4 | 40 | 44 | 48 | 56 | 6 | 64 | 8, TRem>
   transitions: { default: string }

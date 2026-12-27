@@ -10,7 +10,7 @@ import { dayVariants } from './MonthGrid.variants'
 import styles from './MonthGrid.module.scss'
 
 export const MonthGrid = ({ days, month }: IMonthGridProps) => (
-  <div>
+  <div className={styles.monthGrid}>
     <div aria-hidden="true" className={styles.columns}>
       {days.slice(0, 7).map(({ date, day }) => (
         <Typography className={styles.weekday} key={date} tone="secondary" variant="labelSm">

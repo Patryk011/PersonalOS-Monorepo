@@ -8,11 +8,11 @@
   padding: var(--spacing-12) var(--spacing-16);
 
   @include from('md') {
-    padding: var(--spacing-24) var(--spacing-24) 0;
+    padding: var(--spacing-20) var(--spacing-20) 0;
   }
 
   @include from('xl') {
-    padding-inline: var(--spacing-32);
+    padding-inline: var(--spacing-24);
   }
 }
 
@@ -69,5 +69,6 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  background: var(--colors-surface-muted);
+  border: 1px solid var(--colors-border);
+  background: var(--colors-surface-raised);
 }

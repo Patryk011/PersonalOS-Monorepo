@@ -18,7 +18,7 @@ export const RecentSessions = ({ progress: { recent, today } }: IRecentSessionsP
   return (
     <Section
       aside={
-        <Button href="/focus/sessions" variant="ghost">
+        <Button href="/focus/sessions" isSmall variant="secondary">
           {recentSessionsText.all}
         </Button>
       }

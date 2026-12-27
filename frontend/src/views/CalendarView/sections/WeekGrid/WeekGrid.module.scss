@@ -1,12 +1,14 @@
 @use '@theme/mixins' as *;
 
 .weekGrid {
+  @include card;
+
   --hour-height: 2.375rem;
 
   display: grid;
   grid-template-columns: 3.25rem repeat(7, minmax(0, 1fr));
   grid-template-rows: auto auto;
-  column-gap: var(--spacing-8);
+  column-gap: var(--spacing-4);
 }
 
 .scale {

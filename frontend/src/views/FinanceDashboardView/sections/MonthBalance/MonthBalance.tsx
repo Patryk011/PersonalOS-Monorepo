@@ -8,7 +8,7 @@ import { toBalanceText } from './MonthBalance.utils'
 import styles from './MonthBalance.module.scss'
 
 export const MonthBalance = ({ summary, today }: IMonthBalanceProps) => (
-  <section aria-labelledby="balance-title">
+  <section aria-labelledby="balance-title" className={styles.monthBalance}>
     <Typography as="h2" id="balance-title" tone="secondary" variant="bodyMd">
       {`Balance so far in ${today.toLocaleDateString('en-GB', { month: 'long' })}`}
     </Typography>

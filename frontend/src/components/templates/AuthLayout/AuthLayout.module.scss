@@ -9,12 +9,21 @@
 }
 
 .content {
+  @include card;
   display: grid;
   gap: var(--spacing-16);
-  max-width: 25rem;
+  max-width: 27.5rem;
   margin: var(--spacing-64) auto 0;
 
   @include from('md') {
-    margin-top: var(--spacing-160);
+    margin-top: 7.5rem;
+    padding: var(--spacing-32);
   }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-10);
+  margin-bottom: var(--spacing-8);
 }

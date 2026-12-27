@@ -15,7 +15,7 @@ import styles from './TaskList.module.scss'
 export const TaskList = ({ draggedTask, onAdd, onDrag, onSchedule, tasks }: ITaskListProps) => (
   <Section
     aside={
-      <Button icon="plus" onClick={onAdd} variant="ghost">
+      <Button icon="plus" isSmall onClick={onAdd} variant="secondary">
         {taskListText.add}
       </Button>
     }

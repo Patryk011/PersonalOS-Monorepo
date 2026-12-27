@@ -16,9 +16,10 @@
 }
 
 .content {
+  @include card;
   display: grid;
   gap: var(--spacing-16);
-  max-width: 30rem;
+  max-width: 32.5rem;
   margin: var(--spacing-64) auto 0;
 
   &:focus {
@@ -26,6 +27,13 @@
   }
 
   @include from('md') {
-    margin-top: 7.5rem;
+    margin-top: 6rem;
+    padding: var(--spacing-32);
   }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-10);
 }

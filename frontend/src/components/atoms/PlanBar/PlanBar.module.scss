@@ -6,7 +6,7 @@
 
   position: relative;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: var(--radii-bar);
 }
 
 .finance {
@@ -35,7 +35,7 @@
 
 .lg {
   height: 1.5rem;
-  border-radius: 4px;
+  border-radius: var(--spacing-8);
 }
 
 .upward {
@@ -53,6 +53,7 @@
 }
 
 .actual {
+  border-radius: inherit;
   background: var(--accent);
 }
 
@@ -61,7 +62,7 @@
   inset-block: 0;
   width: 2px;
   background: var(--colors-text);
-  box-shadow: 0 0 0 2px var(--colors-background);
+  box-shadow: 0 0 0 2px var(--colors-surface-raised);
 }
 
 .skipped {

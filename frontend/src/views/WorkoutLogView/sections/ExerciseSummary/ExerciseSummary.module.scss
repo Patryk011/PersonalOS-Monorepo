@@ -1,12 +1,12 @@
+@use '@theme/mixins' as *;
+
 .exerciseSummary {
+  @include card;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-12);
-  margin-top: calc(-1 * var(--spacing-12));
-  padding-top: var(--spacing-16);
-  border-top: 1px solid var(--colors-border);
   overflow-wrap: anywhere;
 }
 

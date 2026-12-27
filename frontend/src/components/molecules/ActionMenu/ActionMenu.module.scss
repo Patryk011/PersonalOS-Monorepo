@@ -8,7 +8,7 @@
   padding: var(--spacing-12) var(--spacing-16) max(var(--spacing-28), env(safe-area-inset-bottom));
   border: 1px solid var(--colors-border);
   border-width: 1px 0 0;
-  border-radius: var(--radii-card) var(--radii-card) 0 0;
+  border-radius: var(--radii-panel) var(--radii-panel) 0 0;
   background: var(--colors-surface-raised);
   color: var(--colors-text);
   box-shadow: 0 8px 24px var(--colors-shadow);
@@ -23,7 +23,7 @@
     min-width: 15rem;
     max-width: 20rem;
     margin: var(--spacing-4) 0;
-    padding: var(--spacing-4) var(--spacing-16);
+    padding: var(--spacing-6);
     border-width: 1px;
     border-radius: var(--radii-card);
     position-area: bottom span-left;
@@ -58,9 +58,7 @@
   border-top: 1px solid var(--colors-border);
 
   @include from('md') {
-    &:first-child {
-      border-top: 0;
-    }
+    border-top: 0;
   }
 }
 
@@ -74,7 +72,15 @@
   cursor: pointer;
 
   @include from('md') {
-    min-height: 3rem;
+    min-height: 2.5rem;
+    padding: 0 var(--spacing-10);
+    border-radius: var(--radii-control);
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--colors-surface-muted);
+      }
+    }
   }
 }
 
