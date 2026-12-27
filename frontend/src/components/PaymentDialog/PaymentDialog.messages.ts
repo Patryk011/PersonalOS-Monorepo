@@ -8,6 +8,8 @@ const sharedMessages = {
   back: 'Go back',
   dateError: 'Choose a date',
   futureError: 'Choose today or an earlier day',
+  reopen: 'Plan again',
+  reopenDescription: 'It will wait for you to confirm it.',
   skip: 'Skip this month',
 }
 

@@ -119,20 +119,12 @@ test('shows what was received and when', () => {
     title: 'Salary',
     yearMonth: '2027-01',
   } as const
-  const paid = {
-    amount: toMoney(860000),
-    categoryId: null,
-    categoryName: null,
-    date: '2027-01-08',
-    id: 'paid',
-    note: null,
-    recurring: true,
-    title: 'Salary',
-    type: 'INCOME',
-  } as const
 
-  expect(toIncomeItem(payment, [paid])).toMatchObject({ amount: '8,600.00 PLN', note: 'Received 8 Jan' })
-  expect(toIncomeItem({ ...payment, confirmedTransactionId: null }, [])).toMatchObject({
+  expect(toIncomeItem({ ...payment, confirmedAmount: toMoney(860000), confirmedDate: '2027-01-08' })).toMatchObject({
+    amount: '8,600.00 PLN',
+    note: 'Received 8 Jan',
+  })
+  expect(toIncomeItem({ ...payment, confirmedTransactionId: null })).toMatchObject({
     note: 'Planned for 10 Jan',
     state: 'planned',
   })

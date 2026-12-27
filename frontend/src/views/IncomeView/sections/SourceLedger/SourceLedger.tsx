@@ -16,9 +16,10 @@ export const SourceLedger = ({ onChoose, rows }: ISourceLedgerProps) => (
     </Typography>
     <ul>
       {rows.map((row) => {
-        const { paid, payment, source, state } = row
+        const { payment, source, state } = row
+        const { confirmedAmount, confirmedDate } = payment
         const planned = toFact(payment.plannedAmount, payment.dueDate)
-        const received = paid && toFact(paid.amount, paid.date)
+        const received = confirmedAmount && confirmedDate && toFact(confirmedAmount, confirmedDate)
 
         return (
           <li className={styles.row} key={payment.id}>
@@ -45,7 +46,11 @@ export const SourceLedger = ({ onChoose, rows }: ISourceLedgerProps) => (
               <div className={styles.end}>
                 <Typography as="p" hasTabularNumbers tone={received ? undefined : 'secondary'} variant="bodyMd">
                   <span className={styles.label}>{sourceLedgerText.received} </span>
-                  {received?.amount ?? (state === 'skipped' ? sourceLedgerText.skipped : sourceLedgerText.notYet)}
+                  {received
+                    ? received.amount
+                    : state === 'skipped'
+                      ? sourceLedgerText.skipped
+                      : sourceLedgerText.notYet}
                 </Typography>
                 {received && (
                   <Typography as="p" hasTabularNumbers tone="secondary" variant="bodySm">

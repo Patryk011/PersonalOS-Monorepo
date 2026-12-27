@@ -13,5 +13,10 @@ export const usePaymentActions = (refresh: () => Promise<void>) => {
     await refresh()
   }
 
-  return { confirmPayment, skipPayment }
+  const reopenPayment = async (id: string) => {
+    await apiRequest('post', '/api/v1/finance/planned-payments/{id}/reopen', undefined, id)
+    await refresh()
+  }
+
+  return { confirmPayment, reopenPayment, skipPayment }
 }

@@ -40,6 +40,7 @@ export const MonthIncome = ({ currency, today }: IMonthIncomeProps) => {
     hasFailed,
     irregular,
     received,
+    reopenPayment,
     retry,
     rows,
     skipPayment,
@@ -131,6 +132,7 @@ export const MonthIncome = ({ currency, today }: IMonthIncomeProps) => {
           isOpen={openDialog === 'confirm'}
           onClose={closeDialog}
           onConfirm={confirmPayment}
+          onReopen={reopenPayment}
           onSkip={skipPayment}
           payment={chosen.payment}
           today={toIsoDay(today)}

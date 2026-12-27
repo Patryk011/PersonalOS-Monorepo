@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { readMoney } from '@utils/readMoney/readMoney'
 import { toAmountText } from '@utils/toAmountText/toAmountText'
 
-import { Button } from '@ui/Button/Button'
 import { TextField } from '@ui/TextField/TextField'
 import { Typography } from '@ui/Typography/Typography'
 
@@ -13,7 +12,7 @@ import type { IPaymentFormProps } from './PaymentForm.types'
 
 import styles from './PaymentForm.module.scss'
 
-export const PaymentForm = ({ onConfirm, onSkip, payment, text, today }: IPaymentFormProps) => {
+export const PaymentForm = ({ onConfirm, payment, secondaryAction, text, today }: IPaymentFormProps) => {
   const { amountMinor, currency } = payment.plannedAmount
   const [clientId] = useState(() => crypto.randomUUID())
   const [amount, setAmount] = useState(toAmountText(amountMinor, currency))
@@ -29,16 +28,7 @@ export const PaymentForm = ({ onConfirm, onSkip, payment, text, today }: IPaymen
   }
 
   return (
-    <Form
-      actionsLayout="dialog"
-      onSubmit={handleSubmit}
-      secondaryAction={
-        <Button onClick={onSkip} variant="ghost">
-          {text.skip}
-        </Button>
-      }
-      submitLabel={text.confirm}
-    >
+    <Form actionsLayout="dialog" onSubmit={handleSubmit} secondaryAction={secondaryAction} submitLabel={text.confirm}>
       {(errors) => (
         <>
           <Typography as="p" hasTabularNumbers tone="secondary" variant="bodyMd">

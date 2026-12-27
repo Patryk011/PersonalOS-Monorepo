@@ -8,7 +8,7 @@ import { expectedIncomeText } from './ExpectedIncome.consts'
 import type { IExpectedIncomeProps } from './ExpectedIncome.types'
 import { toIncomeItem } from './ExpectedIncome.utils'
 
-export const ExpectedIncome = ({ onConfirm, payments, received }: IExpectedIncomeProps) => (
+export const ExpectedIncome = ({ onConfirm, payments }: IExpectedIncomeProps) => (
   <Section id="expected-income" title={expectedIncomeText.title}>
     {payments.length === 0 && (
       <>
@@ -20,7 +20,7 @@ export const ExpectedIncome = ({ onConfirm, payments, received }: IExpectedIncom
     )}
     <ul>
       {payments.map((payment) => {
-        const item = toIncomeItem(payment, received)
+        const item = toIncomeItem(payment)
 
         return (
           <PaymentRow

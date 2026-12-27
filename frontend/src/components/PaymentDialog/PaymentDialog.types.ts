@@ -9,17 +9,21 @@ export interface IPaymentDialogMessages {
     dateError?: string
     futureError?: string
     paidOn?: string
+    reopen?: string
+    reopenDescription?: string
     skip?: string
     skipDescription?: string
   }
 }
 
-export type TPlannedPayment = Pick<TPayment, 'dueDate' | 'id' | 'plannedAmount' | 'sourceType' | 'title' | 'yearMonth'>
+export type TPlannedPayment = Partial<Pick<TPayment, 'status'>> &
+  Pick<TPayment, 'dueDate' | 'id' | 'plannedAmount' | 'sourceType' | 'title' | 'yearMonth'>
 
 export interface IPaymentDialogProps extends IPaymentDialogMessages {
   isOpen: boolean
   onClose: () => void
   onConfirm: (id: string, values: IPaymentValues) => Promise<void>
+  onReopen?: (id: string) => Promise<void>
   onSkip: (id: string) => Promise<void>
   payment: TPlannedPayment
   today: string
