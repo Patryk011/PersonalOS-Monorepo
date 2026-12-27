@@ -6618,6 +6618,48 @@
         },
         "description" : "Mark a week as a deload week with reduced target load."
       },
+      "ExercisePlannedPoint" : {
+        "required" : [ "date", "reps", "totalReps", "totalSets", "totalVolumeKg", "weightKg" ],
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "description" : "Planned date (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-13"
+          },
+          "reps" : {
+            "type" : "integer",
+            "description" : "Planned repetitions per set",
+            "format" : "int32",
+            "example" : 6
+          },
+          "totalReps" : {
+            "type" : "integer",
+            "description" : "Planned total repetitions (totalSets * reps)",
+            "format" : "int32",
+            "example" : 24
+          },
+          "totalSets" : {
+            "type" : "integer",
+            "description" : "Planned number of sets",
+            "format" : "int32",
+            "example" : 4
+          },
+          "totalVolumeKg" : {
+            "type" : "number",
+            "description" : "Planned total volume (totalSets * reps * weightKg) in kg",
+            "example" : 1680.0
+          },
+          "weightKg" : {
+            "type" : "number",
+            "description" : "Planned weight per set in kg (deload-adjusted when applicable), or null for bodyweight",
+            "nullable" : true,
+            "example" : 70.0
+          }
+        },
+        "description" : "Planned exercise prescription for today on an exercise progress chart."
+      },
       "ExerciseProgressPoint" : {
         "required" : [ "date", "maxWeightKg", "repsAtMaxWeight", "totalReps", "totalSets", "totalVolumeKg", "workoutId" ],
         "type" : "object",
@@ -6666,7 +6708,7 @@
         "description" : "Single workout performance point for an exercise progress chart."
       },
       "ExerciseProgressResponse" : {
-        "required" : [ "bodyweight", "exerciseId", "exerciseName", "points" ],
+        "required" : [ "bodyweight", "exerciseId", "exerciseName", "plannedToday", "points" ],
         "type" : "object",
         "properties" : {
           "bodyweight" : {
@@ -6682,6 +6724,13 @@
             "type" : "string",
             "description" : "Exercise name",
             "example" : "Bench press"
+          },
+          "plannedToday" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/ExercisePlannedPoint"
+            } ],
+            "description" : "Planned prescription for today if scheduled and not yet completed today, or null",
+            "nullable" : true
           },
           "points" : {
             "type" : "array",
@@ -6968,13 +7017,20 @@
         "description" : "Finish an in-progress workout."
       },
       "FitnessDayScheduleResponse" : {
-        "required" : [ "date", "summary" ],
+        "required" : [ "date", "plannedExercises", "summary" ],
         "type" : "object",
         "properties" : {
           "date" : {
             "type" : "string",
             "description" : "Local date (YYYY-MM-DD)",
             "format" : "date"
+          },
+          "plannedExercises" : {
+            "type" : "array",
+            "description" : "Planned exercises for this day (deload-adjusted when applicable)",
+            "items" : {
+              "$ref" : "#/components/schemas/PlannedExerciseDto"
+            }
           },
           "summary" : {
             "$ref" : "#/components/schemas/DashboardFitnessSummary"
@@ -8299,6 +8355,57 @@
         },
         "description" : "Pair of non-skipped plan items whose time intervals overlap."
       },
+      "PlannedExerciseDto" : {
+        "required" : [ "exerciseName", "reps", "sets" ],
+        "type" : "object",
+        "properties" : {
+          "bodyweight" : {
+            "type" : "boolean",
+            "description" : "Whether the exercise uses bodyweight",
+            "example" : false
+          },
+          "exerciseId" : {
+            "type" : "string",
+            "description" : "Optional exercise catalog identifier",
+            "format" : "uuid",
+            "nullable" : true
+          },
+          "exerciseName" : {
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string",
+            "description" : "Exercise name",
+            "example" : "Bench press"
+          },
+          "reps" : {
+            "maximum" : 1000,
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Planned repetitions per set",
+            "format" : "int32",
+            "example" : 6
+          },
+          "sets" : {
+            "maximum" : 50,
+            "minimum" : 1,
+            "type" : "integer",
+            "description" : "Planned number of sets",
+            "format" : "int32",
+            "example" : 4
+          },
+          "weightKg" : {
+            "maximum" : 2000.0,
+            "exclusiveMaximum" : false,
+            "minimum" : 0.0,
+            "exclusiveMinimum" : false,
+            "type" : "number",
+            "description" : "Planned weight per set in kg, or null for bodyweight",
+            "nullable" : true,
+            "example" : 70.0
+          }
+        },
+        "description" : "Planned exercise prescription (sets, reps, weight) inside a weekly training plan day."
+      },
       "PlannedPaymentResponse" : {
         "required" : [ "confirmedTransactionId", "dueDate", "id", "plannedAmount", "sourceId", "sourceType", "status", "title", "yearMonth" ],
         "type" : "object",
@@ -9514,6 +9621,15 @@
             "description" : "ISO day of week (1 = Monday .. 7 = Sunday)",
             "format" : "int32",
             "example" : 3
+          },
+          "exercises" : {
+            "maxItems" : 30,
+            "minItems" : 0,
+            "type" : "array",
+            "description" : "Optional planned exercises (sets, reps, weight) for this workout day",
+            "items" : {
+              "$ref" : "#/components/schemas/PlannedExerciseDto"
+            }
           },
           "kind" : {
             "$ref" : "#/components/schemas/WorkoutKind"

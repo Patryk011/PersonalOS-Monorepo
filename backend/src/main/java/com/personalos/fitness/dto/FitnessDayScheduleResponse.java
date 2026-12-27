@@ -12,5 +12,8 @@ public record FitnessDayScheduleResponse(
         LocalDate date,
 
         @Schema(description = "Day's fitness summary", requiredMode = Schema.RequiredMode.REQUIRED)
-        DashboardFitnessSummary summary
+        DashboardFitnessSummary summary,
+
+        @Schema(description = "Planned exercises for this day (deload-adjusted when applicable)", requiredMode = Schema.RequiredMode.REQUIRED)
+        List<PlannedExerciseDto> plannedExercises
 ) {}

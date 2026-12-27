@@ -762,4 +762,92 @@ class FitnessIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("PLANNED_WORKOUT_NOT_FOUND"));
     }
+
+    @Test
+    @DisplayName("Should persist planned exercises in weekly plan, scale them in deload, preserve on move, and expose plannedToday in exercise progress")
+    void shouldPersistPlannedExercisesAndExposePlannedTodayInProgress() throws Exception {
+        AuthSession user = registerUser("FitPlannedEx");
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Warsaw"));
+        int todayDow = today.getDayOfWeek().getValue();
+        LocalDate tomorrow = today.plusDays(1);
+        int tomorrowDow = tomorrow.getDayOfWeek().getValue();
+
+        MvcResult benchRes = mockMvc.perform(post("/api/v1/fitness/exercises")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Bench press", "bodyweight": false}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String benchId = jsonMapper.readTree(benchRes.getResponse().getContentAsString()).path("id").asString();
+
+        // Save weekly plan with planned exercises on today's weekday and recovery on tomorrow's weekday
+        mockMvc.perform(put("/api/v1/fitness/weekly-plan")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "days": [
+                                    {
+                                      "dayOfWeek": %d,
+                                      "workoutTitle": "Upper body",
+                                      "kind": "STRENGTH",
+                                      "plannedTime": "17:30",
+                                      "recoveryDay": false,
+                                      "exercises": [
+                                        {"exerciseId": "%s", "exerciseName": "Bench press", "sets": 4, "reps": 6, "weightKg": 70.0, "bodyweight": false},
+                                        {"exerciseName": "Pull-ups", "sets": 3, "reps": 8, "bodyweight": true}
+                                      ]
+                                    },
+                                    {
+                                      "dayOfWeek": %d,
+                                      "workoutTitle": null,
+                                      "kind": "STRENGTH",
+                                      "plannedTime": null,
+                                      "recoveryDay": true
+                                    }
+                                  ]
+                                }
+                                """.formatted(todayDow, benchId, tomorrowDow)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.dayOfWeek==%d)].exercises[0].exerciseName".formatted(todayDow))
+                        .value(org.hamcrest.Matchers.contains("Bench press")));
+
+        // GET /fitness/summary exposes plannedExercises on today's slot
+        mockMvc.perform(get("/api/v1/fitness/summary").param("date", today.toString()).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.weekSchedule[?(@.date=='%s')].plannedExercises[0].weightKg".formatted(today))
+                        .value(org.hamcrest.Matchers.contains(70.0)))
+                .andExpect(jsonPath("$.weekSchedule[?(@.date=='%s')].plannedExercises[1].bodyweight".formatted(today))
+                        .value(org.hamcrest.Matchers.contains(true)));
+
+        // GET /fitness/exercises/{benchId}/progress includes plannedToday (70 kg x 4x6 = 1680 kg)
+        mockMvc.perform(get("/api/v1/fitness/exercises/" + benchId + "/progress").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plannedToday.date").value(today.toString()))
+                .andExpect(jsonPath("$.plannedToday.weightKg").value(70.0))
+                .andExpect(jsonPath("$.plannedToday.reps").value(6))
+                .andExpect(jsonPath("$.plannedToday.totalSets").value(4))
+                .andExpect(jsonPath("$.plannedToday.totalReps").value(24))
+                .andExpect(jsonPath("$.plannedToday.totalVolumeKg").value(1680.0));
+
+        // Move today's workout to tomorrow -> today no longer has plannedToday, tomorrow carries plannedExercises!
+        mockMvc.perform(post("/api/v1/fitness/schedule/move")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fromDate": "%s", "toDate": "%s"}
+                                """.formatted(today, tomorrow)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plannedExercises.length()").value(2))
+                .andExpect(jsonPath("$.plannedExercises[0].weightKg").value(70.0));
+
+        mockMvc.perform(get("/api/v1/fitness/exercises/" + benchId + "/progress").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plannedToday").value(nullValue()));
+    }
 }

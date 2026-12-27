@@ -1,10 +1,14 @@
 package com.personalos.fitness.model;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,6 +16,8 @@ import lombok.Setter;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -51,6 +57,10 @@ public class FitnessWeeklyPlanEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @OneToMany(mappedBy = "weeklyPlan", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("sortOrder ASC")
+    private List<FitnessWeeklyPlanExerciseEntity> exercises = new ArrayList<>();
+
     public FitnessWeeklyPlanEntity(
             UUID id,
             UUID userId,
@@ -71,6 +81,11 @@ public class FitnessWeeklyPlanEntity {
         this.plannedTime = plannedTime;
         this.recoveryDay = recoveryDay;
         this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
+    }
+
+    public void addExercise(FitnessWeeklyPlanExerciseEntity exercise) {
+        exercise.setWeeklyPlan(this);
+        this.exercises.add(exercise);
     }
 
     public boolean isConfigured() {
