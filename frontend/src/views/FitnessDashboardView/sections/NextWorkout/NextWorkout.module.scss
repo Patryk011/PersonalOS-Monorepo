@@ -31,6 +31,8 @@
   text-align: right;
 }
 
-.action {
-  justify-self: start;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8);
 }

@@ -71,8 +71,24 @@ const workouts = [
   workout('upper body', '2027-01-06'),
 ]
 
+const schedule = Array.from({ length: 14 }, (_, index) => {
+  const { workoutTitle = null } = plan.find(({ dayOfWeek }) => dayOfWeek === (index % 7) + 1) ?? {}
+  return {
+    date: `2027-01-${index + 11}`,
+    plannedExercises: [],
+    summary: {
+      completedWorkoutId: null,
+      deloadWeek: false,
+      plannedTime: null,
+      recoveryDay: !workoutTitle,
+      status: index === 0 ? ('DONE' as const) : ('PLANNED' as const),
+      workoutTitle,
+    },
+  }
+})
+
 test('the nearest planned workouts come first, then other gym workouts done before', () => {
-  expect(toLogOptions({ plan, workouts }, wednesday)).toEqual([
+  expect(toLogOptions({ plan, schedule, workouts }, wednesday)).toEqual([
     { detail: 'Planned today, 4 exercises', kind: 'STRENGTH', title: 'Upper body' },
     { detail: 'Planned Sunday', kind: 'OTHER', title: '5 km run' },
     { detail: 'Planned Monday, 4 exercises', kind: 'STRENGTH', title: 'Lower body' },
@@ -81,17 +97,20 @@ test('the nearest planned workouts come first, then other gym workouts done befo
 })
 
 test('a workout already done today is no longer planned for today', () => {
-  const [first] = toLogOptions({ plan, workouts: [workout('Upper body', '2027-01-13'), ...workouts] }, wednesday)
+  const done = schedule.map((day) =>
+    day.date === '2027-01-13' ? { ...day, summary: { ...day.summary, status: 'DONE' as const } } : day,
+  )
+  const [first] = toLogOptions({ plan, schedule: done, workouts }, wednesday)
 
   expect(first?.title).toBe('5 km run')
 })
 
 test('the first gym workout of the list that has exercises can be repeated', () => {
-  const options = toLogOptions({ plan, workouts }, wednesday)
+  const options = toLogOptions({ plan, schedule, workouts }, wednesday)
 
   expect(findRepeat(options, workouts)).toEqual({ day: 'Wednesday, 6 January', title: 'upper body' })
   expect(findRepeat(options, [])).toBeUndefined()
-  expect(toLogOptions({ plan: [], workouts: [] }, wednesday)).toEqual([])
+  expect(toLogOptions({ plan: [], schedule: [], workouts: [] }, wednesday)).toEqual([])
 })
 
 test('the first exercise with a set left is open until another one is chosen', () => {

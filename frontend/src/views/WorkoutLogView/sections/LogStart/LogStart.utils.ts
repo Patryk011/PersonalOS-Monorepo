@@ -22,14 +22,16 @@ const toWhen = (day: Date, daysAhead: number) => {
 }
 
 export const toLogOptions = (
-  { plan, workouts }: Pick<IWorkoutLog, 'plan' | 'workouts'>,
+  { plan, schedule, workouts }: Pick<IWorkoutLog, 'plan' | 'schedule' | 'workouts'>,
   today: Date,
 ): ReadonlyArray<ILogOption> => {
-  const planned = toPlannedWorkouts({ plan, workouts }, today).map(({ day, daysAhead, kind, last, title }) => ({
-    detail: `${toWhen(day, daysAhead)}${toExerciseCount(last)}`,
-    kind,
-    title,
-  }))
+  const planned = toPlannedWorkouts({ plan, schedule, workouts }, today).map(
+    ({ day, daysAhead, kind, last, title }) => ({
+      detail: `${toWhen(day, daysAhead)}${toExerciseCount(last)}`,
+      kind,
+      title,
+    }),
+  )
   const done = workouts
     .filter(({ kind }) => kind === 'STRENGTH')
     .map((workout) => ({

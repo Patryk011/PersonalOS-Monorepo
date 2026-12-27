@@ -10,6 +10,8 @@ export type TTrainingDay = TSchemas['WeeklyPlanDayDto']
 
 export type TPlanItem = TSchemas['PlanItemResponse']
 
+export type TWorkoutMove = TSchemas['MovePlannedWorkoutRequest']
+
 export type TNewExercise = Pick<TExercise, 'bodyweight' | 'name'>
 
 export interface IWorkoutLog {
@@ -17,6 +19,7 @@ export interface IWorkoutLog {
   exercises: ReadonlyArray<TExercise>
   plan: ReadonlyArray<TTrainingDay>
   planItems: ReadonlyArray<TPlanItem>
+  schedule: ReadonlyArray<TSchemas['FitnessDayScheduleResponse']>
   week: TSchemas['FitnessOverviewResponse']
   workouts: ReadonlyArray<TWorkout>
 }

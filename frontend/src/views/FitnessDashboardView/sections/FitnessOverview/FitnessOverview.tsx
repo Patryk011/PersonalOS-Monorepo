@@ -13,6 +13,7 @@ import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 import { WeeklyPlanDialog } from '@components/WeeklyPlanDialog/WeeklyPlanDialog'
 
+import { MoveDialog } from '../MoveDialog/MoveDialog'
 import { NextWorkout } from '../NextWorkout/NextWorkout'
 import { RecentWorkouts } from '../RecentWorkouts/RecentWorkouts'
 import { WeekSchedule } from '../WeekSchedule/WeekSchedule'
@@ -23,7 +24,8 @@ import { fitnessOverviewVariants } from './FitnessOverview.variants'
 import styles from './FitnessOverview.module.scss'
 
 export const FitnessOverview = ({ timeZone, today, weekStartsOn }: IFitnessOverviewProps) => {
-  const { hasFailed, log, retry, savePlan, start, unsaved } = useWorkoutLog(today)
+  const { hasFailed, log, moveWorkout, retry, savePlan, start, unsaved } = useWorkoutLog(today)
+  const [isMoving, setIsMoving] = useState(false)
   const [isPlanning, setIsPlanning] = useState(false)
 
   const next = log && toPlannedWorkouts(log, today).at(0)
@@ -48,7 +50,13 @@ export const FitnessOverview = ({ timeZone, today, weekStartsOn }: IFitnessOverv
     <div className={fitnessOverviewVariants({ isSplit: hasTraining })}>
       <div className={styles.main}>
         {log.active || next ? (
-          <NextWorkout active={log.active} next={next} onStart={start} timeZone={timeZone} />
+          <NextWorkout
+            active={log.active}
+            next={next}
+            onMove={() => setIsMoving(true)}
+            onStart={start}
+            timeZone={timeZone}
+          />
         ) : (
           <FirstStep description={fitnessOverviewText.planDescription} title={fitnessOverviewText.planTitle}>
             <Button icon="calendar-days" onClick={() => setIsPlanning(true)}>
@@ -62,6 +70,15 @@ export const FitnessOverview = ({ timeZone, today, weekStartsOn }: IFitnessOverv
         {log.week.recentWorkouts.length > 0 && <RecentWorkouts workouts={log.week.recentWorkouts} />}
       </div>
       {hasTraining && <WeekSchedule today={toIsoDay(today)} week={log.week} workouts={log.workouts} />}
+      {next && (
+        <MoveDialog
+          isOpen={isMoving}
+          onClose={() => setIsMoving(false)}
+          onMove={moveWorkout}
+          today={toIsoDay(today)}
+          workout={next}
+        />
+      )}
       <WeeklyPlanDialog
         isOpen={isPlanning}
         onClose={() => setIsPlanning(false)}
