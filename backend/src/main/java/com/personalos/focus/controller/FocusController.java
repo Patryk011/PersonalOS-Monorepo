@@ -4,6 +4,7 @@ import com.personalos.common.exception.ApiProblemDetail;
 import com.personalos.focus.dto.ActiveFocusSessionResponse;
 import com.personalos.focus.dto.FinishFocusSessionRequest;
 import com.personalos.focus.dto.FocusDayStatResponse;
+import com.personalos.focus.dto.FocusHourStatResponse;
 import com.personalos.focus.dto.FocusOverviewResponse;
 import com.personalos.focus.dto.FocusSessionResponse;
 import com.personalos.focus.dto.FocusTargetRequest;
@@ -71,7 +72,7 @@ public class FocusController {
     @GetMapping(value = "/daily-stats", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(
             operationId = "getFocusDailyStats",
-            summary = "Get daily focus stats for a date range (defaults to last 12 weeks / 84 days)"
+            summary = "Get daily focus stats for a date range up to 371 days (defaults to last 12 weeks / 84 days)"
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Daily focus stats returned"),
@@ -86,6 +87,26 @@ public class FocusController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
     ) {
         return ResponseEntity.ok(focusService.getDailyStats(currentUser.userId(), from, to));
+    }
+
+    @GetMapping(value = "/hourly-stats", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            operationId = "getFocusHourlyStats",
+            summary = "Get 24-hour focus distribution in the user's timezone for a date range up to 371 days"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "24 hourly focus buckets returned"),
+            @ApiResponse(responseCode = "400", description = "Invalid date range",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class))),
+            @ApiResponse(responseCode = "401", description = "Not authenticated",
+                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ApiProblemDetail.class)))
+    })
+    public ResponseEntity<List<FocusHourStatResponse>> getHourlyStats(
+            @AuthenticationPrincipal AuthenticatedUser currentUser,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
+    ) {
+        return ResponseEntity.ok(focusService.getHourlyStats(currentUser.userId(), from, to));
     }
 
     @GetMapping(value = "/sessions/active", produces = MediaType.APPLICATION_JSON_VALUE)
