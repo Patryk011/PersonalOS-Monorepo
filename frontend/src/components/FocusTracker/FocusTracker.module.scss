@@ -1,0 +1,126 @@
+@use '@theme/mixins' as *;
+
+$cell: 0.6875rem;
+$gap: 3px;
+$outline: 2px;
+
+.focusTracker {
+  min-width: 0;
+}
+
+.tracker {
+  display: flex;
+  align-items: flex-end;
+}
+
+.year {
+  flex-direction: row-reverse;
+  gap: var(--spacing-6);
+  text-align: right;
+
+  .weekday {
+    justify-content: flex-end;
+  }
+
+  @include from('md') {
+    flex-direction: row;
+    gap: 0;
+
+    .weekday {
+      justify-content: flex-start;
+    }
+  }
+}
+
+.weekdays {
+  display: grid;
+  flex: none;
+  grid-template-rows: repeat(7, $cell);
+  gap: $gap;
+  width: 2.25rem;
+  padding-bottom: $outline;
+}
+
+.weekday {
+  display: flex;
+  align-items: center;
+  height: $cell;
+}
+
+.scroller {
+  direction: rtl;
+  overflow-x: auto;
+  margin: 0 (-$outline);
+  padding: 0 $outline $outline;
+}
+
+.weeks {
+  direction: ltr;
+  width: max-content;
+}
+
+.months,
+.days {
+  display: grid;
+  grid-auto-columns: $cell;
+  gap: $gap;
+}
+
+.months {
+  height: 1.25rem;
+  text-align: left;
+  white-space: nowrap;
+
+  > * {
+    width: 0;
+  }
+}
+
+.days {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, $cell);
+}
+
+.cell {
+  --accent: var(--colors-focus);
+
+  flex: none;
+  width: $cell;
+  height: $cell;
+  border-radius: 2px;
+}
+
+.level0 {
+  border: 1px solid var(--colors-border);
+  background: var(--colors-surface);
+}
+
+@each $level, $share in (1: 28%, 2: 52%, 3: 76%) {
+  .level#{$level} {
+    background: color-mix(in srgb, var(--colors-focus) #{$share}, var(--colors-background));
+  }
+}
+
+.level4 {
+  background: var(--colors-focus);
+}
+
+.planned {
+  @include planned;
+}
+
+.outlined {
+  outline: $outline solid var(--colors-text);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-12);
+  white-space: nowrap;
+}
+
+.most {
+  margin-right: var(--spacing-12);
+}

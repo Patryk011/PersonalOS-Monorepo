@@ -1,0 +1,39 @@
+@use '@theme/mixins' as *;
+
+.year {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  margin-top: var(--spacing-16);
+
+  @include from('md') {
+    margin-top: var(--spacing-24);
+  }
+}
+
+.day {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8);
+
+  @include from('md') {
+    flex: none;
+  }
+}
+
+.detail {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 14rem;
+  text-align: center;
+}
+
+.amounts {
+  display: flex;
+  gap: var(--spacing-16);
+}

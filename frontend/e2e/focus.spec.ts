@@ -305,3 +305,34 @@ test('A new account is led from the dashboard to its first session', async ({ pa
   await main.getByRole('link', { name: 'Start focus' }).click()
   await expect(main.getByRole('button', { name: 'Start focus' })).toBeVisible()
 })
+
+test('Statistics show the last year, any of its days, the weekly trend and the best hours', async ({ page }) => {
+  await page.setViewportSize({ height: 800, width: 320 })
+  await mockFocus(page, null)
+  await page.route('**/api/v1/focus/daily-stats?*', async (route) => {
+    const from = Date.parse(new URL(route.request().url()).searchParams.get('from') ?? '')
+    const days = Array.from({ length: 371 }, (_, index) => ({
+      actualSeconds: index < 366 ? 3600 : 0,
+      completedSessions: 1,
+      date: new Date(from + index * 86_400_000).toISOString().slice(0, 10),
+      plannedSeconds: 18_000,
+    }))
+    await route.fulfill({ json: days })
+  })
+  await page.route('**/api/v1/focus/hourly-stats?*', (route) =>
+    route.fulfill({
+      json: Array.from({ length: 24 }, (_, hour) => ({ actualSeconds: hour === 9 ? 3600 : 0, hour })),
+    }),
+  )
+  const main = await openPage(page, '/focus/statistics')
+
+  await expect(page.getByRole('link', { name: 'Statistics' })).toBeInViewport({ ratio: 1 })
+  const year = main.getByRole('region', { name: 'Last 12 months' })
+  await expect(year).toContainText('366 h of focus on 366 days since 12 January 2026.')
+  await expect(year.getByRole('status')).toHaveText('Wednesday, 13 January, todayActual 0 minPlanned 5 h')
+  await year.getByRole('button', { name: 'Previous day' }).click()
+  await expect(year.getByRole('status')).toHaveText('Tuesday, 12 JanuaryActual 1 hPlanned 5 h')
+  await expect(main.getByRole('region', { name: 'Weekly trend' }).getByRole('listitem')).toHaveCount(8)
+  await expect(main.getByRole('region', { name: 'Best time of day' })).toContainText('from 09:00 to 10:00')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
