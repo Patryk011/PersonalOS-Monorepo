@@ -6,6 +6,7 @@ export const formErrorText = {
 }
 
 export const fieldByErrorCode: TFormErrors = {
+  CATEGORY_ALREADY_EXISTS: 'name',
   EMAIL_ALREADY_REGISTERED: 'email',
   INVALID_CREDENTIALS: 'password',
 }

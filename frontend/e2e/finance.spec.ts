@@ -126,6 +126,21 @@ const settlePayment = (data: TData, id: string, body: null | Record<string, unkn
   }
 }
 
+const toBudgets = ({ categories, transactions }: TData) =>
+  categories.map(({ id, monthlyLimitMinor, name }) => {
+    const limit = Number(monthlyLimitMinor ?? 0)
+    const spent = transactions
+      .filter(({ categoryId }) => categoryId === id)
+      .reduce((sum, { amount }) => sum + (amount as ReturnType<typeof toMoney>).amountMinor, 0)
+    return {
+      categoryId: id,
+      categoryName: name,
+      limit: toMoney(limit),
+      remaining: toMoney(limit - spent),
+      spent: toMoney(spent),
+    }
+  })
+
 const mockFinance = async (page: Page, start = usedData) => {
   const data = structuredClone(start)
   const sent: Array<{ body: unknown; path: string }> = []
@@ -138,6 +153,10 @@ const mockFinance = async (page: Page, start = usedData) => {
     const [resource = '', id = '', action] = path.split('/')
     const key = resource as TResource
 
+    if (resource === 'summary') {
+      await route.fulfill({ json: { categories: toBudgets(data) } })
+      return
+    }
     if (method === 'GET') {
       const month = searchParams.get('month') ?? ''
       const type = searchParams.get('type')
@@ -150,6 +169,18 @@ const mockFinance = async (page: Page, start = usedData) => {
 
     const body = request.postDataJSON()
     sent.push({ body, path: `${method} ${path}` })
+    if (resource === 'budgets') {
+      data.categories = data.categories.map((category) =>
+        category.id === body.categoryId ? { ...category, monthlyLimitMinor: body.limitMinor } : category,
+      )
+      await route.fulfill({ status: 204 })
+      return
+    }
+    if (key === 'categories' && data.categories.some(({ name }) => name === body?.name)) {
+      const problem = { code: 'CATEGORY_ALREADY_EXISTS', detail: 'A category with this name already exists' }
+      await route.fulfill({ json: problem, status: 409 })
+      return
+    }
     if (action) {
       settlePayment(data, id, action === 'confirm' ? body : null)
       await route.fulfill({ json: {} })
@@ -386,4 +417,35 @@ test('adds, changes and deletes regular income', async ({ page }) => {
     .getByRole('button', { name: 'Delete' })
     .click()
   await expect(main.getByRole('heading', { name: 'No income yet' })).toBeVisible()
+})
+
+test('adds a category, goes over its limit, raises it and deletes the category', async ({ page }) => {
+  const sent = await mockFinance(page)
+  const main = await openPage(page, '/finance/budgets')
+
+  await expect(main.getByRole('listitem').filter({ hasText: 'Groceries' })).toContainText('No limit')
+  await main.getByRole('button', { name: 'Add category' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add category' })
+  await dialog.getByLabel('Name').fill('Groceries')
+  await dialog.getByLabel('Monthly limit, PLN').fill('150')
+  await dialog.getByRole('button', { name: 'Add category' }).click()
+  await expect(dialog.getByText('A category with this name already exists')).toBeVisible()
+  await dialog.getByLabel('Name').fill('Gifts')
+  await dialog.getByRole('button', { name: 'Add category' }).click()
+  await expect(main.getByRole('listitem').filter({ hasText: 'Gifts' })).toContainText('150.00 PLN left')
+  expect(sent.at(-1)?.body).toEqual({ monthlyLimitMinor: 15000, name: 'Gifts' })
+
+  await main.getByRole('button', { name: 'Options for Groceries' }).click()
+  const edit = page.getByRole('dialog', { name: 'Edit category' })
+  await edit.getByLabel('Monthly limit, PLN').fill('100')
+  await edit.getByRole('button', { name: 'Save changes' }).click()
+  await expect(main.getByRole('listitem').filter({ hasText: 'Groceries' })).toContainText('42.60 PLN over the limit')
+  await expect(main.getByText('The mark on the Groceries bar is its 100.00 PLN limit.')).toBeVisible()
+  await expect(main.getByRole('heading', { name: '142.60 PLN spent' })).toBeVisible()
+  expect(sent.at(-1)).toEqual({ body: { categoryId: 'groceries', limitMinor: 10000 }, path: 'PUT budgets' })
+
+  await main.getByRole('button', { name: 'Options for Gifts' }).click()
+  await edit.getByRole('button', { name: 'Delete' }).click()
+  await page.getByRole('dialog', { name: 'Delete this category?' }).getByRole('button', { name: 'Delete' }).click()
+  await expect(main.getByRole('listitem').filter({ hasText: 'Gifts' })).toBeHidden()
 })

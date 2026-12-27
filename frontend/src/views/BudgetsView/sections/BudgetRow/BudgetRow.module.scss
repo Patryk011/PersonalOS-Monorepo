@@ -1,0 +1,62 @@
+@use '@theme/mixins' as *;
+
+.budgetRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--spacing-8) var(--spacing-12);
+  align-items: center;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--colors-border);
+  overflow-wrap: anywhere;
+
+  &:last-child {
+    border-bottom: 1px solid var(--colors-border);
+  }
+
+  @include from('md') {
+    grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr) 11rem 3rem 2.5rem;
+    gap: var(--spacing-24);
+    min-height: 3.75rem;
+    padding: var(--spacing-6) 0;
+  }
+}
+
+.bar {
+  grid-row: 2;
+  grid-column: 1 / -1;
+
+  @include from('md') {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
+.spent {
+  grid-row: 3;
+  grid-column: 1 / -1;
+
+  @include from('md') {
+    grid-row: 1;
+    grid-column: 3;
+    text-align: right;
+  }
+}
+
+.percent {
+  grid-row: 1;
+  grid-column: 2;
+  text-align: right;
+
+  @include from('md') {
+    grid-column: 4;
+  }
+}
+
+.edit {
+  grid-row: 1;
+  grid-column: 3;
+
+  @include from('md') {
+    grid-column: 5;
+  }
+}

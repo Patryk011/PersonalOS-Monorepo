@@ -18,6 +18,8 @@ export const accountMetadata: Metadata = { title: 'Account settings' }
 
 export const appearanceMetadata: Metadata = { title: 'Appearance' }
 
+export const budgetsMetadata: Metadata = { title: 'Budgets' }
+
 export const calendarMetadata: Metadata = { title: 'Calendar' }
 
 export const dashboardMetadata: Metadata = { title: 'Dashboard' }
