@@ -5,12 +5,13 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
+import { useMusic } from '@hooks/useMusic/useMusic'
 import { useSession } from '@hooks/useSession/useSession'
 
 import { Button } from '@ui/Button/Button'
 import { Typography } from '@ui/Typography/Typography'
 
-import { settingsPage } from '../AppShell.consts'
+import { musicHref, settingsPage } from '../AppShell.consts'
 import { findPage } from '../AppShell.utils'
 import { HeaderDay } from './HeaderDay/HeaderDay'
 import { pageHeaderMessages } from './PageHeader.messages'
@@ -20,10 +21,15 @@ import { actionsVariants, dateVariants } from './PageHeader.variants'
 import styles from './PageHeader.module.scss'
 
 export const PageHeader = ({ messages }: IPageHeaderMessages) => {
-  const page = findPage(usePathname())
+  const music = useMusic()
+  const pathname = usePathname()
   const session = useSession()
 
-  const { backToSettings, notFound, openProfile, quickAdd } = { ...pageHeaderMessages, ...messages }
+  const { backToSettings, notFound, openProfile, pauseMusic, playMusic, quickAdd } = {
+    ...pageHeaderMessages,
+    ...messages,
+  }
+  const page = findPage(pathname)
   const title = page?.title ?? notFound
   const isSubpage = page?.backHref !== undefined
 
@@ -53,6 +59,17 @@ export const PageHeader = ({ messages }: IPageHeaderMessages) => {
         </div>
       </div>
       <div className={actionsVariants({ isSubpage })}>
+        {music && music.tracks.length > 0 && pathname !== musicHref && (
+          <Button
+            icon={music.isPlaying ? 'pause' : 'play'}
+            isIconOnly
+            onClick={music.isPlaying ? music.pause : music.play}
+            title={music.isPlaying ? pauseMusic : playMusic}
+            variant="ghost"
+          >
+            {music.isPlaying ? pauseMusic : playMusic}
+          </Button>
+        )}
         <Button className={styles.quickAdd} disabled icon="plus" variant="secondary">
           {quickAdd}
         </Button>

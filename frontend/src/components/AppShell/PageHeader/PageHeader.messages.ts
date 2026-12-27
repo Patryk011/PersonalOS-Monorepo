@@ -4,5 +4,7 @@ export const pageHeaderMessages: Required<NonNullable<IPageHeaderMessages['messa
   backToSettings: 'Back to settings',
   notFound: 'Not found',
   openProfile: 'Your profile',
+  pauseMusic: 'Pause music',
+  playMusic: 'Play music',
   quickAdd: 'Quick add',
 }

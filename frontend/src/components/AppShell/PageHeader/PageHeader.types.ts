@@ -3,6 +3,8 @@ export interface IPageHeaderMessages {
     backToSettings?: string
     notFound?: string
     openProfile?: string
+    pauseMusic?: string
+    playMusic?: string
     quickAdd?: string
   }
 }
