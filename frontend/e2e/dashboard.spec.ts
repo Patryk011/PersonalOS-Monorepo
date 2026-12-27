@@ -130,3 +130,44 @@ test('The next payment is confirmed on the Dashboard', async ({ page }) => {
   await expect(summary).toContainText('Phone, 210.00 PLN')
   await expect(page.getByRole('dialog')).toBeHidden()
 })
+
+test('The running session is paused and ended on the Dashboard', async ({ page }) => {
+  const session = {
+    id: 'session',
+    kind: 'FOCUS_WORK',
+    pausedAt: null,
+    pausedSeconds: 0,
+    plannedSeconds: 3000,
+    plannedSessionsToday: 6,
+    serverTime: '2027-01-13T10:18:00Z',
+    sessionNumber: 4,
+    startedAt: '2027-01-13T10:00:00Z',
+    status: 'RUNNING',
+    taskId: 'task',
+    taskTitle: 'Finish client proposal',
+  }
+  const day: { activeSession: null | object } = { activeSession: session }
+  const upcoming = [{ durationSeconds: 3600, id: 'lunch', startTime: '12:00', title: 'Lunch break', type: 'BREAK' }]
+  await page.clock.setFixedTime('2027-01-13T10:18:00Z')
+  await page.route('**/api/v1/dashboard', (route) => route.fulfill({ json: { ...fullDay, ...day, upcoming } }))
+  await page.route('**/api/v1/focus/sessions/session/*', async (route) => {
+    const isPause = route.request().url().endsWith('/pause')
+    day.activeSession = isPause ? { ...session, pausedAt: '2027-01-13T10:18:00Z', status: 'PAUSED' } : null
+    await route.fulfill({ json: {} })
+  })
+  const main = await openPage(page, '/dashboard')
+  const card = main.getByRole('region', { name: 'Current session' })
+
+  await expect(card).toContainText('Now, focus session 4 of 6')
+  await expect(card).toContainText('32:00left, ends at 11:50')
+  await expect(card.getByRole('listitem')).toHaveText('12:00Lunch breakPlanned 1 h')
+
+  await page.getByRole('link', { name: 'Daily Planner' }).click()
+  await expect(page.getByRole('banner').getByRole('link', { name: '32:00' })).toBeVisible()
+  await page.getByRole('link', { name: 'Dashboard' }).click()
+
+  await card.getByRole('button', { name: 'Pause' }).click()
+  await expect(card).toContainText('Paused at 11:18')
+  await card.getByRole('button', { name: 'End session' }).click()
+  await expect(card).toBeHidden()
+})

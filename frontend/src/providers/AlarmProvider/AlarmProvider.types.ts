@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { Dispatch, ReactNode, SetStateAction } from 'react'
 
 export interface IAlarm {
   endsAt: number
@@ -7,7 +7,7 @@ export interface IAlarm {
 
 export interface IAlarmContextValue {
   alarm?: IAlarm
-  setAlarm: (alarm?: IAlarm) => void
+  setAlarm: Dispatch<SetStateAction<IAlarm | undefined>>
 }
 
 export interface IAlarmProviderProps {

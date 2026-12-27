@@ -5,6 +5,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import { AlarmContext } from '@providers/AlarmProvider/AlarmProvider'
 import type { IAlarm } from '@providers/AlarmProvider/AlarmProvider.types'
 
+import { toAlarm } from '../useAlarm/useAlarm.utils'
+import { loadDashboard } from '../useDashboard/useDashboard.utils'
 import { useSettings } from '../useSettings/useSettings'
 import { useTemporary } from '../useTemporary/useTemporary'
 import { alarmMessages, noticeSeconds, timerPath } from './useSessionAlarm.consts'
@@ -12,7 +14,7 @@ import type { IAlarmMessage } from './useSessionAlarm.types'
 import { playChime, showBrowserMessage } from './useSessionAlarm.utils'
 
 export const useSessionAlarm = () => {
-  const alarm = use(AlarmContext)?.alarm
+  const { alarm, setAlarm } = use(AlarmContext) ?? {}
   const pathname = usePathname()
   const router = useRouter()
   const { settings } = useSettings()
@@ -27,6 +29,16 @@ export const useSessionAlarm = () => {
     showBrowserMessage(message)
     setNotice(message)
   })
+
+  useEffect(() => {
+    if (!setAlarm) {
+      return
+    }
+    loadDashboard().then(
+      ({ activeSession, clockOffset }) => setAlarm((current) => current ?? toAlarm(activeSession, clockOffset)),
+      () => undefined,
+    )
+  }, [setAlarm])
 
   useEffect(() => {
     const delay = alarm ? alarm.endsAt - Date.now() : 0

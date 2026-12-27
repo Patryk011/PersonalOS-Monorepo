@@ -1,5 +1,6 @@
 import { apiRequest } from '@services/api/apiRequest'
 
+import { useAlarm } from '../useAlarm/useAlarm'
 import { useLoad } from '../useLoad/useLoad'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import { usePaymentActions } from '../usePaymentActions/usePaymentActions'
@@ -9,6 +10,8 @@ import { loadDashboard } from './useDashboard.utils'
 export const useDashboard = () => {
   const { data, hasFailed, retry, update } = useLoad(loadDashboard)
   const { save, unsaved } = useOptimisticSave()
+
+  useAlarm(data?.activeSession, data?.clockOffset)
 
   const refresh = () => loadDashboard().then((dashboard) => update(() => dashboard), retry)
 
@@ -29,5 +32,5 @@ export const useDashboard = () => {
     })
   }
 
-  return { ...actions, dashboard: data, hasFailed, retry, togglePriority, unsaved }
+  return { ...actions, dashboard: data, hasFailed, refresh, retry, togglePriority, unsaved }
 }

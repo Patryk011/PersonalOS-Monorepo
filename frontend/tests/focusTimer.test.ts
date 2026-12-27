@@ -2,10 +2,10 @@ import { expect, test } from 'vitest'
 
 import { toCountdown } from '@utils/toCountdown/toCountdown'
 
+import { toAlarm } from '@hooks/useAlarm/useAlarm.utils'
 import type { IFocusData, ITimerInput, TFocusSession } from '@hooks/useFocusTimer/useFocusTimer.types'
 import {
   findNextLink,
-  toAlarm,
   toLinkChange,
   toLinks,
   toProgress,
@@ -43,12 +43,6 @@ const timerAt = (time: string, activeSession: null | TFocusSession, input: Parti
     ...input,
   })
 
-const alarmFor = (activeSession: null | TFocusSession) =>
-  toAlarm({
-    clockOffset: 60_000,
-    overview: { activeSession, todayCompletedSessions: 3, todayPlannedSessions: 6 },
-  })
-
 test('a running session counts down by the clock of the server', () => {
   const timer = timerAt('10:17:00', session, { clockOffset: 60_000 })
 
@@ -59,12 +53,12 @@ test('a running session counts down by the clock of the server', () => {
 })
 
 test('an alarm is set by the clock of this device and not while paused', () => {
-  expect(alarmFor({ ...session, pausedSeconds: 600 })).toEqual({
+  expect(toAlarm({ ...session, pausedSeconds: 600 }, 60_000)).toEqual({
     endsAt: Date.parse('2027-01-13T10:59:00Z'),
     kind: 'WORK',
   })
-  expect(alarmFor({ ...session, pausedAt: '2027-01-13T10:18:00Z' })).toBeUndefined()
-  expect(alarmFor(null)).toBeUndefined()
+  expect(toAlarm({ ...session, pausedAt: '2027-01-13T10:18:00Z' }, 60_000)).toBeUndefined()
+  expect(toAlarm(null, 60_000)).toBeUndefined()
 })
 
 test('paused time is not counted', () => {

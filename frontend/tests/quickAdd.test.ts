@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { TActiveSession } from '@hooks/useQuickAdd/useQuickAdd.types'
+import type { TActiveSession } from '@hooks/useDashboard/useDashboard.types'
 
 import { toQuickActions } from '@components/AppShell/QuickAdd/QuickAdd.utils'
 

@@ -2,11 +2,11 @@ import { useState } from 'react'
 
 import { apiRequest } from '@services/api/apiRequest'
 
+import type { TActiveSession } from '../useDashboard/useDashboard.types'
 import { loadDashboard } from '../useDashboard/useDashboard.utils'
 import { announceChange } from '../useLoad/useLoad.utils'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import type { TNewTask } from '../usePlanner/usePlanner.types'
-import type { TActiveSession } from './useQuickAdd.types'
 
 const addTask = async (task: TNewTask) => {
   await apiRequest('post', '/api/v1/tasks', task)
