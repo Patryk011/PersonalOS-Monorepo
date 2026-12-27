@@ -14,7 +14,9 @@ import com.personalos.planner.dto.TaskResponse;
 import com.personalos.planner.dto.UpdateTaskRequest;
 import com.personalos.planner.service.TaskService;
 import com.personalos.review.dto.SaveWeeklyReviewRequest;
+import com.personalos.review.dto.WeeklyReviewExpenseHighlight;
 import com.personalos.review.dto.WeeklyReviewHistoryItem;
+import com.personalos.review.dto.WeeklyReviewIncomeItem;
 import com.personalos.review.dto.WeeklyReviewResponse;
 import com.personalos.review.model.WeeklyReviewEntity;
 import com.personalos.review.repository.WeeklyReviewRepository;
@@ -39,13 +41,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class WeeklyReviewServiceImpl implements WeeklyReviewService {
-
-    private static final int DEFAULT_MEDITATION_WEEK_SLOTS = 14;
 
     private final WeeklyReviewRepository reviewRepository;
     private final AccountService accountService;
@@ -201,6 +202,18 @@ public class WeeklyReviewServiceImpl implements WeeklyReviewService {
                 ? extractPriorities(saved)
                 : nextWeekTasks.stream().map(TaskResponse::title).toList();
 
+        int meditationPlannedSlots = (int) meditation.weekDays().stream()
+                .flatMap(day -> Stream.of(day.morning(), day.evening()))
+                .filter(slot -> slot.plannedTime() != null)
+                .count();
+
+        WeeklyReviewExpenseHighlight largestExpense = finance.largestExpense() != null
+                ? new WeeklyReviewExpenseHighlight(finance.largestExpense().title(), finance.largestExpense().amount())
+                : null;
+        List<WeeklyReviewIncomeItem> incomeItems = finance.incomeItems().stream()
+                .map(i -> new WeeklyReviewIncomeItem(i.title(), i.amount(), i.date()))
+                .toList();
+
         return new WeeklyReviewResponse(
                 saved != null ? saved.getId() : null,
                 weekStart,
@@ -211,13 +224,15 @@ public class WeeklyReviewServiceImpl implements WeeklyReviewService {
                 focusCompleted,
                 focusDaily,
                 meditation.weekCompletedSessions(),
-                DEFAULT_MEDITATION_WEEK_SLOTS,
+                meditationPlannedSlots,
                 meditation.weekActualSeconds(),
                 fitness.completedWorkoutsInWeek(),
                 fitness.plannedWorkoutsInWeek(),
                 finance.confirmedIncome(),
                 finance.confirmedExpenses(),
                 finance.confirmedSavings(),
+                largestExpense,
+                incomeItems,
                 saved != null ? saved.getWins() : null,
                 saved != null ? saved.getDifficulties() : null,
                 saved != null ? saved.getLessons() : null,

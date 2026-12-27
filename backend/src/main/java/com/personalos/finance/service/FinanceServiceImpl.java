@@ -261,12 +261,31 @@ public class FinanceServiceImpl implements FinanceService {
         long saved = savings.stream().filter(SavingsContributionEntity::isConfirmed)
                 .mapToLong(SavingsContributionEntity::getAmountMinor).sum();
 
+        FinanceRangeTotals.ExpenseHighlight largestExpense = txs.stream()
+                .filter(t -> t.getType() == TransactionType.EXPENSE)
+                .max(Comparator.comparingLong(FinanceTransactionEntity::getAmountMinor))
+                .map(t -> new FinanceRangeTotals.ExpenseHighlight(t.getTitle(), new Money(t.getAmountMinor(), currency)))
+                .orElse(null);
+
+        List<FinanceRangeTotals.IncomeItem> incomeItems = txs.stream()
+                .filter(t -> t.getType() == TransactionType.INCOME)
+                .sorted(Comparator.comparing(FinanceTransactionEntity::getTransactionDate)
+                        .thenComparing(FinanceTransactionEntity::getCreatedAt))
+                .map(t -> new FinanceRangeTotals.IncomeItem(
+                        t.getTitle(),
+                        new Money(t.getAmountMinor(), currency),
+                        t.getTransactionDate()
+                ))
+                .toList();
+
         return new FinanceRangeTotals(
                 from,
                 to,
                 new Money(income, currency),
                 new Money(expenses, currency),
-                new Money(saved, currency)
+                new Money(saved, currency),
+                largestExpense,
+                incomeItems
         );
     }
 

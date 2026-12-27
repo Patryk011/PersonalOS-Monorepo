@@ -39,7 +39,7 @@ public record WeeklyReviewResponse(
         @Schema(description = "Completed meditation sessions in the week", requiredMode = Schema.RequiredMode.REQUIRED)
         int meditationCompletedSessions,
 
-        @Schema(description = "Total planned meditation slots for the week (14 for 2/day)", requiredMode = Schema.RequiredMode.REQUIRED)
+        @Schema(description = "Total planned meditation slots for the week based on scheduled meditation plan items", requiredMode = Schema.RequiredMode.REQUIRED)
         int meditationPlannedSlots,
 
         @Schema(description = "Total meditated seconds in the week", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -59,6 +59,12 @@ public record WeeklyReviewResponse(
 
         @Schema(description = "Confirmed savings contributions during the week", requiredMode = Schema.RequiredMode.REQUIRED)
         Money confirmedSavings,
+
+        @Schema(description = "Largest confirmed expense in the week, or null if none", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
+        WeeklyReviewExpenseHighlight largestExpense,
+
+        @Schema(description = "Confirmed income transactions recorded during the week", requiredMode = Schema.RequiredMode.REQUIRED)
+        List<WeeklyReviewIncomeItem> incomeItems,
 
         @Schema(description = "Reflection: wins", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
         String wins,

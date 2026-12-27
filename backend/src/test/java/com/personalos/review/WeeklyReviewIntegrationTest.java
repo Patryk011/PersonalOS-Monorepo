@@ -79,7 +79,23 @@ class WeeklyReviewIntegrationTest {
                                 """))
                 .andExpect(status().isCreated());
 
-        // 2. Meditation: 1 completed 20-min morning session on 2026-12-09
+        // 2. Meditation: 2 planned meditation slots + 1 completed 20-min morning session on 2026-12-09
+        mockMvc.perform(post("/api/v1/plan-items")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Morning meditation", "type": "MEDITATION", "date": "2026-12-09", "startTime": "07:00", "durationSeconds": 1200}
+                                """))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post("/api/v1/plan-items")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title": "Evening meditation", "type": "MEDITATION", "date": "2026-12-09", "startTime": "21:30", "durationSeconds": 1200}
+                                """))
+                .andExpect(status().isCreated());
         mockMvc.perform(post("/api/v1/meditation/sessions/log")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
@@ -116,6 +132,14 @@ class WeeklyReviewIntegrationTest {
                                 {"type": "EXPENSE", "title": "Rent", "amountMinor": 240000, "date": "2026-12-08"}
                                 """))
                 .andExpect(status().isCreated());
+        mockMvc.perform(post("/api/v1/finance/transactions")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"type": "EXPENSE", "title": "Groceries", "amountMinor": 14000, "date": "2026-12-09"}
+                                """))
+                .andExpect(status().isCreated());
 
         // Fetch Weekly Review for 2026-12-07..2026-12-13 -> verifies all 4 modules aggregated
         mockMvc.perform(get("/api/v1/weekly-reviews")
@@ -128,10 +152,17 @@ class WeeklyReviewIntegrationTest {
                 .andExpect(jsonPath("$.focusActualSeconds").value(3000))
                 .andExpect(jsonPath("$.focusCompletedSessions").value(1))
                 .andExpect(jsonPath("$.meditationCompletedSessions").value(1))
+                .andExpect(jsonPath("$.meditationPlannedSlots").value(2))
                 .andExpect(jsonPath("$.meditationActualSeconds").value(1200))
                 .andExpect(jsonPath("$.workoutsCompleted").value(1))
                 .andExpect(jsonPath("$.confirmedIncome.amountMinor").value(850000))
-                .andExpect(jsonPath("$.confirmedExpenses.amountMinor").value(240000));
+                .andExpect(jsonPath("$.confirmedExpenses.amountMinor").value(254000))
+                .andExpect(jsonPath("$.largestExpense.title").value("Rent"))
+                .andExpect(jsonPath("$.largestExpense.amount.amountMinor").value(240000))
+                .andExpect(jsonPath("$.incomeItems.length()").value(1))
+                .andExpect(jsonPath("$.incomeItems[0].title").value("Salary"))
+                .andExpect(jsonPath("$.incomeItems[0].amount.amountMinor").value(850000))
+                .andExpect(jsonPath("$.incomeItems[0].date").value("2026-12-11"));
 
         // Save reflection and 3 priorities for next week (2026-12-14)
         mockMvc.perform(put("/api/v1/weekly-reviews/2026-12-07")
@@ -200,6 +231,9 @@ class WeeklyReviewIntegrationTest {
                         .cookie(bob.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.wins").doesNotExist())
+                .andExpect(jsonPath("$.meditationPlannedSlots").value(0))
+                .andExpect(jsonPath("$.largestExpense").value(nullValue()))
+                .andExpect(jsonPath("$.incomeItems").isEmpty())
                 .andExpect(jsonPath("$.nextWeekPriorities").isEmpty());
     }
 

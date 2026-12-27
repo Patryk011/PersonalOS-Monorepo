@@ -9657,6 +9657,21 @@
         },
         "description" : "Single day inside a user's recurring weekly training plan."
       },
+      "WeeklyReviewExpenseHighlight" : {
+        "required" : [ "amount", "title" ],
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Transaction title",
+            "example" : "Rent"
+          }
+        },
+        "description" : "Largest confirmed expense recorded during the reviewed week."
+      },
       "WeeklyReviewHistoryItem" : {
         "required" : [ "completedAt", "id", "nextWeekPriorities", "weekEnd", "weekStart" ],
         "type" : "object",
@@ -9693,8 +9708,29 @@
         },
         "description" : "Compact summary of a previously saved weekly review."
       },
+      "WeeklyReviewIncomeItem" : {
+        "required" : [ "amount", "date", "title" ],
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "date" : {
+            "type" : "string",
+            "description" : "Transaction date (YYYY-MM-DD)",
+            "format" : "date",
+            "example" : "2027-01-08"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Income title",
+            "example" : "Salary"
+          }
+        },
+        "description" : "Confirmed income transaction recorded during the reviewed week."
+      },
       "WeeklyReviewResponse" : {
-        "required" : [ "completedAt", "confirmedExpenses", "confirmedIncome", "confirmedSavings", "difficulties", "focusActualSeconds", "focusCompletedSessions", "focusDailyStats", "focusPlannedSeconds", "id", "lessons", "meditationActualSeconds", "meditationCompletedSessions", "meditationPlannedSlots", "nextWeekPlannerTasks", "nextWeekPriorities", "nextWeekStart", "weekEnd", "weekStart", "wins", "workoutsCompleted", "workoutsPlanned" ],
+        "required" : [ "completedAt", "confirmedExpenses", "confirmedIncome", "confirmedSavings", "difficulties", "focusActualSeconds", "focusCompletedSessions", "focusDailyStats", "focusPlannedSeconds", "id", "incomeItems", "largestExpense", "lessons", "meditationActualSeconds", "meditationCompletedSessions", "meditationPlannedSlots", "nextWeekPlannerTasks", "nextWeekPriorities", "nextWeekStart", "weekEnd", "weekStart", "wins", "workoutsCompleted", "workoutsPlanned" ],
         "type" : "object",
         "properties" : {
           "completedAt" : {
@@ -9745,6 +9781,20 @@
             "format" : "uuid",
             "nullable" : true
           },
+          "incomeItems" : {
+            "type" : "array",
+            "description" : "Confirmed income transactions recorded during the week",
+            "items" : {
+              "$ref" : "#/components/schemas/WeeklyReviewIncomeItem"
+            }
+          },
+          "largestExpense" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/WeeklyReviewExpenseHighlight"
+            } ],
+            "description" : "Largest confirmed expense in the week, or null if none",
+            "nullable" : true
+          },
           "lessons" : {
             "type" : "string",
             "description" : "Reflection: lessons",
@@ -9762,7 +9812,7 @@
           },
           "meditationPlannedSlots" : {
             "type" : "integer",
-            "description" : "Total planned meditation slots for the week (14 for 2/day)",
+            "description" : "Total planned meditation slots for the week based on scheduled meditation plan items",
             "format" : "int32"
           },
           "nextWeekPlannerTasks" : {

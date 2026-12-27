@@ -156,6 +156,8 @@ class OpenApiExportTest {
         assertThat(schemas.has("MovePlannedWorkoutRequest")).isTrue();
         assertThat(schemas.has("PlannedExerciseDto")).isTrue();
         assertThat(schemas.has("ExercisePlannedPoint")).isTrue();
+        assertThat(schemas.has("WeeklyReviewExpenseHighlight")).isTrue();
+        assertThat(schemas.has("WeeklyReviewIncomeItem")).isTrue();
         assertThat(schemas.has("FocusHourStatResponse")).isTrue();
         assertThat(schemas.has("FocusProgressionSuggestionKind")).isTrue();
         assertThat(schemas.has("FocusProgressionResponse")).isTrue();
