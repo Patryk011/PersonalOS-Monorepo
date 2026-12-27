@@ -4,7 +4,8 @@ import styles from './PlanMark.module.scss'
 
 export const swatchVariants = cva(styles.swatch, {
   variants: {
-    kind: { actual: styles.actual, planned: styles.planned },
+    kind: { actual: styles.actual, planned: styles.planned, skipped: styles.skipped },
+    size: { lg: styles.lg },
     tone: {
       finance: styles.finance,
       fitness: styles.fitness,

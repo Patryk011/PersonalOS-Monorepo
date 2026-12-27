@@ -43,6 +43,9 @@ const mockMeditation = async (page: Page) => {
         allTimeSessions: 427,
         date: '2027-01-13',
         serverTime: await now(),
+        today: { actualSeconds: 1200, plannedSeconds: 1500 },
+        weekActualSeconds: 1200,
+        weekCompletedSessions: 1,
         weekFrom: '2027-01-11',
         weekTo: '2027-01-17',
       },
@@ -106,6 +109,14 @@ test('A planned session runs without the rest of the app and is saved with a not
   const main = await openPage(page, '/more')
   await main.getByRole('link', { name: 'Meditation' }).click()
 
+  await expect(main.getByRole('region', { name: 'Morning' })).toContainText('Done at 07:00, 20 min')
+  await expect(main.getByRole('region', { name: 'Evening' })).toContainText('Planned at 21:30, 25 min')
+  await expect(main.getByRole('row', { name: 'Morning' })).toContainText('Done')
+  await expect(main.getByRole('row', { name: 'Evening' })).toContainText('Planned')
+  await expect(main).toContainText('142 h 20 min in total, over 427 sessions.')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await main.getByRole('link', { name: 'Start evening session' }).click()
+
   await expect(main.getByRole('radio', { name: 'Evening' })).toBeChecked()
   await expect(main.getByRole('status')).toHaveText('Planned at 21:30')
   await expect(main.getByRole('time')).toHaveText('25:00')
@@ -143,4 +154,31 @@ test('A session ended in the first minute is not saved', async ({ page }) => {
   await main.getByRole('button', { name: 'End' }).click()
   await expect(main.getByRole('button', { name: 'Start session' })).toBeVisible()
   expect(server.sessions).toHaveLength(1)
+})
+
+test('A new account is led from the dashboard to its first meditation', async ({ page }) => {
+  await mockMeditation(page)
+  await page.route('**/api/v1/meditation/summary', (route) =>
+    route.fulfill({
+      json: {
+        activeSession: null,
+        allTimeSeconds: 0,
+        allTimeSessions: 0,
+        date: '2027-01-13',
+        serverTime: '2027-01-13T10:00:00Z',
+        weekFrom: '2027-01-11',
+        weekTo: '2027-01-17',
+      },
+    }),
+  )
+  await page.route('**/api/v1/calendar?*', (route) =>
+    route.fulfill({ json: { days: [{ date: '2027-01-13', items: [] }] } }),
+  )
+  await page.route('**/api/v1/meditation/sessions?*', (route) => route.fulfill({ json: [] }))
+  const main = await openPage(page, '/meditation')
+
+  await expect(main.getByRole('heading', { name: 'Sit for 20 minutes' })).toBeVisible()
+  await expect(main.getByRole('link', { name: 'Set times' })).toHaveAttribute('href', '/planner')
+  await main.getByRole('link', { name: 'Start session' }).click()
+  await expect(main.getByRole('status')).toHaveText('Not planned today')
 })

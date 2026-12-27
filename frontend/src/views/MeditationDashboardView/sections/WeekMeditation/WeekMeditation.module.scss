@@ -1,0 +1,30 @@
+@use '@theme/mixins' as *;
+
+.week {
+  width: 100%;
+  margin-bottom: var(--spacing-16);
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+
+  th,
+  td {
+    padding: var(--spacing-8) 0;
+  }
+
+  td {
+    line-height: 0;
+  }
+
+  th:first-child {
+    width: 4.5rem;
+  }
+}
+
+.hidden {
+  @include visually-hidden;
+}
+
+.summary {
+  margin-top: var(--spacing-12);
+}

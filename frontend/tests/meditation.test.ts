@@ -6,6 +6,13 @@ import { toMeditationStatus } from '@utils/toMeditationStatus/toMeditationStatus
 import type { IMeditationRecords, TMeditationSession } from '@hooks/useMeditation/useMeditation.types'
 import { findEntry, findNextTime, toMeditationDays } from '@hooks/useMeditation/useMeditation.utils'
 
+import {
+  isFirstMeditation,
+  toFirstTitle,
+  toTotalText,
+} from '@views/MeditationDashboardView/MeditationDashboardView.utils'
+import { toHalfText } from '@views/MeditationDashboardView/sections/TodayMeditation/TodayMeditation.utils'
+import { toWeekText } from '@views/MeditationDashboardView/sections/WeekMeditation/WeekMeditation.utils'
 import { toSavedText } from '@views/MeditationSessionView/sections/SavedSession/SavedSession.utils'
 
 type TItem = IMeditationRecords['calendarDays'][number]['items'][number]
@@ -108,4 +115,33 @@ test('a saved session names its time and the total of the day', () => {
   expect(toSavedText({ session, timeZone: 'Europe/Warsaw', today })).toBe(
     '20 min, 07:00–07:20. That makes 40 min today.',
   )
+})
+
+test('the dashboard says how long each half of the day takes', () => {
+  expect(toHalfText()).toBe('Not planned today')
+  expect(toHalfText(entriesOf([item], []).at(0))).toBe('Planned at 21:30, 20 min')
+  expect(toHalfText(entriesOf([], [session]).at(0))).toBe('Done at 07:00, 20 min')
+  expect(toHalfText(entriesOf([], [{ ...session, status: 'RUNNING' }]).at(0))).toBe('In progress')
+  expect(toHalfText(entriesOf([], [{ ...session, status: 'SKIPPED' }]).at(0))).toBe('Skipped')
+})
+
+test('the week names its skipped session, or counts them', () => {
+  const overview = { date: '2027-01-13', weekActualSeconds: 4800, weekCompletedSessions: 4 }
+  const skipped = { date: '2027-01-12', entries: entriesOf([{ ...item, status: 'SKIPPED' }], []) }
+
+  expect(toWeekText({ days: [], overview })).toBe('4 sessions, 1 h 20 min.')
+  expect(toWeekText({ days: [skipped], overview: { ...overview, weekCompletedSessions: 1 } })).toBe(
+    '1 session, 1 h 20 min. Tuesday evening was skipped.',
+  )
+  expect(toWeekText({ days: [skipped, skipped], overview })).toBe('4 sessions, 1 h 20 min. 2 sessions were skipped.')
+})
+
+test('the first meditation is offered until something is planned or done', () => {
+  const planned = [{ date: '2027-01-13', entries: entriesOf([item], []) }]
+
+  expect(isFirstMeditation([{ date: '2027-01-13', entries: [] }], 0)).toBe(true)
+  expect(isFirstMeditation(planned, 0)).toBe(false)
+  expect(isFirstMeditation([], 5)).toBe(false)
+  expect(toFirstTitle(1200)).toBe('Sit for 20 minutes')
+  expect(toTotalText('142 h 20 min', 427)).toBe('142 h 20 min in total, over 427 sessions.')
 })
