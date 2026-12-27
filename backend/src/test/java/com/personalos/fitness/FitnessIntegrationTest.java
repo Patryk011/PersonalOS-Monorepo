@@ -686,4 +686,80 @@ class FitnessIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
+
+    @Test
+    @DisplayName("Should move a single planned workout to another date without altering the recurring weekly plan")
+    void shouldMoveSinglePlannedWorkoutWithoutChangingWeeklyPlan() throws Exception {
+        AuthSession alice = registerUser("FitMoveAlice");
+        AuthSession bob = registerUser("FitMoveBob");
+
+        // Weekly plan: Wed (3) = Upper body @ 17:30, Thu (4) = Recovery, Fri (5) = Full body @ 17:30
+        mockMvc.perform(put("/api/v1/fitness/weekly-plan")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "days": [
+                                    {"dayOfWeek": 3, "workoutTitle": "Upper body", "kind": "STRENGTH", "plannedTime": "17:30", "recoveryDay": false},
+                                    {"dayOfWeek": 4, "workoutTitle": null, "kind": "STRENGTH", "plannedTime": null, "recoveryDay": true},
+                                    {"dayOfWeek": 5, "workoutTitle": "Full body", "kind": "STRENGTH", "plannedTime": "17:30", "recoveryDay": false}
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isOk());
+
+        // Move Wed 2027-01-13 -> Thu 2027-01-14 @ 18:15
+        mockMvc.perform(post("/api/v1/fitness/schedule/move")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fromDate": "2027-01-13", "toDate": "2027-01-14", "plannedTime": "18:15"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.date").value("2027-01-14"))
+                .andExpect(jsonPath("$.summary.workoutTitle").value("Upper body"))
+                .andExpect(jsonPath("$.summary.plannedTime").value("18:15"))
+                .andExpect(jsonPath("$.summary.status").value("PLANNED"));
+
+        // Wed 2027-01-13 becomes recovery day; Thu 2027-01-14 has Upper body; Dashboard reflects both
+        mockMvc.perform(get("/api/v1/dashboard").param("date", "2027-01-13").cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fitness.recoveryDay").value(true))
+                .andExpect(jsonPath("$.fitness.workoutTitle").value(nullValue()));
+
+        mockMvc.perform(get("/api/v1/dashboard").param("date", "2027-01-14").cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fitness.workoutTitle").value("Upper body"))
+                .andExpect(jsonPath("$.fitness.plannedTime").value("18:15"));
+
+        // Next week Wed 2027-01-20 still has Upper body @ 17:30 (recurring plan untouched)
+        mockMvc.perform(get("/api/v1/dashboard").param("date", "2027-01-20").cookie(alice.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fitness.workoutTitle").value("Upper body"))
+                .andExpect(jsonPath("$.fitness.plannedTime").value("17:30"));
+
+        // Moving onto occupied Fri 2027-01-15 -> 409 TARGET_DATE_HAS_WORKOUT
+        mockMvc.perform(post("/api/v1/fitness/schedule/move")
+                        .cookie(alice.session(), alice.xsrf())
+                        .header("X-XSRF-TOKEN", alice.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fromDate": "2027-01-14", "toDate": "2027-01-15"}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("TARGET_DATE_HAS_WORKOUT"));
+
+        // Bob has no planned workout on 2027-01-13 -> 404
+        mockMvc.perform(post("/api/v1/fitness/schedule/move")
+                        .cookie(bob.session(), bob.xsrf())
+                        .header("X-XSRF-TOKEN", bob.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fromDate": "2027-01-13", "toDate": "2027-01-14"}
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("PLANNED_WORKOUT_NOT_FOUND"));
+    }
 }
