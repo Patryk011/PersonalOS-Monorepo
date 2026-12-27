@@ -21,6 +21,7 @@ const session: TFocusSession = {
   pausedAt: null,
   pausedSeconds: 0,
   planItemId: 'block',
+  planItemTitle: 'Focus sessions 1–4',
   plannedSeconds: 3000,
   serverTime: '2027-01-13T10:00:00Z',
   sessionDate: '2027-01-12',

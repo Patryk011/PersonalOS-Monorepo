@@ -807,10 +807,95 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get daily focus stats for a date range (defaults to last 12 weeks / 84 days) */
+        /** Get daily focus stats for a date range up to 371 days (defaults to last 12 weeks / 84 days) */
         get: operations["getFocusDailyStats"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/hourly-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get 24-hour focus distribution in the user's timezone for a date range up to 371 days */
+        get: operations["getFocusHourlyStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/progression": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Focus progression overview: last week summary, target suggestion, and upcoming deload week */
+        get: operations["getFocusProgression"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/progression/deload-week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Schedule or move a 1-week focus deload (~60% target) without overwriting focus_targets */
+        put: operations["scheduleFocusDeloadWeek"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/progression/suggestions/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a pending focus progression suggestion and save targets from weekStart */
+        post: operations["acceptFocusProgressionSuggestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus/progression/suggestions/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss a pending focus progression suggestion for the current week */
+        post: operations["dismissFocusProgressionSuggestion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2565,6 +2650,36 @@ export interface components {
              */
             plannedSeconds: number;
         };
+        /** @description Upcoming proposed or scheduled focus deload week (~60% of regular target). */
+        FocusDeloadWeekResponse: {
+            /** @description True when explicitly scheduled via PUT /deload-week; false when only proposed */
+            scheduled: boolean;
+            /**
+             * Format: int32
+             * @description Total weekly focus target seconds for the deload week
+             */
+            targetSeconds: number;
+            /**
+             * Format: date
+             * @description Start date of the deload week (YYYY-MM-DD)
+             */
+            weekStart: string;
+        };
+        /** @description Aggregated focused work seconds for a single hour of the day (0..23) in the user's timezone. */
+        FocusHourStatResponse: {
+            /**
+             * Format: int32
+             * @description Total focused work seconds attributed to this hour
+             * @example 5400
+             */
+            actualSeconds: number;
+            /**
+             * Format: int32
+             * @description Hour of day in user's timezone (0..23)
+             * @example 9
+             */
+            hour: number;
+        };
         /** @description Focus Dashboard summary including today's progress, current week breakdown, active session, and recent sessions. */
         FocusOverviewResponse: {
             /** @description Currently active focus session, or null */
@@ -2639,6 +2754,88 @@ export interface components {
              */
             weekTotalSessions: number;
         };
+        /** @description Completed work time vs target in the previous week. */
+        FocusProgressionLastWeekResponse: {
+            /**
+             * Format: int32
+             * @description Total focused work seconds recorded last week
+             * @example 75000
+             */
+            actualSeconds: number;
+            /**
+             * Format: int32
+             * @description Total focus target seconds for last week
+             * @example 84000
+             */
+            targetSeconds: number;
+        };
+        /** @description Focus progression overview: last week summary, optional target suggestion, and upcoming deload week. */
+        FocusProgressionResponse: {
+            /** @description Upcoming scheduled or proposed deload week, or null when no targets are set */
+            deloadWeek: components["schemas"]["FocusDeloadWeekResponse"] | null;
+            lastWeek: components["schemas"]["FocusProgressionLastWeekResponse"];
+            /** @description Pending target progression suggestion for this week, or null */
+            suggestion: components["schemas"]["FocusProgressionSuggestionResponse"] | null;
+        };
+        /**
+         * @description Type of focus target progression suggestion.
+         * @enum {string}
+         */
+        FocusProgressionSuggestionKind: "INCREASE" | "DECREASE" | "START";
+        /** @description Proposed per-weekday focus target adjustment for the current week. */
+        FocusProgressionSuggestionResponse: {
+            /**
+             * Format: int32
+             * @description Proposed Friday focus target in seconds
+             */
+            fridaySeconds: number;
+            /**
+             * Format: uuid
+             * @description Suggestion identifier used to accept or dismiss
+             */
+            id: string;
+            kind: components["schemas"]["FocusProgressionSuggestionKind"];
+            /**
+             * Format: int32
+             * @description Proposed Monday focus target in seconds
+             */
+            mondaySeconds: number;
+            /**
+             * Format: int32
+             * @description Proposed Saturday focus target in seconds
+             */
+            saturdaySeconds: number;
+            /**
+             * Format: int32
+             * @description Proposed Sunday focus target in seconds
+             */
+            sundaySeconds: number;
+            /**
+             * Format: int32
+             * @description Proposed Thursday focus target in seconds
+             */
+            thursdaySeconds: number;
+            /**
+             * Format: int32
+             * @description Proposed Tuesday focus target in seconds
+             */
+            tuesdaySeconds: number;
+            /**
+             * Format: int32
+             * @description Proposed Wednesday focus target in seconds
+             */
+            wednesdaySeconds: number;
+            /**
+             * Format: date
+             * @description Week start date (YYYY-MM-DD) from which accepted targets take effect
+             */
+            weekStart: string;
+            /**
+             * Format: int32
+             * @description Sum of proposed weekday targets in seconds
+             */
+            weeklyTotalSeconds: number;
+        };
         /**
          * @description Whether a focus timer session is a work interval or a break
          * @enum {string}
@@ -2680,6 +2877,8 @@ export interface components {
              * @description Linked plan item identifier, or null
              */
             planItemId: string | null;
+            /** @description Linked plan item title, or null */
+            planItemTitle: string | null;
             /**
              * Format: int32
              * @description Planned duration in seconds
@@ -2738,6 +2937,12 @@ export interface components {
             mondaySeconds: number;
             /**
              * Format: int32
+             * @description Optional long-term peak day direction in seconds (e.g. 36000 for 10h)
+             * @example 36000
+             */
+            peakDaySeconds?: number | null;
+            /**
+             * Format: int32
              * @description Saturday focus target in seconds
              * @example 12000
              */
@@ -2771,6 +2976,8 @@ export interface components {
         FocusTargetResponse: {
             /** @description Whether the user has configured explicit focus targets */
             configured: boolean;
+            /** @description Whether the queried date falls within a scheduled focus deload week */
+            deloadWeek: boolean;
             /**
              * Format: date
              * @description Effective start date (YYYY-MM-DD), or null if not yet configured
@@ -2791,6 +2998,11 @@ export interface components {
              * @description Monday focus target in seconds
              */
             mondaySeconds: number;
+            /**
+             * Format: int32
+             * @description Optional long-term peak day direction in seconds, or null
+             */
+            peakDaySeconds: number | null;
             /**
              * Format: int32
              * @description Saturday focus target in seconds
@@ -2935,6 +3147,11 @@ export interface components {
             date: string;
             /** @description Optional session note */
             note?: string | null;
+            /**
+             * Format: uuid
+             * @description Optional linked plan item identifier
+             */
+            planItemId?: string | null;
             /**
              * Format: int32
              * @description Planned duration in seconds
@@ -3526,6 +3743,15 @@ export interface components {
              * @description Optional target date
              */
             targetDate: string | null;
+        };
+        /** @description Schedule or move a focus deload week. */
+        ScheduleFocusDeloadWeekRequest: {
+            /**
+             * Format: date
+             * @description Date inside (or start of) the desired deload week (YYYY-MM-DD)
+             * @example 2027-01-18
+             */
+            weekStart: string;
         };
         /** @description Start a new focus work or break timer session. */
         StartFocusSessionRequest: {
@@ -6174,6 +6400,223 @@ export interface operations {
             };
             /** @description Not authenticated */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    getFocusHourlyStats: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 24 hourly focus buckets returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusHourStatResponse"][];
+                };
+            };
+            /** @description Invalid date range */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    getFocusProgression: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Focus progression overview returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusProgressionResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    scheduleFocusDeloadWeek: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleFocusDeloadWeekRequest"];
+            };
+        };
+        responses: {
+            /** @description Focus deload week scheduled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusDeloadWeekResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    acceptFocusProgressionSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Suggestion accepted and targets updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusTargetResponse"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Progression suggestion not found or already resolved */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    dismissFocusProgressionSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Suggestion dismissed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Invalid CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Progression suggestion not found or already resolved */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
