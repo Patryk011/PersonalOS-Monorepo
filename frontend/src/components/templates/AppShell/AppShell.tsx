@@ -1,14 +1,15 @@
 import { Typography } from '@atoms/Typography/Typography'
 
+import { BottomNav } from '@organisms/BottomNav/BottomNav'
+import { ModuleTabs } from '@organisms/ModuleTabs/ModuleTabs'
+import { OfflineBanner } from '@organisms/OfflineBanner/OfflineBanner'
+import { PageHeader } from '@organisms/PageHeader/PageHeader'
+import { QuickAdd } from '@organisms/QuickAdd/QuickAdd'
+import { SessionAlarm } from '@organisms/SessionAlarm/SessionAlarm'
+import { Sidebar } from '@organisms/Sidebar/Sidebar'
+
 import { appShellMessages } from './AppShell.messages'
 import type { IAppShellProps } from './AppShell.types'
-import { BottomNav } from './BottomNav/BottomNav'
-import { ModuleTabs } from './ModuleTabs/ModuleTabs'
-import { OfflineBanner } from './OfflineBanner/OfflineBanner'
-import { PageHeader } from './PageHeader/PageHeader'
-import { QuickAdd } from './QuickAdd/QuickAdd'
-import { SessionAlarm } from './SessionAlarm/SessionAlarm'
-import { Sidebar } from './Sidebar/Sidebar'
 
 import styles from './AppShell.module.scss'
 

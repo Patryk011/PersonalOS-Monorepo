@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-
 import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
 
 import type { TIconName, TModuleTone } from '@atoms/Icon/Icon.types'
@@ -19,18 +17,11 @@ export interface INavModule {
   tone?: TModuleTone
 }
 
-export interface IPage {
-  backHref?: string
-  mobileTitle?: string
-  title: string
-}
-
-export interface IAppShellMessages {
+export interface ISidebarMessages {
   messages?: {
-    skipToContent?: string
+    appName?: string
+    mainNavigation?: string
+    settings?: string
+    toggleSidebar?: string
   }
-}
-
-export interface IAppShellProps extends IAppShellMessages {
-  children: ReactNode
 }

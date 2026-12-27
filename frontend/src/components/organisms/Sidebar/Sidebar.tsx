@@ -14,10 +14,10 @@ import { Icon } from '@atoms/Icon/Icon'
 import { NavLink } from '@atoms/NavLink/NavLink'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { navModules } from '../AppShell.consts'
-import { findActiveNav } from '../AppShell.utils'
+import { navModules } from './Sidebar.consts'
 import { sidebarMessages } from './Sidebar.messages'
 import type { ISidebarMessages } from './Sidebar.types'
+import { findActiveNav } from './Sidebar.utils'
 import { sidebarItemVariants, sidebarVariants } from './Sidebar.variants'
 
 import styles from './Sidebar.module.scss'

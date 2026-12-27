@@ -1,3 +1,9 @@
+export interface IPage {
+  backHref?: string
+  mobileTitle?: string
+  title: string
+}
+
 export interface IPageHeaderMessages {
   messages?: {
     backToSettings?: string

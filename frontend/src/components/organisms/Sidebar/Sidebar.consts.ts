@@ -1,4 +1,6 @@
-import type { INavModule, IPage } from './AppShell.types'
+import type { ILinkListItem } from '@molecules/LinkList/LinkList.types'
+
+import type { INavModule } from './Sidebar.types'
 
 export const homeHref = '/dashboard'
 
@@ -73,9 +75,11 @@ export const navModules: ReadonlyArray<INavModule> = [
   },
 ]
 
-export const settingsPage: IPage = { title: 'Settings' }
-
-export const pagesOutsideModules: Partial<Record<string, IPage>> = {
-  '/more': { title: 'More' },
-  '/settings': settingsPage,
-}
+export const settingsPages: ReadonlyArray<ILinkListItem> = [
+  { href: '/settings/profile', icon: 'user', label: 'Profile' },
+  { href: '/settings/preferences', icon: 'sliders-horizontal', label: 'Preferences' },
+  { href: '/settings/notifications', icon: 'bell', label: 'Notifications' },
+  { href: '/settings/appearance', icon: 'sun', label: 'Appearance' },
+  { href: '/settings/modules', icon: 'layout-dashboard', label: 'Modules' },
+  { href: '/settings/account', icon: 'log-out', label: 'Account' },
+]

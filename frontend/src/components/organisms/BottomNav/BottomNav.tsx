@@ -8,7 +8,8 @@ import { Icon } from '@atoms/Icon/Icon'
 import { NavLink } from '@atoms/NavLink/NavLink'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { quickAddId } from '../QuickAdd/QuickAdd.consts'
+import { quickAddId } from '@organisms/QuickAdd/QuickAdd.consts'
+
 import { bottomNavItems } from './BottomNav.consts'
 import { bottomNavMessages } from './BottomNav.messages'
 import type { IBottomNavMessages } from './BottomNav.types'

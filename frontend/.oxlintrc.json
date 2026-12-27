@@ -25,7 +25,7 @@
           { "groupName": "atoms", "elementNamePattern": "^@atoms/" },
           { "groupName": "molecules", "elementNamePattern": "^@molecules/" },
           { "groupName": "organisms", "elementNamePattern": "^@organisms/" },
-          { "groupName": "components", "elementNamePattern": "^@components/" },
+          { "groupName": "templates", "elementNamePattern": "^@templates/" },
           { "groupName": "views", "elementNamePattern": "^@views/" }
         ],
         "groups": [
@@ -42,7 +42,7 @@
           "atoms",
           "molecules",
           "organisms",
-          "components",
+          "templates",
           "views",
           ["parent", "sibling", "index"],
           "style",
@@ -60,6 +60,69 @@
     {
       "files": ["src/theme/**"],
       "rules": { "perfectionist/sort-objects": "off", "perfectionist/sort-interfaces": "off" }
+    },
+    {
+      "files": ["src/components/atoms/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@molecules/**", "@organisms/**", "@templates/**", "@views/**"],
+                "message": "Import only from lower layers."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/components/molecules/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["@organisms/**", "@templates/**", "@views/**"], "message": "Import only from lower layers." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/components/organisms/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "group": ["@templates/**", "@views/**"], "message": "Import only from lower layers." }] }
+        ]
+      }
+    },
+    {
+      "files": ["src/components/templates/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "group": ["@views/**"], "message": "Import only from lower layers." }] }
+        ]
+      }
+    },
+    {
+      "files": ["src/{hooks,providers,services,utils}/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@atoms/**", "@molecules/**", "@organisms/**", "@templates/**", "@views/**"],
+                "message": "Import only from lower layers."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

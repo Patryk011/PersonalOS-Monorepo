@@ -6,7 +6,7 @@ import { SessionProvider } from '@providers/SessionProvider/SessionProvider'
 
 import { SessionGate } from '@organisms/SessionGate/SessionGate'
 
-import { AppShell } from '@components/AppShell/AppShell'
+import { AppShell } from '@templates/AppShell/AppShell'
 
 interface IAppLayoutProps {
   children: ReactNode

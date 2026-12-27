@@ -6,7 +6,8 @@ import { Typography } from '@atoms/Typography/Typography'
 
 import { LinkList } from '@molecules/LinkList/LinkList'
 
-import { settingsPages } from './SettingsLayout.consts'
+import { settingsPages } from '@organisms/Sidebar/Sidebar.consts'
+
 import { settingsLayoutMessages } from './SettingsLayout.messages'
 import type { ISettingsLayoutProps } from './SettingsLayout.types'
 import { settingsNavVariants } from './SettingsLayout.variants'

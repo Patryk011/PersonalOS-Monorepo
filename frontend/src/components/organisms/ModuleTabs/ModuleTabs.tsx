@@ -4,9 +4,11 @@ import { usePathname } from 'next/navigation'
 
 import { TabLinks } from '@molecules/TabLinks/TabLinks'
 
-import { findActiveNav, findTabs } from '../AppShell.utils'
+import { findActiveNav } from '@organisms/Sidebar/Sidebar.utils'
+
 import { moduleTabsMessages } from './ModuleTabs.messages'
 import type { IModuleTabsMessages } from './ModuleTabs.types'
+import { findTabs } from './ModuleTabs.utils'
 
 import styles from './ModuleTabs.module.scss'
 

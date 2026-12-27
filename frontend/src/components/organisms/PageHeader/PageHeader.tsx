@@ -11,12 +11,14 @@ import { useSession } from '@hooks/useSession/useSession'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { musicHref, settingsPage } from '../AppShell.consts'
-import { findPage } from '../AppShell.utils'
-import { quickAddId } from '../QuickAdd/QuickAdd.consts'
+import { quickAddId } from '@organisms/QuickAdd/QuickAdd.consts'
+import { musicHref } from '@organisms/Sidebar/Sidebar.consts'
+
 import { HeaderDay } from './HeaderDay/HeaderDay'
+import { settingsPage } from './PageHeader.consts'
 import { pageHeaderMessages } from './PageHeader.messages'
 import type { IPageHeaderMessages } from './PageHeader.types'
+import { findPage } from './PageHeader.utils'
 import { actionsVariants, dateVariants } from './PageHeader.variants'
 import { RunningTimer } from './RunningTimer/RunningTimer'
 

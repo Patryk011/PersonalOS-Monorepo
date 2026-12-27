@@ -6,7 +6,7 @@ import { toWeekTitle } from '@utils/toWeekTitle/toWeekTitle'
 import type { TPayment } from '@hooks/useCalendar/useCalendar.types'
 import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
 
-import { findTabs } from '@components/AppShell/AppShell.utils'
+import { findTabs } from '@organisms/ModuleTabs/ModuleTabs.utils'
 
 import { toCalendarDays } from '@views/CalendarView/CalendarView.utils'
 import { toPaymentTexts } from '@views/CalendarView/sections/Agenda/Agenda.utils'
