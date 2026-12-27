@@ -13,6 +13,9 @@ import java.util.UUID;
 
 @Schema(name = "WorkoutSetInput", description = "A single set to add or update inside a workout.")
 public record WorkoutSetInput(
+        @Schema(description = "Optional client-generated idempotency UUID (unique per workout)", format = "uuid", nullable = true)
+        UUID clientId,
+
         @Schema(description = "Optional exercise catalog identifier", format = "uuid", nullable = true)
         UUID exerciseId,
 

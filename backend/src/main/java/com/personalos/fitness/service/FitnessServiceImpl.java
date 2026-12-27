@@ -43,8 +43,14 @@ import com.personalos.user.dto.UserSettingsResponse;
 import com.personalos.user.model.WeekStartDay;
 import com.personalos.user.service.AccountService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -89,6 +95,7 @@ public class FitnessServiceImpl implements FitnessService {
     private final FitnessDeloadWeekRepository deloadWeekRepository;
     private final PlanItemService planItemService;
     private final AccountService accountService;
+    private final PlatformTransactionManager transactionManager;
     private final Clock clock;
 
     @Override
@@ -232,6 +239,7 @@ public class FitnessServiceImpl implements FitnessService {
                 .filter(s -> s.getWorkout().getId().equals(lastWorkoutId))
                 .map(s -> new WorkoutSetResponse(
                         s.getId(),
+                        s.getClientId(),
                         s.getExerciseId(),
                         s.getExerciseName(),
                         s.getSetNumber(),
@@ -510,14 +518,45 @@ public class FitnessServiceImpl implements FitnessService {
     }
 
     @Override
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public WorkoutResponse addSet(UUID userId, UUID workoutId, WorkoutSetInput input) {
-        WorkoutEntity workout = workoutRepository.findWithSetsByIdAndUserId(workoutId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_NOT_FOUND", "Workout not found"));
-        int nextOrder = workout.getSets().size();
-        workout.addSet(buildSetEntity(userId, input, nextOrder));
-        workout.setUpdatedAt(clock.instant());
-        return toWorkoutResponse(userId, workoutRepository.save(workout), true);
+        TransactionTemplate writeTx = new TransactionTemplate(transactionManager);
+        writeTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+
+        TransactionTemplate readTx = new TransactionTemplate(transactionManager);
+        readTx.setReadOnly(true);
+
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                writeTx.executeWithoutResult(status -> {
+                    WorkoutEntity workout = workoutRepository.findWithSetsByIdAndUserId(workoutId, userId)
+                            .orElseThrow(() -> new ResourceNotFoundException("WORKOUT_NOT_FOUND", "Workout not found"));
+                    if (input.clientId() != null) {
+                        boolean alreadyExists = workout.getSets().stream()
+                                .anyMatch(s -> input.clientId().equals(s.getClientId()));
+                        if (alreadyExists) {
+                            return;
+                        }
+                    }
+                    int nextOrder = workout.getSets().size();
+                    workout.addSet(buildSetEntity(userId, input, nextOrder));
+                    workout.setUpdatedAt(clock.instant());
+                    workoutRepository.saveAndFlush(workout);
+                });
+                return readTx.execute(status -> getWorkout(userId, workoutId));
+            } catch (DataIntegrityViolationException | OptimisticLockingFailureException ex) {
+                if (input.clientId() != null
+                        && Boolean.TRUE.equals(readTx.execute(status ->
+                                workoutSetRepository.existsByWorkoutIdAndClientId(workoutId, input.clientId())))) {
+                    return readTx.execute(status -> getWorkout(userId, workoutId));
+                }
+                if (ex instanceof OptimisticLockingFailureException && attempt < 2) {
+                    continue;
+                }
+                throw ex;
+            }
+        }
+        return readTx.execute(status -> getWorkout(userId, workoutId));
     }
 
     @Override
@@ -1012,6 +1051,7 @@ public class FitnessServiceImpl implements FitnessService {
                     : scaleDeloadWeight(src.getWeightKg(), loadPercent);
             target.addSet(new WorkoutSetEntity(
                     UUID.randomUUID(),
+                    null,
                     src.getExerciseId(),
                     src.getExerciseName(),
                     src.getSetNumber(),
@@ -1044,6 +1084,7 @@ public class FitnessServiceImpl implements FitnessService {
         boolean isCompleted = input.completed() == null || input.completed();
         return new WorkoutSetEntity(
                 UUID.randomUUID(),
+                input.clientId(),
                 input.exerciseId(),
                 input.exerciseName().trim(),
                 input.setNumber(),
@@ -1098,6 +1139,7 @@ public class FitnessServiceImpl implements FitnessService {
             );
             sets.add(new WorkoutSetResponse(
                     set.getId(),
+                    set.getClientId(),
                     set.getExerciseId(),
                     set.getExerciseName(),
                     set.getSetNumber(),

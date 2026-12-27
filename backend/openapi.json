@@ -10097,6 +10097,12 @@
             "nullable" : true,
             "example" : false
           },
+          "clientId" : {
+            "type" : "string",
+            "description" : "Optional client-generated idempotency UUID (unique per workout)",
+            "format" : "uuid",
+            "nullable" : true
+          },
           "completed" : {
             "type" : "boolean",
             "description" : "Whether the set has been completed (defaults to true)",
@@ -10144,12 +10150,18 @@
         "description" : "A single set to add or update inside a workout."
       },
       "WorkoutSetResponse" : {
-        "required" : [ "bodyweight", "completed", "exerciseId", "exerciseName", "id", "lastReps", "lastWeightKg", "reps", "setNumber", "weightKg" ],
+        "required" : [ "bodyweight", "clientId", "completed", "exerciseId", "exerciseName", "id", "lastReps", "lastWeightKg", "reps", "setNumber", "weightKg" ],
         "type" : "object",
         "properties" : {
           "bodyweight" : {
             "type" : "boolean",
             "description" : "Whether bodyweight"
+          },
+          "clientId" : {
+            "type" : "string",
+            "description" : "Client-generated idempotency UUID, or null",
+            "format" : "uuid",
+            "nullable" : true
           },
           "completed" : {
             "type" : "boolean",
