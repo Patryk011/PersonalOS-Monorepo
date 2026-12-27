@@ -7,7 +7,7 @@ import { PlanBar } from '@atoms/PlanBar/PlanBar'
 import { PlanMark } from '@atoms/PlanMark/PlanMark'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
 
 import { todayFocusText } from './TodayFocus.consts'
 import type { ITodayFocusProps } from './TodayFocus.types'

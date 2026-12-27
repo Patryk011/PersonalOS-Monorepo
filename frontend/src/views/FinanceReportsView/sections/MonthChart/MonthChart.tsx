@@ -1,6 +1,6 @@
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
 
 import type { IMonthChartProps } from './MonthChart.types'
 import { findPhoneMonths, toWholeAmount } from './MonthChart.utils'

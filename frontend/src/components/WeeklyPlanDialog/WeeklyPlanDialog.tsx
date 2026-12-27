@@ -1,4 +1,4 @@
-import { Dialog } from '@components/Dialog/Dialog'
+import { Dialog } from '@molecules/Dialog/Dialog'
 
 import { weeklyPlanDialogMessages } from './WeeklyPlanDialog.messages'
 import type { IWeeklyPlanDialogProps } from './WeeklyPlanDialog.types'

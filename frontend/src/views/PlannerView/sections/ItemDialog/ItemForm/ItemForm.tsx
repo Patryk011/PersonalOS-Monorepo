@@ -5,11 +5,11 @@ import { toDurationOptions } from '@utils/toDurationOptions/toDurationOptions'
 
 import { Button } from '@atoms/Button/Button'
 
-import { TextField } from '@ui/TextField/TextField'
+import { Choices } from '@molecules/Choices/Choices'
+import { SelectField } from '@molecules/SelectField/SelectField'
+import { TextField } from '@molecules/TextField/TextField'
 
-import { Choices } from '@components/Choices/Choices'
 import { Form } from '@components/Form/Form'
-import { SelectField } from '@components/SelectField/SelectField'
 
 import { itemFormText, longestTitle, typeOptions } from './ItemForm.consts'
 import type { IItemFormProps, TItemDraft } from './ItemForm.types'

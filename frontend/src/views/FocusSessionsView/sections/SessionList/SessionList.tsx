@@ -7,7 +7,7 @@ import { useSettings } from '@hooks/useSettings/useSettings'
 import { PlanMark } from '@atoms/PlanMark/PlanMark'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
 
 import { sessionListText } from './SessionList.consts'
 import type { ISessionListProps } from './SessionList.types'

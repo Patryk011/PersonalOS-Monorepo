@@ -7,8 +7,8 @@ import { useOnboarding } from '@hooks/useOnboarding/useOnboarding'
 
 import { Typography } from '@atoms/Typography/Typography'
 
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
 import { onboardingText } from './OnboardingView.consts'
 import { toSteps } from './OnboardingView.utils'

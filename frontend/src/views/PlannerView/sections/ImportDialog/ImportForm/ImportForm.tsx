@@ -11,9 +11,9 @@ import { Checkbox } from '@atoms/Checkbox/Checkbox'
 import { TextLink } from '@atoms/TextLink/TextLink'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { TextField } from '@ui/TextField/TextField'
+import { Choices } from '@molecules/Choices/Choices'
+import { TextField } from '@molecules/TextField/TextField'
 
-import { Choices } from '@components/Choices/Choices'
 import { Form } from '@components/Form/Form'
 
 import type { IImportFormProps } from '../ImportDialog.types'

@@ -24,10 +24,10 @@
       "@atoms/*": ["./src/components/atoms/*"],
       "@components/*": ["./src/components/*"],
       "@hooks/*": ["./src/hooks/*"],
+      "@molecules/*": ["./src/components/molecules/*"],
       "@providers/*": ["./src/providers/*"],
       "@services/*": ["./src/services/*"],
       "@theme/*": ["./src/theme/*"],
-      "@ui/*": ["./src/ui/*"],
       "@utils/*": ["./src/utils/*"],
       "@views/*": ["./src/views/*"]
     },

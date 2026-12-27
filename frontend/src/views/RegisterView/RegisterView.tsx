@@ -5,7 +5,7 @@ import { useRegister } from '@hooks/useRegister/useRegister'
 import { TextLink } from '@atoms/TextLink/TextLink'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { TextField } from '@ui/TextField/TextField'
+import { TextField } from '@molecules/TextField/TextField'
 
 import { AuthForm } from '@components/AuthForm/AuthForm'
 

@@ -8,8 +8,8 @@ import { useSettings } from '@hooks/useSettings/useSettings'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { FirstStep } from '@components/FirstStep/FirstStep'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+import { FirstStep } from '@molecules/FirstStep/FirstStep'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 
 import { firstMeditationText, meditationDashboardText } from './MeditationDashboardView.consts'
 import { isFirstMeditation, toFirstTitle, toTotalText } from './MeditationDashboardView.utils'

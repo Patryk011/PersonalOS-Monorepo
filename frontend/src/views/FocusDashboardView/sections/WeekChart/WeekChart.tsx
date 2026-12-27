@@ -1,8 +1,8 @@
 import { PlanBar } from '@atoms/PlanBar/PlanBar'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { PlanLegend } from '@components/PlanLegend/PlanLegend'
-import { Section } from '@components/Section/Section'
+import { PlanLegend } from '@molecules/PlanLegend/PlanLegend'
+import { Section } from '@molecules/Section/Section'
 
 import { weekChartText } from './WeekChart.consts'
 import type { IWeekChartProps } from './WeekChart.types'

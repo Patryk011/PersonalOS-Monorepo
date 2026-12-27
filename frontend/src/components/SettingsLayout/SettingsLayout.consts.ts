@@ -1,4 +1,4 @@
-import type { ILinkListItem } from '@components/LinkList/LinkList.types'
+import type { ILinkListItem } from '@molecules/LinkList/LinkList.types'
 
 export const settingsPages: ReadonlyArray<ILinkListItem> = [
   { href: '/settings/profile', icon: 'user', label: 'Profile' },

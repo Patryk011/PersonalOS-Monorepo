@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Dialog } from '@components/Dialog/Dialog'
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { Section } from '@molecules/Section/Section'
+import { SelectField } from '@molecules/SelectField/SelectField'
+
 import { Form } from '@components/Form/Form'
-import { Section } from '@components/Section/Section'
-import { SelectField } from '@components/SelectField/SelectField'
 
 import { lighterWeekText } from './LighterWeek.consts'
 import type { ILighterWeekProps } from './LighterWeek.types'

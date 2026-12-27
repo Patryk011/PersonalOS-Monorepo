@@ -3,11 +3,11 @@ import { toDurationOptions } from '@utils/toDurationOptions/toDurationOptions'
 
 import { Button } from '@atoms/Button/Button'
 
-import { TextField } from '@ui/TextField/TextField'
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { SelectField } from '@molecules/SelectField/SelectField'
+import { TextField } from '@molecules/TextField/TextField'
 
-import { Dialog } from '@components/Dialog/Dialog'
 import { Form } from '@components/Form/Form'
-import { SelectField } from '@components/SelectField/SelectField'
 
 import { defaultEstimate, longestTitle } from './AddTaskDialog.consts'
 import { addTaskMessages } from './AddTaskDialog.messages'

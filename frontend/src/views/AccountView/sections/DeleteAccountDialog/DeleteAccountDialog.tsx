@@ -5,9 +5,9 @@ import { useDeleteAccount } from '@hooks/useDeleteAccount/useDeleteAccount'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { TextField } from '@ui/TextField/TextField'
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { TextField } from '@molecules/TextField/TextField'
 
-import { Dialog } from '@components/Dialog/Dialog'
 import { Form } from '@components/Form/Form'
 
 import { deleteAccountText, deleteConfirmation } from './DeleteAccountDialog.consts'

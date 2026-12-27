@@ -2,7 +2,7 @@
 
 import { useModules } from '@hooks/useModules/useModules'
 
-import { LinkList } from '@components/LinkList/LinkList'
+import { LinkList } from '@molecules/LinkList/LinkList'
 
 import { morePages } from './MoreView.consts'
 

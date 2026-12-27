@@ -8,11 +8,12 @@ import type { TBill } from '@hooks/useRecurringExpenses/useRecurringExpenses.typ
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { FirstStep } from '@molecules/FirstStep/FirstStep'
+import { LeadBar } from '@molecules/LeadBar/LeadBar'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+
 import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
-import { Dialog } from '@components/Dialog/Dialog'
-import { FirstStep } from '@components/FirstStep/FirstStep'
-import { LeadBar } from '@components/LeadBar/LeadBar'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { PaymentDialog } from '@components/PaymentDialog/PaymentDialog'
 import { SourceForm } from '@components/SourceForm/SourceForm'
 

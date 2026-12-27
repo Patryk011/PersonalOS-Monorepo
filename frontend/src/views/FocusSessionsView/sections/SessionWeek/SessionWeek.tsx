@@ -10,9 +10,9 @@ import { useToday } from '@hooks/useToday/useToday'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Dialog } from '@components/Dialog/Dialog'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { PeriodSwitch } from '@components/PeriodSwitch/PeriodSwitch'
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { PeriodSwitch } from '@molecules/PeriodSwitch/PeriodSwitch'
 
 import { DeleteSessionDialog } from '../DeleteSessionDialog/DeleteSessionDialog'
 import { SessionForm } from '../SessionForm/SessionForm'

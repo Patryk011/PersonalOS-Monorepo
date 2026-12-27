@@ -1,6 +1,6 @@
 import { Button } from '@atoms/Button/Button'
 
-import { PageMessage } from '@components/PageMessage/PageMessage'
+import { PageMessage } from '@molecules/PageMessage/PageMessage'
 
 import { loadFailureMessages } from './LoadFailure.messages'
 import type { ILoadFailureProps } from './LoadFailure.types'

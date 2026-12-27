@@ -4,7 +4,7 @@ import { Button } from '@atoms/Button/Button'
 import { Icon } from '@atoms/Icon/Icon'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
 
 import { taskListText } from './TaskList.consts'
 import type { ITaskListProps } from './TaskList.types'

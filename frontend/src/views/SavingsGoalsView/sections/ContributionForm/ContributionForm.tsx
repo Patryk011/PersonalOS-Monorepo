@@ -5,7 +5,7 @@ import { toAmountText } from '@utils/toAmountText/toAmountText'
 
 import { Typography } from '@atoms/Typography/Typography'
 
-import { TextField } from '@ui/TextField/TextField'
+import { TextField } from '@molecules/TextField/TextField'
 
 import { Form } from '@components/Form/Form'
 

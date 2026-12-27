@@ -3,10 +3,10 @@ import { useState } from 'react'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { TextField } from '@ui/TextField/TextField'
+import { AmountField } from '@molecules/AmountField/AmountField'
+import { Choices } from '@molecules/Choices/Choices'
+import { TextField } from '@molecules/TextField/TextField'
 
-import { AmountField } from '@components/AmountField/AmountField'
-import { Choices } from '@components/Choices/Choices'
 import { Form } from '@components/Form/Form'
 
 import { longestCategory, longestNote, newCategory } from './ExpenseForm.consts'

@@ -4,10 +4,10 @@ import { Button } from '@atoms/Button/Button'
 import { Checkbox } from '@atoms/Checkbox/Checkbox'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { TextField } from '@ui/TextField/TextField'
+import { SelectField } from '@molecules/SelectField/SelectField'
+import { TextField } from '@molecules/TextField/TextField'
 
 import { Form } from '@components/Form/Form'
-import { SelectField } from '@components/SelectField/SelectField'
 
 import { PlannedExercises } from '../PlannedExercises/PlannedExercises'
 import { weeklyPlanDialogMessages } from '../WeeklyPlanDialog.messages'

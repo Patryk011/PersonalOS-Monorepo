@@ -5,8 +5,8 @@ import { useFocusStatistics } from '@hooks/useFocusStatistics/useFocusStatistics
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { FirstStep } from '@components/FirstStep/FirstStep'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+import { FirstStep } from '@molecules/FirstStep/FirstStep'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 
 import { focusStatisticsText, noStatisticsText } from './FocusStatisticsView.consts'
 import { BestTime } from './sections/BestTime/BestTime'

@@ -23,7 +23,7 @@
           { "groupName": "hooks", "elementNamePattern": "^@hooks/" },
           { "groupName": "providers", "elementNamePattern": "^@providers/" },
           { "groupName": "atoms", "elementNamePattern": "^@atoms/" },
-          { "groupName": "ui", "elementNamePattern": "^@ui/" },
+          { "groupName": "molecules", "elementNamePattern": "^@molecules/" },
           { "groupName": "components", "elementNamePattern": "^@components/" },
           { "groupName": "views", "elementNamePattern": "^@views/" }
         ],
@@ -39,7 +39,7 @@
           "hooks",
           "providers",
           "atoms",
-          "ui",
+          "molecules",
           "components",
           "views",
           ["parent", "sibling", "index"],

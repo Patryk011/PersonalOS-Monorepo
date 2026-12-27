@@ -9,7 +9,7 @@ import { PlanBar } from '@atoms/PlanBar/PlanBar'
 import { PlanMark } from '@atoms/PlanMark/PlanMark'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
+import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
 import { nowCardText } from './NowCard.consts'
 import type { INowCardProps } from './NowCard.types'

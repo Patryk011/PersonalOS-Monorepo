@@ -3,7 +3,7 @@ import { formatMoney } from '@utils/formatMoney/formatMoney'
 
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
 
 import { categorySpendingText } from './CategorySpending.consts'
 import type { ICategorySpendingProps } from './CategorySpending.types'

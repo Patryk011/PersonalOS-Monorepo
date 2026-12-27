@@ -2,7 +2,7 @@
 
 import { useSessionAlarm } from '@hooks/useSessionAlarm/useSessionAlarm'
 
-import { Toast } from '@components/Toast/Toast'
+import { Toast } from '@molecules/Toast/Toast'
 
 import { sessionAlarmMessages } from './SessionAlarm.messages'
 import type { ISessionAlarmProps } from './SessionAlarm.types'

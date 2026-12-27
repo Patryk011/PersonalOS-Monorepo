@@ -1,7 +1,7 @@
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { TextArea } from '@ui/TextArea/TextArea'
+import { TextArea } from '@molecules/TextArea/TextArea'
 
 import { Form } from '@components/Form/Form'
 

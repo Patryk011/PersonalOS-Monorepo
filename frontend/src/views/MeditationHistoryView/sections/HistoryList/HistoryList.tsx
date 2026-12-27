@@ -4,9 +4,9 @@ import { Button } from '@atoms/Button/Button'
 import { PlanMark } from '@atoms/PlanMark/PlanMark'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { FirstStep } from '@components/FirstStep/FirstStep'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { Section } from '@components/Section/Section'
+import { FirstStep } from '@molecules/FirstStep/FirstStep'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { Section } from '@molecules/Section/Section'
 
 import { HistorySkeleton } from '../HistorySkeleton/HistorySkeleton'
 import { historyListText } from './HistoryList.consts'

@@ -3,7 +3,7 @@ import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { PlanBar } from '@atoms/PlanBar/PlanBar'
 import { PlanMark } from '@atoms/PlanMark/PlanMark'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
 
 import { daySummaryText } from './DaySummary.consts'
 import type { IDaySummaryProps } from './DaySummary.types'

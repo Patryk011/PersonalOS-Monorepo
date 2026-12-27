@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 
-import { TabLinks } from '@components/TabLinks/TabLinks'
+import { TabLinks } from '@molecules/TabLinks/TabLinks'
 
 import { findActiveNav, findTabs } from '../AppShell.utils'
 import { moduleTabsMessages } from './ModuleTabs.messages'

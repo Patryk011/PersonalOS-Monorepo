@@ -3,8 +3,9 @@ import { toLastText } from '@hooks/useWorkouts/useWorkouts.utils'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
+import { StepField } from '@molecules/StepField/StepField'
+
 import { Form } from '@components/Form/Form'
-import { StepField } from '@components/StepField/StepField'
 
 import { largest, setCardText, weightStep } from './SetCard.consts'
 import type { ISetCardProps } from './SetCard.types'

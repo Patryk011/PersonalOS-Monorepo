@@ -1,7 +1,7 @@
 import { TextLink } from '@atoms/TextLink/TextLink'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
 
 import { PaymentRow } from '../PaymentRow/PaymentRow'
 import { expectedIncomeText } from './ExpectedIncome.consts'

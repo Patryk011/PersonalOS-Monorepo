@@ -5,9 +5,9 @@ import { useTrainedExercises } from '@hooks/useTrainedExercises/useTrainedExerci
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { FirstStep } from '@components/FirstStep/FirstStep'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { SelectField } from '@components/SelectField/SelectField'
+import { FirstStep } from '@molecules/FirstStep/FirstStep'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { SelectField } from '@molecules/SelectField/SelectField'
 
 import { ExerciseHistory } from '../ExerciseHistory/ExerciseHistory'
 import { trainedExercisesText } from './TrainedExercises.consts'

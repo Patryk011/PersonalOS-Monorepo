@@ -2,8 +2,9 @@ import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 
 import { Button } from '@atoms/Button/Button'
 
+import { SelectField } from '@molecules/SelectField/SelectField'
+
 import { Form } from '@components/Form/Form'
-import { SelectField } from '@components/SelectField/SelectField'
 
 import { filterFormText } from './FilterForm.consts'
 import type { IFilterFormProps } from './FilterForm.types'

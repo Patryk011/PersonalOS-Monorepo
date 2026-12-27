@@ -2,8 +2,8 @@ import { Button } from '@atoms/Button/Button'
 import { TextLink } from '@atoms/TextLink/TextLink'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { MoneyBar } from '@components/MoneyBar/MoneyBar'
-import { Section } from '@components/Section/Section'
+import { MoneyBar } from '@molecules/MoneyBar/MoneyBar'
+import { Section } from '@molecules/Section/Section'
 
 import { goalProgressText } from './GoalProgress.consts'
 import type { IGoalProgressProps } from './GoalProgress.types'

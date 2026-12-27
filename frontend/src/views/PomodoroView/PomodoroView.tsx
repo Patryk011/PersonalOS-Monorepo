@@ -4,9 +4,10 @@ import { useFocusTimer } from '@hooks/useFocusTimer/useFocusTimer'
 
 import { Typography } from '@atoms/Typography/Typography'
 
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
+
 import { FocusHistory } from '@components/FocusHistory/FocusHistory'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
 import { pomodoroText } from './PomodoroView.consts'
 import { BackgroundNoise } from './sections/BackgroundNoise/BackgroundNoise'

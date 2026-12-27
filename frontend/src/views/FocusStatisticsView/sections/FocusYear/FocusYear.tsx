@@ -6,7 +6,7 @@ import { Button } from '@atoms/Button/Button'
 import { PlanMark } from '@atoms/PlanMark/PlanMark'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { FocusTracker } from '@components/FocusTracker/FocusTracker'
+import { FocusTracker } from '@molecules/FocusTracker/FocusTracker'
 
 import { focusYearText } from './FocusYear.consts'
 import type { TFocusYearProps } from './FocusYear.types'

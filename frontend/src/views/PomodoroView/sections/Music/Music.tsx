@@ -8,10 +8,9 @@ import { Button } from '@atoms/Button/Button'
 import { TextLink } from '@atoms/TextLink/TextLink'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Slider } from '@ui/Slider/Slider'
-import { TextField } from '@ui/TextField/TextField'
-
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
+import { Slider } from '@molecules/Slider/Slider'
+import { TextField } from '@molecules/TextField/TextField'
 
 import { musicText } from './Music.consts'
 import { TrackList } from './TrackList/TrackList'

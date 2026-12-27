@@ -10,8 +10,8 @@ import { useMeditationHistory } from '@hooks/useMeditationHistory/useMeditationH
 import { PlanMark } from '@atoms/PlanMark/PlanMark'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { PeriodSwitch } from '@components/PeriodSwitch/PeriodSwitch'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { PeriodSwitch } from '@molecules/PeriodSwitch/PeriodSwitch'
 
 import { toMonthHref } from '../../MeditationHistoryView.utils'
 import { HistorySkeleton } from '../HistorySkeleton/HistorySkeleton'

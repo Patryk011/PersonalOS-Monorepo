@@ -1,7 +1,7 @@
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { FactList } from '@components/FactList/FactList'
+import { FactList } from '@molecules/FactList/FactList'
 
 import { workoutDetailText } from './WorkoutDetail.consts'
 import type { IWorkoutDetailProps } from './WorkoutDetail.types'

@@ -2,7 +2,7 @@ import { formatAmount } from '@utils/formatAmount/formatAmount'
 
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
 
 import { categoryTrendsText } from './CategoryTrends.consts'
 import type { ICategoryTrendsProps } from './CategoryTrends.types'

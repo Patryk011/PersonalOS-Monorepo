@@ -1,6 +1,6 @@
 import { Icon } from '@atoms/Icon/Icon'
 
-import { PlanBlock } from '@components/PlanBlock/PlanBlock'
+import { PlanBlock } from '@molecules/PlanBlock/PlanBlock'
 
 import { ItemMenu } from './ItemMenu/ItemMenu'
 import { plannedItemText } from './PlannedItem.consts'

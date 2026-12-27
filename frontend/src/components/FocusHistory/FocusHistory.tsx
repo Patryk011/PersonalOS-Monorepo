@@ -1,7 +1,7 @@
 import { Typography } from '@atoms/Typography/Typography'
 
-import { FocusTracker } from '@components/FocusTracker/FocusTracker'
-import { Section } from '@components/Section/Section'
+import { FocusTracker } from '@molecules/FocusTracker/FocusTracker'
+import { Section } from '@molecules/Section/Section'
 
 import { historyText } from './FocusHistory.consts'
 import type { IFocusHistoryProps } from './FocusHistory.types'

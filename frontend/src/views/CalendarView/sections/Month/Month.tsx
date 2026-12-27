@@ -4,7 +4,7 @@ import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { useCalendar } from '@hooks/useCalendar/useCalendar'
 import { useToday } from '@hooks/useToday/useToday'
 
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 
 import { toCalendarDays } from '../../CalendarView.utils'
 import { CalendarSkeleton } from '../CalendarSkeleton/CalendarSkeleton'

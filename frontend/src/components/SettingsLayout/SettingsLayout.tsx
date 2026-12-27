@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 
 import { Typography } from '@atoms/Typography/Typography'
 
-import { LinkList } from '@components/LinkList/LinkList'
+import { LinkList } from '@molecules/LinkList/LinkList'
 
 import { settingsPages } from './SettingsLayout.consts'
 import { settingsLayoutMessages } from './SettingsLayout.messages'

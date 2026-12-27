@@ -6,10 +6,11 @@ import { useSettings } from '@hooks/useSettings/useSettings'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { FirstStep } from '@components/FirstStep/FirstStep'
+import { FirstStep } from '@molecules/FirstStep/FirstStep'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { Section } from '@molecules/Section/Section'
+
 import { FocusHistory } from '@components/FocusHistory/FocusHistory'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { Section } from '@components/Section/Section'
 
 import { firstSessionText, focusDashboardText } from './FocusDashboardView.consts'
 import { toFirstSessionHint } from './FocusDashboardView.utils'

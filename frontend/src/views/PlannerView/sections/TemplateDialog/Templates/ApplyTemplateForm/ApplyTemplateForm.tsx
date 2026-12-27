@@ -4,7 +4,8 @@ import { Button } from '@atoms/Button/Button'
 import { Checkbox } from '@atoms/Checkbox/Checkbox'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Choices } from '@components/Choices/Choices'
+import { Choices } from '@molecules/Choices/Choices'
+
 import { Form } from '@components/Form/Form'
 
 import { applyTemplateText } from './ApplyTemplateForm.consts'

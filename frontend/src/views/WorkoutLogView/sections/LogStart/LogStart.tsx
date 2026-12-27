@@ -6,8 +6,9 @@ import { Button } from '@atoms/Button/Button'
 import { Icon } from '@atoms/Icon/Icon'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Dialog } from '@components/Dialog/Dialog'
-import { Section } from '@components/Section/Section'
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { Section } from '@molecules/Section/Section'
+
 import { WorkoutForm } from '@components/WorkoutForm/WorkoutForm'
 
 import { logStartText } from './LogStart.consts'

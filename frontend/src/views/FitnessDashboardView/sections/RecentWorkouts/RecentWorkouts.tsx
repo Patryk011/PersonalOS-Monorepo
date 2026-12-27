@@ -4,7 +4,7 @@ import { toWorkoutLength, toWorkoutTotal } from '@hooks/useWorkouts/useWorkouts.
 
 import { Button } from '@atoms/Button/Button'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
 
 import { TrainingRow } from '../TrainingRow/TrainingRow'
 import { recentWorkoutsText, shownWorkouts } from './RecentWorkouts.consts'

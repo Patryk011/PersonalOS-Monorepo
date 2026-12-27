@@ -4,7 +4,7 @@ import { findMessagePermission } from '@hooks/useSessionAlarm/useSessionAlarm.ut
 
 import { Button } from '@atoms/Button/Button'
 
-import { SettingRow } from '@components/SettingRow/SettingRow'
+import { SettingRow } from '@molecules/SettingRow/SettingRow'
 
 import { browserMessagesText } from './BrowserMessages.consts'
 

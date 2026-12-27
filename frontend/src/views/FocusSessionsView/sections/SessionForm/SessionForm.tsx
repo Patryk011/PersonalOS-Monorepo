@@ -11,10 +11,10 @@ import { useToday } from '@hooks/useToday/useToday'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { TextField } from '@ui/TextField/TextField'
+import { SelectField } from '@molecules/SelectField/SelectField'
+import { TextField } from '@molecules/TextField/TextField'
 
 import { Form } from '@components/Form/Form'
-import { SelectField } from '@components/SelectField/SelectField'
 
 import { longestNote, noLinkId, sessionFormText } from './SessionForm.consts'
 import type { ISessionDraft, ISessionFormProps } from './SessionForm.types'

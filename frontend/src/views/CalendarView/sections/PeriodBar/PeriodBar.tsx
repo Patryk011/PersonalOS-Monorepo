@@ -1,5 +1,5 @@
-import { PeriodSwitch } from '@components/PeriodSwitch/PeriodSwitch'
-import { TabLinks } from '@components/TabLinks/TabLinks'
+import { PeriodSwitch } from '@molecules/PeriodSwitch/PeriodSwitch'
+import { TabLinks } from '@molecules/TabLinks/TabLinks'
 
 import { toCalendarHref } from '../../CalendarView.utils'
 import { periodBarText } from './PeriodBar.consts'

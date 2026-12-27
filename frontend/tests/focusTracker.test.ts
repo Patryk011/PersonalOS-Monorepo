@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { addDays } from '@utils/addDays/addDays'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { toLevel, toMonths, toWeekdays } from '@components/FocusTracker/FocusTracker.utils'
+import { toLevel, toMonths, toWeekdays } from '@molecules/FocusTracker/FocusTracker.utils'
 
 const days = Array.from({ length: 84 }, (_, index) => ({
   actualSeconds: index < 2 ? 5400 : 0,

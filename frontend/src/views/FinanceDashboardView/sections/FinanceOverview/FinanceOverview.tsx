@@ -8,8 +8,9 @@ import type { TPayment } from '@hooks/usePaymentActions/usePaymentActions.types'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { FirstStep } from '@components/FirstStep/FirstStep'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+import { FirstStep } from '@molecules/FirstStep/FirstStep'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+
 import { PaymentDialog } from '@components/PaymentDialog/PaymentDialog'
 
 import { AwaitingBills } from '../AwaitingBills/AwaitingBills'

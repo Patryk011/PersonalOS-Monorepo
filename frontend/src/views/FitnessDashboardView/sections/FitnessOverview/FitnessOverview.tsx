@@ -8,9 +8,10 @@ import { toPlannedWorkouts } from '@hooks/useWorkoutLog/useWorkoutLog.utils'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { FirstStep } from '@components/FirstStep/FirstStep'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
+import { FirstStep } from '@molecules/FirstStep/FirstStep'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
+
 import { WeeklyPlanDialog } from '@components/WeeklyPlanDialog/WeeklyPlanDialog'
 
 import { MoveDialog } from '../MoveDialog/MoveDialog'

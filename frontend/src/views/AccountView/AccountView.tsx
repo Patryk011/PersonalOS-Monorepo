@@ -7,7 +7,7 @@ import { useSignOut } from '@hooks/useSignOut/useSignOut'
 
 import { Button } from '@atoms/Button/Button'
 
-import { SettingRow } from '@components/SettingRow/SettingRow'
+import { SettingRow } from '@molecules/SettingRow/SettingRow'
 
 import { accountText } from './AccountView.consts'
 import type { TAccountDialog } from './AccountView.types'

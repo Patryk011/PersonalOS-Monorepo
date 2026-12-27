@@ -1,9 +1,9 @@
 import { toAmountText } from '@utils/toAmountText/toAmountText'
 
-import { TextField } from '@ui/TextField/TextField'
+import { SelectField } from '@molecules/SelectField/SelectField'
+import { TextField } from '@molecules/TextField/TextField'
 
 import { Form } from '@components/Form/Form'
-import { SelectField } from '@components/SelectField/SelectField'
 
 import { longestTitle } from './TransactionForm.consts'
 import { transactionFormMessages } from './TransactionForm.messages'

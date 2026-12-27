@@ -3,7 +3,7 @@ import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
 
 import { dayTargetsText, longestTargetSeconds } from './DayTargets.consts'
 import type { IDayTargetsProps } from './DayTargets.types'

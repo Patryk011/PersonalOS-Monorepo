@@ -1,7 +1,7 @@
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { TextField } from '@ui/TextField/TextField'
+import { TextField } from '@molecules/TextField/TextField'
 
 import type { IExerciseDraft } from '../WeeklyPlanDialog.types'
 import { toNewExercise } from '../WeeklyPlanDialog.utils'

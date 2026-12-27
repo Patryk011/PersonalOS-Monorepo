@@ -12,11 +12,12 @@ import { useSettings } from '@hooks/useSettings/useSettings'
 import { useTemporary } from '@hooks/useTemporary/useTemporary'
 import { useToday } from '@hooks/useToday/useToday'
 
-import { ActionMenu } from '@components/ActionMenu/ActionMenu'
+import { ActionMenu } from '@molecules/ActionMenu/ActionMenu'
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { Toast } from '@molecules/Toast/Toast'
+import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
+
 import { AddTaskDialog } from '@components/AddTaskDialog/AddTaskDialog'
-import { Dialog } from '@components/Dialog/Dialog'
-import { Toast } from '@components/Toast/Toast'
-import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
 
 import { noticeSeconds, quickAddId } from './QuickAdd.consts'
 import { quickAddMessages } from './QuickAdd.messages'

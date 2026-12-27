@@ -4,7 +4,7 @@ import { useRequestResetLink } from '@hooks/useRequestResetLink/useRequestResetL
 
 import { TextLink } from '@atoms/TextLink/TextLink'
 
-import { TextField } from '@ui/TextField/TextField'
+import { TextField } from '@molecules/TextField/TextField'
 
 import { AuthForm } from '@components/AuthForm/AuthForm'
 

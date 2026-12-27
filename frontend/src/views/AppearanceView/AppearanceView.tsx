@@ -4,7 +4,7 @@ import { useSettings } from '@hooks/useSettings/useSettings'
 
 import { Typography } from '@atoms/Typography/Typography'
 
-import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
+import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
 import { appearanceText, themeOptions } from './AppearanceView.consts'
 

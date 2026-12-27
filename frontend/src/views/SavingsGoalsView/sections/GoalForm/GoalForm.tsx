@@ -1,6 +1,6 @@
 import { toAmountText } from '@utils/toAmountText/toAmountText'
 
-import { TextField } from '@ui/TextField/TextField'
+import { TextField } from '@molecules/TextField/TextField'
 
 import { Form } from '@components/Form/Form'
 

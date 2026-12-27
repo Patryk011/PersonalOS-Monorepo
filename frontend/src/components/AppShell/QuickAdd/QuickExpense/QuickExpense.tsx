@@ -6,8 +6,9 @@ import { useTransactions } from '@hooks/useTransactions/useTransactions'
 
 import { Typography } from '@atoms/Typography/Typography'
 
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+
 import { ExpenseForm } from '@components/ExpenseForm/ExpenseForm'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 
 import { quickExpenseMessages } from './QuickExpense.messages'
 import type { IQuickExpenseProps } from './QuickExpense.types'

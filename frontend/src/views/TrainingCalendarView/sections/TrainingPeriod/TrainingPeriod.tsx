@@ -9,10 +9,11 @@ import { useTrainingCalendar } from '@hooks/useTrainingCalendar/useTrainingCalen
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { FirstStep } from '@components/FirstStep/FirstStep'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { PeriodSwitch } from '@components/PeriodSwitch/PeriodSwitch'
-import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
+import { FirstStep } from '@molecules/FirstStep/FirstStep'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { PeriodSwitch } from '@molecules/PeriodSwitch/PeriodSwitch'
+import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
+
 import { WeeklyPlanDialog } from '@components/WeeklyPlanDialog/WeeklyPlanDialog'
 
 import { TrainingWeek } from '../TrainingWeek/TrainingWeek'

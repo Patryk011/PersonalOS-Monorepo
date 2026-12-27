@@ -3,8 +3,8 @@
 import { useSession } from '@hooks/useSession/useSession'
 import { useSetupRedirect } from '@hooks/useSetupRedirect/useSetupRedirect'
 
-import { DaySkeleton } from '@components/DaySkeleton/DaySkeleton'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+import { DaySkeleton } from '@molecules/DaySkeleton/DaySkeleton'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 
 import type { ISessionGateProps } from './SessionGate.types'
 

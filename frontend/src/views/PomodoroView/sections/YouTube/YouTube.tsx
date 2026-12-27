@@ -5,10 +5,10 @@ import { useYouTubePlayer } from '@hooks/useYouTubePlayer/useYouTubePlayer'
 import { Button } from '@atoms/Button/Button'
 import { TextLink } from '@atoms/TextLink/TextLink'
 
-import { TextField } from '@ui/TextField/TextField'
+import { Section } from '@molecules/Section/Section'
+import { TextField } from '@molecules/TextField/TextField'
 
 import { Form } from '@components/Form/Form'
-import { Section } from '@components/Section/Section'
 
 import { termsHref, youTubeText } from './YouTube.consts'
 import { toPlayerUrl } from './YouTube.utils'

@@ -9,9 +9,10 @@ import { useWorkouts } from '@hooks/useWorkouts/useWorkouts'
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+
 import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
-import { Dialog } from '@components/Dialog/Dialog'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { WorkoutForm } from '@components/WorkoutForm/WorkoutForm'
 
 import { WorkoutDetail } from '../WorkoutDetail/WorkoutDetail'

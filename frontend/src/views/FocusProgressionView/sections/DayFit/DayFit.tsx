@@ -3,8 +3,8 @@ import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { PlanBar } from '@atoms/PlanBar/PlanBar'
 import { Typography } from '@atoms/Typography/Typography'
 
-import { Section } from '@components/Section/Section'
-import { SelectField } from '@components/SelectField/SelectField'
+import { Section } from '@molecules/Section/Section'
+import { SelectField } from '@molecules/SelectField/SelectField'
 
 import { dayFitText, noPeakValue, peakOptions } from './DayFit.consts'
 import type { IDayFitProps } from './DayFit.types'

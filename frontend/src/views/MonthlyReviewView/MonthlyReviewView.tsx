@@ -5,9 +5,9 @@ import { useMonthlyReview } from '@hooks/useMonthlyReview/useMonthlyReview'
 
 import { Typography } from '@atoms/Typography/Typography'
 
-import { ColumnChart } from '@components/ColumnChart/ColumnChart'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { Section } from '@components/Section/Section'
+import { ColumnChart } from '@molecules/ColumnChart/ColumnChart'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { Section } from '@molecules/Section/Section'
 
 import { monthlyReviewText } from './MonthlyReviewView.consts'
 import { isMonthEmpty, toCharts, toLead } from './MonthlyReviewView.utils'
