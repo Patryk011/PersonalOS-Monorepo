@@ -38,5 +38,9 @@ public record FocusTargetRequest(
 
         @NotNull @Min(0) @Max(57600)
         @Schema(description = "Sunday focus target in seconds", example = "6000", requiredMode = Schema.RequiredMode.REQUIRED)
-        Integer sundaySeconds
+        Integer sundaySeconds,
+
+        @Min(0) @Max(57600)
+        @Schema(description = "Optional long-term peak day direction in seconds (e.g. 36000 for 10h)", example = "36000", nullable = true)
+        Integer peakDaySeconds
 ) {}

@@ -89,10 +89,16 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/weekly-reviews/{weekStart}")).isTrue();
         assertThat(paths.has("/api/v1/weekly-reviews/history")).isTrue();
         assertThat(paths.has("/api/v1/focus/daily-stats")).isTrue();
+        assertThat(paths.has("/api/v1/focus/hourly-stats")).isTrue();
+        assertThat(paths.has("/api/v1/focus/progression")).isTrue();
+        assertThat(paths.has("/api/v1/focus/progression/suggestions/{id}/accept")).isTrue();
+        assertThat(paths.has("/api/v1/focus/progression/suggestions/{id}/dismiss")).isTrue();
+        assertThat(paths.has("/api/v1/focus/progression/deload-week")).isTrue();
         assertThat(paths.has("/api/v1/fitness/exercises/{id}/progress")).isTrue();
         assertThat(paths.has("/api/v1/finance/reports/yearly")).isTrue();
         assertThat(paths.has("/api/v1/finance/reports/category-trends")).isTrue();
         assertThat(paths.has("/api/v1/monthly-reviews")).isTrue();
+        assertThat(paths.has("/api/v1/audio-tracks")).isTrue();
 
         Set<String> operationIds = new HashSet<>();
         paths.properties().forEach(pathEntry ->
@@ -143,6 +149,15 @@ class OpenApiExportTest {
         assertThat(schemas.has("UpdateSavingsGoalRequest")).isTrue();
         assertThat(schemas.has("UpdateCategoryRequest")).isTrue();
         assertThat(schemas.has("UpdateWorkoutRequest")).isTrue();
+        assertThat(schemas.has("AudioLibraryResponse")).isTrue();
+        assertThat(schemas.has("AudioTrackResponse")).isTrue();
+        assertThat(schemas.has("FocusHourStatResponse")).isTrue();
+        assertThat(schemas.has("FocusProgressionSuggestionKind")).isTrue();
+        assertThat(schemas.has("FocusProgressionResponse")).isTrue();
+        assertThat(schemas.has("FocusProgressionSuggestionResponse")).isTrue();
+        assertThat(schemas.has("FocusDeloadWeekResponse")).isTrue();
+        assertThat(schemas.path("AudioLibraryResponse").path("required").size()).isEqualTo(2);
+        assertThat(schemas.path("AudioTrackResponse").path("required").size()).isEqualTo(8);
         JsonNode activeSessionProp = schemas.path("DashboardResponse").path("properties").path("activeSession");
         assertThat(activeSessionProp.path("nullable").asBoolean(false)).isTrue();
         assertThat(activeSessionProp.path("allOf").get(0).path("$ref").asString())

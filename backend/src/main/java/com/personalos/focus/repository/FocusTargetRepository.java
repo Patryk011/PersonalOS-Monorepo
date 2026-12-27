@@ -21,4 +21,6 @@ public interface FocusTargetRepository extends JpaRepository<FocusTargetEntity, 
             UUID userId,
             LocalDate date
     );
+
+    List<FocusTargetEntity> findByUserIdOrderByEffectiveFromAsc(UUID userId);
 }
