@@ -5,10 +5,14 @@ import com.personalos.focus.model.FocusProgressionSuggestionKind;
 import java.nio.charset.StandardCharsets;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 public final class FocusProgressionCalculator {
 
@@ -22,7 +26,7 @@ public final class FocusProgressionCalculator {
     public static int roundToSession(int rawSeconds, int sessionSeconds) {
         int unit = Math.max(60, sessionSeconds);
         int sessions = (int) Math.round((double) rawSeconds / unit);
-        return Math.max(0, Math.min(MAX_DAY_SECONDS, sessions * unit));
+        return Math.clamp((long) sessions * unit, 0, MAX_DAY_SECONDS);
     }
 
     public static int scaleDayForDeload(int baseSeconds, int loadPercent, int sessionSeconds) {
@@ -30,20 +34,14 @@ public final class FocusProgressionCalculator {
             return 0;
         }
         int unit = Math.max(60, sessionSeconds);
-        int raw = (int) Math.round(baseSeconds * (loadPercent / 100.0));
-        int scaled = roundToSession(raw, unit);
-        if (scaled == 0) {
-            return Math.min(baseSeconds, unit);
-        }
-        return Math.min(baseSeconds, scaled);
+        int scaled = roundToSession((int) Math.round(baseSeconds * (loadPercent / 100.0)), unit);
+        return scaled == 0 ? Math.min(baseSeconds, unit) : Math.min(baseSeconds, scaled);
     }
 
     public static int[] scaleWeekForDeload(int[] baseDays, int loadPercent, int sessionSeconds) {
-        int[] scaled = new int[7];
-        for (int i = 0; i < 7; i++) {
-            scaled[i] = scaleDayForDeload(baseDays[i], loadPercent, sessionSeconds);
-        }
-        return scaled;
+        return Arrays.stream(baseDays)
+                .map(day -> scaleDayForDeload(day, loadPercent, sessionSeconds))
+                .toArray();
     }
 
     public static int[] proposeIncrease(int[] baseDays, Integer peakDaySeconds, int sessionSeconds) {
@@ -53,28 +51,20 @@ public final class FocusProgressionCalculator {
         }
         int unit = Math.max(60, sessionSeconds);
         int maxCap = peakDaySeconds != null ? Math.min(MAX_DAY_SECONDS, peakDaySeconds) : MAX_DAY_SECONDS;
-
-        int sessionsToAdd = Math.max(1, (int) Math.round((baseTotal * 0.075) / unit));
-        while (sessionsToAdd > 1 && sessionsToAdd * unit > baseTotal * 0.10) {
-            sessionsToAdd--;
-        }
+        int maxWithinTenPercent = Math.max(1, (int) Math.floor((baseTotal * 0.10) / unit));
+        int sessionsToAdd = Math.max(1, Math.min((int) Math.round((baseTotal * 0.075) / unit), maxWithinTenPercent));
 
         int[] next = Arrays.copyOf(baseDays, 7);
         for (int step = 0; step < sessionsToAdd; step++) {
-            int bestIdx = -1;
-            int lowestValue = Integer.MAX_VALUE;
-            for (int i = 0; i < 7; i++) {
-                if (baseDays[i] > 0 && next[i] + unit <= maxCap && next[i] < lowestValue) {
-                    lowestValue = next[i];
-                    bestIdx = i;
-                }
-            }
-            if (bestIdx < 0) {
+            Optional<Integer> targetDay = IntStream.range(0, 7)
+                    .filter(i -> baseDays[i] > 0 && next[i] + unit <= maxCap)
+                    .boxed()
+                    .min(Comparator.comparingInt(i -> next[i]));
+            if (targetDay.isEmpty()) {
                 break;
             }
-            next[bestIdx] += unit;
+            next[targetDay.get()] += unit;
         }
-
         return sum(next) > baseTotal ? next : null;
     }
 
@@ -88,20 +78,16 @@ public final class FocusProgressionCalculator {
 
         int[] next = Arrays.copyOf(baseDays, 7);
         for (int step = 0; step < sessionsToRemove; step++) {
-            int bestIdx = -1;
-            int highestValue = 0;
-            for (int i = 0; i < 7; i++) {
-                if (next[i] > highestValue) {
-                    highestValue = next[i];
-                    bestIdx = i;
-                }
-            }
-            if (bestIdx < 0) {
+            Optional<Integer> targetDay = IntStream.range(0, 7)
+                    .filter(i -> next[i] > 0)
+                    .boxed()
+                    .max(Comparator.comparingInt(i -> next[i]));
+            if (targetDay.isEmpty()) {
                 break;
             }
-            next[bestIdx] = Math.max(0, next[bestIdx] - unit);
+            int idx = targetDay.get();
+            next[idx] = Math.max(0, next[idx] - unit);
         }
-
         return sum(next) < baseTotal ? next : null;
     }
 
@@ -126,31 +112,15 @@ public final class FocusProgressionCalculator {
             return null;
         }
 
-        int[] week1 = new int[7];
-        int[] week2 = new int[7];
-        for (Map.Entry<LocalDate, Integer> entry : actualByDate.entrySet()) {
-            LocalDate date = entry.getKey();
-            int seconds = entry.getValue();
-            if (seconds <= 0) {
-                continue;
-            }
-            int dowIdx = date.getDayOfWeek().getValue() - 1;
-            if (!date.isBefore(week1Start) && date.isBefore(week2Start)) {
-                week1[dowIdx] += seconds;
-            } else if (!date.isBefore(week2Start) && date.isBefore(week2Start.plusWeeks(1))) {
-                week2[dowIdx] += seconds;
-            }
-        }
-
+        int[] week1 = sumWeekByWeekday(actualByDate, week1Start);
+        int[] week2 = sumWeekByWeekday(actualByDate, week2Start);
         if (sum(week1) <= 0 || sum(week2) <= 0) {
             return null;
         }
 
-        int[] proposed = new int[7];
-        for (int i = 0; i < 7; i++) {
-            int avgRaw = (int) Math.round((week1[i] + week2[i]) / 2.0);
-            proposed[i] = roundToSession(avgRaw, sessionSeconds);
-        }
+        int[] proposed = IntStream.range(0, 7)
+                .map(i -> roundToSession((int) Math.round((week1[i] + week2[i]) / 2.0), sessionSeconds))
+                .toArray();
         return sum(proposed) > 0 ? proposed : null;
     }
 
@@ -159,24 +129,31 @@ public final class FocusProgressionCalculator {
             LocalDate currentWeekStart,
             DayOfWeek startOfWeek
     ) {
-        LocalDate anchor = firstTargetEffectiveFrom.with(TemporalAdjusters.previousOrSame(startOfWeek));
-        LocalDate candidate = anchor.plusWeeks(3);
-        while (candidate.isBefore(currentWeekStart)) {
-            candidate = candidate.plusWeeks(4);
+        LocalDate firstDeload = firstTargetEffectiveFrom.with(TemporalAdjusters.previousOrSame(startOfWeek)).plusWeeks(3);
+        if (!firstDeload.isBefore(currentWeekStart)) {
+            return firstDeload;
         }
-        return candidate;
+        long weeksBehind = ChronoUnit.WEEKS.between(firstDeload, currentWeekStart);
+        long cycles = (weeksBehind + 3) / 4;
+        return firstDeload.plusWeeks(cycles * 4);
     }
 
     public static UUID suggestionId(UUID userId, LocalDate weekStart, FocusProgressionSuggestionKind kind) {
-        String seed = userId + ":" + weekStart + ":" + kind.name();
-        return UUID.nameUUIDFromBytes(seed.getBytes(StandardCharsets.UTF_8));
+        return UUID.nameUUIDFromBytes((userId + ":" + weekStart + ":" + kind.name()).getBytes(StandardCharsets.UTF_8));
     }
 
     public static int sum(int[] values) {
-        int total = 0;
-        for (int v : values) {
-            total += v;
-        }
-        return total;
+        return Arrays.stream(values).sum();
+    }
+
+    private static int[] sumWeekByWeekday(Map<LocalDate, Integer> actualByDate, LocalDate weekStart) {
+        int[] totals = new int[7];
+        LocalDate weekEndExclusive = weekStart.plusWeeks(1);
+        actualByDate.forEach((date, seconds) -> {
+            if (seconds > 0 && !date.isBefore(weekStart) && date.isBefore(weekEndExclusive)) {
+                totals[date.getDayOfWeek().getValue() - 1] += seconds;
+            }
+        });
+        return totals;
     }
 }
