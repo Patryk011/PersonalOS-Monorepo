@@ -3,7 +3,14 @@ import { expect, test } from 'vitest'
 import type { TTrainingWeek } from '@hooks/useTrainingCalendar/useTrainingCalendar.types'
 import { countWorkouts, toDayState } from '@hooks/useTrainingCalendar/useTrainingCalendar.utils'
 
-import { toDayName, toWeekDraft, validateWeek } from '@components/WeeklyPlanDialog/WeeklyPlanDialog.utils'
+import { weeklyPlanDialogMessages as text } from '@components/WeeklyPlanDialog/WeeklyPlanDialog.messages'
+import {
+  toDayName,
+  toNewExercise,
+  toTrainingDay,
+  toWeekDraft,
+  validateWeek,
+} from '@components/WeeklyPlanDialog/WeeklyPlanDialog.utils'
 
 import { toWeekHeading, toWeekNote } from '@views/TrainingCalendarView/sections/TrainingWeek/TrainingWeek.utils'
 
@@ -68,7 +75,7 @@ test('the plan always has seven days in the order of the user and days without a
     'Fri',
     'Sat',
   ])
-  expect(days[3]).toEqual(planned)
+  expect(days[3]).toEqual({ ...planned, exercises: [] })
   expect(days.filter(({ recoveryDay }) => recoveryDay)).toHaveLength(6)
   expect(toWeekDraft({ plan: [], weekStartsOn: 'MONDAY' })[0]?.dayOfWeek).toBe(1)
 })
@@ -77,6 +84,39 @@ test('every training day needs a name', () => {
   const [monday] = toWeekDraft({ plan: [], weekStartsOn: 'MONDAY' })
   const training = monday && { ...monday, recoveryDay: false, workoutTitle: ' ' }
 
-  expect(validateWeek(monday ? [monday] : [], 'Enter a name')).toBeUndefined()
-  expect(validateWeek(training ? [training] : [], 'Enter a name')).toEqual({ 'name-1': 'Enter a name' })
+  expect(validateWeek(monday ? [monday] : [], text)).toBeUndefined()
+  expect(validateWeek(training ? [training] : [], text)).toEqual({ 'name-1': 'Enter a name' })
+})
+
+test('planned exercises are checked, sent as numbers and left out of other activities', () => {
+  const bench = { ...toNewExercise(), id: 'a', name: ' Bench press ', reps: '6', sets: '4', weight: '67,5' }
+  const pullUps = { ...toNewExercise(), id: 'b', name: 'Pull-ups' }
+  const training = {
+    dayOfWeek: 1,
+    exercises: [bench, pullUps],
+    kind: 'STRENGTH',
+    plannedTime: null,
+    recoveryDay: false,
+    workoutTitle: 'Upper body',
+  } as const
+  const wrong = [
+    { ...bench, reps: '0', sets: '51', weight: 'heavy' },
+    { ...pullUps, name: 'bench press' },
+    { ...pullUps, id: 'c', name: '' },
+  ]
+
+  expect(validateWeek([training], text)).toBeUndefined()
+  expect(toTrainingDay(training).exercises).toEqual([
+    { bodyweight: false, exerciseName: 'Bench press', reps: 6, sets: 4, weightKg: 67.5 },
+    { bodyweight: true, exerciseName: 'Pull-ups', reps: 8, sets: 3, weightKg: null },
+  ])
+  expect(validateWeek([{ ...training, exercises: wrong }], text)).toEqual({
+    'exercise-b': text.exerciseUsedError,
+    'exercise-c': text.exerciseError,
+    'reps-a': text.repsError,
+    'sets-a': text.setsError,
+    'weight-a': text.weightError,
+  })
+  expect(validateWeek([{ ...training, exercises: wrong, kind: 'OTHER' }], text)).toBeUndefined()
+  expect(toTrainingDay({ ...training, kind: 'OTHER' }).exercises).toEqual([])
 })

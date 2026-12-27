@@ -23,6 +23,7 @@ export const WorkoutLog = ({ timeZone, today }: IWorkoutLogProps) => {
     log,
     logActivity,
     removeSet,
+    repeatLast,
     retry,
     start,
     startEmpty,
@@ -62,7 +63,14 @@ export const WorkoutLog = ({ timeZone, today }: IWorkoutLogProps) => {
           workout={log.active}
         />
       ) : (
-        <LogStart log={log} onLogActivity={logActivity} onStart={start} onStartEmpty={startEmpty} today={today} />
+        <LogStart
+          log={log}
+          onLogActivity={logActivity}
+          onRepeat={repeatLast}
+          onStart={start}
+          onStartEmpty={startEmpty}
+          today={today}
+        />
       )}
       {unsaved && <UnsavedToast onRetry={unsaved.retry} />}
     </div>

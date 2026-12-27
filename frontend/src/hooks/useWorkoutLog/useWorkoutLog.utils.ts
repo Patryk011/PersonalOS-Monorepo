@@ -5,7 +5,14 @@ import { apiRequest } from '@services/api/apiRequest'
 
 import type { TWorkoutSet } from '../useWorkouts/useWorkouts.types'
 import { historyDays } from './useWorkoutLog.consts'
-import type { IPlannedWorkout, IWorkoutLog, TPlanItem, TSetInput } from './useWorkoutLog.types'
+import type {
+  IPlannedWorkout,
+  IWorkoutLog,
+  TPlanItem,
+  TPlannedExercise,
+  TSetInput,
+  TTrainingDay,
+} from './useWorkoutLog.types'
 
 export const isSameName = (first: string, second: string) => first.trim().toLowerCase() === second.trim().toLowerCase()
 
@@ -41,13 +48,23 @@ export const toPlannedWorkouts = (
   today: Date,
 ): ReadonlyArray<IPlannedWorkout> =>
   Array.from({ length: 7 }, (_, daysAhead) => addDays(today, daysAhead)).flatMap((day, daysAhead) => {
-    const planned = schedule.find(({ date }) => date === toIsoDay(day))?.summary
-    if (!planned?.workoutTitle || planned.status !== 'PLANNED') {
+    const scheduled = schedule.find(({ date }) => date === toIsoDay(day))
+    if (!scheduled?.summary.workoutTitle || scheduled.summary.status !== 'PLANNED') {
       return []
     }
-    const { plannedTime, workoutTitle } = planned
+    const { plannedTime, workoutTitle } = scheduled.summary
     const kind = plan.find((item) => isSameName(item.workoutTitle ?? '', workoutTitle))?.kind ?? 'STRENGTH'
-    return [{ day, daysAhead, kind, last: findLastWorkout(workouts, workoutTitle), plannedTime, title: workoutTitle }]
+    return [
+      {
+        day,
+        daysAhead,
+        exercises: scheduled.plannedExercises,
+        kind,
+        last: findLastWorkout(workouts, workoutTitle),
+        plannedTime,
+        title: workoutTitle,
+      },
+    ]
   })
 
 export const findPlanItemId = (planItems: ReadonlyArray<TPlanItem>, workoutTitle: string) =>
@@ -59,3 +76,42 @@ export const toSetInput = (
   { bodyweight, completed, exerciseId, exerciseName, reps, setNumber, weightKg }: TWorkoutSet,
   change: Partial<TSetInput>,
 ): TSetInput => ({ bodyweight, completed, exerciseId, exerciseName, reps, setNumber, weightKg, ...change })
+
+export const toPlannedSets = (exercises: ReadonlyArray<TPlannedExercise>): Array<TSetInput> =>
+  exercises.flatMap(({ bodyweight, exerciseId, exerciseName, reps, sets, weightKg }) =>
+    Array.from({ length: sets }, (_, index) => ({
+      bodyweight,
+      completed: false,
+      exerciseId,
+      exerciseName,
+      reps,
+      setNumber: index + 1,
+      weightKg,
+    })),
+  )
+
+export const saveWeeklyPlan = async (days: ReadonlyArray<TTrainingDay>) => {
+  const known = await apiRequest('get', '/api/v1/fitness/exercises')
+  const planned = days.flatMap(({ exercises = [] }) => exercises)
+  const added = await Promise.all(
+    planned
+      .filter(
+        ({ exerciseName }, index) =>
+          !known.some(({ name }) => isSameName(name, exerciseName)) &&
+          planned.findIndex((other) => isSameName(other.exerciseName, exerciseName)) === index,
+      )
+      .map(({ bodyweight = false, exerciseName }) =>
+        apiRequest('post', '/api/v1/fitness/exercises', { bodyweight, name: exerciseName }),
+      ),
+  )
+  const catalog = [...known, ...added]
+  await apiRequest('put', '/api/v1/fitness/weekly-plan', {
+    days: days.map((day) => ({
+      ...day,
+      exercises: day.exercises?.map((exercise) => ({
+        ...exercise,
+        exerciseId: catalog.find(({ name }) => isSameName(name, exercise.exerciseName))?.id,
+      })),
+    })),
+  })
+}

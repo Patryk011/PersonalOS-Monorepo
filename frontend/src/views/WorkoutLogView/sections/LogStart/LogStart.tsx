@@ -16,7 +16,7 @@ import { findRepeat, toLogOptions } from './LogStart.utils'
 
 import styles from './LogStart.module.scss'
 
-export const LogStart = ({ log, onLogActivity, onStart, onStartEmpty, today }: ILogStartProps) => {
+export const LogStart = ({ log, onLogActivity, onRepeat, onStart, onStartEmpty, today }: ILogStartProps) => {
   const [activity, setActivity] = useState<string>()
 
   const options = toLogOptions(log, today)
@@ -40,7 +40,7 @@ export const LogStart = ({ log, onLogActivity, onStart, onStartEmpty, today }: I
         )}
         {repeat && (
           <>
-            <Button icon="repeat" onClick={() => onStart(repeat.title)}>
+            <Button icon="repeat" onClick={() => onRepeat(repeat.title)}>
               {`Repeat last ${repeat.title.toLowerCase()}`}
             </Button>
             <Typography as="p" tone="secondary" variant="bodyMd">

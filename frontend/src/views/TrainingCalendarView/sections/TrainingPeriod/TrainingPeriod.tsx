@@ -73,6 +73,7 @@ export const TrainingPeriod = ({ from, today, weekStartsOn }: ITrainingPeriodPro
         </FirstStep>
       )}
       <WeeklyPlanDialog
+        exercises={calendar.exercises}
         isOpen={isEditing}
         onClose={() => setIsEditing(false)}
         onSave={savePlan}

@@ -3,6 +3,7 @@ import { apiRequest } from '@services/api/apiRequest'
 import { useLoad } from '../useLoad/useLoad'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import type { TTrainingDay } from '../useWorkoutLog/useWorkoutLog.types'
+import { saveWeeklyPlan } from '../useWorkoutLog/useWorkoutLog.utils'
 import type { TTrainingWeek } from './useTrainingCalendar.types'
 import { loadTrainingCalendar } from './useTrainingCalendar.utils'
 
@@ -13,7 +14,7 @@ export const useTrainingCalendar = (weekStarts: ReadonlyArray<string>) => {
   const refresh = () => loadTrainingCalendar(weekStarts).then((calendar) => update(() => calendar), retry)
 
   const savePlan = async (days: Array<TTrainingDay>) => {
-    await apiRequest('put', '/api/v1/fitness/weekly-plan', { days })
+    await saveWeeklyPlan(days)
     await refresh()
   }
 
