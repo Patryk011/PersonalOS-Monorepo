@@ -50,7 +50,7 @@ export const WorkoutLog = ({ timeZone, today }: IWorkoutLogProps) => {
       {log.active ? (
         <ActiveWorkout
           exercises={log.exercises}
-          loadPercent={log.loadPercent}
+          loadPercent={log.week.weekLoadPercent}
           onAddExercise={addExercise}
           onAddSet={addSet}
           onChangeSet={changeSet}

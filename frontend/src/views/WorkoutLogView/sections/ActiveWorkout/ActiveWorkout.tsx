@@ -4,6 +4,7 @@ import { toHour } from '@utils/toHour/toHour'
 
 import type { TSetInput } from '@hooks/useWorkoutLog/useWorkoutLog.types'
 import type { TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
+import { groupSets } from '@hooks/useWorkouts/useWorkouts.utils'
 
 import { Button } from '@ui/Button/Button'
 import { Typography } from '@ui/Typography/Typography'
@@ -15,7 +16,7 @@ import { ExerciseSets } from '../ExerciseSets/ExerciseSets'
 import { ExerciseSummary } from '../ExerciseSummary/ExerciseSummary'
 import { activeWorkoutText, discardText } from './ActiveWorkout.consts'
 import type { IActiveWorkoutProps } from './ActiveWorkout.types'
-import { findOpenName, groupSets } from './ActiveWorkout.utils'
+import { findOpenName } from './ActiveWorkout.utils'
 
 import styles from './ActiveWorkout.module.scss'
 

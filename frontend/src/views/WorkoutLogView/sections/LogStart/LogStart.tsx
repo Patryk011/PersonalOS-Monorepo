@@ -33,9 +33,9 @@ export const LogStart = ({ log, onLogActivity, onStart, onStartEmpty, today }: I
         <Typography as="h2" id="log-title" variant="headingXl">
           {logStartText.title}
         </Typography>
-        {log.loadPercent < 100 && (
+        {log.week.weekLoadPercent < 100 && (
           <Typography as="p" variant="bodyMd">
-            {`${logStartText.deload} ${log.loadPercent}% of the usual weight.`}
+            {`${logStartText.deload} ${log.week.weekLoadPercent}% of the usual weight.`}
           </Typography>
         )}
         {repeat && (

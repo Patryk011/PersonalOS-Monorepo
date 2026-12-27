@@ -22,6 +22,8 @@ export const calendarMetadata: Metadata = { title: 'Calendar' }
 
 export const dashboardMetadata: Metadata = { title: 'Dashboard' }
 
+export const fitnessDashboardMetadata: Metadata = { title: 'Fitness Dashboard' }
+
 export const focusDashboardMetadata: Metadata = { title: 'Focus Dashboard' }
 
 export const focusProgressionMetadata: Metadata = { title: 'Focus Progression' }

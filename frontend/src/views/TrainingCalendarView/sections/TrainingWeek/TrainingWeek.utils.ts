@@ -1,18 +1,7 @@
 import { formatDayRange } from '@utils/formatDayRange/formatDayRange'
 
 import type { TTrainingWeek } from '@hooks/useTrainingCalendar/useTrainingCalendar.types'
-
-import type { IPlanMarkProps } from '@ui/PlanMark/PlanMark.types'
-
-import { trainingWeekText } from './TrainingWeek.consts'
-
-type TSummary = TTrainingWeek['weekSchedule'][number]['summary']
-
-export const countWorkouts = (schedule: TTrainingWeek['weekSchedule']) => ({
-  done: schedule.filter(({ summary }) => summary.status === 'DONE').length,
-  recovery: schedule.filter(({ summary }) => !summary.workoutTitle).length,
-  workouts: schedule.filter(({ summary }) => summary.workoutTitle).length,
-})
+import { countWorkouts } from '@hooks/useTrainingCalendar/useTrainingCalendar.utils'
 
 export const toWeekHeading = (
   { deloadWeek, weekFrom, weekTo }: Pick<TTrainingWeek, 'deloadWeek' | 'weekFrom' | 'weekTo'>,
@@ -36,19 +25,4 @@ export const toWeekNote = ({
   return deloadWeek
     ? `Same ${workoutText} with about ${weekLoadPercent}% of the usual weight. You still train.`
     : `${workoutText}, ${recovery} recovery ${recovery === 1 ? 'day' : 'days'}`
-}
-
-export const toDayMark = (
-  { status }: Pick<TSummary, 'status'>,
-  isPast: boolean,
-): Pick<IPlanMarkProps, 'children' | 'kind'> => {
-  if (status === 'DONE') {
-    return { children: trainingWeekText.done, kind: 'actual' }
-  }
-  if (status === 'RUNNING') {
-    return { children: trainingWeekText.running, kind: 'planned' }
-  }
-  return isPast
-    ? { children: trainingWeekText.notDone, kind: 'skipped' }
-    : { children: trainingWeekText.planned, kind: 'planned' }
 }

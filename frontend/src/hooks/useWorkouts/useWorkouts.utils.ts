@@ -3,7 +3,7 @@ import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { formatExactDuration } from '@utils/formatExactDuration/formatExactDuration'
 import { formatWeight } from '@utils/formatWeight/formatWeight'
 
-import type { TWorkout, TWorkoutSet } from './useWorkouts.types'
+import type { IExerciseSets, TWorkout, TWorkoutSet } from './useWorkouts.types'
 
 export const toWorkoutLength = ({ durationSeconds, kind }: Pick<TWorkout, 'durationSeconds' | 'kind'>) =>
   kind === 'OTHER' ? formatExactDuration(durationSeconds) : formatDuration(durationSeconds)
@@ -47,4 +47,17 @@ export const toSetsText = (sets: ReadonlyArray<TWorkoutSet>) => {
         .filter(Boolean)
         .join(', ')
     : sets.map(toSetText).join(', ')
+}
+
+export const groupSets = (sets: ReadonlyArray<TWorkoutSet>): ReadonlyArray<IExerciseSets> =>
+  [...new Set(sets.map(({ exerciseName }) => exerciseName))].map((name) => ({
+    name,
+    sets: sets
+      .filter(({ exerciseName }) => exerciseName === name)
+      .toSorted((first, second) => first.setNumber - second.setNumber),
+  }))
+
+export const toSetsPlan = (sets: ReadonlyArray<TWorkoutSet>) => {
+  const next = sets.find(({ completed }) => !completed) ?? sets.at(0)
+  return next ? [`${sets.length} × ${next.reps}`, toLoad(next)].filter(Boolean).join(', ') : ''
 }

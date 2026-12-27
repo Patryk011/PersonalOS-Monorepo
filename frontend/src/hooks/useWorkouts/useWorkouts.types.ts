@@ -7,3 +7,8 @@ export type TWorkoutSet = TSchemas['WorkoutSetResponse']
 export type TWorkoutChange = TSchemas['UpdateWorkoutRequest']
 
 export type TWorkoutValues = TWorkoutChange & { title: string }
+
+export interface IExerciseSets {
+  name: string
+  sets: ReadonlyArray<TWorkoutSet>
+}

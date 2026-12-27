@@ -1,15 +1,11 @@
 import { expect, test } from 'vitest'
 
 import type { TTrainingWeek } from '@hooks/useTrainingCalendar/useTrainingCalendar.types'
+import { countWorkouts, toDayState } from '@hooks/useTrainingCalendar/useTrainingCalendar.utils'
 
 import { toDayName, toWeekDraft, validateWeek } from '@components/WeeklyPlanDialog/WeeklyPlanDialog.utils'
 
-import {
-  countWorkouts,
-  toDayMark,
-  toWeekHeading,
-  toWeekNote,
-} from '@views/TrainingCalendarView/sections/TrainingWeek/TrainingWeek.utils'
+import { toWeekHeading, toWeekNote } from '@views/TrainingCalendarView/sections/TrainingWeek/TrainingWeek.utils'
 
 const day = (date: string, workoutTitle: null | string, status: 'DONE' | 'PLANNED' | null = null) => ({
   date,
@@ -46,10 +42,10 @@ test('a week says how much is planned and whether it is lighter', () => {
 })
 
 test('a planned day in the past is marked as not done', () => {
-  expect(toDayMark({ status: 'PLANNED' }, false)).toEqual({ children: 'Planned', kind: 'planned' })
-  expect(toDayMark({ status: 'PLANNED' }, true)).toEqual({ children: 'Not done', kind: 'skipped' })
-  expect(toDayMark({ status: 'RUNNING' }, false)).toEqual({ children: 'In progress', kind: 'planned' })
-  expect(toDayMark({ status: 'DONE' }, true)).toEqual({ children: 'Done', kind: 'actual' })
+  expect(toDayState({ status: 'PLANNED' }, false)).toEqual({ kind: 'planned', label: 'Planned' })
+  expect(toDayState({ status: 'PLANNED' }, true)).toEqual({ kind: 'skipped', label: 'Not done' })
+  expect(toDayState({ status: 'RUNNING' }, false)).toEqual({ kind: 'planned', label: 'In progress' })
+  expect(toDayState({ status: 'DONE' }, true)).toEqual({ kind: 'actual', label: 'Done' })
 })
 
 test('the plan always has seven days in the order of the user and days without a workout are recovery days', () => {

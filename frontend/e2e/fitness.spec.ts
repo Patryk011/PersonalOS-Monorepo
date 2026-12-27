@@ -131,7 +131,8 @@ const mockFitness = async (page: Page) => {
       new Date(monday + index * 86_400_000).toISOString().slice(0, 10),
     )
     const deloadWeek = dates[0] === server.deloadWeek
-    return route.fulfill({ json: toWeek(dates, server, deloadWeek) })
+    const recentWorkouts = server.workouts.filter(({ status }) => status === 'COMPLETED')
+    return route.fulfill({ json: { ...toWeek(dates, server, deloadWeek), recentWorkouts } })
   })
   await page.route('**/api/v1/calendar?*', (route) =>
     route.fulfill({ json: { days: [{ date: '2027-01-13', items: [planItem] }] } }),
@@ -208,6 +209,7 @@ test('On a phone a workout opens from the list, can be corrected and deleted', a
   const server = await mockFitness(page)
   const main = await openPage(page, '/more')
   await main.getByRole('link', { name: 'Fitness' }).click()
+  await main.getByRole('link', { name: 'All workouts' }).click()
 
   await expect(main.getByText('1 workout last week, 1 so far this week.')).toBeVisible()
   await expect(main.getByRole('link', { name: '5 km run' })).toContainText('5 min 44 s per km')
@@ -380,4 +382,45 @@ test('A training week is planned, shown for three weeks and made lighter', async
     'Wed 6Upper bodyDone',
   )
   await expect(main.getByRole('region', { name: '21–27 December' })).toContainText('Not done')
+})
+
+test('The dashboard shows the next workout and starts it', async ({ page }) => {
+  await page.setViewportSize({ height: 640, width: 320 })
+  await mockFitness(page)
+  const main = await openPage(page, '/fitness')
+
+  const next = main.getByRole('region', { name: 'Upper body' })
+  await expect(next).toContainText('Next, today at 17:30')
+  await expect(next.getByRole('listitem').first()).toHaveText('Bench press4 × 6, 67.5 kg')
+  await expect(next).toContainText('Sets and weights from Wednesday, 6 January.')
+  await expect(main.getByRole('region', { name: 'Recent workouts' }).getByRole('listitem').first()).toHaveText(
+    '11 Jan5 km run28 min 40 s, 5 km',
+  )
+  const week = main.getByRole('region', { name: 'This week' })
+  await expect(week).toContainText('1 of 3 done')
+  await expect(week.getByRole('listitem').first()).toHaveText('Mon 115 km runActual 28 min 40 s')
+  await expect(week.getByRole('listitem').nth(1)).toHaveText('Tue 12Recovery')
+  await expect(week.getByRole('listitem').nth(2)).toHaveText('Wed 13Upper bodyPlanned 17:30')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await next.getByRole('button', { name: 'Start workout' }).click()
+
+  await expect(main).toContainText('Upper body, started 11:00')
+  await page.goBack()
+  await main.getByRole('link', { name: 'Continue workout' }).click()
+  await expect(main.getByRole('region', { name: 'Bench press' })).toBeVisible()
+})
+
+test('A new user plans the training week from the dashboard', async ({ page }) => {
+  const server = await mockFitness(page)
+  server.plan = []
+  server.workouts = []
+  const main = await openPage(page, '/fitness')
+  await expect(main.getByRole('link', { name: 'Log a workout' })).toBeVisible()
+  await main.getByRole('button', { name: 'Plan week' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Weekly plan' })
+  await dialog.getByLabel('Friday').check()
+  await dialog.getByLabel('Name').fill('Full body')
+  await dialog.getByRole('button', { name: 'Save plan' }).click()
+  await expect(main.getByRole('region', { name: 'Full body' })).toContainText('Next, on Friday, 15 January')
 })

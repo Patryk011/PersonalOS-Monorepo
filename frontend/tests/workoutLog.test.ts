@@ -2,8 +2,11 @@ import { expect, test } from 'vitest'
 
 import type { TTrainingDay } from '@hooks/useWorkoutLog/useWorkoutLog.types'
 import type { TWorkout, TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
+import { groupSets } from '@hooks/useWorkouts/useWorkouts.utils'
 
-import { findOpenName, groupSets } from '@views/WorkoutLogView/sections/ActiveWorkout/ActiveWorkout.utils'
+import { toNextText } from '@views/FitnessDashboardView/sections/NextWorkout/NextWorkout.utils'
+import { toDayDetail } from '@views/FitnessDashboardView/sections/WeekSchedule/WeekSchedule.utils'
+import { findOpenName } from '@views/WorkoutLogView/sections/ActiveWorkout/ActiveWorkout.utils'
 import { toPlanText, toSummaryText } from '@views/WorkoutLogView/sections/ExerciseSummary/ExerciseSummary.utils'
 import { findRepeat, toLogOptions } from '@views/WorkoutLogView/sections/LogStart/LogStart.utils'
 import { setCardText } from '@views/WorkoutLogView/sections/SetCard/SetCard.consts'
@@ -133,4 +136,31 @@ test('a set is read with a decimal comma and refused when it is not a number', (
     reps: setCardText.repsError,
     weightKg: setCardText.weightError,
   })
+})
+
+test('the next workout says when it is planned', () => {
+  expect(toNextText({ day: wednesday, daysAhead: 0, plannedTime: '17:30' })).toBe('Next, today at 17:30')
+  expect(toNextText({ day: wednesday, daysAhead: 1, plannedTime: null })).toBe('Next, tomorrow')
+  expect(toNextText({ day: wednesday, daysAhead: 3, plannedTime: null })).toBe('Next, on Wednesday, 13 January')
+})
+
+const toDay = (date: string, status: 'DONE' | 'PLANNED' | 'RUNNING') => ({
+  date,
+  summary: {
+    completedWorkoutId: status === 'DONE' ? 'Lower body 2027-01-11' : null,
+    deloadWeek: false,
+    plannedTime: '17:30',
+    recoveryDay: false,
+    status,
+    workoutTitle: 'Lower body',
+  },
+})
+
+test('a day of the week shows the actual length, the planned time or that it was not done', () => {
+  const context = { today: '2027-01-13', workouts }
+
+  expect(toDayDetail(toDay('2027-01-11', 'DONE'), context)).toBe('Actual 1 h')
+  expect(toDayDetail(toDay('2027-01-12', 'PLANNED'), context)).toBe('Not done')
+  expect(toDayDetail(toDay('2027-01-13', 'RUNNING'), context)).toBe('In progress')
+  expect(toDayDetail(toDay('2027-01-14', 'PLANNED'), context)).toBe('Planned 17:30')
 })

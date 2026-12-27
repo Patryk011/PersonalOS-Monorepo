@@ -15,8 +15,15 @@ export type TNewExercise = Pick<TExercise, 'bodyweight' | 'name'>
 export interface IWorkoutLog {
   active?: TWorkout
   exercises: ReadonlyArray<TExercise>
-  loadPercent: number
   plan: ReadonlyArray<TTrainingDay>
   planItems: ReadonlyArray<TPlanItem>
+  week: TSchemas['FitnessOverviewResponse']
   workouts: ReadonlyArray<TWorkout>
+}
+
+export interface IPlannedWorkout extends Pick<TTrainingDay, 'kind' | 'plannedTime'> {
+  day: Date
+  daysAhead: number
+  last?: TWorkout
+  title: string
 }

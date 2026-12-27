@@ -1,10 +1,8 @@
 import type { TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
-import { toLoad, toSetsText } from '@hooks/useWorkouts/useWorkouts.utils'
+import { toLoad, toSetsPlan, toSetsText } from '@hooks/useWorkouts/useWorkouts.utils'
 
-export const toPlanText = (sets: ReadonlyArray<TWorkoutSet>) => {
-  const next = sets.find(({ completed }) => !completed)
-  return next && `Planned ${[`${sets.length} × ${next.reps}`, toLoad(next)].filter(Boolean).join(', ')}`
-}
+export const toPlanText = (sets: ReadonlyArray<TWorkoutSet>) =>
+  sets.some(({ completed }) => !completed) ? `Planned ${toSetsPlan(sets)}` : undefined
 
 export const toSummaryText = (sets: ReadonlyArray<TWorkoutSet>) => {
   const done = sets.filter(({ completed }) => completed)

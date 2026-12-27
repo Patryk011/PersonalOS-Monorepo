@@ -8,7 +8,7 @@ import { useLoad } from '../useLoad/useLoad'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 import type { TWorkout, TWorkoutSet, TWorkoutValues } from '../useWorkouts/useWorkouts.types'
 import { emptyWorkoutTitle, firstSet } from './useWorkoutLog.consts'
-import type { TNewExercise, TSetInput } from './useWorkoutLog.types'
+import type { TNewExercise, TSetInput, TTrainingDay } from './useWorkoutLog.types'
 import { findPlanItemId, isSameName, loadWorkoutLog, toSetInput } from './useWorkoutLog.utils'
 
 export const useWorkoutLog = (today: Date) => {
@@ -36,7 +36,7 @@ export const useWorkoutLog = (today: Date) => {
   }
 
   const start = (title: string) =>
-    send(async () =>
+    send(async () => {
       show(
         await apiRequest('post', '/api/v1/fitness/workouts', {
           clientId,
@@ -45,8 +45,9 @@ export const useWorkoutLog = (today: Date) => {
           repeatLastByTitle: true,
           title,
         }),
-      ),
-    )
+      )
+      router.push('/fitness/workouts/log')
+    })
 
   const startEmpty = () =>
     send(async () =>
@@ -79,6 +80,11 @@ export const useWorkoutLog = (today: Date) => {
 
   const createSet = async (set: TSetInput) =>
     show(await apiRequest('post', '/api/v1/fitness/workouts/{id}/sets', set, activeId))
+
+  const savePlan = async (days: Array<TTrainingDay>) => {
+    await apiRequest('put', '/api/v1/fitness/weekly-plan', { days })
+    retry()
+  }
 
   const addExercise = async ({ bodyweight, name }: TNewExercise) => {
     const known = log?.exercises.find((exercise) => isSameName(exercise.name, name))
@@ -122,6 +128,7 @@ export const useWorkoutLog = (today: Date) => {
         show(await apiRequest('delete', '/api/v1/fitness/workouts/{id}/sets/{setId}', undefined, [activeId, set.id])),
       ),
     retry,
+    savePlan,
     start,
     startEmpty,
     toggleSet: (set: TWorkoutSet) => send(() => changeSet(set, { completed: !set.completed })),

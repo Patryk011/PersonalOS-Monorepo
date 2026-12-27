@@ -1,3 +1,5 @@
+import { countWorkouts, toDayState } from '@hooks/useTrainingCalendar/useTrainingCalendar.utils'
+
 import { Button } from '@ui/Button/Button'
 import { PlanBar } from '@ui/PlanBar/PlanBar'
 import { PlanMark } from '@ui/PlanMark/PlanMark'
@@ -5,7 +7,7 @@ import { Typography } from '@ui/Typography/Typography'
 
 import { trainingWeekText } from './TrainingWeek.consts'
 import type { ITrainingWeekProps } from './TrainingWeek.types'
-import { countWorkouts, toDayMark, toWeekHeading, toWeekNote } from './TrainingWeek.utils'
+import { toWeekHeading, toWeekNote } from './TrainingWeek.utils'
 import { dateVariants } from './TrainingWeek.variants'
 
 import styles from './TrainingWeek.module.scss'
@@ -45,6 +47,7 @@ export const TrainingWeek = ({ onToggleDeload, today, week }: ITrainingWeekProps
         {weekSchedule.map(({ date, summary }) => {
           const isToday = date === today
           const day = new Date(`${date}T00:00`)
+          const state = toDayState(summary, date < today)
 
           return (
             <li aria-current={isToday ? 'date' : undefined} className={styles.day} key={date}>
@@ -59,7 +62,9 @@ export const TrainingWeek = ({ onToggleDeload, today, week }: ITrainingWeekProps
               {summary.workoutTitle ? (
                 <>
                   <Typography variant="labelMd">{summary.workoutTitle}</Typography>
-                  <PlanMark {...toDayMark(summary, date < today)} tone="fitness" />
+                  <PlanMark kind={state.kind} tone="fitness">
+                    {state.label}
+                  </PlanMark>
                 </>
               ) : (
                 <Typography tone="secondary" variant="bodyMd">

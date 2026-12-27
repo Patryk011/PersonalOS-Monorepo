@@ -43,7 +43,7 @@ export const navModules: ReadonlyArray<INavModule> = [
   {
     icon: 'dumbbell',
     items: [
-      { label: 'Dashboard' },
+      { href: '/fitness', label: 'Dashboard', mobileTitle: 'Fitness OS' },
       {
         href: '/fitness/workouts',
         label: 'Workouts',

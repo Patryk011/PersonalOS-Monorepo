@@ -1,0 +1,23 @@
+.trainingRow {
+  display: grid;
+  grid-template-columns: 4rem 0.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-12);
+  min-height: 3.25rem;
+  padding: var(--spacing-6) 0;
+  border-top: 1px solid var(--colors-border);
+  overflow-wrap: anywhere;
+
+  &:last-child {
+    border-bottom: 1px solid var(--colors-border);
+  }
+}
+
+.title {
+  grid-column: 3;
+}
+
+.detail {
+  max-width: 10rem;
+  text-align: right;
+}

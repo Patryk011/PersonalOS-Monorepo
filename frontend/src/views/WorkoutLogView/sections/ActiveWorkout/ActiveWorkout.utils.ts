@@ -1,15 +1,5 @@
 import { isSameName } from '@hooks/useWorkoutLog/useWorkoutLog.utils'
-import type { TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
-
-import type { IExerciseSets } from './ActiveWorkout.types'
-
-export const groupSets = (sets: ReadonlyArray<TWorkoutSet>): ReadonlyArray<IExerciseSets> =>
-  [...new Set(sets.map(({ exerciseName }) => exerciseName))].map((name) => ({
-    name,
-    sets: sets
-      .filter(({ exerciseName }) => exerciseName === name)
-      .toSorted((first, second) => first.setNumber - second.setNumber),
-  }))
+import type { IExerciseSets } from '@hooks/useWorkouts/useWorkouts.types'
 
 export const findOpenName = (exercises: ReadonlyArray<IExerciseSets>, chosenName = '') => {
   const chosen = exercises.find(({ name }) => isSameName(name, chosenName))

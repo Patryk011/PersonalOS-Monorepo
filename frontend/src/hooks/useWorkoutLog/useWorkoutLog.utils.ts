@@ -5,7 +5,7 @@ import { apiRequest } from '@services/api/apiRequest'
 
 import type { TWorkoutSet } from '../useWorkouts/useWorkouts.types'
 import { historyDays } from './useWorkoutLog.consts'
-import type { IWorkoutLog, TPlanItem, TSetInput } from './useWorkoutLog.types'
+import type { IPlannedWorkout, IWorkoutLog, TPlanItem, TSetInput } from './useWorkoutLog.types'
 
 export const isSameName = (first: string, second: string) => first.trim().toLowerCase() === second.trim().toLowerCase()
 
@@ -22,12 +22,29 @@ export const loadWorkoutLog = async (day: Date): Promise<IWorkoutLog> => {
   return {
     active: activeId ? await apiRequest('get', '/api/v1/fitness/workouts/{id}', undefined, activeId) : undefined,
     exercises,
-    loadPercent: week.weekLoadPercent,
     plan,
     planItems: calendar.days.flatMap(({ items }) => items),
+    week,
     workouts: workouts.filter(({ status }) => status === 'COMPLETED'),
   }
 }
+
+export const findLastWorkout = (workouts: IWorkoutLog['workouts'], name: string) =>
+  workouts.find(({ title }) => isSameName(title, name))
+
+export const toPlannedWorkouts = (
+  { plan, workouts }: Pick<IWorkoutLog, 'plan' | 'workouts'>,
+  today: Date,
+): ReadonlyArray<IPlannedWorkout> =>
+  Array.from({ length: 7 }, (_, daysAhead) => addDays(today, daysAhead)).flatMap((day, daysAhead) =>
+    plan.flatMap(({ dayOfWeek, kind, plannedTime, workoutTitle }) => {
+      const last = findLastWorkout(workouts, workoutTitle ?? '')
+      const isDone = last?.date === toIsoDay(day)
+      return workoutTitle && !isDone && dayOfWeek === (day.getDay() || 7)
+        ? [{ day, daysAhead, kind, last, plannedTime, title: workoutTitle }]
+        : []
+    }),
+  )
 
 export const findPlanItemId = (planItems: ReadonlyArray<TPlanItem>, workoutTitle: string) =>
   planItems.find(

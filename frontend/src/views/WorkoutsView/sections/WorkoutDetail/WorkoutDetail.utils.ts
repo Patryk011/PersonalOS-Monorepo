@@ -4,7 +4,7 @@ import { formatWeight } from '@utils/formatWeight/formatWeight'
 import { toHour } from '@utils/toHour/toHour'
 
 import type { TWorkout, TWorkoutSet } from '@hooks/useWorkouts/useWorkouts.types'
-import { toPace, toSetsText, toWorkoutLength } from '@hooks/useWorkouts/useWorkouts.utils'
+import { groupSets, toPace, toSetsText, toWorkoutLength } from '@hooks/useWorkouts/useWorkouts.utils'
 
 import { workoutDetailText } from './WorkoutDetail.consts'
 
@@ -22,13 +22,11 @@ export const toWorkoutTime = (
     : day
 }
 
-export const toExercises = (sets: ReadonlyArray<TWorkoutSet>) => {
-  const completed = sets.filter((set) => set.completed)
-  return [...new Set(completed.map(({ exerciseName }) => exerciseName))].map((name) => ({
-    name,
-    sets: toSetsText(completed.filter(({ exerciseName }) => exerciseName === name)),
+export const toExercises = (sets: ReadonlyArray<TWorkoutSet>) =>
+  groupSets(sets.filter(({ completed }) => completed)).map((exercise) => ({
+    name: exercise.name,
+    sets: toSetsText(exercise.sets),
   }))
-}
 
 const toExcludedText = (sets: ReadonlyArray<TWorkoutSet>) => {
   const names = [...new Set(sets.filter((set) => set.bodyweight && set.completed).map((set) => set.exerciseName))]
