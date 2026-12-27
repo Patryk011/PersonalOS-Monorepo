@@ -85,6 +85,11 @@ app:
   mail:
     from: ${MAIL_FROM:no-reply@personalos.local}
     frontend-base-url: ${FRONTEND_ORIGIN:http://localhost:3000}
+  audio:
+    r2-account-id: ${R2_ACCOUNT_ID:}
+    r2-bucket: ${R2_BUCKET:}
+    r2-access-key-id: ${R2_ACCESS_KEY_ID:}
+    r2-secret-access-key: ${R2_SECRET_ACCESS_KEY:}
 
 ---
 spring:
