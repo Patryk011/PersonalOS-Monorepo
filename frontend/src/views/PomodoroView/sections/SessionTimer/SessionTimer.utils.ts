@@ -1,12 +1,11 @@
+import { toHour } from '@utils/toHour/toHour'
+
 import type { IFocusTimer } from '@hooks/useFocusTimer/useFocusTimer.types'
 
 import { sessionTimerText, tickCount } from './SessionTimer.consts'
 
 export const toCountdown = (seconds: number) =>
   [Math.floor(seconds / 60), seconds % 60].map((part) => String(part).padStart(2, '0')).join(':')
-
-const toHour = (moment: number, timeZone?: string) =>
-  new Date(moment).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone })
 
 export const toStatusText = ({
   isEndedEarly,

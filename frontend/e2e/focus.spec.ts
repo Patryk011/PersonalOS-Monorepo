@@ -47,11 +47,23 @@ const task = {
 
 const mockFocus = async (page: Page, first: null | object) => {
   const server = { activeSession: first, todayCompletedSessions: 3 }
+  const ended: Array<object> = []
+  const totals = {
+    todayActualSeconds: 9000,
+    todayPlannedSeconds: 18_000,
+    weekActualSeconds: 42_000,
+    weekPlannedSeconds: 108_000,
+  }
   const now = async () => new Date(await page.evaluate(() => Date.now())).toISOString()
 
   await page.route('**/api/v1/focus/summary', async (route) => {
-    await route.fulfill({ json: { ...server, date: '2027-01-13', serverTime: await now(), todayPlannedSessions: 6 } })
+    await route.fulfill({
+      json: { ...server, ...totals, date: '2027-01-13', serverTime: await now(), todayPlannedSessions: 6 },
+    })
   })
+  await page.route('**/api/v1/focus/sessions?*', (route) =>
+    route.fulfill({ json: server.activeSession ? [server.activeSession, ...ended] : ended }),
+  )
   await page.route('**/api/v1/plan-items?*', (route) => route.fulfill({ json: { items: [planItem], overlaps: [] } }))
   await page.route('**/api/v1/tasks?*', (route) => route.fulfill({ json: [task] }))
   await page.route('**/api/v1/focus/sessions', async (route) => {
@@ -67,10 +79,12 @@ const mockFocus = async (page: Page, first: null | object) => {
   await page.route('**/api/v1/focus/sessions/session/finish', async (route) => {
     const { actualSeconds = 600 } = route.request().postDataJSON()
     const status = actualSeconds === 3000 ? 'COMPLETED' : 'ENDED_EARLY'
-    const ended = { ...server.activeSession, actualSeconds, status }
+    const finished = { ...running, ...server.activeSession, actualSeconds, endedAt: await now(), status }
+    ended.unshift(finished)
+    totals.todayActualSeconds += actualSeconds
     server.activeSession = null
     server.todayCompletedSessions += status === 'COMPLETED' ? 1 : 0
-    await route.fulfill({ json: ended })
+    await route.fulfill({ json: finished })
   })
 }
 
@@ -87,6 +101,9 @@ test('A focus session is started, paused and ended early', async ({ page }) => {
   const main = await openPage(page, '/dashboard')
   await page.getByRole('link', { name: 'Focus' }).click()
 
+  const today = main.getByRole('region', { name: 'Today’s focus' })
+  await expect(today.getByRole('listitem')).toHaveCount(3)
+  await expect(today).toContainText('Actual 2 h 30 min')
   await expect(main.getByRole('status')).toHaveText('Session 4 of 6')
   await expect(main).toContainText('Ends at 11:50 if you start now')
   await main.getByRole('button', { name: 'Start focus' }).click()
@@ -100,6 +117,8 @@ test('A focus session is started, paused and ended early', async ({ page }) => {
 
   await main.getByRole('button', { name: 'End session' }).click()
   await expect(main.getByRole('status')).toHaveText('Session 4 of 6 ended early')
+  await expect(today.getByRole('listitem').first()).toContainText('Ended early11:00–11:10Actual 10 min')
+  await expect(today).toContainText('Actual 2 h 40 min')
   await main.getByRole('button', { name: 'Skip break' }).click()
   await expect(main.getByRole('button', { name: 'Start focus' })).toBeVisible()
 })

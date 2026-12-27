@@ -6,8 +6,9 @@ export type TTimerStage = 'break' | 'complete' | 'paused' | 'ready' | 'running'
 
 export interface IFocusData {
   clockOffset: number
-  overview: Pick<TSchemas['FocusOverviewResponse'], 'activeSession' | 'todayCompletedSessions' | 'todayPlannedSessions'>
+  overview: TSchemas['FocusOverviewResponse']
   planItems: ReadonlyArray<TSchemas['PlanItemResponse']>
+  sessions: ReadonlyArray<TFocusSession>
   tasks: ReadonlyArray<TSchemas['TaskResponse']>
 }
 
@@ -28,9 +29,10 @@ export interface IFocusTask {
   title?: string
 }
 
-export interface ITaskInput extends Pick<IFocusData, 'overview' | 'planItems'> {
+export interface ITaskInput extends Pick<IFocusData, 'planItems'> {
   finished?: IFinishedSession
   nextLink?: IFocusLink
+  overview: Pick<IFocusData['overview'], 'activeSession'>
 }
 
 export interface IFinishedSession {
@@ -39,9 +41,10 @@ export interface IFinishedSession {
   session: TFocusSession
 }
 
-export interface ITimerInput extends Pick<IFocusData, 'clockOffset' | 'overview'> {
+export interface ITimerInput extends Pick<IFocusData, 'clockOffset'> {
   finished?: IFinishedSession
   now: number
+  overview: Pick<IFocusData['overview'], 'activeSession' | 'todayCompletedSessions' | 'todayPlannedSessions'>
   workSeconds: number
 }
 
@@ -55,4 +58,27 @@ export interface IFocusTimer {
   remainingSeconds: number
   sessionNumber: number
   stage: TTimerStage
+}
+
+export interface IProgressInput extends Pick<IFocusData, 'sessions'> {
+  overview: Omit<IFocusData['overview'], 'recentSessions' | 'serverTime' | 'weekDays'>
+  timer: Pick<IFocusTimer, 'elapsedSeconds' | 'endsAt'>
+  workSeconds: number
+}
+
+export interface IFocusSlot {
+  actualSeconds: number
+  endsAt?: number
+  id: string
+  number?: number
+  plannedSeconds: number
+  startsAt?: number
+}
+
+export interface IFocusProgress {
+  slots: ReadonlyArray<IFocusSlot>
+  todayActualSeconds: number
+  todayPlannedSeconds: number
+  weekActualSeconds: number
+  weekPlannedSeconds: number
 }

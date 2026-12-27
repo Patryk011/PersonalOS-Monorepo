@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import type { IFocusData, ITimerInput, TFocusSession } from '@hooks/useFocusTimer/useFocusTimer.types'
-import { findNextLink, toLinks, toTask, toTimer } from '@hooks/useFocusTimer/useFocusTimer.utils'
+import { findNextLink, toLinks, toProgress, toTask, toTimer } from '@hooks/useFocusTimer/useFocusTimer.utils'
 
 import {
   toCountdown,
@@ -135,4 +135,43 @@ test('a session keeps the name of its plan item, a break shows what comes next',
     stage: 'next',
     title: 'Client proposal',
   })
+})
+
+test('today shows what was done, what runs now and what is left of the plan', () => {
+  const done = { ...session, actualSeconds: 3000, endedAt: '2027-01-13T07:50:00Z', id: 'first' }
+  const loaded = { ...session, actualSeconds: 60 }
+  const overview = {
+    activeSession: loaded,
+    date: '2027-01-13',
+    todayActualSeconds: 3660,
+    todayCompletedSessions: 1,
+    todayPlannedSeconds: 9000,
+    todayPlannedSessions: 3,
+    todayRemainingSeconds: 5340,
+    weekActualSeconds: 10_860,
+    weekCompletedSessions: 3,
+    weekFrom: '2027-01-11',
+    weekPlannedSeconds: 90_000,
+    weekTo: '2027-01-17',
+    weekTotalSessions: 5,
+  }
+  const progress = toProgress({
+    overview,
+    sessions: [
+      loaded,
+      { ...session, id: 'pause', kind: 'BREAK' },
+      { ...done, actualSeconds: 600, id: 'stopped', status: 'ENDED_EARLY' },
+      { ...done, status: 'COMPLETED' },
+    ],
+    timer: timerAt('10:18:00', loaded),
+    workSeconds: 3000,
+  })
+
+  expect(progress.slots.map(({ actualSeconds, id, number }) => [id, number, actualSeconds])).toEqual([
+    ['first', 1, 3000],
+    ['stopped', undefined, 600],
+    ['session', 2, 1080],
+    ['planned-0', 3, 0],
+  ])
+  expect(progress).toMatchObject({ todayActualSeconds: 4680, weekActualSeconds: 11_880 })
 })
