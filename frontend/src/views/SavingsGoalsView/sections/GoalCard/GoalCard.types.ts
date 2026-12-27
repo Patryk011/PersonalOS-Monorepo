@@ -1,4 +1,4 @@
-import type { TContribution, TGoal } from '@hooks/useSavings/useSavings.types'
+import type { TContribution, TGoal } from '@hooks/api/savingsGoals/useSavings/useSavings.types'
 
 export interface IGoalCardProps {
   goal: TGoal

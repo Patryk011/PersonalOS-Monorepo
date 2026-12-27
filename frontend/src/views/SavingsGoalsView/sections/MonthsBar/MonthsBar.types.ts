@@ -1,4 +1,4 @@
-import type { IForecast } from '@hooks/useSavings/useSavings.types'
+import type { IForecast } from '@hooks/api/savingsGoals/useSavings/useSavings.types'
 
 export interface IMonthsBarProps {
   amount: string

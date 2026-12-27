@@ -1,5 +1,5 @@
-import type { IIncomeSourceValues } from '@hooks/useIncome/useIncome.types'
-import type { TTransactionValues } from '@hooks/useTransactions/useTransactions.types'
+import type { IIncomeSourceValues } from '@hooks/api/incomeSources/useIncome/useIncome.types'
+import type { TTransactionValues } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 
 export interface IIncomeFormProps {
   currency: string

@@ -1,4 +1,4 @@
-import type { TFinanceSummary } from '@hooks/useFinanceSummary/useFinanceSummary.types'
+import type { TFinanceSummary } from '@hooks/api/financeReports/useFinanceSummary/useFinanceSummary.types'
 
 import { categorySpendingText } from './CategorySpending.consts'
 

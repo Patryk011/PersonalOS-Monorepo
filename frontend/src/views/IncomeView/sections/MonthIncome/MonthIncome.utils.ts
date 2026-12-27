@@ -1,7 +1,7 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { TIncomeRow } from '@hooks/useIncome/useIncome.types'
-import type { TTransaction } from '@hooks/useTransactions/useTransactions.types'
+import type { TIncomeRow } from '@hooks/api/incomeSources/useIncome/useIncome.types'
+import type { TTransaction } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 
 export const toIncomeLead = (
   { received, rows }: { received: ReadonlyArray<TTransaction>; rows: ReadonlyArray<TIncomeRow> },

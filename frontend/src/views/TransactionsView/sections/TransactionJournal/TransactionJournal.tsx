@@ -4,9 +4,9 @@ import { formatMoney } from '@utils/formatMoney/formatMoney'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { toMonthName } from '@utils/toMonthName/toMonthName'
 
+import { useTransactions } from '@hooks/api/transactions/useTransactions/useTransactions'
+import type { TTransaction } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 import { useTemporary } from '@hooks/useTemporary/useTemporary'
-import { useTransactions } from '@hooks/useTransactions/useTransactions'
-import type { TTransaction } from '@hooks/useTransactions/useTransactions.types'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
@@ -172,7 +172,7 @@ export const TransactionJournal = ({ currency, filters, month, onFilter, today }
               categories={categories}
               currency={currency}
               onSave={async (change) => {
-                await changeTransaction(edited.id, change)
+                await changeTransaction({ ...change, id: edited.id })
                 closeDialog()
               }}
               secondaryAction={
@@ -190,7 +190,7 @@ export const TransactionJournal = ({ currency, filters, month, onFilter, today }
             id="delete-transaction"
             isOpen={openDialog === 'delete'}
             onClose={closeDialog}
-            onDelete={() => deleteTransaction(edited.id)}
+            onDelete={() => deleteTransaction({ id: edited.id })}
             title={transactionJournalText.deleteTitle}
           />
         </>

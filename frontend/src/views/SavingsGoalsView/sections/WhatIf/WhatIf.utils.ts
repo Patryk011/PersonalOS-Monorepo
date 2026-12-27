@@ -2,7 +2,7 @@ import { toAmountText } from '@utils/toAmountText/toAmountText'
 import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 import { toMonthName } from '@utils/toMonthName/toMonthName'
 
-import type { IForecast, TGoal } from '@hooks/useSavings/useSavings.types'
+import type { IForecast, TGoal } from '@hooks/api/savingsGoals/useSavings/useSavings.types'
 
 import { whatIfText } from './WhatIf.consts'
 

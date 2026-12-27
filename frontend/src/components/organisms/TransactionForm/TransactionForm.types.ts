@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react'
 
-import type { TCategory, TTransaction, TTransactionValues } from '@hooks/useTransactions/useTransactions.types'
+import type {
+  TCategory,
+  TTransaction,
+  TTransactionValues,
+} from '@hooks/api/transactions/useTransactions/useTransactions.types'
 
 export interface ITransactionFormMessages {
   messages?: {

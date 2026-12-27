@@ -1,6 +1,6 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { TFinanceSummary } from '@hooks/useFinanceSummary/useFinanceSummary.types'
+import type { TFinanceSummary } from '@hooks/api/financeReports/useFinanceSummary/useFinanceSummary.types'
 
 const toDayAndMonth = (day: Date) => day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
 

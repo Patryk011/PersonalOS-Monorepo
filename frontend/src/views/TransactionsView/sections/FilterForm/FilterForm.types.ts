@@ -1,4 +1,4 @@
-import type { TCategory } from '@hooks/useTransactions/useTransactions.types'
+import type { TCategory } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 
 import type { IFilters } from '../TransactionJournal/TransactionJournal.types'
 

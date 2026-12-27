@@ -1,6 +1,6 @@
 import { formatAmount } from '@utils/formatAmount/formatAmount'
 
-import type { TFinanceSummary } from '@hooks/useFinanceSummary/useFinanceSummary.types'
+import type { TFinanceSummary } from '@hooks/api/financeReports/useFinanceSummary/useFinanceSummary.types'
 
 export const toBalanceText = ({ confirmedExpenses, confirmedIncome, confirmedSavings }: TFinanceSummary) => {
   const [income, expenses, savings] = [confirmedIncome, confirmedExpenses, confirmedSavings].map(

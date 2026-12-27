@@ -1,6 +1,6 @@
 import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 
-import { useMonthReport } from '@hooks/useMonthReport/useMonthReport'
+import { useMonthReport } from '@hooks/api/financeReports/useMonthReport/useMonthReport'
 
 import { PlanMark } from '@atoms/PlanMark/PlanMark'
 import { Typography } from '@atoms/Typography/Typography'

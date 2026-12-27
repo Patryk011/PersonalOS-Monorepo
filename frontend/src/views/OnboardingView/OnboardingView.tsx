@@ -35,7 +35,7 @@ export const OnboardingView = () => {
     window.scrollTo(0, 0)
   }
 
-  const toStepProps = <TValues,>(save: (values: TValues) => Promise<void>) => ({
+  const toStepProps = <TValues,>(save: (values: TValues) => Promise<unknown>) => ({
     onSave: async (values: TValues) => {
       await save(values)
       if (isLast) {

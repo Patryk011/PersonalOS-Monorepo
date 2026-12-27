@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { IGoalValues, TGoal } from '@hooks/useSavings/useSavings.types'
+import type { IGoalValues, TGoal } from '@hooks/api/savingsGoals/useSavings/useSavings.types'
 
 export interface IGoalFormProps {
   currency: string

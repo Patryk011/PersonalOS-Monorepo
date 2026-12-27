@@ -2,8 +2,8 @@ import { useState } from 'react'
 
 import { toMonthKey } from '@utils/toMonthKey/toMonthKey'
 
-import { useBudgets } from '@hooks/useBudgets/useBudgets'
-import type { TBudget } from '@hooks/useBudgets/useBudgets.types'
+import { useBudgets } from '@hooks/api/categories/useBudgets/useBudgets'
+import type { TBudget } from '@hooks/api/categories/useBudgets/useBudgets.types'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
@@ -112,7 +112,7 @@ export const MonthBudgets = ({ currency, today }: IMonthBudgetsProps) => {
               currency={currency}
               month={month}
               onSave={async (values) => {
-                await changeBudget(chosen, values)
+                await changeBudget({ ...values, budget: chosen })
                 closeDialog()
               }}
               secondaryAction={
@@ -128,7 +128,7 @@ export const MonthBudgets = ({ currency, today }: IMonthBudgetsProps) => {
             id="delete-category"
             isOpen={openDialog === 'delete'}
             onClose={closeDialog}
-            onDelete={() => deleteBudget(chosen.categoryId)}
+            onDelete={() => deleteBudget({ id: chosen.categoryId })}
             title={monthBudgetsText.deleteTitle}
           />
         </>

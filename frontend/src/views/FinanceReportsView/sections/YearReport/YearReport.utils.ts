@@ -1,6 +1,6 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { TYearReport } from '@hooks/useYearReport/useYearReport.types'
+import type { TYearReport } from '@hooks/api/financeReports/useYearReport/useYearReport.types'
 
 import { yearReportText } from './YearReport.consts'
 

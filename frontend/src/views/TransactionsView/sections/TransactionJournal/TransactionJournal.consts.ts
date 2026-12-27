@@ -1,4 +1,4 @@
-import type { TEntryKind } from '@hooks/useTransactions/useTransactions.types'
+import type { TEntryKind } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 
 export const toastSeconds = 10
 

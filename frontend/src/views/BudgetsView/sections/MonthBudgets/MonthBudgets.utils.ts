@@ -1,6 +1,6 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { TBudget } from '@hooks/useBudgets/useBudgets.types'
+import type { TBudget } from '@hooks/api/categories/useBudgets/useBudgets.types'
 
 const formatList = (names: ReadonlyArray<string>) =>
   names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]

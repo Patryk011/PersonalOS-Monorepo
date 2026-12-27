@@ -1,7 +1,7 @@
 import { formatAmount } from '@utils/formatAmount/formatAmount'
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { TBudget } from '@hooks/useBudgets/useBudgets.types'
+import type { TBudget } from '@hooks/api/categories/useBudgets/useBudgets.types'
 
 export const toRowText = ({ limit, spent }: TBudget) => {
   const { amountMinor: limitMinor, currency } = limit

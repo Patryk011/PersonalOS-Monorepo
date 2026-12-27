@@ -1,7 +1,7 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 import { toMonthName } from '@utils/toMonthName/toMonthName'
 
-import type { IEntry, TCategory } from '@hooks/useTransactions/useTransactions.types'
+import type { IEntry, TCategory } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 
 import { kindNames } from './TransactionJournal.consts'
 import type { IFilterChip, IFilters } from './TransactionJournal.types'

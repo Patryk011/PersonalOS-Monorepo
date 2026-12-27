@@ -1,4 +1,4 @@
-import type { TBill } from '@hooks/useRecurringExpenses/useRecurringExpenses.types'
+import type { TBill } from '@hooks/api/recurringExpenses/useRecurringExpenses/useRecurringExpenses.types'
 
 export interface IBillLedgerProps {
   bills: ReadonlyArray<TBill>

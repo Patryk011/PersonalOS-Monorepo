@@ -2,8 +2,8 @@ import { useState } from 'react'
 
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
+import { useFinanceSummary } from '@hooks/api/financeReports/useFinanceSummary/useFinanceSummary'
 import type { TPayment } from '@hooks/api/plannedPayments/usePaymentActions/usePaymentActions.types'
-import { useFinanceSummary } from '@hooks/useFinanceSummary/useFinanceSummary'
 
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'

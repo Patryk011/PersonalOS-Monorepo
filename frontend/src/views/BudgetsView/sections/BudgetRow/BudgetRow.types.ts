@@ -1,4 +1,4 @@
-import type { TBudget } from '@hooks/useBudgets/useBudgets.types'
+import type { TBudget } from '@hooks/api/categories/useBudgets/useBudgets.types'
 
 export interface IBudgetRowProps {
   budget: TBudget

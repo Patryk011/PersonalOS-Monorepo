@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { IContributionValues, TContribution, TGoal } from '@hooks/useSavings/useSavings.types'
+import type { IContributionValues, TContribution, TGoal } from '@hooks/api/savingsGoals/useSavings/useSavings.types'
 
 export interface IContributionFormProps {
   contribution?: TContribution

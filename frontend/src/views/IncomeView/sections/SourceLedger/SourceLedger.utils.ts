@@ -1,6 +1,6 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import type { TMoney } from '@hooks/useTransactions/useTransactions.types'
+import type { TMoney } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 
 export const toFact = ({ amountMinor, currency }: TMoney, date: string) => ({
   amount: formatMoney(amountMinor, currency),

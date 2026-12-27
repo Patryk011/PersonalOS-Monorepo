@@ -1,6 +1,6 @@
 import { readMoney } from '@utils/readMoney/readMoney'
 
-import type { IBudgetValues } from '@hooks/useBudgets/useBudgets.types'
+import type { IBudgetValues } from '@hooks/api/categories/useBudgets/useBudgets.types'
 import type { TFormErrors } from '@hooks/useFormSubmit/useFormSubmit.types'
 
 import { budgetFormText } from './BudgetForm.consts'

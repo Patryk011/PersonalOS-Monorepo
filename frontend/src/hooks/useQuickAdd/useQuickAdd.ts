@@ -3,13 +3,11 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { createTask } from '@api/tasks/tasks.api'
-
-import { apiRequest } from '@services/api/apiRequest'
+import { deleteTransaction } from '@api/transactions/transactions.api'
 
 import { dashboardQuery } from '@hooks/api/dashboard/useDashboard/useDashboard.consts'
 import type { TActiveSession } from '@hooks/api/dashboard/useDashboard/useDashboard.types'
 
-import { announceChange } from '../useLoad/useLoad.utils'
 import { useOptimisticSave } from '../useOptimisticSave/useOptimisticSave'
 
 export const useQuickAdd = () => {
@@ -24,13 +22,7 @@ export const useQuickAdd = () => {
       () => setActiveSession(null),
     )
 
-  const undoExpense = (id: string) =>
-    save({
-      request: async () => {
-        await apiRequest('delete', '/api/v1/finance/transactions/{id}', undefined, id)
-        announceChange()
-      },
-    })
+  const undoExpense = (id: string) => save({ request: () => deleteTransaction({ id }) })
 
   return { activeSession, addTask, refreshSession, undoExpense, unsaved }
 }

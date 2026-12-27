@@ -6,11 +6,10 @@ import {
   skipPlannedPayment,
 } from '@api/plannedPayments/plannedPayments.api'
 
-// TODO: remove the refresh when the finance hooks use queries.
-export const usePaymentActions = (refresh?: () => Promise<void>) => {
-  const { mutateAsync: confirmPayment } = useMutation({ mutationFn: confirmPlannedPayment, onSuccess: refresh })
-  const { mutateAsync: reopenPayment } = useMutation({ mutationFn: reopenPlannedPayment, onSuccess: refresh })
-  const { mutateAsync: skipPayment } = useMutation({ mutationFn: skipPlannedPayment, onSuccess: refresh })
+export const usePaymentActions = () => {
+  const { mutateAsync: confirmPayment } = useMutation({ mutationFn: confirmPlannedPayment })
+  const { mutateAsync: reopenPayment } = useMutation({ mutationFn: reopenPlannedPayment })
+  const { mutateAsync: skipPayment } = useMutation({ mutationFn: skipPlannedPayment })
 
   return { confirmPayment, reopenPayment, skipPayment }
 }

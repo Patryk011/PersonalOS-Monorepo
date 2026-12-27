@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { TCategory, TMoney } from '@hooks/useTransactions/useTransactions.types'
+import type { TCategory, TMoney } from '@hooks/api/transactions/useTransactions/useTransactions.types'
 
 export interface ISourceFormMessages {
   messages?: {
