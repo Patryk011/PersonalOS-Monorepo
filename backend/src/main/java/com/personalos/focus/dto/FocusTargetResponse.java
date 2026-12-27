@@ -38,10 +38,16 @@ public record FocusTargetResponse(
         int sundaySeconds,
 
         @Schema(description = "Sum of all seven days in seconds", requiredMode = Schema.RequiredMode.REQUIRED)
-        int weeklyTotalSeconds
+        int weeklyTotalSeconds,
+
+        @Schema(description = "Optional long-term peak day direction in seconds, or null", requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
+        Integer peakDaySeconds,
+
+        @Schema(description = "Whether the queried date falls within a scheduled focus deload week", requiredMode = Schema.RequiredMode.REQUIRED)
+        boolean deloadWeek
 ) {
 
     public static FocusTargetResponse empty() {
-        return new FocusTargetResponse(null, null, false, 0, 0, 0, 0, 0, 0, 0, 0);
+        return new FocusTargetResponse(null, null, false, 0, 0, 0, 0, 0, 0, 0, 0, null, false);
     }
 }

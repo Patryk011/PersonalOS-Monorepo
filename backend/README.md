@@ -17,6 +17,23 @@ Spring Boot 4 modular monolith API for Personal OS.
    - OpenAPI JSON: `http://localhost:8080/v3/api-docs`
    - Committed contract: `backend/openapi.json`
 
+## Audio library (Cloudflare R2)
+
+The focus timer audio library (`GET /api/v1/audio-tracks`) serves tracks declared in `src/main/resources/audio/tracks.json` with short-lived (6-hour) presigned GET URLs for a private Cloudflare R2 bucket.
+
+Configure R2 exclusively via environment variables (never commit credentials):
+
+| Variable | Description |
+|---|---|
+| `R2_ACCOUNT_ID` | Cloudflare account ID (`https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com`) |
+| `R2_BUCKET` | Private R2 bucket name (served as subdomain `<R2_BUCKET>.<R2_ACCOUNT_ID>.r2.cloudflarestorage.com`) |
+| `R2_ACCESS_KEY_ID` | R2 S3 API access key ID |
+| `R2_SECRET_ACCESS_KEY` | R2 S3 API secret access key |
+
+- Leave all four unset in local development: the backend starts normally and `GET /api/v1/audio-tracks` returns an empty list.
+- Setting only a subset of the four variables fails startup with a descriptive error (without printing secret values).
+- **Least privilege**: create an R2 API token with **Object Read only** permission scoped exclusively to the single audio bucket (no write, delete, or list-all-buckets permissions).
+
 ## Tests & OpenAPI export
 
 ```bash
