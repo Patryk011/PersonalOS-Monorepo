@@ -7,6 +7,7 @@ import com.personalos.common.exception.ValidationFieldError;
 import com.personalos.security.SessionManager;
 import com.personalos.user.dto.ChangePasswordRequest;
 import com.personalos.user.dto.NotificationPreferences;
+import com.personalos.user.dto.NotificationRecipient;
 import com.personalos.user.dto.UpdateNotificationPreferencesRequest;
 import com.personalos.user.dto.UpdateProfileRequest;
 import com.personalos.user.dto.UpdateSettingsRequest;
@@ -31,8 +32,10 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -198,6 +201,30 @@ public class AccountServiceImpl implements AccountService {
                 .addKeyValue("userId", userId.toString())
                 .addKeyValue("step", "account_deleted")
                 .log("User account deleted");
+    }
+
+    @Override
+    public List<NotificationRecipient> listNotificationRecipients() {
+        List<UserSettings> settingsList = userSettingsRepository.findAllWithEmailNotificationsEnabled();
+        if (settingsList.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> userIds = settingsList.stream().map(UserSettings::getUserId).toList();
+        Map<UUID, UserAccount> usersById = userAccountRepository.findAllById(userIds).stream()
+                .collect(Collectors.toMap(UserAccount::getId, u -> u));
+
+        return settingsList.stream()
+                .filter(s -> usersById.containsKey(s.getUserId()))
+                .map(s -> {
+                    UserAccount user = usersById.get(s.getUserId());
+                    return new NotificationRecipient(
+                            user.getId(),
+                            user.getName(),
+                            user.getEmail(),
+                            toSettingsResponse(s)
+                    );
+                })
+                .toList();
     }
 
     private UserAccount requireUser(UUID userId) {
