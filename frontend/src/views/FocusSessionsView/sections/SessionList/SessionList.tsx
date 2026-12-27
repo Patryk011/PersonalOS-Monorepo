@@ -13,8 +13,10 @@ import type { ISessionListProps } from './SessionList.types'
 
 import styles from './SessionList.module.scss'
 
-export const SessionList = ({ day: { actualSeconds, date, plannedSeconds, rows, title } }: ISessionListProps) => {
+export const SessionList = ({ day, onEdit }: ISessionListProps) => {
   const { settings } = useSettings()
+
+  const { actualSeconds, date, plannedSeconds, rows, title } = day
 
   return (
     <Section
@@ -39,29 +41,50 @@ export const SessionList = ({ day: { actualSeconds, date, plannedSeconds, rows, 
         <span className={styles.end}>{sessionListText.result}</span>
       </Typography>
       <ul>
-        {rows.map(({ session, title: taskTitle }) => (
-          <li className={styles.row} key={session.id}>
-            <Typography hasTabularNumbers tone="secondary" variant="bodyMd">
-              {toHour(Date.parse(session.startedAt), settings?.timezone)}
-            </Typography>
-            <Typography tone={taskTitle ? undefined : 'secondary'} variant="bodyMd">
-              {taskTitle ?? sessionListText.noTask}
-            </Typography>
-            <div className={styles.lengths}>
-              <Typography className={styles.end} hasTabularNumbers tone="secondary" variant="bodyMd">
-                <span className={styles.label}>{sessionListText.planned} </span>
-                {formatDuration(session.plannedSeconds)}
+        {rows.map((row) => {
+          const {
+            actualSeconds: workedSeconds,
+            endedAt,
+            id,
+            plannedSeconds: sessionSeconds,
+            startedAt,
+            status,
+          } = row.session
+          const start = toHour(Date.parse(startedAt), settings?.timezone)
+          const taskTitle = row.title ?? sessionListText.noTask
+
+          return (
+            <li className={styles.row} key={id}>
+              <Typography hasTabularNumbers tone="secondary" variant="bodyMd">
+                {start}
               </Typography>
-              <Typography className={styles.end} hasTabularNumbers tone="secondary" variant="bodyMd">
-                <span className={styles.label}>{sessionListText.actual} </span>
-                {formatDuration(session.actualSeconds)}
+              <Typography tone={row.title ? undefined : 'secondary'} variant="bodyMd">
+                {taskTitle}
               </Typography>
-            </div>
-            <Typography className={styles.end} variant="bodyMd">
-              {resultByStatus[session.status]}
-            </Typography>
-          </li>
-        ))}
+              <div className={styles.lengths}>
+                <Typography className={styles.end} hasTabularNumbers tone="secondary" variant="bodyMd">
+                  <span className={styles.label}>{sessionListText.planned} </span>
+                  {formatDuration(sessionSeconds)}
+                </Typography>
+                <Typography className={styles.end} hasTabularNumbers tone="secondary" variant="bodyMd">
+                  <span className={styles.label}>{sessionListText.actual} </span>
+                  {formatDuration(workedSeconds)}
+                </Typography>
+              </div>
+              <Typography className={styles.end} variant="bodyMd">
+                {resultByStatus[status]}
+              </Typography>
+              {endedAt && (
+                <button
+                  aria-label={`${sessionListText.edit} ${start} ${taskTitle}`}
+                  className={styles.trigger}
+                  onClick={() => onEdit(row)}
+                  type="button"
+                />
+              )}
+            </li>
+          )
+        })}
       </ul>
     </Section>
   )

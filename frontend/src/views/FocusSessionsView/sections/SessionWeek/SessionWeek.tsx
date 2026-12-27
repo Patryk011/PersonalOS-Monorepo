@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { addDays } from '@utils/addDays/addDays'
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { toWeekTitle } from '@utils/toWeekTitle/toWeekTitle'
@@ -5,22 +7,34 @@ import { toWeekTitle } from '@utils/toWeekTitle/toWeekTitle'
 import { useFocusSessions } from '@hooks/useFocusSessions/useFocusSessions'
 import { useToday } from '@hooks/useToday/useToday'
 
+import { Button } from '@ui/Button/Button'
 import { Typography } from '@ui/Typography/Typography'
 
+import { Dialog } from '@components/Dialog/Dialog'
 import { LoadFailure } from '@components/LoadFailure/LoadFailure'
 import { PeriodSwitch } from '@components/PeriodSwitch/PeriodSwitch'
 
+import { DeleteSessionDialog } from '../DeleteSessionDialog/DeleteSessionDialog'
+import { SessionForm } from '../SessionForm/SessionForm'
 import { SessionList } from '../SessionList/SessionList'
 import { sessionWeekText } from './SessionWeek.consts'
-import type { ISessionWeekProps } from './SessionWeek.types'
+import type { ISessionWeekProps, TSessionEditor } from './SessionWeek.types'
 import { toSessionDays, toSessionsHref, toWeekSummary } from './SessionWeek.utils'
 
 import styles from './SessionWeek.module.scss'
 
 export const SessionWeek = ({ from }: ISessionWeekProps) => {
   const to = addDays(from, 6)
-  const { focus, hasFailed, retry } = useFocusSessions(toIsoDay(from), toIsoDay(to))
+  const { addSession, changeSession, deleteSession, focus, hasFailed, retry } = useFocusSessions(
+    toIsoDay(from),
+    toIsoDay(to),
+  )
   const today = useToday()
+  const [editor, setEditor] = useState<TSessionEditor>()
+
+  const isEditing = editor !== undefined && editor.kind !== 'delete'
+
+  const closeEditor = () => setEditor(undefined)
 
   return (
     <div className={styles.sessionWeek}>
@@ -42,12 +56,43 @@ export const SessionWeek = ({ from }: ISessionWeekProps) => {
       )}
       {focus && (
         <>
-          <Typography as="p" tone="secondary" variant="bodyMd">
-            {focus.sessions.length > 0 ? toWeekSummary(focus.sessions) : sessionWeekText.empty}
-          </Typography>
+          <div className={styles.summary}>
+            <Typography as="p" tone="secondary" variant="bodyMd">
+              {focus.sessions.length > 0
+                ? `${toWeekSummary(focus.sessions)} ${sessionWeekText.editHint}`
+                : sessionWeekText.empty}
+            </Typography>
+            <Button icon="plus" onClick={() => setEditor({ kind: 'add' })} variant="secondary">
+              {sessionWeekText.add}
+            </Button>
+          </div>
           {toSessionDays({ ...focus, today }).map((day) => (
-            <SessionList day={day} key={day.date} />
+            <SessionList day={day} key={day.date} onEdit={(row) => setEditor({ kind: 'edit', row })} />
           ))}
+          <Dialog
+            id="focus-session"
+            isOpen={isEditing}
+            onClose={() => isEditing && closeEditor()}
+            title={editor?.row ? sessionWeekText.editTitle : sessionWeekText.add}
+          >
+            {isEditing && (
+              <SessionForm
+                from={from}
+                onAdd={addSession}
+                onChange={changeSession}
+                onClose={closeEditor}
+                onDelete={(row) => setEditor({ kind: 'delete', row })}
+                planItems={focus.planItems}
+                row={editor.row}
+                tasks={focus.tasks}
+              />
+            )}
+          </Dialog>
+          <DeleteSessionDialog
+            onClose={closeEditor}
+            onDelete={deleteSession}
+            row={editor?.kind === 'delete' ? editor.row : undefined}
+          />
         </>
       )}
     </div>

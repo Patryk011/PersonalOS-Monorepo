@@ -209,7 +209,7 @@ test('Past sessions are listed by day and by week', async ({ page }) => {
   const main = await openPage(page, '/focus/pomodoro')
   await page.getByRole('link', { name: 'Focus Sessions' }).click()
 
-  await expect(main.getByText('1 session, 0 completed.')).toBeVisible()
+  await expect(main.getByText('1 session, 0 completed. Choose a session to edit it.')).toBeVisible()
   const today = main.getByRole('region', { name: 'Wednesday, 13 January, today' })
   await expect(today.getByRole('listitem')).toHaveText(/11:00Focus sessions 5–6Planned 50 min.*Running/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
@@ -218,4 +218,60 @@ test('Past sessions are listed by day and by week', async ({ page }) => {
   await main.getByRole('link', { name: 'Previous week' }).click()
   await expect(main.getByRole('heading', { name: '4 – 10 January 2027' })).toBeVisible()
   await expect(main.getByText('No focus sessions in this week.')).toBeVisible()
+})
+
+test('A past session is added, edited and deleted', async ({ page }) => {
+  await page.setViewportSize({ height: 800, width: 320 })
+  await mockFocus(page, null)
+  const day = { completedSessions: 1, date: '2027-01-13', plannedSeconds: 18_000 }
+  const server: { session?: typeof running } = {}
+  const sent: Array<unknown> = []
+  await page.route('**/api/v1/calendar?*', (route) =>
+    route.fulfill({ json: { days: [{ date: '2027-01-13', items: [planItem], payments: [] }] } }),
+  )
+  await page.route('**/api/v1/focus/daily-stats?*', (route) =>
+    route.fulfill({ json: [{ ...day, actualSeconds: server.session?.actualSeconds ?? 0 }] }),
+  )
+  await page.route('**/api/v1/focus/sessions?*', (route) =>
+    route.fulfill({ json: server.session ? [server.session] : [] }),
+  )
+  await page.route('**/api/v1/focus/sessions/manual', (route) => {
+    const { actualSeconds, note } = route.request().postDataJSON()
+    const times = { endedAt: '2027-01-13T08:50:00Z', startedAt: '2027-01-13T08:00:00Z' }
+    server.session = { ...running, ...times, actualSeconds, note, status: 'COMPLETED' } as unknown as typeof running
+    sent.push(route.request().postDataJSON())
+    return route.fulfill({ json: server.session, status: 201 })
+  })
+  await page.route('**/api/v1/focus/sessions/session', (route) => {
+    sent.push(route.request().method() === 'PATCH' ? route.request().postDataJSON() : 'deleted')
+    server.session = route.request().method() === 'PATCH' ? server.session : undefined
+    return route.fulfill({ json: server.session ?? null })
+  })
+  const main = await openPage(page, '/focus/sessions')
+
+  await main.getByRole('button', { name: 'Add past session' }).click()
+  const adding = page.getByRole('dialog', { name: 'Add past session' })
+  await adding.getByLabel('Start').fill('10:30')
+  await adding.getByRole('button', { name: 'Add session' }).click()
+  await expect(adding.getByLabel('Start')).toHaveAccessibleDescription('The session has to end before now')
+  await adding.getByLabel('Start').fill('09:00')
+  await adding.getByLabel('Task').selectOption('Finish client proposal')
+  await adding.getByRole('button', { name: 'Add session' }).click()
+  await expect(main.getByRole('listitem')).toHaveText(/09:00No taskPlanned 50 min.*Completed/)
+
+  await main.getByRole('button', { name: 'Edit 09:00 No task' }).click()
+  const editing = page.getByRole('dialog', { name: 'Edit session' })
+  await editing.getByLabel('Task').selectOption('13:00 Focus sessions 5–6')
+  await editing.getByRole('button', { name: 'Save changes' }).click()
+  await expect(editing).toBeHidden()
+
+  await main.getByRole('button', { name: 'Edit 09:00 No task' }).click()
+  await editing.getByRole('button', { name: 'Delete session' }).click()
+  await page.getByRole('dialog', { name: 'Delete this session?' }).getByRole('button', { name: 'Delete' }).click()
+  await expect(main.getByText('No focus sessions in this week.')).toBeVisible()
+  expect(sent).toEqual([
+    { actualSeconds: 3000, date: '2027-01-13', plannedSeconds: 3000, startTime: '09:00', taskId: 'task' },
+    { clearPlanItem: false, clearTask: true, planItemId: 'block' },
+    'deleted',
+  ])
 })

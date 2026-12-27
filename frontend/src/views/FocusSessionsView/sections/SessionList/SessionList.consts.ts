@@ -2,6 +2,7 @@ import type { TFocusSession } from '@hooks/useFocusSessions/useFocusSessions.typ
 
 export const sessionListText = {
   actual: 'Actual',
+  edit: 'Edit',
   noTask: 'No task',
   planned: 'Planned',
   result: 'Result',

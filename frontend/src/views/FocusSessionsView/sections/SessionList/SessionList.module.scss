@@ -20,6 +20,7 @@ $columns: 3.5rem minmax(0, 1fr) 5rem 5rem 7rem;
 }
 
 .row {
+  position: relative;
   display: grid;
   grid-template-columns: 3.5rem minmax(0, 1fr) auto;
   gap: var(--spacing-4) var(--spacing-12);
@@ -28,12 +29,28 @@ $columns: 3.5rem minmax(0, 1fr) 5rem 5rem 7rem;
   border-top: 1px solid var(--colors-border);
   overflow-wrap: anywhere;
 
+  @media (hover: hover) {
+    &:has(.trigger):hover {
+      background: var(--colors-surface-muted);
+    }
+  }
+
   &:last-child {
     border-bottom: 1px solid var(--colors-border);
   }
 
   @include from('md') {
     grid-template-columns: $columns;
+  }
+}
+
+.trigger {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline-offset: -2px;
   }
 }
 
