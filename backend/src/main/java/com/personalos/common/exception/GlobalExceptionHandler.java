@@ -17,6 +17,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
 import java.util.Locale;
@@ -151,6 +152,23 @@ public class GlobalExceptionHandler {
                 "Resource not found",
                 ex.getMessage(),
                 ex.getCode(),
+                request.getRequestURI(),
+                List.of()
+        );
+        return problemResponse(HttpStatus.NOT_FOUND, problem);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ProblemDetail> handleNoResourceFound(
+            NoResourceFoundException ex,
+            HttpServletRequest request
+    ) {
+        ProblemDetail problem = ApiProblemDetail.toSpringProblemDetail(
+                HttpStatus.NOT_FOUND,
+                "not-found",
+                "Endpoint not found",
+                "The requested resource does not exist",
+                "NOT_FOUND",
                 request.getRequestURI(),
                 List.of()
         );

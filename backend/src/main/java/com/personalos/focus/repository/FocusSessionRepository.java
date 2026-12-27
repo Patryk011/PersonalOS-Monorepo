@@ -39,4 +39,9 @@ public interface FocusSessionRepository extends JpaRepository<FocusSessionEntity
             UUID planItemId,
             FocusSessionKind kind
     );
+
+    List<FocusSessionEntity> findByUserIdAndKindOrderBySessionDateAscStartedAtAsc(
+            UUID userId,
+            FocusSessionKind kind
+    );
 }
