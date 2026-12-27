@@ -4,6 +4,8 @@ import { useState } from 'react'
 
 import { useRouter } from 'next/navigation'
 
+import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
+
 import { useSignOut } from '@hooks/api/auth/useSignOut/useSignOut'
 import { useExport } from '@hooks/api/me/useExport/useExport'
 
@@ -13,16 +15,23 @@ import { SettingRow } from '@molecules/SettingRow/SettingRow'
 
 import { accountText } from './AccountView.consts'
 import type { TAccountDialog } from './AccountView.types'
-import { toExportText } from './AccountView.utils'
+import { saveFile, toExportText } from './AccountView.utils'
 import { ChangePasswordDialog } from './sections/ChangePasswordDialog/ChangePasswordDialog'
 import { DeleteAccountDialog } from './sections/DeleteAccountDialog/DeleteAccountDialog'
 
 export const AccountView = () => {
   const router = useRouter()
-  const { exportData, status } = useExport()
+  const { isPending: isExporting, mutate: exportData, status } = useExport()
   const { hasFailed, signOut } = useSignOut()
   const [openDialog, setOpenDialog] = useState<TAccountDialog>()
   const [isPasswordChanged, setIsPasswordChanged] = useState(false)
+
+  const handleExport = () => {
+    if (isExporting) {
+      return
+    }
+    exportData(undefined, { onSuccess: (file) => saveFile(file, `personal-os-${toIsoDay(new Date())}.zip`) })
+  }
 
   const handleClose = () => setOpenDialog(undefined)
 
@@ -30,7 +39,7 @@ export const AccountView = () => {
     <>
       <ul>
         <SettingRow description={toExportText(status)} label={accountText.export}>
-          <Button aria-busy={status === 'pending'} icon="download" onClick={exportData} variant="secondary">
+          <Button aria-busy={isExporting} icon="download" onClick={handleExport} variant="secondary">
             {accountText.export}
           </Button>
         </SettingRow>
