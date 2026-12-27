@@ -7,12 +7,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.UUID;
@@ -39,6 +42,9 @@ class FinanceIntegrationTest {
 
     @Autowired
     private JsonMapper jsonMapper;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     private record AuthSession(Cookie session, Cookie xsrf) {}
 
@@ -390,6 +396,12 @@ class FinanceIntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn();
         String expId = jsonMapper.readTree(expRes.getResponse().getContentAsString()).path("id").asString();
+        Instant pastCreatedAt = pastMonth.atDay(1).atStartOfDay(ZoneId.of("Europe/Warsaw")).toInstant();
+        jdbcTemplate.update(
+                "UPDATE recurring_expenses SET created_at = ? WHERE id = ?",
+                Timestamp.from(pastCreatedAt),
+                UUID.fromString(expId)
+        );
 
         mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", pastMonth.toString()).cookie(alice.session()))
                 .andExpect(status().isOk());
@@ -574,6 +586,18 @@ class FinanceIntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn();
         String incId = jsonMapper.readTree(incRes.getResponse().getContentAsString()).path("id").asString();
+        Instant pastCreatedAt = pastMonth.atDay(1).atStartOfDay(ZoneId.of("Europe/Warsaw")).toInstant();
+        jdbcTemplate.update(
+                "UPDATE recurring_expenses SET created_at = ? WHERE id IN (?, ?)",
+                Timestamp.from(pastCreatedAt),
+                UUID.fromString(elecId),
+                UUID.fromString(gymId)
+        );
+        jdbcTemplate.update(
+                "UPDATE income_sources SET created_at = ? WHERE id = ?",
+                Timestamp.from(pastCreatedAt),
+                UUID.fromString(incId)
+        );
 
         // Materialize past, current, and next month
         mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", pastMonth.toString()).cookie(user.session()))
@@ -668,5 +692,49 @@ class FinanceIntegrationTest {
         mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", pastMonth.toString()).cookie(user.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(3));
+    }
+
+    @Test
+    @DisplayName("Should never materialize planned payments for months prior to source creation")
+    void shouldNotMaterializePlannedPaymentsBeforeSourceCreationMonth() throws Exception {
+        AuthSession user = registerUser("FinNoPastMat");
+        YearMonth currentMonth = YearMonth.now(ZoneId.of("Europe/Warsaw"));
+        YearMonth pastMonth = currentMonth.minusMonths(1);
+
+        mockMvc.perform(post("/api/v1/finance/recurring-expenses")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Rent", "expectedAmountMinor": 240000, "dayOfMonth": 5}
+                                """))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/v1/finance/income-sources")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Salary", "expectedAmountMinor": 850000, "dayOfMonth": 10}
+                                """))
+                .andExpect(status().isCreated());
+
+        // Viewing a month before creation must NOT materialize overdue payments
+        mockMvc.perform(get("/api/v1/finance/summary").param("month", pastMonth.toString()).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recurringBills").isEmpty())
+                .andExpect(jsonPath("$.plannedIncomeItems").isEmpty())
+                .andExpect(jsonPath("$.awaitingRecurringExpenses.amountMinor").value(0));
+
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", pastMonth.toString()).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        // Dashboard nextPayment must come from currentMonth, NOT pastMonth
+        String expectedDueDate = currentMonth.atDay(5).toString();
+        mockMvc.perform(get("/api/v1/dashboard").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nextPayment.title").value("Rent"))
+                .andExpect(jsonPath("$.nextPayment.dueDate").value(expectedDueDate));
     }
 }
