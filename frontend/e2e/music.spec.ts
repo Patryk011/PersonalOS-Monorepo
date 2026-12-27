@@ -22,13 +22,16 @@ test.beforeEach(async ({ page }) => {
     todayCompletedSessions: 0,
     todayPlannedSeconds: 3000,
     weekActualSeconds: 0,
+    weekFrom: '2027-01-11',
     weekPlannedSeconds: 18_000,
+    weekTo: '2027-01-17',
   }
   const session = { id: 'session', kind: 'WORK', pausedAt: null, pausedSeconds: 0, plannedSeconds: 3000 }
   const server = { activeSession: null as null | object }
   await page.route('**/api/v1/focus/summary', (route) =>
     route.fulfill({ json: { ...overview, ...server, todayPlannedSessions: 1 } }),
   )
+  await page.route('**/api/v1/focus/daily-stats?*', (route) => route.fulfill({ json: [] }))
   await page.route('**/api/v1/focus/sessions?*', (route) => route.fulfill({ json: [] }))
   await page.route('**/api/v1/plan-items?*', (route) => route.fulfill({ json: { items: [], overlaps: [] } }))
   await page.route('**/api/v1/tasks?*', (route) => route.fulfill({ json: [] }))
