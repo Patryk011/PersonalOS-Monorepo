@@ -49,7 +49,7 @@ export const navModules: ReadonlyArray<INavModule> = [
         label: 'Workouts',
         subpage: { href: '/fitness/workouts/log', mobileTitle: 'Log workout' },
       },
-      { label: 'Training Calendar' },
+      { href: '/fitness/calendar', label: 'Training Calendar' },
       { label: 'Progress' },
     ],
     label: 'Fitness OS',

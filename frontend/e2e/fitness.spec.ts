@@ -68,8 +68,37 @@ const planItem = {
   type: 'WORKOUT',
 }
 
+const toWeek = (
+  dates: ReadonlyArray<string>,
+  {
+    plan,
+    workouts,
+  }: { plan: typeof weeklyPlan; workouts: ReadonlyArray<Pick<typeof run, 'date' | 'id' | 'status' | 'title'>> },
+  deloadWeek: boolean,
+) => ({
+  deloadWeek,
+  weekFrom: dates[0],
+  weekLoadPercent: deloadWeek ? 60 : 100,
+  weekSchedule: dates.map((date, index) => {
+    const done = workouts.find((workout) => workout.date === date && workout.status === 'COMPLETED')
+    const planned = plan.find(({ dayOfWeek }) => dayOfWeek === index + 1)
+    const workoutTitle = done?.title ?? planned?.workoutTitle ?? null
+    return {
+      date,
+      summary: {
+        completedWorkoutId: done?.id ?? null,
+        plannedTime: planned?.plannedTime ?? null,
+        recoveryDay: !workoutTitle,
+        status: done ? 'DONE' : workoutTitle && 'PLANNED',
+        workoutTitle,
+      },
+    }
+  }),
+  weekTo: dates[6],
+})
+
 const mockFitness = async (page: Page) => {
-  const server = { sent: {}, workouts: [run, upperBody] }
+  const server = { deloadWeek: '', plan: weeklyPlan, sent: {}, workouts: [run, upperBody] }
 
   await page.route('**/api/v1/fitness/workouts?*', (route) => route.fulfill({ json: server.workouts }))
   await page.route('**/api/v1/fitness/workouts/*', async (route) => {
@@ -83,8 +112,27 @@ const mockFitness = async (page: Page) => {
     server.workouts = server.workouts.map((workout) => (workout.id === id ? { ...workout, ...server.sent } : workout))
     await route.fulfill({ json: server.workouts.find((workout) => workout.id === id) })
   })
-  await page.route('**/api/v1/fitness/weekly-plan', (route) => route.fulfill({ json: weeklyPlan }))
-  await page.route('**/api/v1/fitness/summary?*', (route) => route.fulfill({ json: { weekLoadPercent: 60 } }))
+  await page.route('**/api/v1/fitness/weekly-plan', (route) => {
+    server.plan = route.request().postDataJSON()?.days ?? server.plan
+    return route.fulfill({ json: server.plan })
+  })
+  await page.route('**/api/v1/fitness/deload-weeks', (route) => {
+    server.deloadWeek = route.request().postDataJSON().weekStartDate
+    return route.fulfill({ status: 204 })
+  })
+  await page.route('**/api/v1/fitness/deload-weeks/*', (route) => {
+    server.deloadWeek = ''
+    return route.fulfill({ status: 204 })
+  })
+  await page.route('**/api/v1/fitness/summary?*', (route) => {
+    const day = new Date(new URL(route.request().url()).searchParams.get('date') ?? '')
+    const monday = Date.parse(day.toISOString()) - ((day.getUTCDay() + 6) % 7) * 86_400_000
+    const dates = Array.from({ length: 7 }, (_, index) =>
+      new Date(monday + index * 86_400_000).toISOString().slice(0, 10),
+    )
+    const deloadWeek = dates[0] === server.deloadWeek
+    return route.fulfill({ json: toWeek(dates, server, deloadWeek) })
+  })
   await page.route('**/api/v1/calendar?*', (route) =>
     route.fulfill({ json: { days: [{ date: '2027-01-13', items: [planItem] }] } }),
   )
@@ -207,6 +255,7 @@ test('On a desktop the chosen workout opens next to the list', async ({ page }) 
 test('A planned workout is logged set by set on a phone and saved', async ({ page }) => {
   await page.setViewportSize({ height: 640, width: 320 })
   const server = await mockFitness(page)
+  server.deloadWeek = '2027-01-11'
   const main = await openPage(page, '/fitness/workouts')
   await main.getByRole('link', { name: 'Log workout' }).click()
 
@@ -289,4 +338,46 @@ test('Another activity is saved with its time and distance', async ({ page }) =>
 
   await expect(main.getByRole('article', { name: 'Cycling' })).toContainText('24 km')
   expect(server.sent).toMatchObject({ completed: true, distanceMeters: 24_000, durationSeconds: 4200, kind: 'OTHER' })
+})
+
+test('A training week is planned, shown for three weeks and made lighter', async ({ page }) => {
+  await page.setViewportSize({ height: 640, width: 320 })
+  const server = await mockFitness(page)
+  server.plan = []
+  const main = await openPage(page, '/fitness/calendar')
+  await main.getByRole('button', { name: 'Plan week' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Weekly plan' })
+  await dialog.getByLabel('Wednesday').check()
+  await dialog.getByRole('button', { name: 'Save plan' }).click()
+  await expect(dialog).toContainText('Enter a name')
+  const wednesday = dialog.getByRole('group', { name: 'Wednesday' })
+  await wednesday.getByLabel('Name').fill('Upper body')
+  await wednesday.getByLabel('Time, optional').fill('17:30')
+  await dialog.getByRole('button', { name: 'Save plan' }).click()
+
+  await expect(main.getByRole('heading', { name: '11–31 January' })).toBeVisible()
+  expect(server.plan).toHaveLength(7)
+  expect(server.plan[2]).toMatchObject({ kind: 'STRENGTH', plannedTime: '17:30', recoveryDay: false })
+  const thisWeek = main.getByRole('region', { name: '11–17 January, this week' })
+  await expect(thisWeek).toContainText('2 workouts, 5 recovery days')
+  await expect(thisWeek.getByRole('listitem').first()).toHaveText('Mon 115 km runDone')
+  await expect(thisWeek.getByRole('listitem').nth(2)).toHaveText('Wed 13Upper bodyPlanned')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+
+  await main
+    .getByRole('region', { name: '25–31 January' })
+    .getByRole('button', { name: 'Make it a deload week' })
+    .click()
+  const lighter = main.getByRole('region', { name: '25–31 January, deload week' })
+  await expect(lighter).toContainText('Same 1 workout with about 60% of the usual weight.')
+  await lighter.getByRole('button', { name: 'Back to full weight' }).click()
+  await expect(lighter).toHaveCount(0)
+
+  await main.getByRole('link', { name: 'Previous 3 weeks' }).click()
+  await expect(main.getByRole('heading', { name: '21 December–10 January' })).toBeVisible()
+  await expect(main.getByRole('region', { name: '4–10 January' }).getByRole('listitem').nth(2)).toHaveText(
+    'Wed 6Upper bodyDone',
+  )
+  await expect(main.getByRole('region', { name: '21–27 December' })).toContainText('Not done')
 })
