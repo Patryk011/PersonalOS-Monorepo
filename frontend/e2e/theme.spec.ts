@@ -8,7 +8,7 @@ test.afterEach(saveVideo)
 
 for (const [colorScheme, background] of [
   ['light', 'rgb(247, 248, 248)'],
-  ['dark', 'rgb(15, 17, 18)'],
+  ['dark', 'rgb(14, 14, 16)'],
 ] as const) {
   test(`The page follows the ${colorScheme} system theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme })

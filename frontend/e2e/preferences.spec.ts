@@ -13,11 +13,11 @@ test('A dark theme applies at once and stays after a reload', async ({ page }) =
 
   await expect(main.getByRole('radio', { name: 'Same as system' })).toBeChecked()
   await main.getByRole('radio', { name: 'Dark' }).check()
-  await expect(body).toHaveCSS('background-color', 'rgb(15, 17, 18)')
+  await expect(body).toHaveCSS('background-color', 'rgb(14, 14, 16)')
 
   await page.route('**/api/v1/me/settings', () => {})
   await page.reload()
-  await expect(body).toHaveCSS('background-color', 'rgb(15, 17, 18)')
+  await expect(body).toHaveCSS('background-color', 'rgb(14, 14, 16)')
 })
 
 test('A module turned off leaves the menu', async ({ page }) => {

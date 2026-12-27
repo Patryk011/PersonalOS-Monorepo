@@ -25,6 +25,7 @@ export interface ITheme {
     | 'background'
     | 'border'
     | 'borderStrong'
+    | 'control'
     | 'danger'
     | 'finance'
     | 'fitness'
