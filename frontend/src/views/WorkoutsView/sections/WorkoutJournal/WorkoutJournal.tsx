@@ -1,0 +1,100 @@
+import { useState } from 'react'
+
+import { addDays } from '@utils/addDays/addDays'
+import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
+
+import { useSelectedId } from '@hooks/useSelectedId/useSelectedId'
+import { useWorkouts } from '@hooks/useWorkouts/useWorkouts'
+
+import { Button } from '@ui/Button/Button'
+import { Typography } from '@ui/Typography/Typography'
+
+import { Dialog } from '@components/Dialog/Dialog'
+import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+import { WorkoutForm } from '@components/WorkoutForm/WorkoutForm'
+
+import { DeleteWorkoutDialog } from '../DeleteWorkoutDialog/DeleteWorkoutDialog'
+import { WorkoutDetail } from '../WorkoutDetail/WorkoutDetail'
+import { WorkoutLedger } from '../WorkoutLedger/WorkoutLedger'
+import { shownDays, workoutJournalText, workoutsHref } from './WorkoutJournal.consts'
+import type { IWorkoutJournalProps } from './WorkoutJournal.types'
+import { toWeeksText } from './WorkoutJournal.utils'
+import { detailVariants, listVariants } from './WorkoutJournal.variants'
+
+import styles from './WorkoutJournal.module.scss'
+
+export const WorkoutJournal = ({ timeZone, today, weekStartsOn }: IWorkoutJournalProps) => {
+  const chosenId = useSelectedId()
+  const { changeWorkout, deleteWorkout, hasFailed, retry, workouts } = useWorkouts(
+    toIsoDay(addDays(today, 1 - shownDays)),
+    toIsoDay(today),
+  )
+  const [openDialog, setOpenDialog] = useState<'delete' | 'edit'>()
+
+  const done = workouts?.filter(({ status }) => status === 'COMPLETED') ?? []
+  const chosen = done.find(({ id }) => id === chosenId)
+  const shown = chosen ?? done.at(0)
+  const isChosen = chosen !== undefined
+  const isEditing = openDialog === 'edit'
+
+  const closeDialog = () => setOpenDialog(undefined)
+
+  if (hasFailed) {
+    return <LoadFailure onRetry={retry} />
+  }
+
+  if (!workouts) {
+    return (
+      <div aria-busy="true" className={styles.list}>
+        <Typography as="p" tone="secondary" variant="bodyMd">
+          {workoutJournalText.loading}
+        </Typography>
+        <div className={styles.block} />
+      </div>
+    )
+  }
+
+  return (
+    <div className={styles.journal}>
+      <div className={listVariants({ isChosen })}>
+        <Typography as="p" tone="secondary" variant="bodyMd">
+          {shown ? toWeeksText(done, { today, weekStartsOn }) : workoutJournalText.empty}
+        </Typography>
+        {shown && <WorkoutLedger shownId={shown.id} workouts={done} />}
+      </div>
+      {shown && (
+        <div className={detailVariants({ isChosen })}>
+          <Button className={styles.back} href={workoutsHref} icon="chevron-left" variant="ghost">
+            {workoutJournalText.allWorkouts}
+          </Button>
+          <WorkoutDetail onEdit={() => setOpenDialog('edit')} timeZone={timeZone} workout={shown} />
+          <Dialog
+            id="workout"
+            isOpen={isEditing}
+            onClose={() => isEditing && closeDialog()}
+            title={workoutJournalText.editTitle}
+          >
+            <WorkoutForm
+              onSave={async (change) => {
+                await changeWorkout(shown.id, change)
+                closeDialog()
+              }}
+              secondaryAction={
+                <Button icon="trash-2" onClick={() => setOpenDialog('delete')} variant="destructive">
+                  {workoutJournalText.delete}
+                </Button>
+              }
+              today={toIsoDay(today)}
+              workout={shown}
+            />
+          </Dialog>
+          <DeleteWorkoutDialog
+            isOpen={openDialog === 'delete'}
+            onClose={closeDialog}
+            onDelete={() => deleteWorkout(shown.id)}
+          />
+        </div>
+      )}
+    </div>
+  )
+}

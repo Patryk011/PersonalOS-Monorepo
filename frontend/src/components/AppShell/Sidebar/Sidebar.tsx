@@ -70,7 +70,7 @@ export const Sidebar = ({ messages }: ISidebarMessages) => {
                     {items.map((item) => (
                       <li key={item.label}>
                         <NavLink
-                          className={sidebarItemVariants({ isFocus: tone === 'focus', kind: 'page' })}
+                          className={sidebarItemVariants({ kind: 'page', tone })}
                           href={item.href}
                           isCurrent={item === activeItem}
                         >

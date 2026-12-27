@@ -42,7 +42,12 @@ export const navModules: ReadonlyArray<INavModule> = [
   },
   {
     icon: 'dumbbell',
-    items: [{ label: 'Dashboard' }, { label: 'Workouts' }, { label: 'Training Calendar' }, { label: 'Progress' }],
+    items: [
+      { label: 'Dashboard' },
+      { href: '/fitness/workouts', label: 'Workouts' },
+      { label: 'Training Calendar' },
+      { label: 'Progress' },
+    ],
     label: 'Fitness OS',
     module: 'FITNESS',
     tone: 'fitness',

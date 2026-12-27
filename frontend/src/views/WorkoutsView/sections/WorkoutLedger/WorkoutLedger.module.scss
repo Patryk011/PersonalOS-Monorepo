@@ -1,0 +1,85 @@
+@use '@theme/mixins' as *;
+
+$columns: 3.5rem minmax(0, 1fr) 7rem 7rem 1rem;
+
+.head {
+  display: none;
+
+  @include from('md') {
+    display: grid;
+    grid-template-columns: $columns;
+    gap: var(--spacing-24);
+    padding-bottom: var(--spacing-8);
+  }
+}
+
+.item {
+  border-top: 1px solid var(--colors-border);
+
+  &:last-child {
+    border-bottom: 1px solid var(--colors-border);
+  }
+}
+
+.row {
+  @include transition(background-color);
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  gap: 2px var(--spacing-12);
+  align-items: center;
+  padding: var(--spacing-12) 0;
+
+  @include from('md') {
+    grid-template-columns: $columns;
+    gap: var(--spacing-24);
+    min-height: 3.25rem;
+    padding: var(--spacing-6) 0;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--colors-surface-muted);
+    }
+  }
+}
+
+.shown {
+  @include from('xl') {
+    background: var(--colors-surface-muted);
+  }
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amounts {
+  display: flex;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  gap: var(--spacing-16);
+
+  @include from('md') {
+    display: contents;
+  }
+}
+
+.end {
+  @include from('md') {
+    text-align: right;
+  }
+}
+
+.label {
+  color: var(--colors-text-secondary);
+
+  @include from('md') {
+    @include visually-hidden;
+  }
+}

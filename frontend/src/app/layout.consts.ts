@@ -57,3 +57,5 @@ export const resetPasswordMetadata: Metadata = { title: 'Reset password' }
 export const settingsMetadata: Metadata = { title: 'Settings' }
 
 export const signInMetadata: Metadata = { title: 'Sign in' }
+
+export const workoutsMetadata: Metadata = { title: 'Workouts' }
