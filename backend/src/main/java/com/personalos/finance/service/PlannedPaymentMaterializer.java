@@ -40,13 +40,13 @@ public class PlannedPaymentMaterializer {
 
         List<IncomeSourceEntity> incomes = incomeSourceRepository.findByUserIdAndActiveTrueOrderByDayOfMonthAsc(userId);
         for (IncomeSourceEntity source : incomes) {
-            YearMonth createdMonth = YearMonth.from(source.getCreatedAt().atZone(zone).toLocalDate());
-            if (yearMonth.isBefore(createdMonth)) {
+            LocalDate createdDate = source.getCreatedAt().atZone(zone).toLocalDate();
+            LocalDate dueDate = yearMonth.atDay(Math.min(source.getDayOfMonth(), yearMonth.lengthOfMonth()));
+            if (dueDate.isBefore(createdDate)) {
                 continue;
             }
             if (!plannedPaymentRepository.existsByUserIdAndSourceTypeAndSourceIdAndYearMonth(
                     userId, TransactionType.INCOME, source.getId(), ymKey)) {
-                LocalDate dueDate = yearMonth.atDay(Math.min(source.getDayOfMonth(), yearMonth.lengthOfMonth()));
                 PlannedPaymentEntity payment = new PlannedPaymentEntity(
                         UUID.randomUUID(),
                         userId,
@@ -66,13 +66,13 @@ public class PlannedPaymentMaterializer {
 
         List<RecurringExpenseEntity> expenses = recurringExpenseRepository.findByUserIdAndActiveTrueOrderByDayOfMonthAsc(userId);
         for (RecurringExpenseEntity source : expenses) {
-            YearMonth createdMonth = YearMonth.from(source.getCreatedAt().atZone(zone).toLocalDate());
-            if (yearMonth.isBefore(createdMonth)) {
+            LocalDate createdDate = source.getCreatedAt().atZone(zone).toLocalDate();
+            LocalDate dueDate = yearMonth.atDay(Math.min(source.getDayOfMonth(), yearMonth.lengthOfMonth()));
+            if (dueDate.isBefore(createdDate)) {
                 continue;
             }
             if (!plannedPaymentRepository.existsByUserIdAndSourceTypeAndSourceIdAndYearMonth(
                     userId, TransactionType.EXPENSE, source.getId(), ymKey)) {
-                LocalDate dueDate = yearMonth.atDay(Math.min(source.getDayOfMonth(), yearMonth.lengthOfMonth()));
                 PlannedPaymentEntity payment = new PlannedPaymentEntity(
                         UUID.randomUUID(),
                         userId,

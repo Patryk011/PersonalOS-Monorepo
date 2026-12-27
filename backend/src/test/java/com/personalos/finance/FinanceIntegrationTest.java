@@ -16,6 +16,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.UUID;
@@ -695,47 +696,99 @@ class FinanceIntegrationTest {
     }
 
     @Test
-    @DisplayName("Should never materialize planned payments for months prior to source creation")
-    void shouldNotMaterializePlannedPaymentsBeforeSourceCreationMonth() throws Exception {
+    @DisplayName("Should never materialize planned payments before source creation date (prior months or earlier days in creation month)")
+    void shouldNotMaterializePlannedPaymentsBeforeSourceCreationDate() throws Exception {
         AuthSession user = registerUser("FinNoPastMat");
-        YearMonth currentMonth = YearMonth.now(ZoneId.of("Europe/Warsaw"));
-        YearMonth pastMonth = currentMonth.minusMonths(1);
+        ZoneId warsaw = ZoneId.of("Europe/Warsaw");
+        Instant createdDec27 = LocalDate.of(2026, 12, 27).atTime(12, 0).atZone(warsaw).toInstant();
 
-        mockMvc.perform(post("/api/v1/finance/recurring-expenses")
+        // Expense with dayOfMonth = 1 created on Dec 27 -> first payment must be Jan 1, NOT overdue Dec 1
+        MvcResult rentRes = mockMvc.perform(post("/api/v1/finance/recurring-expenses")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Rent", "expectedAmountMinor": 240000, "dayOfMonth": 5}
+                                {"name": "Rent", "expectedAmountMinor": 240000, "dayOfMonth": 1}
                                 """))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andReturn();
+        String rentId = jsonMapper.readTree(rentRes.getResponse().getContentAsString()).path("id").asString();
 
-        mockMvc.perform(post("/api/v1/finance/income-sources")
+        MvcResult salaryRes = mockMvc.perform(post("/api/v1/finance/income-sources")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Salary", "expectedAmountMinor": 850000, "dayOfMonth": 10}
+                                {"name": "Salary", "expectedAmountMinor": 850000, "dayOfMonth": 1}
                                 """))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andReturn();
+        String salaryId = jsonMapper.readTree(salaryRes.getResponse().getContentAsString()).path("id").asString();
 
-        // Viewing a month before creation must NOT materialize overdue payments
-        mockMvc.perform(get("/api/v1/finance/summary").param("month", pastMonth.toString()).cookie(user.session()))
+        jdbcTemplate.update(
+                "UPDATE recurring_expenses SET created_at = ? WHERE id = ?",
+                Timestamp.from(createdDec27),
+                UUID.fromString(rentId)
+        );
+        jdbcTemplate.update(
+                "UPDATE income_sources SET created_at = ? WHERE id = ?",
+                Timestamp.from(createdDec27),
+                UUID.fromString(salaryId)
+        );
+
+        // Prior month (2026-11) and creation month (2026-12) must NOT materialize day-1 payments
+        mockMvc.perform(get("/api/v1/finance/summary").param("month", "2026-11").cookie(user.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.recurringBills").isEmpty())
                 .andExpect(jsonPath("$.plannedIncomeItems").isEmpty())
                 .andExpect(jsonPath("$.awaitingRecurringExpenses.amountMinor").value(0));
 
-        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", pastMonth.toString()).cookie(user.session()))
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", "2026-12").cookie(user.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
 
-        // Dashboard nextPayment must come from currentMonth, NOT pastMonth
-        String expectedDueDate = currentMonth.atDay(5).toString();
-        mockMvc.perform(get("/api/v1/dashboard").cookie(user.session()))
+        // Dashboard on 2026-12-27 must show Rent due 2027-01-01 (daysUntilDue = 5), never overdue Dec 1
+        mockMvc.perform(get("/api/v1/dashboard").param("date", "2026-12-27").cookie(user.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nextPayment.title").value("Rent"))
-                .andExpect(jsonPath("$.nextPayment.dueDate").value(expectedDueDate));
+                .andExpect(jsonPath("$.nextPayment.dueDate").value("2027-01-01"))
+                .andExpect(jsonPath("$.nextPayment.daysUntilDue").value(5));
+
+        // Next month (2027-01) materializes both Rent and Salary on 2027-01-01
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", "2027-01").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].dueDate").value("2027-01-01"))
+                .andExpect(jsonPath("$[1].dueDate").value("2027-01-01"));
+
+        // Expense with dayOfMonth = 28 created on Dec 27 -> first payment IS 2026-12-28 (daysUntilDue = 1)
+        MvcResult internetRes = mockMvc.perform(post("/api/v1/finance/recurring-expenses")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Internet", "expectedAmountMinor": 9900, "dayOfMonth": 28}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String internetId = jsonMapper.readTree(internetRes.getResponse().getContentAsString()).path("id").asString();
+        jdbcTemplate.update(
+                "UPDATE recurring_expenses SET created_at = ? WHERE id = ?",
+                Timestamp.from(createdDec27),
+                UUID.fromString(internetId)
+        );
+
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", "2026-12").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Internet"))
+                .andExpect(jsonPath("$[0].dueDate").value("2026-12-28"));
+
+        mockMvc.perform(get("/api/v1/dashboard").param("date", "2026-12-27").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nextPayment.title").value("Internet"))
+                .andExpect(jsonPath("$.nextPayment.dueDate").value("2026-12-28"))
+                .andExpect(jsonPath("$.nextPayment.daysUntilDue").value(1));
     }
 
     @Test
@@ -743,7 +796,7 @@ class FinanceIntegrationTest {
     void shouldReopenSkippedPaymentExposeConfirmedDetailsAndUpdateSavingsContribution() throws Exception {
         AuthSession alice = registerUser("FinContribReopen");
         AuthSession bob = registerUser("FinContribBob");
-        YearMonth currentMonth = YearMonth.now(ZoneId.of("Europe/Warsaw"));
+        YearMonth currentMonth = YearMonth.now(ZoneId.of("Europe/Warsaw")).plusMonths(1);
         String paidDate = currentMonth.atDay(13).toString();
 
         // Create recurring bill Electricity (21000)
