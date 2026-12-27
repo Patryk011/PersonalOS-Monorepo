@@ -4,6 +4,7 @@ import { appShellMessages } from './AppShell.messages'
 import type { IAppShellProps } from './AppShell.types'
 import { BottomNav } from './BottomNav/BottomNav'
 import { ModuleTabs } from './ModuleTabs/ModuleTabs'
+import { OfflineBanner } from './OfflineBanner/OfflineBanner'
 import { PageHeader } from './PageHeader/PageHeader'
 import { QuickAdd } from './QuickAdd/QuickAdd'
 import { SessionAlarm } from './SessionAlarm/SessionAlarm'
@@ -24,6 +25,7 @@ export const AppShell = ({ children, messages }: IAppShellProps) => {
         <PageHeader />
         <ModuleTabs />
         <main className={styles.content} id="content" tabIndex={-1}>
+          <OfflineBanner />
           {children}
         </main>
       </div>

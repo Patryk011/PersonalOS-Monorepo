@@ -39,6 +39,7 @@ export type TIconName =
   | 'upload'
   | 'user'
   | 'wallet'
+  | 'wifi-off'
   | 'x'
 
 export type TModuleTone = 'finance' | 'fitness' | 'focus' | 'meditation'
