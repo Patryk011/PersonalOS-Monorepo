@@ -14,6 +14,8 @@ public interface PlannedPaymentRepository extends JpaRepository<PlannedPaymentEn
 
     Optional<PlannedPaymentEntity> findByIdAndUserId(UUID id, UUID userId);
 
+    Optional<PlannedPaymentEntity> findByUserIdAndConfirmedTransactionId(UUID userId, UUID confirmedTransactionId);
+
     List<PlannedPaymentEntity> findByUserIdAndYearMonthOrderByDueDateAscTitleAsc(UUID userId, String yearMonth);
 
     List<PlannedPaymentEntity> findByUserIdAndDueDateBetweenOrderByDueDateAscTitleAsc(

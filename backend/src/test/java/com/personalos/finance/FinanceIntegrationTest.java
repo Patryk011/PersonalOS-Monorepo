@@ -14,6 +14,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -530,5 +531,142 @@ class FinanceIntegrationTest {
                                 {"name": "Stolen"}
                                 """))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Should revert planned payment to PLANNED on transaction delete and remove future PLANNED payments on source delete/deactivate")
+    void shouldCleanupPlannedPaymentsOnTransactionDeleteAndSourceDeactivateOrDelete() throws Exception {
+        AuthSession user = registerUser("FinCleanup");
+        YearMonth currentMonth = YearMonth.now(ZoneId.of("Europe/Warsaw"));
+        YearMonth pastMonth = currentMonth.minusMonths(1);
+        YearMonth nextMonth = currentMonth.plusMonths(1);
+
+        // 1. Create recurring expense "Electricity" (21000) and income "Side gig" (120000)
+        MvcResult elecRes = mockMvc.perform(post("/api/v1/finance/recurring-expenses")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Electricity", "expectedAmountMinor": 21000, "dayOfMonth": 15}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String elecId = jsonMapper.readTree(elecRes.getResponse().getContentAsString()).path("id").asString();
+
+        MvcResult gymRes = mockMvc.perform(post("/api/v1/finance/recurring-expenses")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Gym", "expectedAmountMinor": 15000, "dayOfMonth": 20}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String gymId = jsonMapper.readTree(gymRes.getResponse().getContentAsString()).path("id").asString();
+
+        MvcResult incRes = mockMvc.perform(post("/api/v1/finance/income-sources")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Side gig", "expectedAmountMinor": 120000, "dayOfMonth": 22}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String incId = jsonMapper.readTree(incRes.getResponse().getContentAsString()).path("id").asString();
+
+        // Materialize past, current, and next month
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", pastMonth.toString()).cookie(user.session()))
+                .andExpect(status().isOk());
+        MvcResult curListRes = mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", currentMonth.toString()).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andReturn();
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", nextMonth.toString()).cookie(user.session()))
+                .andExpect(status().isOk());
+
+        JsonNode curList = jsonMapper.readTree(curListRes.getResponse().getContentAsString());
+        String curElecPayId = null;
+        String curGymPayId = null;
+        for (JsonNode item : curList) {
+            if ("Electricity".equals(item.path("title").asString())) curElecPayId = item.path("id").asString();
+            if ("Gym".equals(item.path("title").asString())) curGymPayId = item.path("id").asString();
+        }
+        assertThat(curElecPayId).isNotNull();
+        assertThat(curGymPayId).isNotNull();
+
+        // Confirm Electricity in current month
+        MvcResult confirmRes = mockMvc.perform(post("/api/v1/finance/planned-payments/" + curElecPayId + "/confirm")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String elecTxId = jsonMapper.readTree(confirmRes.getResponse().getContentAsString()).path("id").asString();
+
+        // Deleting the confirmed transaction must revert Electricity back to PLANNED with awaitingRecurringExpenses restored
+        mockMvc.perform(delete("/api/v1/finance/transactions/" + elecTxId)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/finance/summary").param("month", currentMonth.toString()).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.awaitingRecurringExpenses.amountMinor").value(36000))
+                .andExpect(jsonPath("$.recurringBills[?(@.title=='Electricity')].status").value(org.hamcrest.Matchers.contains("PLANNED")))
+                .andExpect(jsonPath("$.recurringBills[?(@.title=='Electricity')].confirmedTransactionId").value(org.hamcrest.Matchers.contains(org.hamcrest.Matchers.nullValue())));
+
+        // Re-confirm Electricity, skip Gym in current month, then deactivate Electricity and delete Gym & Side gig
+        mockMvc.perform(post("/api/v1/finance/planned-payments/" + curElecPayId + "/confirm")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/v1/finance/planned-payments/" + curGymPayId + "/skip")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isOk());
+
+        // Deactivate Electricity (active=false) -> current CONFIRMED stays, next month PLANNED removed, past PLANNED stays
+        mockMvc.perform(patch("/api/v1/finance/recurring-expenses/" + elecId)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"active": false}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active").value(false));
+
+        // Delete Gym -> current SKIPPED stays, next month PLANNED removed
+        mockMvc.perform(delete("/api/v1/finance/recurring-expenses/" + gymId)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isNoContent());
+
+        // Delete Side gig -> current and next month PLANNED removed
+        mockMvc.perform(delete("/api/v1/finance/income-sources/" + incId)
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isNoContent());
+
+        // Current month: Electricity CONFIRMED & Gym SKIPPED remain; Side gig PLANNED is gone; awaitingRecurringExpenses=0
+        mockMvc.perform(get("/api/v1/finance/summary").param("month", currentMonth.toString()).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.awaitingRecurringExpenses.amountMinor").value(0))
+                .andExpect(jsonPath("$.recurringBills.length()").value(2))
+                .andExpect(jsonPath("$.plannedIncomeItems.length()").value(0));
+
+        // Next month: ALL three PLANNED payments are gone
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", nextMonth.toString()).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        // Past month: untouched (3 historical PLANNED records stay)
+        mockMvc.perform(get("/api/v1/finance/planned-payments").param("month", pastMonth.toString()).cookie(user.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3));
     }
 }
