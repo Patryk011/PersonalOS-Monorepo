@@ -1,7 +1,7 @@
-import type { TCalendar } from '@hooks/useCalendar/useCalendar.types'
+import type { TCalendar, TPayment } from '@hooks/useCalendar/useCalendar.types'
 import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
 
-export type TItemTypes = ReadonlyArray<TPlanItem['type']>
+export type TItemTypes = ReadonlyArray<'PAYMENT' | TPlanItem['type']>
 
 export interface ICalendarPeriod {
   calendar?: TCalendar
@@ -16,4 +16,5 @@ export interface ICalendarDay {
   day: Date
   isToday: boolean
   items: ReadonlyArray<TPlanItem>
+  payments: ReadonlyArray<TPayment>
 }

@@ -1,8 +1,11 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 import { toneByType } from '@utils/toneByType/toneByType'
 
+import type { TPayment } from '@hooks/useCalendar/useCalendar.types'
 import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
 
+import type { ICalendarDay } from '../../CalendarView.types'
+import { toPaymentKind } from '../../CalendarView.utils'
 import { monthGridText, mostMarks } from './MonthGrid.consts'
 import type { IDayMark } from './MonthGrid.types'
 
@@ -39,11 +42,17 @@ const toItemMark = (item: TPlanItem): IDayMark => ({
   tone: toneByType[item.type],
 })
 
-export const toDayMarks = (dayItems: ReadonlyArray<TPlanItem>) => {
-  const items = dayItems.filter(({ status }) => status !== 'SKIPPED')
+const toPaymentMark = (payment: TPayment): IDayMark => {
+  const kind = toPaymentKind(payment)
+  return { hiddenLabel: monthGridText[kind], id: payment.id, kind, text: payment.title, tone: 'finance' }
+}
+
+export const toDayMarks = (day: Pick<ICalendarDay, 'items' | 'payments'>) => {
+  const items = day.items.filter(({ status }) => status !== 'SKIPPED')
   const marks = [
     ...toTotalMarks(items, 'FOCUS'),
     ...items.filter(({ type }) => type === 'WORKOUT').map(toItemMark),
+    ...day.payments.map(toPaymentMark),
     ...toTotalMarks(items, 'MEDITATION'),
     ...items.filter(({ type }) => type === 'TASK' || type === 'EVENT').map(toItemMark),
   ]
