@@ -78,6 +78,8 @@ export const trainingCalendarMetadata: Metadata = { title: 'Training Calendar' }
 
 export const transactionsMetadata: Metadata = { title: 'Transactions' }
 
+export const weeklyReviewMetadata: Metadata = { title: 'Weekly Review' }
+
 export const workoutLogMetadata: Metadata = { title: 'Log workout' }
 
 export const workoutsMetadata: Metadata = { title: 'Workouts' }

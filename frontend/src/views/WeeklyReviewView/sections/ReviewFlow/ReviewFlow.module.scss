@@ -1,0 +1,16 @@
+.reviewFlow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-32);
+  max-width: 42.5rem;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.block {
+  height: 20rem;
+  border-radius: var(--radii-control);
+  background: var(--colors-surface-muted);
+}

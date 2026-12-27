@@ -5,7 +5,7 @@ import type { TFormErrors, TSubmitForm } from '@hooks/useFormSubmit/useFormSubmi
 import type { TButtonVariant } from '@ui/Button/Button.types'
 import type { TIconName } from '@ui/Icon/Icon.types'
 
-export type TFormActionsLayout = 'dialog' | 'start' | 'stretch'
+export type TFormActionsLayout = 'dialog' | 'start' | 'steps' | 'stretch'
 
 export interface IFormProps {
   actionsLayout?: TFormActionsLayout

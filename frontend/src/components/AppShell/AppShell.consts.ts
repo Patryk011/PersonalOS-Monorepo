@@ -11,7 +11,7 @@ export const navModules: ReadonlyArray<INavModule> = [
       { href: homeHref, label: 'Dashboard', mobileTitle: 'Today' },
       { href: '/planner', label: 'Daily Planner' },
       { href: '/calendar', label: 'Calendar' },
-      { label: 'Weekly Review' },
+      { href: '/weekly-review', label: 'Weekly Review' },
       { label: 'Monthly Review' },
     ],
     label: 'Overview',

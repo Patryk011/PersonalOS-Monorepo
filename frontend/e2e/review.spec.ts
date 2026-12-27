@@ -1,0 +1,88 @@
+import { expect, type Page, test } from '@playwright/test'
+
+import { mockSession, openPage, saveVideo } from './helpers'
+
+const toMoney = (amountMinor: number) => ({ amountMinor, currency: 'PLN' })
+
+const weeklyReview = {
+  completedAt: null,
+  confirmedExpenses: toMoney(310200),
+  confirmedIncome: toMoney(850000),
+  confirmedSavings: toMoney(100000),
+  difficulties: null,
+  focusActualSeconds: 96000,
+  focusCompletedSessions: 32,
+  focusDailyStats: Array.from({ length: 7 }, (_, index) => ({
+    actualSeconds: 13714,
+    completedSessions: 4,
+    date: `2027-01-${String(index + 4).padStart(2, '0')}`,
+    plannedSeconds: 14400,
+  })),
+  focusPlannedSeconds: 100800,
+  id: null,
+  lessons: null as null | string,
+  meditationActualSeconds: 14400,
+  meditationCompletedSessions: 12,
+  meditationPlannedSlots: 14,
+  nextWeekPlannerTasks: [
+    {
+      createdAt: '2027-01-08T10:00:00Z',
+      estimatedSeconds: null,
+      id: 'task',
+      notes: null,
+      priorityDate: '2027-01-11',
+      priorityRank: 1,
+      status: 'OPEN',
+      title: 'Finish client proposal',
+    },
+  ],
+  nextWeekPriorities: [],
+  nextWeekStart: '2027-01-11',
+  weekEnd: '2027-01-10',
+  weekStart: '2027-01-04',
+  wins: null,
+  workoutsCompleted: 4,
+  workoutsPlanned: 4,
+}
+
+const mockWeek = async (page: Page) => {
+  const saved: Array<unknown> = []
+  await page.route('**/api/v1/weekly-reviews?weekStart=2027-01-04', (route) => route.fulfill({ json: weeklyReview }))
+  await page.route('**/api/v1/weekly-reviews/2027-01-04', async (route) => {
+    saved.push(route.request().postDataJSON())
+    await route.fulfill({ json: weeklyReview })
+  })
+  return saved
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime('2027-01-13T10:18:00Z')
+  await mockSession(page)
+})
+
+test.afterEach(saveVideo)
+
+test('reviews the week and plans the next one', async ({ page }) => {
+  const saved = await mockWeek(page)
+  const main = await openPage(page, '/weekly-review')
+
+  await expect(main.getByRole('region', { name: 'Focus' })).toContainText('26 h 40 min of 28 h planned')
+  await main.getByRole('button', { name: 'Continue to reflection' }).click()
+  await expect(main.getByRole('heading', { name: 'What was it like?' })).toBeVisible()
+  await main.getByLabel('Lessons').fill('Keep calls after 15:00.')
+
+  await main.getByRole('button', { name: 'Back' }).click()
+  await main.getByRole('button', { name: 'Continue to reflection' }).click()
+  await expect(main.getByLabel('Lessons')).toHaveValue('Keep calls after 15:00.')
+  await main.getByRole('button', { name: 'Continue to next week' }).click()
+
+  await expect(main.getByLabel('Priority 1')).toHaveValue('Finish client proposal')
+  await main.getByLabel('Priority 2').fill('Review January budget')
+  await main.getByRole('button', { name: 'Finish review' }).click()
+
+  await expect(page).toHaveURL(/\/planner\?date=2027-01-11$/)
+  expect(saved).toEqual([
+    { difficulties: '', lessons: 'Keep calls after 15:00.', wins: '' },
+    { markCompleted: true, nextWeekPriorities: ['Finish client proposal', 'Review January budget'] },
+  ])
+})
