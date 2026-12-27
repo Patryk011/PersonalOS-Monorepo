@@ -369,4 +369,21 @@ class FitnessIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("WORKOUT_NOT_FOUND"));
     }
+
+    @Test
+    @DisplayName("Should default omitted bodyweight flag to false when creating an exercise")
+    void shouldDefaultOmittedBodyweightToFalse() throws Exception {
+        AuthSession user = registerUser("FitDefaultBw");
+
+        mockMvc.perform(post("/api/v1/fitness/exercises")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Overhead press"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Overhead press"))
+                .andExpect(jsonPath("$.bodyweight").value(false));
+    }
 }

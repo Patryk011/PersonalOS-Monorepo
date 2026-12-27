@@ -294,4 +294,21 @@ class MeditationIntegrationTest {
                 .andExpect(jsonPath("$.items[0].status").value("PLANNED"))
                 .andExpect(jsonPath("$.items[0].actualSeconds").doesNotExist());
     }
+
+    @Test
+    @DisplayName("Should default omitted skipped flag to false when logging a meditation entry")
+    void shouldDefaultOmittedSkippedToFalse() throws Exception {
+        AuthSession user = registerUser("MedDefaultSkipped");
+
+        mockMvc.perform(post("/api/v1/meditation/sessions/log")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"date": "2026-12-26", "timeOfDay": "MORNING", "actualSeconds": 1200, "startTime": "07:00"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("COMPLETED"))
+                .andExpect(jsonPath("$.actualSeconds").value(1200));
+    }
 }

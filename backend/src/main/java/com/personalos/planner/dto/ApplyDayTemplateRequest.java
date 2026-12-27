@@ -12,5 +12,11 @@ public record ApplyDayTemplateRequest(
         LocalDate date,
 
         @Schema(description = "If true, existing planned items on that date are replaced before applying the template", example = "false")
-        boolean replaceExisting
-) {}
+        Boolean replaceExisting
+) {
+    public ApplyDayTemplateRequest {
+        if (replaceExisting == null) {
+            replaceExisting = Boolean.FALSE;
+        }
+    }
+}

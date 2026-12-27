@@ -12,5 +12,11 @@ public record CreateExerciseRequest(
         String name,
 
         @Schema(description = "Whether the exercise uses bodyweight (excluded from total lifted kg)", example = "false")
-        boolean bodyweight
-) {}
+        Boolean bodyweight
+) {
+    public CreateExerciseRequest {
+        if (bodyweight == null) {
+            bodyweight = Boolean.FALSE;
+        }
+    }
+}
