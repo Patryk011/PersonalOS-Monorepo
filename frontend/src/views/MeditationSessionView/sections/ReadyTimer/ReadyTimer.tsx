@@ -6,10 +6,10 @@ import { toMeditationStatus } from '@utils/toMeditationStatus/toMeditationStatus
 import type { TTimeOfDay } from '@hooks/useMeditation/useMeditation.types'
 import { findEntry } from '@hooks/useMeditation/useMeditation.utils'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Choices } from '@components/Choices/Choices'
+import { Choices } from '@molecules/Choices/Choices'
 
 import { readyTimerText, timeOptions } from './ReadyTimer.consts'
 import type { IReadyTimerProps } from './ReadyTimer.types'

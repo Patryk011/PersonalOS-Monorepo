@@ -1,8 +1,9 @@
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Dialog } from '@components/Dialog/Dialog'
-import { Form } from '@components/Form/Form'
+import { Dialog } from '@molecules/Dialog/Dialog'
+
+import { Form } from '@organisms/Form/Form'
 
 import { deleteSessionText } from './DeleteSessionDialog.consts'
 import type { IDeleteSessionDialogProps } from './DeleteSessionDialog.types'

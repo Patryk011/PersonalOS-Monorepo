@@ -4,13 +4,13 @@ import { formatDuration } from '@utils/formatDuration/formatDuration'
 
 import { useMusic } from '@hooks/useMusic/useMusic'
 
-import { Button } from '@ui/Button/Button'
-import { Slider } from '@ui/Slider/Slider'
-import { TextField } from '@ui/TextField/TextField'
-import { TextLink } from '@ui/TextLink/TextLink'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { TextLink } from '@atoms/TextLink/TextLink'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
+import { Slider } from '@molecules/Slider/Slider'
+import { TextField } from '@molecules/TextField/TextField'
 
 import { musicText } from './Music.consts'
 import { TrackList } from './TrackList/TrackList'

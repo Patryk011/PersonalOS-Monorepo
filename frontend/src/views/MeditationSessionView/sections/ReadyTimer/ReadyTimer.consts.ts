@@ -1,6 +1,6 @@
 import type { TTimeOfDay } from '@hooks/useMeditation/useMeditation.types'
 
-import type { IChoice } from '@components/Choices/Choices.types'
+import type { IChoice } from '@molecules/Choices/Choices.types'
 
 export const readyTimerText = {
   start: 'Start session',

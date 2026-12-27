@@ -1,9 +1,9 @@
 import { useWorkoutLog } from '@hooks/useWorkoutLog/useWorkoutLog'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
 import { ActiveWorkout } from '../ActiveWorkout/ActiveWorkout'
 import { LogStart } from '../LogStart/LogStart'

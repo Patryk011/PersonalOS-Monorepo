@@ -1,8 +1,9 @@
-import { Button } from '@ui/Button/Button'
-import { TextArea } from '@ui/TextArea/TextArea'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Form } from '@components/Form/Form'
+import { TextArea } from '@molecules/TextArea/TextArea'
+
+import { Form } from '@organisms/Form/Form'
 
 import { longestNote, savedSessionText } from './SavedSession.consts'
 import type { ISavedSessionProps } from './SavedSession.types'

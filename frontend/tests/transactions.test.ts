@@ -8,10 +8,10 @@ import { toMonthName } from '@utils/toMonthName/toMonthName'
 import type { IEntry, TTransaction } from '@hooks/useTransactions/useTransactions.types'
 import { findCategory, toEntries, toRecentCategories } from '@hooks/useTransactions/useTransactions.utils'
 
-import { expenseFormMessages } from '@components/ExpenseForm/ExpenseForm.messages'
-import { validateExpense } from '@components/ExpenseForm/ExpenseForm.utils'
-import { transactionFormMessages } from '@components/TransactionForm/TransactionForm.messages'
-import { toTransactionChange, validateTransaction } from '@components/TransactionForm/TransactionForm.utils'
+import { expenseFormMessages } from '@organisms/ExpenseForm/ExpenseForm.messages'
+import { validateExpense } from '@organisms/ExpenseForm/ExpenseForm.utils'
+import { transactionFormMessages } from '@organisms/TransactionForm/TransactionForm.messages'
+import { toTransactionChange, validateTransaction } from '@organisms/TransactionForm/TransactionForm.utils'
 
 import { readFilters, toMonthOptions } from '@views/TransactionsView/sections/FilterForm/FilterForm.utils'
 import {

@@ -2,12 +2,13 @@ import { useState } from 'react'
 
 import { useYouTubePlayer } from '@hooks/useYouTubePlayer/useYouTubePlayer'
 
-import { Button } from '@ui/Button/Button'
-import { TextField } from '@ui/TextField/TextField'
-import { TextLink } from '@ui/TextLink/TextLink'
+import { Button } from '@atoms/Button/Button'
+import { TextLink } from '@atoms/TextLink/TextLink'
 
-import { Form } from '@components/Form/Form'
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
+import { TextField } from '@molecules/TextField/TextField'
+
+import { Form } from '@organisms/Form/Form'
 
 import { termsHref, youTubeText } from './YouTube.consts'
 import { toPlayerUrl } from './YouTube.utils'

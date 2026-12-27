@@ -7,7 +7,7 @@ import { toProgressText } from '@utils/toProgressText/toProgressText'
 import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
 import { parseDay } from '@hooks/useSelectedDay/useSelectedDay.utils'
 
-import { toBlockStyle } from '@components/PlanBlock/PlanBlock.utils'
+import { toBlockStyle } from '@molecules/PlanBlock/PlanBlock.utils'
 
 import { toDayHref } from '@views/PlannerView/sections/DayBar/DayBar.utils'
 import { toOverlapText } from '@views/PlannerView/sections/OverlapNotice/OverlapNotice.utils'

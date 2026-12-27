@@ -1,6 +1,6 @@
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { IMonthBalanceProps } from './MonthBalance.types'
 import { toBalanceText } from './MonthBalance.utils'

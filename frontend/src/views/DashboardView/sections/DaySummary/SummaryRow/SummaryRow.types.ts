@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { TIconName, TModuleTone } from '@ui/Icon/Icon.types'
+import type { TIconName, TModuleTone } from '@atoms/Icon/Icon.types'
 
 export interface ISummaryRowProps {
   aside?: ReactNode

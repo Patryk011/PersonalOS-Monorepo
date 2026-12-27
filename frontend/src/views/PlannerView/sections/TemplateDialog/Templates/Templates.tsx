@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { useDayTemplates } from '@hooks/useDayTemplates/useDayTemplates'
 import type { TNewDayTemplate } from '@hooks/useDayTemplates/useDayTemplates.types'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { ITemplateFormProps } from '../TemplateDialog.types'
 import { ApplyTemplateForm } from './ApplyTemplateForm/ApplyTemplateForm'

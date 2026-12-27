@@ -6,9 +6,9 @@ import { toGridLength } from '@utils/toGridLength/toGridLength'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 import { toTime } from '@utils/toTime/toTime'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { HourScale } from '@components/HourScale/HourScale'
+import { HourScale } from '@molecules/HourScale/HourScale'
 
 import { dayGridText, shortestBlockMinutes } from './DayGrid.consts'
 import type { IDayGridProps } from './DayGrid.types'

@@ -4,9 +4,9 @@ import { flushSync } from 'react-dom'
 import { useWeeklyReview } from '@hooks/useWeeklyReview/useWeeklyReview'
 import type { TReflection } from '@hooks/useWeeklyReview/useWeeklyReview.types'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 
 import { NextWeek } from '../NextWeek/NextWeek'
 import { Reflection } from '../Reflection/Reflection'

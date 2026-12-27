@@ -2,10 +2,11 @@
 
 import { useSaveNewPassword } from '@hooks/useSaveNewPassword/useSaveNewPassword'
 
-import { TextField } from '@ui/TextField/TextField'
-import { TextLink } from '@ui/TextLink/TextLink'
+import { TextLink } from '@atoms/TextLink/TextLink'
 
-import { AuthForm } from '@components/AuthForm/AuthForm'
+import { TextField } from '@molecules/TextField/TextField'
+
+import { AuthForm } from '@organisms/AuthForm/AuthForm'
 
 import { newPasswordText } from './NewPasswordForm.consts'
 import type { INewPasswordFormProps } from './NewPasswordForm.types'

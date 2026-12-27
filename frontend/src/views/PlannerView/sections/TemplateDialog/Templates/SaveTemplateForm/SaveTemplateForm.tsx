@@ -1,7 +1,8 @@
-import { Button } from '@ui/Button/Button'
-import { TextField } from '@ui/TextField/TextField'
+import { Button } from '@atoms/Button/Button'
 
-import { Form } from '@components/Form/Form'
+import { TextField } from '@molecules/TextField/TextField'
+
+import { Form } from '@organisms/Form/Form'
 
 import { longestName, saveTemplateText } from './SaveTemplateForm.consts'
 import type { ISaveTemplateFormProps } from './SaveTemplateForm.types'

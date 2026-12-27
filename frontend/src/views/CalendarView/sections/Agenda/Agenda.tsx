@@ -1,10 +1,10 @@
 import { toneByType } from '@utils/toneByType/toneByType'
 import { toProgressText } from '@utils/toProgressText/toProgressText'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { AgendaRow } from '@components/AgendaRow/AgendaRow'
-import { Section } from '@components/Section/Section'
+import { AgendaRow } from '@molecules/AgendaRow/AgendaRow'
+import { Section } from '@molecules/Section/Section'
 
 import { toPaymentKind } from '../../CalendarView.utils'
 import { agendaText } from './Agenda.consts'

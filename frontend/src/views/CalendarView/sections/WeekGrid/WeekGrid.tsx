@@ -8,11 +8,11 @@ import { toMinutes } from '@utils/toMinutes/toMinutes'
 import { useClock } from '@hooks/useClock/useClock'
 import { useSettings } from '@hooks/useSettings/useSettings'
 
-import { PlanMark } from '@ui/PlanMark/PlanMark'
-import { Typography } from '@ui/Typography/Typography'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { HourScale } from '@components/HourScale/HourScale'
-import { PlanBlock } from '@components/PlanBlock/PlanBlock'
+import { HourScale } from '@molecules/HourScale/HourScale'
+import { PlanBlock } from '@molecules/PlanBlock/PlanBlock'
 
 import { toPaymentKind } from '../../CalendarView.utils'
 import { shortestBlockMinutes, weekGridText } from './WeekGrid.consts'

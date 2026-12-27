@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
-import { findActiveNav, findPage } from '@components/AppShell/AppShell.utils'
+import { findPage } from '@organisms/PageHeader/PageHeader.utils'
+import { findActiveNav } from '@organisms/Sidebar/Sidebar.utils'
 
 test('a path opens its module and item', () => {
   const { activeItem, activeModule } = findActiveNav('/dashboard')

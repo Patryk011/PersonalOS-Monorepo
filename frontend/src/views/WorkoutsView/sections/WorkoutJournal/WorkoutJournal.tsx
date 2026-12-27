@@ -6,13 +6,14 @@ import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 import { useSelectedId } from '@hooks/useSelectedId/useSelectedId'
 import { useWorkouts } from '@hooks/useWorkouts/useWorkouts'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { DeleteDialog } from '@components/DeleteDialog/DeleteDialog'
-import { Dialog } from '@components/Dialog/Dialog'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { WorkoutForm } from '@components/WorkoutForm/WorkoutForm'
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+
+import { DeleteDialog } from '@organisms/DeleteDialog/DeleteDialog'
+import { WorkoutForm } from '@organisms/WorkoutForm/WorkoutForm'
 
 import { WorkoutDetail } from '../WorkoutDetail/WorkoutDetail'
 import { WorkoutLedger } from '../WorkoutLedger/WorkoutLedger'

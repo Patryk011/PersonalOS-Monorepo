@@ -1,6 +1,6 @@
-import { Button } from '@ui/Button/Button'
-import { PlanBar } from '@ui/PlanBar/PlanBar'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { PlanBar } from '@atoms/PlanBar/PlanBar'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { IBudgetRowProps } from './BudgetRow.types'
 import { toRowText } from './BudgetRow.utils'

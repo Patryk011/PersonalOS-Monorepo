@@ -2,11 +2,12 @@
 
 import { useRegister } from '@hooks/useRegister/useRegister'
 
-import { TextField } from '@ui/TextField/TextField'
-import { TextLink } from '@ui/TextLink/TextLink'
-import { Typography } from '@ui/Typography/Typography'
+import { TextLink } from '@atoms/TextLink/TextLink'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { AuthForm } from '@components/AuthForm/AuthForm'
+import { TextField } from '@molecules/TextField/TextField'
+
+import { AuthForm } from '@organisms/AuthForm/AuthForm'
 
 import { registerText } from './RegisterView.consts'
 

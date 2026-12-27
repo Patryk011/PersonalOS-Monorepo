@@ -3,7 +3,7 @@ import { toHour } from '@utils/toHour/toHour'
 
 import type { TActiveSession, TDashboard } from '@hooks/useDashboard/useDashboard.types'
 
-import type { TIconName, TModuleTone } from '@ui/Icon/Icon.types'
+import type { TIconName, TModuleTone } from '@atoms/Icon/Icon.types'
 
 const toCount = ({ plannedSessionsToday, sessionNumber }: TActiveSession) => {
   if (!sessionNumber) {

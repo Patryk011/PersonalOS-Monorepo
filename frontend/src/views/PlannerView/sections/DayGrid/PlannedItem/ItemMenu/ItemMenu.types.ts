@@ -1,6 +1,6 @@
 import type { TPlanItem } from '@hooks/usePlanner/usePlanner.types'
 
-import type { IMenuAction } from '@components/ActionMenu/ActionMenu.types'
+import type { IMenuAction } from '@molecules/ActionMenu/ActionMenu.types'
 
 import type { THandleItemAction, TItemAction } from '../../../../PlannerView.types'
 

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
-import { Button } from '@ui/Button/Button'
-import { Checkbox } from '@ui/Checkbox/Checkbox'
-import { Icon } from '@ui/Icon/Icon'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Checkbox } from '@atoms/Checkbox/Checkbox'
+import { Icon } from '@atoms/Icon/Icon'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { ChooseTaskDialog } from '../ChooseTaskDialog/ChooseTaskDialog'
 import { focusTaskText } from './FocusTask.consts'

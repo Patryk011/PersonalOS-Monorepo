@@ -1,7 +1,7 @@
 import { toCountdown } from '@utils/toCountdown/toCountdown'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { quietTimerText } from './QuietTimer.consts'
 import type { IQuietTimerProps } from './QuietTimer.types'

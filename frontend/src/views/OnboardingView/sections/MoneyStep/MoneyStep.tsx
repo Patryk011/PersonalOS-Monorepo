@@ -1,8 +1,7 @@
 import type { IMoneyValues } from '@hooks/useOnboarding/useOnboarding.types'
 
-import { TextField } from '@ui/TextField/TextField'
-
-import { SelectField } from '@components/SelectField/SelectField'
+import { SelectField } from '@molecules/SelectField/SelectField'
+import { TextField } from '@molecules/TextField/TextField'
 
 import type { IStepProps } from '../../OnboardingView.types'
 import { StepForm } from '../StepForm/StepForm'

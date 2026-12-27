@@ -1,8 +1,8 @@
 import type { TAppModule } from '@providers/SessionProvider/SessionProvider.types'
 
-import { Checkbox } from '@ui/Checkbox/Checkbox'
+import { Checkbox } from '@atoms/Checkbox/Checkbox'
 
-import { SettingRow } from '@components/SettingRow/SettingRow'
+import { SettingRow } from '@molecules/SettingRow/SettingRow'
 
 import type { IStepProps } from '../../OnboardingView.types'
 import { StepForm } from '../StepForm/StepForm'

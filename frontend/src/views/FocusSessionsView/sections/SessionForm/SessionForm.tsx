@@ -8,12 +8,13 @@ import { useClock } from '@hooks/useClock/useClock'
 import { useSettings } from '@hooks/useSettings/useSettings'
 import { useToday } from '@hooks/useToday/useToday'
 
-import { Button } from '@ui/Button/Button'
-import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Form } from '@components/Form/Form'
-import { SelectField } from '@components/SelectField/SelectField'
+import { SelectField } from '@molecules/SelectField/SelectField'
+import { TextField } from '@molecules/TextField/TextField'
+
+import { Form } from '@organisms/Form/Form'
 
 import { longestNote, noLinkId, sessionFormText } from './SessionForm.consts'
 import type { ISessionDraft, ISessionFormProps } from './SessionForm.types'

@@ -1,12 +1,12 @@
 import { useModules } from '@hooks/useModules/useModules'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { ColumnChart } from '@components/ColumnChart/ColumnChart'
-import { FactList } from '@components/FactList/FactList'
-import { PlanLegend } from '@components/PlanLegend/PlanLegend'
-import { Section } from '@components/Section/Section'
+import { ColumnChart } from '@molecules/ColumnChart/ColumnChart'
+import { FactList } from '@molecules/FactList/FactList'
+import { PlanLegend } from '@molecules/PlanLegend/PlanLegend'
+import { Section } from '@molecules/Section/Section'
 
 import { weekNumbersText } from './WeekNumbers.consts'
 import type { IWeekNumbersProps } from './WeekNumbers.types'

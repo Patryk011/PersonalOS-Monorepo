@@ -1,10 +1,11 @@
 import { noLinkId } from '@hooks/useFocusTimer/useFocusTimer.consts'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
-import { Dialog } from '@components/Dialog/Dialog'
-import { Form } from '@components/Form/Form'
-import { SelectField } from '@components/SelectField/SelectField'
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { SelectField } from '@molecules/SelectField/SelectField'
+
+import { Form } from '@organisms/Form/Form'
 
 import { chooseTaskText } from './ChooseTaskDialog.consts'
 import type { IChooseTaskDialogProps } from './ChooseTaskDialog.types'

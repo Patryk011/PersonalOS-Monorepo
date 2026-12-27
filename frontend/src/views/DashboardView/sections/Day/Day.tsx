@@ -1,11 +1,11 @@
 import { useDashboard } from '@hooks/useDashboard/useDashboard'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
-import { DaySkeleton } from '@components/DaySkeleton/DaySkeleton'
-import { FirstStep } from '@components/FirstStep/FirstStep'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
+import { DaySkeleton } from '@molecules/DaySkeleton/DaySkeleton'
+import { FirstStep } from '@molecules/FirstStep/FirstStep'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
 import { DaySummary } from '../DaySummary/DaySummary'
 import { DayTimeline } from '../DayTimeline/DayTimeline'

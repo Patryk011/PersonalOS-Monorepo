@@ -6,12 +6,13 @@ import { readMoney } from '@utils/readMoney/readMoney'
 
 import { toForecast, toRemainingMinor } from '@hooks/useSavings/useSavings.utils'
 
-import { Button } from '@ui/Button/Button'
-import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Form } from '@components/Form/Form'
-import { SelectField } from '@components/SelectField/SelectField'
+import { SelectField } from '@molecules/SelectField/SelectField'
+import { TextField } from '@molecules/TextField/TextField'
+
+import { Form } from '@organisms/Form/Form'
 
 import { MonthsBar } from '../MonthsBar/MonthsBar'
 import { whatIfText } from './WhatIf.consts'

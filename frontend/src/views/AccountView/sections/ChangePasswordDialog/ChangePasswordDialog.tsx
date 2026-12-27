@@ -1,10 +1,11 @@
 import { useChangePassword } from '@hooks/useChangePassword/useChangePassword'
 
-import { Button } from '@ui/Button/Button'
-import { TextField } from '@ui/TextField/TextField'
+import { Button } from '@atoms/Button/Button'
 
-import { Dialog } from '@components/Dialog/Dialog'
-import { Form } from '@components/Form/Form'
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { TextField } from '@molecules/TextField/TextField'
+
+import { Form } from '@organisms/Form/Form'
 
 import { changePasswordText } from './ChangePasswordDialog.consts'
 import type { IChangePasswordDialogProps } from './ChangePasswordDialog.types'

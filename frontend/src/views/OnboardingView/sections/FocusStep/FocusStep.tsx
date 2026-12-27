@@ -6,7 +6,7 @@ import { toDurationOptions } from '@utils/toDurationOptions/toDurationOptions'
 
 import type { IFocusValues } from '@hooks/useOnboarding/useOnboarding.types'
 
-import { SelectField } from '@components/SelectField/SelectField'
+import { SelectField } from '@molecules/SelectField/SelectField'
 
 import type { IStepProps } from '../../OnboardingView.types'
 import { StepForm } from '../StepForm/StepForm'

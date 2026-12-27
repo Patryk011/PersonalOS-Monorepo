@@ -4,8 +4,9 @@ import { AlarmProvider } from '@providers/AlarmProvider/AlarmProvider'
 import { MusicProvider } from '@providers/MusicProvider/MusicProvider'
 import { SessionProvider } from '@providers/SessionProvider/SessionProvider'
 
-import { AppShell } from '@components/AppShell/AppShell'
-import { SessionGate } from '@components/SessionGate/SessionGate'
+import { SessionGate } from '@organisms/SessionGate/SessionGate'
+
+import { AppShell } from '@templates/AppShell/AppShell'
 
 interface IAppLayoutProps {
   children: ReactNode

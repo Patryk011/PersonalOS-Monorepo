@@ -2,10 +2,10 @@ import { useState } from 'react'
 
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import { Button } from '@ui/Button/Button'
-import { PlanBar } from '@ui/PlanBar/PlanBar'
-import { PlanMark } from '@ui/PlanMark/PlanMark'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { PlanBar } from '@atoms/PlanBar/PlanBar'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { goalCardText, shownContributions } from './GoalCard.consts'
 import type { IGoalCardProps } from './GoalCard.types'

@@ -2,12 +2,13 @@ import { useState } from 'react'
 
 import { useDeleteAccount } from '@hooks/useDeleteAccount/useDeleteAccount'
 
-import { Button } from '@ui/Button/Button'
-import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Dialog } from '@components/Dialog/Dialog'
-import { Form } from '@components/Form/Form'
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { TextField } from '@molecules/TextField/TextField'
+
+import { Form } from '@organisms/Form/Form'
 
 import { deleteAccountText, deleteConfirmation } from './DeleteAccountDialog.consts'
 import type { IDeleteAccountDialogProps } from './DeleteAccountDialog.types'

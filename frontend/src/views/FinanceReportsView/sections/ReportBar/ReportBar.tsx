@@ -1,7 +1,7 @@
 import { findMonthStart } from '@utils/findMonthStart/findMonthStart'
 
-import { PeriodSwitch } from '@components/PeriodSwitch/PeriodSwitch'
-import { TabLinks } from '@components/TabLinks/TabLinks'
+import { PeriodSwitch } from '@molecules/PeriodSwitch/PeriodSwitch'
+import { TabLinks } from '@molecules/TabLinks/TabLinks'
 
 import { monthsInView, reportBarText } from './ReportBar.consts'
 import type { IReportBarProps } from './ReportBar.types'

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { SettingsLayout } from '@components/SettingsLayout/SettingsLayout'
+import { SettingsLayout } from '@templates/SettingsLayout/SettingsLayout'
 
 interface ISettingsRouteLayoutProps {
   children: ReactNode

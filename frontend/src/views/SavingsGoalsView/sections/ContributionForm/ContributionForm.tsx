@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { readMoney } from '@utils/readMoney/readMoney'
 import { toAmountText } from '@utils/toAmountText/toAmountText'
 
-import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Form } from '@components/Form/Form'
+import { TextField } from '@molecules/TextField/TextField'
+
+import { Form } from '@organisms/Form/Form'
 
 import { contributionFormText } from './ContributionForm.consts'
 import type { IContributionFormProps } from './ContributionForm.types'

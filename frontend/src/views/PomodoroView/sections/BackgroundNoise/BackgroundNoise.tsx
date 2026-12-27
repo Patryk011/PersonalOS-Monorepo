@@ -1,10 +1,10 @@
 import { useMusic } from '@hooks/useMusic/useMusic'
 
-import { Slider } from '@ui/Slider/Slider'
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Choices } from '@components/Choices/Choices'
-import { Section } from '@components/Section/Section'
+import { Choices } from '@molecules/Choices/Choices'
+import { Section } from '@molecules/Section/Section'
+import { Slider } from '@molecules/Slider/Slider'
 
 import { backgroundNoiseText, noiseOptions } from './BackgroundNoise.consts'
 

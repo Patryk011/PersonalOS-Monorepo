@@ -2,13 +2,14 @@ import { useState } from 'react'
 
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { Button } from '@ui/Button/Button'
-import { Icon } from '@ui/Icon/Icon'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Icon } from '@atoms/Icon/Icon'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Dialog } from '@components/Dialog/Dialog'
-import { Section } from '@components/Section/Section'
-import { WorkoutForm } from '@components/WorkoutForm/WorkoutForm'
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { Section } from '@molecules/Section/Section'
+
+import { WorkoutForm } from '@organisms/WorkoutForm/WorkoutForm'
 
 import { logStartText } from './LogStart.consts'
 import type { ILogOption, ILogStartProps } from './LogStart.types'

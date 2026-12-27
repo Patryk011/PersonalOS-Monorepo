@@ -7,10 +7,10 @@ import { toTargetDays } from '@hooks/useFocusProgression/useFocusProgression.uti
 import { useSettings } from '@hooks/useSettings/useSettings'
 import { useToday } from '@hooks/useToday/useToday'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
 import { focusProgressionText } from './FocusProgressionView.consts'
 import { DayFit } from './sections/DayFit/DayFit'

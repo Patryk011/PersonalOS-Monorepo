@@ -1,22 +1,13 @@
 import type { ReactNode } from 'react'
 
-import { Typography } from '@ui/Typography/Typography'
+import { AuthLayout } from '@templates/AuthLayout/AuthLayout'
 
 import { appName } from '../layout.consts'
 
-import styles from './layout.module.scss'
-
-interface IAuthLayoutProps {
+interface IAuthRouteLayoutProps {
   children: ReactNode
 }
 
-export default function AuthLayout({ children }: IAuthLayoutProps) {
-  return (
-    <div className={styles.auth}>
-      <Typography as="p" variant="headingSm">
-        {appName}
-      </Typography>
-      <main className={styles.content}>{children}</main>
-    </div>
-  )
+export default function AuthRouteLayout({ children }: IAuthRouteLayoutProps) {
+  return <AuthLayout appName={appName}>{children}</AuthLayout>
 }

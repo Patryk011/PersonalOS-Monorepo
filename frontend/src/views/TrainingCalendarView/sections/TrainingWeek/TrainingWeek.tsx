@@ -1,9 +1,9 @@
 import { countWorkouts, toDayState } from '@hooks/useTrainingCalendar/useTrainingCalendar.utils'
 
-import { Button } from '@ui/Button/Button'
-import { PlanBar } from '@ui/PlanBar/PlanBar'
-import { PlanMark } from '@ui/PlanMark/PlanMark'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { PlanBar } from '@atoms/PlanBar/PlanBar'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { trainingWeekText } from './TrainingWeek.consts'
 import type { ITrainingWeekProps } from './TrainingWeek.types'

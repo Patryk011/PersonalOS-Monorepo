@@ -1,9 +1,9 @@
 import { useYearReport } from '@hooks/useYearReport/useYearReport'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { FactList } from '@components/FactList/FactList'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
+import { FactList } from '@molecules/FactList/FactList'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
 
 import { MonthChart } from '../MonthChart/MonthChart'
 import { ReportLoading } from '../ReportLoading/ReportLoading'

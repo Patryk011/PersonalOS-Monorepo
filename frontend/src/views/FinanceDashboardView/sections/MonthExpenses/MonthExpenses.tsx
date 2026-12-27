@@ -1,7 +1,7 @@
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { MoneyBar } from '@components/MoneyBar/MoneyBar'
-import { Section } from '@components/Section/Section'
+import { MoneyBar } from '@molecules/MoneyBar/MoneyBar'
+import { Section } from '@molecules/Section/Section'
 
 import { monthExpensesText } from './MonthExpenses.consts'
 import type { IMonthExpensesProps } from './MonthExpenses.types'

@@ -1,7 +1,7 @@
-import { Checkbox } from '@ui/Checkbox/Checkbox'
-import { Typography } from '@ui/Typography/Typography'
+import { Checkbox } from '@atoms/Checkbox/Checkbox'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
 
 import { prioritiesText, priorityStatusText } from './Priorities.consts'
 import type { IPrioritiesProps } from './Priorities.types'

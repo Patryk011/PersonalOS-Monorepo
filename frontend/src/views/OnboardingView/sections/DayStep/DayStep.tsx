@@ -1,6 +1,6 @@
 import type { IDayValues } from '@hooks/useOnboarding/useOnboarding.types'
 
-import { TextField } from '@ui/TextField/TextField'
+import { TextField } from '@molecules/TextField/TextField'
 
 import type { IStepProps } from '../../OnboardingView.types'
 import { StepForm } from '../StepForm/StepForm'

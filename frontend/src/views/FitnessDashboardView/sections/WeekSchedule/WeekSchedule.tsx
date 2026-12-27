@@ -1,8 +1,8 @@
 import { countWorkouts, toDayState } from '@hooks/useTrainingCalendar/useTrainingCalendar.utils'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
 
 import { TrainingRow } from '../TrainingRow/TrainingRow'
 import { weekScheduleText } from './WeekSchedule.consts'

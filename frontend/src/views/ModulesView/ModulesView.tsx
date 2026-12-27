@@ -2,11 +2,11 @@
 
 import { useSettings } from '@hooks/useSettings/useSettings'
 
-import { Switch } from '@ui/Switch/Switch'
-import { Typography } from '@ui/Typography/Typography'
+import { Switch } from '@atoms/Switch/Switch'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { SettingRow } from '@components/SettingRow/SettingRow'
-import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
+import { SettingRow } from '@molecules/SettingRow/SettingRow'
+import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
 import { moduleSettings, modulesText } from './ModulesView.consts'
 import { toggleModule } from './ModulesView.utils'

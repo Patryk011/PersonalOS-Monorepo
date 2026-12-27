@@ -1,4 +1,4 @@
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { PointLabel } from '../PointLabel/PointLabel'
 import type { IDotChartProps } from './DotChart.types'

@@ -1,6 +1,6 @@
-import { Button } from '@ui/Button/Button'
-import { PlanMark } from '@ui/PlanMark/PlanMark'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { markKinds } from './PaymentRow.consts'
 import type { IPaymentRowProps } from './PaymentRow.types'

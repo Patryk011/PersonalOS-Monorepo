@@ -3,12 +3,13 @@ import { useState } from 'react'
 import { planMinutes } from '@utils/planMinutes/planMinutes'
 import { toDurationOptions } from '@utils/toDurationOptions/toDurationOptions'
 
-import { Button } from '@ui/Button/Button'
-import { TextField } from '@ui/TextField/TextField'
+import { Button } from '@atoms/Button/Button'
 
-import { Choices } from '@components/Choices/Choices'
-import { Form } from '@components/Form/Form'
-import { SelectField } from '@components/SelectField/SelectField'
+import { Choices } from '@molecules/Choices/Choices'
+import { SelectField } from '@molecules/SelectField/SelectField'
+import { TextField } from '@molecules/TextField/TextField'
+
+import { Form } from '@organisms/Form/Form'
 
 import { itemFormText, longestTitle, typeOptions } from './ItemForm.consts'
 import type { IItemFormProps, TItemDraft } from './ItemForm.types'

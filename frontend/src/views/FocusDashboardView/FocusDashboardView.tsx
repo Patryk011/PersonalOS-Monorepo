@@ -3,13 +3,14 @@
 import { useFocusTimer } from '@hooks/useFocusTimer/useFocusTimer'
 import { useSettings } from '@hooks/useSettings/useSettings'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { FirstStep } from '@components/FirstStep/FirstStep'
-import { FocusHistory } from '@components/FocusHistory/FocusHistory'
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { Section } from '@components/Section/Section'
+import { FirstStep } from '@molecules/FirstStep/FirstStep'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { Section } from '@molecules/Section/Section'
+
+import { FocusHistory } from '@organisms/FocusHistory/FocusHistory'
 
 import { firstSessionText, focusDashboardText } from './FocusDashboardView.consts'
 import { toFirstSessionHint } from './FocusDashboardView.utils'

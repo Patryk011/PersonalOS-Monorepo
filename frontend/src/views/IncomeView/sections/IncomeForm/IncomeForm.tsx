@@ -1,10 +1,11 @@
 import { useState } from 'react'
 
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
-import { Choices } from '@components/Choices/Choices'
-import { SourceForm } from '@components/SourceForm/SourceForm'
-import { TransactionForm } from '@components/TransactionForm/TransactionForm'
+import { Choices } from '@molecules/Choices/Choices'
+
+import { SourceForm } from '@organisms/SourceForm/SourceForm'
+import { TransactionForm } from '@organisms/TransactionForm/TransactionForm'
 
 import { frequencies, incomeFormText } from './IncomeForm.consts'
 import type { IIncomeFormProps } from './IncomeForm.types'

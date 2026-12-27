@@ -9,8 +9,8 @@ import { useSelectedDay } from '@hooks/useSelectedDay/useSelectedDay'
 import { useSettings } from '@hooks/useSettings/useSettings'
 import { useToday } from '@hooks/useToday/useToday'
 
-import { MeditationLegend } from '@components/MeditationLegend/MeditationLegend'
-import { TabLinks } from '@components/TabLinks/TabLinks'
+import { MeditationLegend } from '@molecules/MeditationLegend/MeditationLegend'
+import { TabLinks } from '@molecules/TabLinks/TabLinks'
 
 import { listDays, meditationHistoryText } from './MeditationHistoryView.consts'
 import { historyHref, toMonthHref } from './MeditationHistoryView.utils'

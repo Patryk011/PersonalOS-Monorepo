@@ -1,7 +1,7 @@
 import { formatDuration } from '@utils/formatDuration/formatDuration'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { ISuggestionProps } from './Suggestion.types'
 import { toDismissText, toSuggestionText, toSuggestionTitle } from './Suggestion.utils'

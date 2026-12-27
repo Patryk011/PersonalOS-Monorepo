@@ -1,5 +1,5 @@
-import { FactList } from '@components/FactList/FactList'
-import { Section } from '@components/Section/Section'
+import { FactList } from '@molecules/FactList/FactList'
+import { Section } from '@molecules/Section/Section'
 
 import type { IPreviousMonthProps } from './PreviousMonth.types'
 import { toComparison } from './PreviousMonth.utils'

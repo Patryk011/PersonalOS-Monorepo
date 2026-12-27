@@ -1,4 +1,4 @@
-import { Dialog } from '@components/Dialog/Dialog'
+import { Dialog } from '@molecules/Dialog/Dialog'
 
 import { submitByEditor, titleByEditor } from './ItemDialog.consts'
 import type { IItemDialogProps } from './ItemDialog.types'

@@ -4,7 +4,7 @@ import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
 import { findReviewedWeek } from '@hooks/useWeeklyReview/useWeeklyReview.utils'
 
-import { toBars } from '@components/ColumnChart/ColumnChart.utils'
+import { toBars } from '@molecules/ColumnChart/ColumnChart.utils'
 
 import { toSteps } from '@views/WeeklyReviewView/sections/ReviewFlow/ReviewFlow.utils'
 import { toFocusText, toOtherFacts } from '@views/WeeklyReviewView/sections/WeekNumbers/WeekNumbers.utils'

@@ -2,11 +2,11 @@ import { useState } from 'react'
 
 import { formatMoney } from '@utils/formatMoney/formatMoney'
 
-import { Button } from '@ui/Button/Button'
-import { PlanMark } from '@ui/PlanMark/PlanMark'
+import { Button } from '@atoms/Button/Button'
+import { PlanMark } from '@atoms/PlanMark/PlanMark'
 
-import { PaymentDialog } from '@components/PaymentDialog/PaymentDialog'
-import type { TPlannedPayment } from '@components/PaymentDialog/PaymentDialog.types'
+import { PaymentDialog } from '@organisms/PaymentDialog/PaymentDialog'
+import type { TPlannedPayment } from '@organisms/PaymentDialog/PaymentDialog.types'
 
 import { SummaryRow } from '../SummaryRow/SummaryRow'
 import { nextPaymentText } from './NextPayment.consts'

@@ -1,4 +1,4 @@
-import { AppShell } from '@components/AppShell/AppShell'
+import { AppShell } from '@templates/AppShell/AppShell'
 
 import { NotFoundView } from '@views/NotFoundView/NotFoundView'
 

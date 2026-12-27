@@ -2,8 +2,8 @@ import { useMusic } from '@hooks/useMusic/useMusic'
 
 import type { ITrack } from '@providers/MusicProvider/MusicProvider.types'
 
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
 import type { ITrackListProps } from './TrackList.types'
 

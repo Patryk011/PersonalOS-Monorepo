@@ -2,13 +2,14 @@ import { useState } from 'react'
 
 import { isSameName } from '@hooks/useWorkoutLog/useWorkoutLog.utils'
 
-import { Button } from '@ui/Button/Button'
-import { Checkbox } from '@ui/Checkbox/Checkbox'
-import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Checkbox } from '@atoms/Checkbox/Checkbox'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Dialog } from '@components/Dialog/Dialog'
-import { Form } from '@components/Form/Form'
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { TextField } from '@molecules/TextField/TextField'
+
+import { Form } from '@organisms/Form/Form'
 
 import { addExerciseText, longestName } from './AddExerciseDialog.consts'
 import type { IAddExerciseDialogProps } from './AddExerciseDialog.types'

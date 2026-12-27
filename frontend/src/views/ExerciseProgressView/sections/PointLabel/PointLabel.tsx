@@ -1,6 +1,6 @@
 import { formatShortDay } from '@utils/formatShortDay/formatShortDay'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
 import { pointLabelText } from './PointLabel.consts'
 import type { TPointLabelProps } from './PointLabel.types'

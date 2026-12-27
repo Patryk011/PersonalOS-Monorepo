@@ -1,11 +1,12 @@
 import { toIsoDay } from '@utils/toIsoDay/toIsoDay'
 
-import { Button } from '@ui/Button/Button'
-import { TextField } from '@ui/TextField/TextField'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Dialog } from '@components/Dialog/Dialog'
-import { Form } from '@components/Form/Form'
+import { Dialog } from '@molecules/Dialog/Dialog'
+import { TextField } from '@molecules/TextField/TextField'
+
+import { Form } from '@organisms/Form/Form'
 
 import { moveDialogText } from './MoveDialog.consts'
 import type { IMoveDialogProps } from './MoveDialog.types'

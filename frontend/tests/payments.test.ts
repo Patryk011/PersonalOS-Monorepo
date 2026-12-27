@@ -4,16 +4,16 @@ import { findIrregular } from '@hooks/useIncome/useIncome.utils'
 import type { TPayment } from '@hooks/usePaymentActions/usePaymentActions.types'
 import { toPaymentRows, toPaymentState } from '@hooks/usePaymentActions/usePaymentActions.utils'
 
-import { paymentDialogMessages } from '@components/PaymentDialog/PaymentDialog.messages'
+import { paymentDialogMessages } from '@organisms/PaymentDialog/PaymentDialog.messages'
 import {
   toDifference,
   toMonthOf,
   toNextText,
   toPlanText,
   validatePayment,
-} from '@components/PaymentDialog/PaymentDialog.utils'
-import { sourceFormMessages } from '@components/SourceForm/SourceForm.messages'
-import { readSource, validateSource } from '@components/SourceForm/SourceForm.utils'
+} from '@organisms/PaymentDialog/PaymentDialog.utils'
+import { sourceFormMessages } from '@organisms/SourceForm/SourceForm.messages'
+import { readSource, validateSource } from '@organisms/SourceForm/SourceForm.utils'
 
 import { toIncomeLead } from '@views/IncomeView/sections/MonthIncome/MonthIncome.utils'
 import { toBillsLead } from '@views/RecurringExpensesView/sections/Bills/Bills.utils'

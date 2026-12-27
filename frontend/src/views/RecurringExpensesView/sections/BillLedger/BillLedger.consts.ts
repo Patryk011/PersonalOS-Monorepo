@@ -1,6 +1,6 @@
 import type { TPaymentState } from '@hooks/usePaymentActions/usePaymentActions.types'
 
-import type { IPlanMarkProps } from '@ui/PlanMark/PlanMark.types'
+import type { IPlanMarkProps } from '@atoms/PlanMark/PlanMark.types'
 
 export const billLedgerText = {
   amount: 'Amount',

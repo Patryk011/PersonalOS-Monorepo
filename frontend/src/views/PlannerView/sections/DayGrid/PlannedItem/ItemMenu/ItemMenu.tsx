@@ -1,4 +1,4 @@
-import { ActionMenu } from '@components/ActionMenu/ActionMenu'
+import { ActionMenu } from '@molecules/ActionMenu/ActionMenu'
 
 import type { IItemMenuProps } from './ItemMenu.types'
 import { toItemActions, toItemSummary } from './ItemMenu.utils'

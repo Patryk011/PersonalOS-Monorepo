@@ -1,7 +1,8 @@
-import { Button } from '@ui/Button/Button'
-import { TextArea } from '@ui/TextArea/TextArea'
+import { Button } from '@atoms/Button/Button'
 
-import { Form } from '@components/Form/Form'
+import { TextArea } from '@molecules/TextArea/TextArea'
+
+import { Form } from '@organisms/Form/Form'
 
 import { longestReflection, reflectionFields, reflectionText } from './Reflection.consts'
 import type { IReflectionProps } from './Reflection.types'

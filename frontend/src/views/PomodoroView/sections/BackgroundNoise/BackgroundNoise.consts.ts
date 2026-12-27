@@ -1,4 +1,4 @@
-import type { IChoice } from '@components/Choices/Choices.types'
+import type { IChoice } from '@molecules/Choices/Choices.types'
 
 import type { TNoiseChoice } from './BackgroundNoise.types'
 

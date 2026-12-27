@@ -1,6 +1,6 @@
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Section } from '@components/Section/Section'
+import { Section } from '@molecules/Section/Section'
 
 import { bestTimeText } from './BestTime.consts'
 import type { TBestTimeProps } from './BestTime.types'

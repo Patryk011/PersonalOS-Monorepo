@@ -1,7 +1,7 @@
-import { Button } from '@ui/Button/Button'
-import { Typography } from '@ui/Typography/Typography'
+import { Button } from '@atoms/Button/Button'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Form } from '@components/Form/Form'
+import { Form } from '@organisms/Form/Form'
 
 import { onboardingText } from '../../OnboardingView.consts'
 import type { IStepFormProps } from './StepForm.types'

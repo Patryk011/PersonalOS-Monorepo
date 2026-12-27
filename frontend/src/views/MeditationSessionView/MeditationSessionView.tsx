@@ -3,10 +3,10 @@
 import { useMeditation } from '@hooks/useMeditation/useMeditation'
 import { useSettings } from '@hooks/useSettings/useSettings'
 
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { LoadFailure } from '@components/LoadFailure/LoadFailure'
-import { UnsavedToast } from '@components/UnsavedToast/UnsavedToast'
+import { LoadFailure } from '@molecules/LoadFailure/LoadFailure'
+import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
 import { meditationSessionText } from './MeditationSessionView.consts'
 import { QuietTimer } from './sections/QuietTimer/QuietTimer'

@@ -1,6 +1,6 @@
-import { Button } from '@ui/Button/Button'
+import { Button } from '@atoms/Button/Button'
 
-import { PageMessage } from '@components/PageMessage/PageMessage'
+import { PageMessage } from '@molecules/PageMessage/PageMessage'
 
 import { notFoundText } from './NotFoundView.consts'
 

@@ -1,9 +1,10 @@
 import { useState } from 'react'
 
-import { TextArea } from '@ui/TextArea/TextArea'
-import { Typography } from '@ui/Typography/Typography'
+import { Typography } from '@atoms/Typography/Typography'
 
-import { Form } from '@components/Form/Form'
+import { TextArea } from '@molecules/TextArea/TextArea'
+
+import { Form } from '@organisms/Form/Form'
 
 import { dayWriterText, longestText } from './DayWriter.consts'
 import type { IDayWriterProps } from './DayWriter.types'

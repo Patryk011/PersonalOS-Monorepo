@@ -1,4 +1,4 @@
-import { Dialog } from '@components/Dialog/Dialog'
+import { Dialog } from '@molecules/Dialog/Dialog'
 
 import { templateDialogText } from './TemplateDialog.consts'
 import type { ITemplateDialogProps } from './TemplateDialog.types'
