@@ -274,7 +274,6 @@ class FocusProgressionIntegrationTest {
         LocalDate currentWeekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         LocalDate lastWeekStart = currentWeekStart.minusWeeks(1);
         LocalDate twoWeeksAgo = currentWeekStart.minusWeeks(2);
-        LocalDate midWeek = currentWeekStart.plusDays(3);
         LocalDate endOfCurrentWeek = currentWeekStart.plusDays(6);
 
         // Initial targets from 2 weeks ago: Mon..Fri 15000s (75000s/week)
@@ -301,7 +300,25 @@ class FocusProgressionIntegrationTest {
             logManual(user, lastWeekStart.plusDays(i), "09:00", 13200);
         }
 
-        // User modifies targets mid-week (both on an explicit mid-week date and without effectiveFrom -> today)
+        // User modifies targets twice this week: without effectiveFrom (-> today) and for the end of the week
+        mockMvc.perform(put("/api/v1/focus/targets")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "mondaySeconds": 15000,
+                                  "tuesdaySeconds": 15000,
+                                  "wednesdaySeconds": 15000,
+                                  "thursdaySeconds": 15000,
+                                  "fridaySeconds": 15000,
+                                  "saturdaySeconds": 3000,
+                                  "sundaySeconds": 0,
+                                  "peakDaySeconds": 30000
+                                }
+                                """))
+                .andExpect(status().isOk());
+
         mockMvc.perform(put("/api/v1/focus/targets")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
@@ -315,28 +332,10 @@ class FocusProgressionIntegrationTest {
                                   "thursdaySeconds": 15000,
                                   "fridaySeconds": 15000,
                                   "saturdaySeconds": 3000,
-                                  "sundaySeconds": 0,
-                                  "peakDaySeconds": 30000
-                                }
-                                """.formatted(midWeek)))
-                .andExpect(status().isOk());
-
-        mockMvc.perform(put("/api/v1/focus/targets")
-                        .cookie(user.session(), user.xsrf())
-                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "mondaySeconds": 15000,
-                                  "tuesdaySeconds": 15000,
-                                  "wednesdaySeconds": 15000,
-                                  "thursdaySeconds": 15000,
-                                  "fridaySeconds": 15000,
-                                  "saturdaySeconds": 3000,
                                   "sundaySeconds": 3000,
                                   "peakDaySeconds": 36000
                                 }
-                                """))
+                                """.formatted(endOfCurrentWeek)))
                 .andExpect(status().isOk());
 
         // Progression computes INCREASE on top of current week's latest targets (81000s -> +6000s = 87000s)
