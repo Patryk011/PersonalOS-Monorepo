@@ -32,6 +32,7 @@ class AudioLibraryUnitTest {
                 new AppProperties.SecurityProperties(false, true, 10, 15, 60),
                 new AppProperties.MailProperties("no-reply@example.com", "http://localhost:3000"),
                 new AppProperties.AudioProperties(accountId, bucket, accessKey, secretKey),
+                new AppProperties.PushProperties("", "", ""),
                 new AppProperties.MobileProperties("1.0.0")
         );
     }

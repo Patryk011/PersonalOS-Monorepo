@@ -17,6 +17,7 @@ public record AppProperties(
         @Valid SecurityProperties security,
         @Valid MailProperties mail,
         AudioProperties audio,
+        PushProperties push,
         @Valid MobileProperties mobile
 ) {
 
@@ -73,6 +74,33 @@ public record AppProperties(
         @Override
         public String toString() {
             return "AudioProperties{configured=" + isConfigured() + "}";
+        }
+    }
+
+    public record PushProperties(
+            String vapidPublicKey,
+            String vapidPrivateKey,
+            String subject
+    ) {
+        public boolean isConfigured() {
+            return hasText(vapidPublicKey) && hasText(vapidPrivateKey);
+        }
+
+        public boolean isCompletelyEmpty() {
+            return !hasText(vapidPublicKey) && !hasText(vapidPrivateKey);
+        }
+
+        public String effectiveSubject() {
+            return hasText(subject) ? subject.trim() : "mailto:no-reply@personalos.local";
+        }
+
+        private static boolean hasText(String value) {
+            return value != null && !value.isBlank();
+        }
+
+        @Override
+        public String toString() {
+            return "PushProperties{configured=" + isConfigured() + "}";
         }
     }
 
