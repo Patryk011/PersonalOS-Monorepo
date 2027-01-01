@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -35,6 +36,9 @@ class DataExportIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private JsonMapper jsonMapper;
 
     private record AuthSession(Cookie session, Cookie xsrf) {}
 
@@ -131,5 +135,49 @@ class DataExportIntegrationTest {
         Map<String, String> bobFiles = unzip(bobRes.getResponse().getContentAsByteArray());
         assertThat(bobFiles.get("tasks.csv")).doesNotContain("Alice");
         assertThat(bobFiles.get("finance_transactions.csv")).doesNotContain("Bakery");
+    }
+
+    @Test
+    @DisplayName("Should leave cancelled focus sessions out of focus_sessions.csv")
+    void shouldSkipCancelledFocusSessionsInExport() throws Exception {
+        AuthSession user = registerUser("CarolExport");
+
+        String cancelledId = startFocusSession(user);
+        mockMvc.perform(post("/api/v1/focus/sessions/" + cancelledId + "/cancel")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue()))
+                .andExpect(status().isOk());
+
+        String finishedId = startFocusSession(user);
+        mockMvc.perform(post("/api/v1/focus/sessions/" + finishedId + "/finish")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"actualSeconds": 1500}
+                                """))
+                .andExpect(status().isOk());
+
+        MvcResult res = mockMvc.perform(get("/api/v1/me/export").cookie(user.session()))
+                .andExpect(status().isOk())
+                .andReturn();
+        String focusCsv = unzip(res.getResponse().getContentAsByteArray()).get("focus_sessions.csv");
+
+        assertThat(focusCsv).contains(finishedId);
+        assertThat(focusCsv).doesNotContain(cancelledId);
+        assertThat(focusCsv).doesNotContain("CANCELLED");
+    }
+
+    private String startFocusSession(AuthSession user) throws Exception {
+        MvcResult start = mockMvc.perform(post("/api/v1/focus/sessions")
+                        .cookie(user.session(), user.xsrf())
+                        .header("X-XSRF-TOKEN", user.xsrf().getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"clientId": "%s", "kind": "WORK", "plannedSeconds": 1500}
+                                """.formatted(UUID.randomUUID())))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return jsonMapper.readTree(start.getResponse().getContentAsString()).path("id").asString();
     }
 }
