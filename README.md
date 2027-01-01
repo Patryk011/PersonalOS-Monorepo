@@ -23,6 +23,10 @@ Live at [personal-os.patryknartowski.workers.dev](https://personal-os.patryknart
 
 Every merge to `main` deploys the web app and the API.
 
+## Music
+
+The free music in the focus timer is [Open Lo-Fi](https://github.com/btahir/open-lofi), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
 ## Run locally
 
 With Docker, the whole app at `http://localhost:3100`:
