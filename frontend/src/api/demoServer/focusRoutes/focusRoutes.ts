@@ -176,6 +176,13 @@ export const focusRoutes: TDemoRoutes = {
     state.focusSessions.push(session)
     return respond(request, session)
   },
+  'POST /focus/sessions/:id/cancel': (request) => {
+    const { ids, now, state } = request
+    const session = findById(state.focusSessions, ids[0])
+    requireActive(session)
+    removeById(state.focusSessions, ids[0])
+    return respond(request, { ...session, actualSeconds: 0, endedAt: now.toISOString(), status: 'CANCELLED' })
+  },
   'POST /focus/sessions/:id/finish': (request, { actualSeconds, note }: TSchemas['FinishFocusSessionRequest']) => {
     const { ids, now, state } = request
     const session = findById(state.focusSessions, ids[0])

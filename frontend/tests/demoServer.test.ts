@@ -24,7 +24,7 @@ import { getCategoryTrends, getFinanceSummary, getYearlyReport } from '@api/fina
 import { getFitnessSummary, movePlannedWorkout } from '@api/fitness/fitness.api'
 import { getFocusSummary } from '@api/focus/focus.api'
 import { acceptFocusSuggestion, getFocusProgression } from '@api/focusProgression/focusProgression.api'
-import { finishFocusSession, startFocusSession } from '@api/focusSessions/focusSessions.api'
+import { cancelFocusSession, finishFocusSession, startFocusSession } from '@api/focusSessions/focusSessions.api'
 import { getMe, updateMe } from '@api/me/me.api'
 import { getMeditationSummary } from '@api/meditation/meditation.api'
 import { getPlanItems, importPlanItems } from '@api/planItems/planItems.api'
@@ -127,6 +127,14 @@ test('the month adds up and a deleted payment opens its bill again', async () =>
 
   await deleteTransaction({ id: paid.id })
   await expect(getPlannedPayments()).resolves.toContainEqual(bill)
+})
+
+test('a cancelled focus session leaves no trace', async () => {
+  const before = await getFocusSummary()
+  const { id } = await startFocusSession({})
+  await expect(cancelFocusSession({ id })).resolves.toMatchObject({ status: 'CANCELLED' })
+
+  await expect(getFocusSummary()).resolves.toEqual(before)
 })
 
 test('a focus session runs, is counted and blocks a second one', async () => {

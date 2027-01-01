@@ -35,6 +35,11 @@ export type TResumeFocusSessionParams = paths['/api/v1/focus/sessions/{id}/resum
 export type TResumeFocusSessionResponse =
   paths['/api/v1/focus/sessions/{id}/resume']['post']['responses']['200']['content']['application/json']
 
+export type TCancelFocusSessionParams = paths['/api/v1/focus/sessions/{id}/cancel']['post']['parameters']['path']
+
+export type TCancelFocusSessionResponse =
+  paths['/api/v1/focus/sessions/{id}/cancel']['post']['responses']['200']['content']['application/json']
+
 export type TFinishFocusSessionParams = paths['/api/v1/focus/sessions/{id}/finish']['post']['parameters']['path'] &
   NonNullable<paths['/api/v1/focus/sessions/{id}/finish']['post']['requestBody']>['content']['application/json']
 

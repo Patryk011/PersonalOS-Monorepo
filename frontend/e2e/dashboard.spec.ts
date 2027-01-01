@@ -176,5 +176,8 @@ test('The running session is paused and ended on the Dashboard', async ({ page }
   await card.getByRole('button', { name: 'Pause' }).click()
   await expect(card).toContainText('Paused at 11:18')
   await card.getByRole('button', { name: 'End session' }).click()
+  const cancelled = page.waitForRequest('**/api/v1/focus/sessions/session/cancel')
+  await page.getByRole('dialog', { name: 'Save this session?' }).getByRole('button', { name: 'Don’t save' }).click()
+  await cancelled
   await expect(card).toBeHidden()
 })

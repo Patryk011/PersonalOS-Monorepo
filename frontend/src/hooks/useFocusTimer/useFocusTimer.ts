@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { toMinutes } from '@utils/toMinutes/toMinutes'
 
 import {
+  cancelFocusSession,
   finishFocusSession,
   pauseFocusSession,
   resumeFocusSession,
@@ -87,6 +88,14 @@ export const useFocusTimer = () => {
     })
   }
 
+  const discardSession = () => {
+    if (!session) {
+      return
+    }
+    music?.pause()
+    return send(() => cancelFocusSession({ id: session.id }))
+  }
+
   const startFocus = () => {
     music?.play()
     return start('WORK', nextLink)
@@ -129,6 +138,7 @@ export const useFocusTimer = () => {
 
   return {
     chooseLink,
+    discardSession,
     endSession: () => finish(),
     hasFailed,
     links,

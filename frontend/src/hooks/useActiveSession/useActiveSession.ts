@@ -2,7 +2,12 @@ import { useEffect, useEffectEvent } from 'react'
 
 import { countElapsed } from '@utils/countElapsed/countElapsed'
 
-import { finishFocusSession, pauseFocusSession, resumeFocusSession } from '@api/focusSessions/focusSessions.api'
+import {
+  cancelFocusSession,
+  finishFocusSession,
+  pauseFocusSession,
+  resumeFocusSession,
+} from '@api/focusSessions/focusSessions.api'
 import { ignoreConflict } from '@api/ignoreConflict/ignoreConflict'
 
 import type { TActiveSession } from '@hooks/api/dashboard/useDashboard/useDashboard.types'
@@ -37,6 +42,11 @@ export const useActiveSession = (session: TActiveSession, clockOffset: number) =
     return send(() => finishFocusSession({ actualSeconds, id: session.id }))
   }
 
+  const discardSession = () => {
+    music?.pause()
+    return send(() => cancelFocusSession({ id: session.id }))
+  }
+
   const finishOnTime = useEffectEvent(() => finish(session.plannedSeconds))
 
   useEffect(() => {
@@ -46,6 +56,7 @@ export const useActiveSession = (session: TActiveSession, clockOffset: number) =
   }, [isFocusOver])
 
   return {
+    discardSession,
     elapsedSeconds,
     endsAt: serverNow + remainingSeconds * 1000,
     endSession: () => finish(),

@@ -2,16 +2,14 @@ import type { TTimerStage } from '@hooks/useFocusTimer/useFocusTimer.types'
 
 import type { ITimerButton } from './SessionTimer.types'
 
-const endSession: ITimerButton = { action: 'endSession', icon: 'square', label: 'End session', variant: 'secondary' }
-
 const skipBreak: ITimerButton = { action: 'skipBreak', icon: 'skip-forward', label: 'Skip break', variant: 'secondary' }
 
 export const buttonsByStage: Record<TTimerStage, ReadonlyArray<ITimerButton>> = {
   break: [skipBreak],
   complete: [{ action: 'startBreak', icon: 'play', label: 'Start break', variant: 'primary' }, skipBreak],
-  paused: [{ action: 'resume', icon: 'play', label: 'Resume', variant: 'primary' }, endSession],
+  paused: [{ action: 'resume', icon: 'play', label: 'Resume', variant: 'primary' }],
   ready: [{ action: 'startFocus', icon: 'play', label: 'Start focus', variant: 'primary' }],
-  running: [{ action: 'pause', icon: 'pause', label: 'Pause', variant: 'primary' }, endSession],
+  running: [{ action: 'pause', icon: 'pause', label: 'Pause', variant: 'primary' }],
 }
 
 export const sessionTimerText = {

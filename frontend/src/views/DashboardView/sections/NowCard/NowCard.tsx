@@ -11,6 +11,8 @@ import { Typography } from '@atoms/Typography/Typography'
 
 import { UnsavedToast } from '@molecules/UnsavedToast/UnsavedToast'
 
+import { EndSession } from '@organisms/EndSession/EndSession'
+
 import { nowCardText } from './NowCard.consts'
 import type { INowCardProps } from './NowCard.types'
 import { toNow, toPlanText, toTimeNote } from './NowCard.utils'
@@ -18,10 +20,8 @@ import { toNow, toPlanText, toTimeNote } from './NowCard.utils'
 import styles from './NowCard.module.scss'
 
 export const NowCard = ({ clockOffset, session, timezone, upcoming }: INowCardProps) => {
-  const { elapsedSeconds, endsAt, endSession, pause, remainingSeconds, resume, unsaved } = useActiveSession(
-    session,
-    clockOffset,
-  )
+  const { discardSession, elapsedSeconds, endsAt, endSession, pause, remainingSeconds, resume, unsaved } =
+    useActiveSession(session, clockOffset)
 
   const { pausedAt, plannedSeconds } = session
   const { icon, status, title, tone } = toNow(session)
@@ -63,9 +63,19 @@ export const NowCard = ({ clockOffset, session, timezone, upcoming }: INowCardPr
                 >
                   {pausedAt ? nowCardText.resume : nowCardText.pause}
                 </Button>
-                <Button className={styles.action} icon="square" onClick={endSession} variant="secondary">
-                  {nowCardText.end}
-                </Button>
+                {session.kind === 'FOCUS_WORK' ? (
+                  <EndSession
+                    className={styles.action}
+                    elapsedSeconds={elapsedSeconds}
+                    onDiscard={discardSession}
+                    onSave={endSession}
+                    plannedSeconds={plannedSeconds}
+                  />
+                ) : (
+                  <Button className={styles.action} icon="square" onClick={endSession} variant="secondary">
+                    {nowCardText.end}
+                  </Button>
+                )}
               </>
             )}
           </div>
