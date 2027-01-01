@@ -20,10 +20,13 @@ import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -162,57 +165,64 @@ class NotificationDispatchIntegrationTest {
                                 """))
                 .andExpect(status().isCreated());
 
-        // --- Wed 2027-01-13 07:05 Warsaw -> Alice gets MORNING meditation + Electricity paymentDue (due 2027-01-15) ---
-        Instant wedMorningWarsaw = LocalDate.of(2027, 1, 13).atTime(LocalTime.of(7, 5)).atZone(WARSAW).toInstant();
-        dispatchService.dispatchDueNotifications(wedMorningWarsaw);
+        // Dates are relative to today so planned payments created now always materialize in targetMonth
+        YearMonth targetMonth = YearMonth.now(WARSAW).plusMonths(1);
+        LocalDate dueDate = targetMonth.atDay(15);
+        LocalDate reminderDate = dueDate.minusDays(2);
+        LocalDate satDate = reminderDate.with(TemporalAdjusters.next(DayOfWeek.SATURDAY));
+        LocalDate sunDate = satDate.plusDays(1);
+
+        // --- Reminder day 07:05 Warsaw -> Alice gets MORNING meditation + Electricity paymentDue (due in 2 days) ---
+        Instant reminderMorningWarsaw = reminderDate.atTime(LocalTime.of(7, 5)).atZone(WARSAW).toInstant();
+        dispatchService.dispatchDueNotifications(reminderMorningWarsaw);
 
         verify(emailSender, times(1)).sendMeditationReminder(alice.email(), "NotifAlice", MeditationTimeOfDay.MORNING);
-        verify(emailSender, times(1)).sendPaymentDueReminder(alice.email(), "NotifAlice", "Electricity", LocalDate.of(2027, 1, 15));
+        verify(emailSender, times(1)).sendPaymentDueReminder(alice.email(), "NotifAlice", "Electricity", dueDate);
         verify(emailSender, never()).sendPaymentDueReminder(eq(alice.email()), any(), eq("Bonus"), any());
         verify(emailSender, never()).sendMeditationReminder(eq(bob.email()), any(), any());
         verify(emailSender, never()).sendPaymentDueReminder(eq(bob.email()), any(), any(), any());
 
         // Second dispatch at 07:10 -> idempotent, zero duplicate emails!
-        dispatchService.dispatchDueNotifications(wedMorningWarsaw.plusSeconds(300));
+        dispatchService.dispatchDueNotifications(reminderMorningWarsaw.plusSeconds(300));
         verify(emailSender, times(1)).sendMeditationReminder(alice.email(), "NotifAlice", MeditationTimeOfDay.MORNING);
-        verify(emailSender, times(1)).sendPaymentDueReminder(alice.email(), "NotifAlice", "Electricity", LocalDate.of(2027, 1, 15));
+        verify(emailSender, times(1)).sendPaymentDueReminder(alice.email(), "NotifAlice", "Electricity", dueDate);
 
-        // Skip Alice's evening meditation on 2027-01-13 -> 21:35 dispatch must NOT send evening reminder!
+        // Skip Alice's evening meditation on reminderDate -> 21:35 dispatch must NOT send evening reminder!
         mockMvc.perform(post("/api/v1/meditation/sessions/log")
                         .cookie(alice.session(), alice.xsrf())
                         .header("X-XSRF-TOKEN", alice.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"date": "2027-01-13", "timeOfDay": "EVENING", "skipped": true}
-                                """))
+                                {"date": "%s", "timeOfDay": "EVENING", "skipped": true}
+                                """.formatted(reminderDate)))
                 .andExpect(status().isCreated());
 
-        Instant wedEveningWarsaw = LocalDate.of(2027, 1, 13).atTime(LocalTime.of(21, 35)).atZone(WARSAW).toInstant();
-        dispatchService.dispatchDueNotifications(wedEveningWarsaw);
+        Instant reminderEveningWarsaw = reminderDate.atTime(LocalTime.of(21, 35)).atZone(WARSAW).toInstant();
+        dispatchService.dispatchDueNotifications(reminderEveningWarsaw);
         verify(emailSender, never()).sendMeditationReminder(alice.email(), "NotifAlice", MeditationTimeOfDay.EVENING);
 
-        // --- Sat 2027-01-16 18:05 America/New_York -> Bob (weekStartsOn=SUNDAY) gets weeklyReviewReady; Alice does NOT ---
-        Instant satEveningNy = LocalDate.of(2027, 1, 16)
+        // --- Saturday 18:05 America/New_York -> Bob (weekStartsOn=SUNDAY) gets weeklyReviewReady; Alice does NOT ---
+        Instant satEveningNy = satDate
                 .atTime(LocalTime.of(18, 5))
                 .atZone(ZoneId.of("America/New_York"))
                 .toInstant();
         dispatchService.dispatchDueNotifications(satEveningNy);
         verify(emailSender, times(1)).sendWeeklyReviewReadyReminder(
-                bob.email(), "NotifBob", LocalDate.of(2027, 1, 10), LocalDate.of(2027, 1, 16)
+                bob.email(), "NotifBob", satDate.minusDays(6), satDate
         );
         verify(emailSender, never()).sendWeeklyReviewReadyReminder(eq(alice.email()), any(), any(), any());
 
-        // --- Sun 2027-01-17 18:05 Warsaw -> Alice (weekStartsOn=MONDAY) gets weeklyReviewReady; Bob does NOT ---
-        Instant sunEveningWarsaw = LocalDate.of(2027, 1, 17).atTime(LocalTime.of(18, 5)).atZone(WARSAW).toInstant();
+        // --- Sunday 18:05 Warsaw -> Alice (weekStartsOn=MONDAY) gets weeklyReviewReady; Bob does NOT ---
+        Instant sunEveningWarsaw = sunDate.atTime(LocalTime.of(18, 5)).atZone(WARSAW).toInstant();
         dispatchService.dispatchDueNotifications(sunEveningWarsaw);
         verify(emailSender, times(1)).sendWeeklyReviewReadyReminder(
-                alice.email(), "NotifAlice", LocalDate.of(2027, 1, 11), LocalDate.of(2027, 1, 17)
+                alice.email(), "NotifAlice", sunDate.minusDays(6), sunDate
         );
 
         // Re-running on Sunday evening does not duplicate Alice's weekly review email
         dispatchService.dispatchDueNotifications(sunEveningWarsaw.plusSeconds(600));
         verify(emailSender, times(1)).sendWeeklyReviewReadyReminder(
-                alice.email(), "NotifAlice", LocalDate.of(2027, 1, 11), LocalDate.of(2027, 1, 17)
+                alice.email(), "NotifAlice", sunDate.minusDays(6), sunDate
         );
 
         // Direct claimer uniqueness check (simulates 2 instances racing for the same dedupe key)
