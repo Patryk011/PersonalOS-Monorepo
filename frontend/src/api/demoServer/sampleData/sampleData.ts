@@ -7,6 +7,7 @@ import {
   createExercises,
   createFinance,
   createFocusSessions,
+  createHabits,
   createMeditationSessions,
   createPlanItems,
   createTasks,
@@ -44,6 +45,7 @@ export const createSampleData = (now: Date): IDemoState => {
     focusTargets: [
       { days: focusTargetDays, effectiveFrom: planStart, id: crypto.randomUUID(), peakDaySeconds: 18_000 },
     ],
+    habits: createHabits(today, moveDay(weekStart, -7 * historyWeeks)),
     meditationSessions,
     planItems,
     profile: {

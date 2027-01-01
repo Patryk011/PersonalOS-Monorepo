@@ -25,6 +25,7 @@ import { getFitnessSummary, movePlannedWorkout } from '@api/fitness/fitness.api'
 import { getFocusSummary } from '@api/focus/focus.api'
 import { acceptFocusSuggestion, getFocusProgression } from '@api/focusProgression/focusProgression.api'
 import { cancelFocusSession, finishFocusSession, startFocusSession } from '@api/focusSessions/focusSessions.api'
+import { clearHabitDay, createHabit, getHabits, setHabitDay, updateHabit } from '@api/habits/habits.api'
 import { getMe, updateMe } from '@api/me/me.api'
 import { getMeditationSummary } from '@api/meditation/meditation.api'
 import { getPlanItems, importPlanItems } from '@api/planItems/planItems.api'
@@ -105,6 +106,33 @@ test.each([
   expect((await getWeeklyReview()).focusCompletedSessions).toBeGreaterThan(0)
   expect((await getMonthlyReview()).recentMonthsFinance).toHaveLength(4)
   await expect(getAudioTracks()).resolves.toMatchObject({ tracks: [] })
+})
+
+test('a skipped day keeps a streak, a missed one ends it and new days leave the past alone', async () => {
+  const week = { from: '2027-01-07', to: '2027-01-13' }
+  const [read, meditate, train] = await getHabits(week)
+  expect(read).toMatchObject({ currentStreak: 11, name: 'Read 20 pages' })
+  expect(read?.days.map(({ status }) => status)).toEqual(['DONE', 'DONE', 'SKIPPED', 'DONE', 'DONE', 'DONE', 'PENDING'])
+  expect(meditate?.days.at(-1)?.status).toBe('DONE')
+  expect(train?.days.filter(({ status }) => status === 'OFF')).toHaveLength(4)
+  const id = read?.id ?? ''
+
+  await expect(setHabitDay({ date: '2027-01-13', id, status: 'DONE' })).resolves.toMatchObject({ currentStreak: 12 })
+  await expect(clearHabitDay({ date: '2027-01-11', id })).resolves.toMatchObject({ currentStreak: 2 })
+  await updateHabit({ id, name: 'Read', scheduledDays: [1], source: 'MANUAL' })
+  const [changed] = await getHabits(week)
+  expect(changed?.days.map(({ status }) => status).slice(-3)).toEqual(['MISSED', 'DONE', 'OFF'])
+
+  await expect(readProblem(setHabitDay({ date: '2027-01-14', id, status: 'DONE' }))).resolves.toMatchObject({
+    status: 400,
+  })
+  await expect(
+    readProblem(setHabitDay({ date: '2027-01-13', id: meditate?.id ?? '', status: 'DONE' })),
+  ).resolves.toMatchObject({ status: 400 })
+  await expect(createHabit({ name: 'Walk', scheduledDays: [3], source: 'MANUAL' })).resolves.toMatchObject({
+    currentStreak: 0,
+    days: [{ date: '2027-01-13', status: 'PENDING' }],
+  })
 })
 
 test('the month adds up and a deleted payment opens its bill again', async () => {

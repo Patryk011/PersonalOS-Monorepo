@@ -87,6 +87,7 @@ test('a filter hides its types and shows them again', () => {
 test('pages of a module get tabs, the Dashboard and a single page do not', () => {
   expect(findTabs('/calendar').map(({ label }) => label)).toEqual([
     'Daily Planner',
+    'Habits',
     'Calendar',
     'Weekly Review',
     'Monthly Review',

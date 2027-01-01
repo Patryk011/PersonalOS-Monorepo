@@ -59,6 +59,7 @@ export const mockSession = async (page: Page) => {
   await page.route('**/api/v1/auth/csrf', (route) => route.fulfill({ status: 204 }))
   await page.route('**/api/v1/me', (route) => route.fulfill({ json: profile }))
   await page.route('**/api/v1/dashboard', (route) => route.fulfill({ json: emptyDashboard }))
+  await page.route('**/api/v1/habits?*', (route) => route.fulfill({ json: [] }))
   await page.route('**/api/v1/me/settings', async (route) => {
     const change = route.request().method() === 'PATCH' ? route.request().postDataJSON() : {}
     await route.fulfill({ json: { ...settings, ...change } })

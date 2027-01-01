@@ -43,6 +43,7 @@ const workout = (title: string, date: string, values: Partial<TWorkout> = {}): T
 
 const set = (exerciseName: string, setNumber: number, values: Partial<TWorkoutSet> = {}): TWorkoutSet => ({
   bodyweight: false,
+  clientId: null,
   completed: false,
   exerciseId: null,
   exerciseName,

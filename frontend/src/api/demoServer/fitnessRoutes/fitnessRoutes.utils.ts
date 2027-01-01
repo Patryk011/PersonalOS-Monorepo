@@ -50,6 +50,7 @@ export const toWorkout = (state: IDemoState, workout: IDemoWorkout, hasHints = f
 
 export const toSet = ({
   bodyweight,
+  clientId,
   completed,
   exerciseId,
   exerciseName,
@@ -58,6 +59,7 @@ export const toSet = ({
   weightKg,
 }: TSchemas['WorkoutSetInput']): TDemoWorkoutSet => ({
   bodyweight: Boolean(bodyweight),
+  clientId: clientId ?? null,
   completed: completed ?? true,
   exerciseId: exerciseId ?? null,
   exerciseName: exerciseName.trim(),

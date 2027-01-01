@@ -11,6 +11,7 @@ import { DaySummary } from '../DaySummary/DaySummary'
 import { DayTimeline } from '../DayTimeline/DayTimeline'
 import { NowCard } from '../NowCard/NowCard'
 import { Priorities } from '../Priorities/Priorities'
+import { TodayHabits } from '../TodayHabits/TodayHabits'
 import { firstStepText } from './Day.consts'
 
 import styles from './Day.module.scss'
@@ -47,6 +48,7 @@ export const Day = () => {
         <DayTimeline items={dashboard.timeline} timezone={dashboard.timezone} />
         <div className={styles.side}>
           <Priorities onToggle={togglePriority} priorities={dashboard.priorities} />
+          <TodayHabits today={dashboard.date} />
           <DaySummary dashboard={dashboard} onConfirm={confirmPayment} onSkip={skipPayment} />
         </div>
       </div>

@@ -1,6 +1,7 @@
 import type { TSchemas } from '@api/api.types'
 
 import type {
+  IDemoHabit,
   IDemoState,
   IDemoTransaction,
   IDemoWorkout,
@@ -22,12 +23,14 @@ import { listMonths, toDueDate, toNewPayment } from '../financeRoutes/financeRou
 import { toNewPlanItem } from '../plannerRoutes/plannerRoutes.utils'
 import {
   focusCounts,
+  habitGaps,
   historyWeeks,
   planDays,
   sampleBills,
   sampleBudgets,
   sampleExercises,
   sampleGoals,
+  sampleHabits,
   sampleReview,
   sampleSalary,
   sampleSpending,
@@ -220,6 +223,7 @@ export const createWorkouts = (
           const { reps, weightKg } = toLoad(name, Math.floor(dayIndex / 7))
           return Array.from({ length: setsPerExercise }, (_, index) => ({
             bodyweight: weightKg === null,
+            clientId: null,
             completed: true,
             exerciseId: exercises.find((exercise) => exercise.name === name)?.id ?? null,
             exerciseName: name,
@@ -379,3 +383,19 @@ export const createWeeklyReviews = (weekStart: string): IDemoState['weeklyReview
       weekStart: reviewed,
     }
   })
+
+export const createHabits = (today: string, startDate: string): Array<IDemoHabit> => {
+  const missed = new Set(habitGaps.missed.map((count) => moveDay(today, -count)))
+  const skipped = new Set(habitGaps.skipped.map((count) => moveDay(today, -count)))
+  const marks = listDays(startDate, moveDay(today, -1))
+    .filter((date) => !missed.has(date))
+    .map((date) => [date, skipped.has(date) ? 'SKIPPED' : 'DONE'])
+  return sampleHabits.map(({ days, name, source }) => ({
+    id: toId(),
+    marks: source === 'MANUAL' ? Object.fromEntries(marks) : {},
+    name,
+    schedules: [{ days, effectiveFrom: startDate }],
+    source,
+    startDate,
+  }))
+}

@@ -16,6 +16,7 @@ import { toWeeksText } from '@views/WorkoutsView/sections/WorkoutJournal/Workout
 
 const set = (values: Partial<TWorkoutSet> = {}): TWorkoutSet => ({
   bodyweight: false,
+  clientId: null,
   completed: true,
   exerciseId: null,
   exerciseName: 'Bench press',
