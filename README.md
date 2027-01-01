@@ -9,7 +9,7 @@ Live at [personal-os.patryknartowski.workers.dev](https://personal-os.patryknart
 | Part       | Built with                                               |
 | ---------- | -------------------------------------------------------- |
 | `frontend` | Next.js, React, TypeScript, SCSS Modules, TanStack Query |
-| `backend`  | Java 21, Spring Boot, Flyway                             |
+| `backend`  | Java 25, Spring Boot, Flyway                             |
 | Database   | PostgreSQL                                               |
 | Tests      | Vitest, Playwright, JUnit                                |
 
