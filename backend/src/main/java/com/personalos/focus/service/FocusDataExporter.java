@@ -4,6 +4,7 @@ import com.personalos.export.CsvWriter;
 import com.personalos.export.ExportedCsvFile;
 import com.personalos.export.ModuleDataExporter;
 import com.personalos.focus.model.FocusSessionEntity;
+import com.personalos.focus.model.FocusSessionStatus;
 import com.personalos.focus.repository.FocusSessionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -21,6 +22,7 @@ public class FocusDataExporter implements ModuleDataExporter {
     public List<ExportedCsvFile> exportForUser(UUID userId) {
         List<FocusSessionEntity> sessions = sessionRepository.findByUserIdOrderByStartedAtDesc(userId);
         List<List<String>> rows = sessions.stream()
+                .filter(s -> s.getStatus() != FocusSessionStatus.CANCELLED)
                 .map(s -> List.of(
                         s.getId().toString(),
                         s.getSessionDate().toString(),
