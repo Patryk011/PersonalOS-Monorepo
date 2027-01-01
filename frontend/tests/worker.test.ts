@@ -112,3 +112,22 @@ test('a refused service account key stops the request', async () => {
   ).rejects.toThrow('invalid_grant')
   expect(backend).toHaveBeenCalledTimes(1)
 })
+
+test('the daily call goes to the backend with a token and fails aloud', async () => {
+  let status = 204
+  const requests: Array<unknown> = []
+  mockFetch(({ headers, method, url }) => {
+    if (url === 'https://google.example/token') {
+      return Response.json({ id_token: 'token' })
+    }
+    requests.push([method, url, headers.get('x-serverless-authorization')])
+    return new Response(null, { status })
+  })
+  const env = { ...createEnv(), GOOGLE_SERVICE_ACCOUNT_KEY: serviceAccountKey.replace('worker@', 'daily@') }
+
+  await worker.scheduled(undefined, env)
+  expect(requests).toEqual([['POST', 'https://api.example/internal/daily-reminder', 'Bearer token']])
+
+  status = 500
+  await expect(worker.scheduled(undefined, env)).rejects.toThrow('500')
+})
