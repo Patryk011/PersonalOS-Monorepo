@@ -18,6 +18,13 @@ const tooManyRequests = {
   title: 'Too many requests',
 }
 
+const signRequest = async ({ headers }: Request, { BACKEND_URL, GOOGLE_SERVICE_ACCOUNT_KEY }: IEnv) => {
+  if (GOOGLE_SERVICE_ACCOUNT_KEY) {
+    const token = await getGoogleIdToken(GOOGLE_SERVICE_ACCOUNT_KEY, new URL(BACKEND_URL).origin)
+    headers.set('x-serverless-authorization', `Bearer ${token}`)
+  }
+}
+
 /** The API shares the address of the web app, because its cookies only work on one address. */
 const worker = {
   async fetch(request: Request, env: IEnv): Promise<Response> {
@@ -36,11 +43,18 @@ const worker = {
 
     const backendRequest = new Request(new URL(pathname + search, env.BACKEND_URL), request)
     backendRequest.headers.set('x-client-ip', clientIp)
-    if (env.GOOGLE_SERVICE_ACCOUNT_KEY) {
-      const token = await getGoogleIdToken(env.GOOGLE_SERVICE_ACCOUNT_KEY, new URL(env.BACKEND_URL).origin)
-      backendRequest.headers.set('x-serverless-authorization', `Bearer ${token}`)
-    }
+    await signRequest(backendRequest, env)
     return fetch(backendRequest)
+  },
+
+  // shortcut: one call a day at 18:00 UTC for everybody, add calls when people live in distant time zones.
+  async scheduled(_controller: unknown, env: IEnv) {
+    const request = new Request(new URL('/internal/daily-reminder', env.BACKEND_URL), { method: 'POST' })
+    await signRequest(request, env)
+    const response = await fetch(request)
+    if (!response.ok) {
+      throw new Error(`The daily reminder failed: ${response.status}`)
+    }
   },
 }
 
