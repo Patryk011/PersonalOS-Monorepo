@@ -1,11 +1,8 @@
 import type { ChangeEvent } from 'react'
 
-import { formatDuration } from '@utils/formatDuration/formatDuration'
-
 import { useMusic } from '@hooks/useMusic/useMusic'
 
 import { Button } from '@atoms/Button/Button'
-import { TextLink } from '@atoms/TextLink/TextLink'
 import { Typography } from '@atoms/Typography/Typography'
 
 import { Section } from '@molecules/Section/Section'
@@ -24,7 +21,22 @@ export const Music = () => {
     return null
   }
 
-  const { addFiles, library, libraryProblem, problem, removeTrack, setVolume, tracks, volume } = music
+  const {
+    addFiles,
+    hasLibrary,
+    isPlaying,
+    libraryProblem,
+    libraryTrack,
+    pauseTrack,
+    playLibrary,
+    playNext,
+    problem,
+    removeTrack,
+    setVolume,
+    tracks,
+    volume,
+  } = music
+  const isLibraryHeard = isPlaying && libraryTrack !== undefined
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const field = event.target
@@ -35,26 +47,36 @@ export const Music = () => {
   return (
     <Section id="music" title={musicText.title}>
       <div className={styles.music}>
-        {library.length > 0 && (
-          <div>
-            <TrackList
-              label={musicText.library}
-              renderDetails={({ artist, durationSeconds, licenseName, licenseUrl, sourceUrl }) => (
-                <Typography as="p" tone="secondary" variant="bodySm">
-                  <TextLink href={sourceUrl} isNewTab>
-                    {artist}
-                  </TextLink>
-                  {`, ${formatDuration(durationSeconds)}, `}
-                  <TextLink href={licenseUrl} isNewTab>
-                    {licenseName}
-                  </TextLink>
-                </Typography>
+        {hasLibrary && (
+          <div className={styles.player}>
+            <Button
+              icon={isLibraryHeard ? 'pause' : 'play'}
+              onClick={isLibraryHeard ? pauseTrack : playLibrary}
+              variant="secondary"
+            >
+              {isLibraryHeard ? musicText.pause : musicText.play}
+            </Button>
+            {libraryTrack && (
+              <Button icon="skip-forward" isIconOnly onClick={playNext} variant="ghost">
+                {musicText.next}
+              </Button>
+            )}
+            <div className={styles.current}>
+              {/* shortcut: licenses are not shown while every track is CC0. A track under another license needs its credit here. */}
+              {libraryTrack && (
+                <>
+                  <Typography as="p" className={styles.name} variant="labelMd">
+                    {libraryTrack.name}
+                  </Typography>
+                  <Typography as="p" tone="secondary" variant="bodySm">
+                    {libraryTrack.artist}
+                  </Typography>
+                </>
               )}
-              tracks={library}
-            />
-            <Typography as="output" className={styles.hint} tone="secondary" variant="bodySm">
-              {libraryProblem ?? musicText.libraryHint}
-            </Typography>
+              <Typography as="output" tone="secondary" variant="bodySm">
+                {libraryProblem}
+              </Typography>
+            </div>
           </div>
         )}
         {tracks.length > 0 && (
@@ -68,7 +90,7 @@ export const Music = () => {
             tracks={tracks}
           />
         )}
-        {library.length + tracks.length > 0 && (
+        {(hasLibrary || tracks.length > 0) && (
           <Slider
             id="music-volume"
             label={musicText.volume}

@@ -135,7 +135,7 @@ test('Rain plays with the timer and can be stopped on other pages', async ({ pag
   await expect(noise.getByLabel('Noise volume')).toHaveCount(0)
 })
 
-test('Free music shows its license, and an expired link is fetched again', async ({ page }) => {
+test('Play music starts a track, fetches an expired link again and skips to the next one', async ({ page }) => {
   const host = 'https://music.account.r2.cloudflarestorage.com'
   const links = [
     { expiresAt: '2020-01-01T00:00:00Z', url: `${host}/old.mp3` },
@@ -144,34 +144,42 @@ test('Free music shows its license, and an expired link is fetched again', async
   const track = {
     artist: 'Ann Artist',
     durationSeconds: 1800,
-    id: 'dawn',
-    licenseName: 'CC BY 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
-    sourceUrl: 'https://example.org/dawn',
-    title: 'Dawn',
+    licenseName: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    sourceUrl: 'https://example.org/music',
   }
   await page.route('**/api/v1/audio-tracks', (route) => {
     const { expiresAt, url } = links.shift() ?? { expiresAt: '', url: '' }
-    return route.fulfill({ json: { expiresAt, tracks: [{ ...track, url }] } })
+    const tracks = ['Dawn', 'Dusk'].map((title) => ({ ...track, id: title, title, url: `${url}?${title}` }))
+    return route.fulfill({ json: { expiresAt, tracks } })
   })
   await page.route(`${host}/*`, (route) =>
-    route.request().url().endsWith('new.mp3')
+    route.request().url().includes('new.mp3')
       ? route.fulfill({ body: toSong('Dawn.mp3').buffer, contentType: 'audio/mpeg' })
       : route.fulfill({ status: 403 }),
   )
   await page.setViewportSize({ height: 800, width: 320 })
   const main = await openPage(page, '/focus/pomodoro')
-  const music = main.getByRole('list', { name: 'Free music' })
-  await expect(music.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute('href', track.licenseUrl)
-  await expect(music.getByRole('link', { name: 'Ann Artist' })).toHaveAttribute('target', '_blank')
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
-
-  await music.getByRole('button', { name: 'Play Dawn' }).click()
+  const music = main.getByRole('region', { name: 'Music' })
+  await expect(music.getByRole('button', { name: 'Next track' })).toHaveCount(0)
+  await music.getByRole('button', { name: 'Play music' }).click()
   await expect
     .poll(() => page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.currentTime))
     .toBeGreaterThan(0)
-  await expect(music.getByRole('button', { name: 'Pause Dawn' })).toBeVisible()
-  await expect(page.locator('audio')).toHaveAttribute('src', `${host}/new.mp3`)
+  await expect(music.getByRole('button', { name: 'Pause music' })).toBeVisible()
+  await expect(music).toContainText('Ann Artist')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+
+  const first = await page.locator('audio').getAttribute('src')
+  const next = first?.endsWith('Dawn') ? 'Dusk' : 'Dawn'
+  await music.getByRole('button', { name: 'Next track' }).click()
+  await expect(music.getByText(next)).toBeVisible()
+  await expect(page.locator('audio')).toHaveAttribute('src', `${host}/new.mp3?${next}`)
+
+  await music.getByRole('button', { name: 'Pause music' }).click()
+  await expect(music.getByRole('button', { name: 'Play music' })).toBeVisible()
+  await main.getByRole('button', { name: 'Start focus' }).click()
+  await expect(music.getByRole('button', { name: 'Pause music' })).toBeVisible()
 })
 
 test('A damaged file is removed and the next one plays', async ({ page }) => {

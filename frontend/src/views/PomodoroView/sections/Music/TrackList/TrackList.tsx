@@ -1,7 +1,5 @@
 import { useMusic } from '@hooks/useMusic/useMusic'
 
-import type { ITrack } from '@providers/MusicProvider/MusicProvider.types'
-
 import { Button } from '@atoms/Button/Button'
 import { Typography } from '@atoms/Typography/Typography'
 
@@ -9,12 +7,7 @@ import type { ITrackListProps } from './TrackList.types'
 
 import styles from './TrackList.module.scss'
 
-export const TrackList = <TTrack extends ITrack>({
-  label,
-  renderAction,
-  renderDetails,
-  tracks,
-}: ITrackListProps<TTrack>) => {
+export const TrackList = ({ label, renderAction, tracks }: ITrackListProps) => {
   const music = useMusic()
 
   return (
@@ -37,9 +30,8 @@ export const TrackList = <TTrack extends ITrack>({
               <Typography as="p" className={styles.name} variant={isCurrent ? 'labelMd' : 'bodyMd'}>
                 {track.name}
               </Typography>
-              {renderDetails?.(track)}
             </div>
-            {renderAction?.(track)}
+            {renderAction(track)}
           </li>
         )
       })}

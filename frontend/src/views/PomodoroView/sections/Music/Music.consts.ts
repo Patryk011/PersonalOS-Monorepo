@@ -2,8 +2,9 @@ export const musicText = {
   file: 'Add mp3 files',
   fileHint: 'They play in a loop while you focus, stay in this browser tab and are never uploaded.',
   files: 'Your files',
-  library: 'Free music',
-  libraryHint: 'Free to use under the named licenses. Links open in a new tab.',
+  next: 'Next track',
+  pause: 'Pause music',
+  play: 'Play music',
   title: 'Music',
   volume: 'Volume',
 }

@@ -35,8 +35,8 @@ export const MusicProvider = ({ children }: IMusicProviderProps) => {
   const [volume, setVolume] = useState(1)
 
   const libraryTracks = library?.tracks ?? []
-  const isFromLibrary = libraryTracks.some(({ id }) => id === currentId)
-  const queue: ReadonlyArray<ITrack> = isFromLibrary ? libraryTracks : tracks
+  const libraryTrack = libraryTracks.find(({ id }) => id === currentId)
+  const queue: ReadonlyArray<ITrack> = libraryTrack ? libraryTracks : tracks
   const currentIndex = queue.findIndex(({ id }) => id === currentId)
 
   const addFiles = async (files: ReadonlyArray<File>) => {
@@ -64,6 +64,13 @@ export const MusicProvider = ({ children }: IMusicProviderProps) => {
     playNoise()
     connectedPlayer.current?.play()
     const track = queue[currentIndex] ?? tracks[0]
+    if (track) {
+      playTrack(track)
+    }
+  }
+
+  const playLibrary = () => {
+    const track = libraryTrack ?? libraryTracks[Math.floor(Math.random() * libraryTracks.length)]
     if (track) {
       playTrack(track)
     }
@@ -105,7 +112,7 @@ export const MusicProvider = ({ children }: IMusicProviderProps) => {
       : undefined
     const track = fresh?.tracks.find((candidate) => candidate.id === id)
     if (!fresh || !track) {
-      setLibraryProblem(`${name} could not be played. Try another track.`)
+      setLibraryProblem(`${name} could not be played. Try the next track.`)
       return
     }
     playTrack(track)
@@ -116,7 +123,7 @@ export const MusicProvider = ({ children }: IMusicProviderProps) => {
     if (!broken) {
       return
     }
-    if (isFromLibrary) {
+    if (libraryTrack) {
       playFromFreshLibrary(broken)
       return
     }
@@ -143,14 +150,17 @@ export const MusicProvider = ({ children }: IMusicProviderProps) => {
         addFiles,
         connectPlayer,
         currentId,
+        hasLibrary: libraryTracks.length > 0,
         hasSound: tracks.length > 0 || currentId !== undefined || noiseChoice.noise !== undefined,
         isHeard: isPlaying || isNoisePlaying,
         isPlaying,
-        library: libraryTracks,
         libraryProblem,
+        libraryTrack,
         pause,
         pauseTrack,
         play,
+        playLibrary,
+        playNext: () => playNext(),
         playTrack,
         problem,
         removeTrack,

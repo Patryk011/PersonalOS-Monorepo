@@ -10,10 +10,6 @@ export interface ITrack {
 
 export interface ILibraryTrack extends ITrack {
   artist: string
-  durationSeconds: number
-  licenseName: string
-  licenseUrl: string
-  sourceUrl: string
 }
 
 export interface ILibrary {
@@ -33,14 +29,17 @@ export interface IMusicContextValue extends Omit<
   addFiles: (files: ReadonlyArray<File>) => Promise<void>
   connectPlayer: (player?: IConnectedPlayer) => void
   currentId?: string
+  hasLibrary: boolean
   hasSound: boolean
   isHeard: boolean
   isPlaying: boolean
-  library: ReadonlyArray<ILibraryTrack>
   libraryProblem?: string
+  libraryTrack?: ILibraryTrack
   pause: () => void
   pauseTrack: () => void
   play: () => void
+  playLibrary: () => void
+  playNext: () => void
   playTrack: (track: ITrack) => void
   problem?: string
   removeTrack: (id: string) => void
