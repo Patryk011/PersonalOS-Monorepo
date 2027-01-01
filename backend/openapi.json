@@ -40,6 +40,9 @@
     "description" : "Manual personal finance: income sources, recurring bills, planned payment confirmations, transactions, budgets, savings goals, and monthly balance",
     "name" : "Finance"
   }, {
+    "description" : "Recurring daily habits, schedules, auto-completion, and streaks",
+    "name" : "Habits"
+  }, {
     "description" : "Public metadata endpoints for the mobile application",
     "name" : "Mobile"
   } ],
@@ -3765,6 +3768,389 @@
         } ],
         "summary" : "Save effective-dated per-weekday focus targets",
         "tags" : [ "Focus" ]
+      }
+    },
+    "/api/v1/habits" : {
+      "get" : {
+        "operationId" : "listHabits",
+        "parameters" : [ {
+          "description" : "First day, at most 31 days before `to`",
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "description" : "Last day",
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/HabitResponse"
+                  }
+                }
+              }
+            },
+            "description" : "Habits, oldest first"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ],
+        "summary" : "List habits with their days and streaks",
+        "tags" : [ "Habits" ]
+      },
+      "post" : {
+        "operationId" : "createHabit",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveHabitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HabitResponse"
+                }
+              }
+            },
+            "description" : "Habit created"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Create a habit that starts today",
+        "tags" : [ "Habits" ]
+      }
+    },
+    "/api/v1/habits/{id}" : {
+      "delete" : {
+        "operationId" : "deleteHabit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Habit deleted"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Habit not found"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Delete a habit with its history",
+        "tags" : [ "Habits" ]
+      },
+      "put" : {
+        "operationId" : "updateHabit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveHabitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HabitResponse"
+                }
+              }
+            },
+            "description" : "Habit updated"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Habit not found"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Replace the details of a habit; earlier days keep the schedule they had",
+        "tags" : [ "Habits" ]
+      }
+    },
+    "/api/v1/habits/{id}/days/{date}" : {
+      "delete" : {
+        "operationId" : "clearHabitDay",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "date",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HabitResponse"
+                }
+              }
+            },
+            "description" : "Habit with its changed streak; `days` holds only this day"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Habit not found"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Clear the mark of one day",
+        "tags" : [ "Habits" ]
+      },
+      "put" : {
+        "operationId" : "setHabitDay",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "date",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetHabitDayRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HabitResponse"
+                }
+              }
+            },
+            "description" : "Habit with its changed streak; `days` holds only this day"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Validation error"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Not authenticated"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetail"
+                }
+              }
+            },
+            "description" : "Habit not found"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        }, {
+          "csrfToken" : [ ]
+        } ],
+        "summary" : "Mark one day of a habit as done or skipped",
+        "tags" : [ "Habits" ]
       }
     },
     "/api/v1/me" : {
@@ -7734,6 +8120,83 @@
         },
         "description" : "Effective per-weekday focus targets."
       },
+      "HabitDayResponse" : {
+        "required" : [ "date", "status" ],
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/HabitDayStatus"
+          }
+        },
+        "description" : "Status of a habit on a single calendar date"
+      },
+      "HabitDayStatus" : {
+        "type" : "string",
+        "description" : "Resolved status of a habit on a given date",
+        "enum" : [ "DONE", "SKIPPED", "MISSED", "PENDING", "OFF" ]
+      },
+      "HabitResponse" : {
+        "required" : [ "bestStreak", "currentStreak", "days", "id", "name", "scheduledDays", "source", "startDate" ],
+        "type" : "object",
+        "properties" : {
+          "bestStreak" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "currentStreak" : {
+            "minimum" : 0,
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HabitDayResponse"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string",
+            "example" : "Read 20 pages"
+          },
+          "scheduledDays" : {
+            "maxItems" : 7,
+            "minItems" : 1,
+            "uniqueItems" : true,
+            "type" : "array",
+            "description" : "Days of the week, 1 is Monday and 7 is Sunday",
+            "items" : {
+              "maximum" : 7,
+              "minimum" : 1,
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/HabitSource"
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "description" : "Habit details, streaks, and resolved daily statuses"
+      },
+      "HabitSource" : {
+        "type" : "string",
+        "description" : "What completes the habit: the user, or a finished entry in another module",
+        "enum" : [ "MANUAL", "FOCUS", "MEDITATION", "WORKOUT" ]
+      },
       "ImportPlanItem" : {
         "required" : [ "date", "durationSeconds", "startTime", "title", "type" ],
         "type" : "object",
@@ -8715,6 +9178,35 @@
         },
         "description" : "Create or replace a reusable day template."
       },
+      "SaveHabitRequest" : {
+        "required" : [ "name", "scheduledDays", "source" ],
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string",
+            "example" : "Read 20 pages"
+          },
+          "scheduledDays" : {
+            "maxItems" : 7,
+            "minItems" : 1,
+            "uniqueItems" : true,
+            "type" : "array",
+            "description" : "Days of the week, 1 is Monday and 7 is Sunday",
+            "items" : {
+              "maximum" : 7,
+              "minimum" : 1,
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/HabitSource"
+          }
+        },
+        "description" : "Create or replace habit details and weekly schedule"
+      },
       "SaveWeeklyPlanRequest" : {
         "required" : [ "days" ],
         "type" : "object",
@@ -8863,6 +9355,17 @@
           }
         },
         "description" : "Schedule or move a focus deload week."
+      },
+      "SetHabitDayRequest" : {
+        "required" : [ "status" ],
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DONE", "SKIPPED" ]
+          }
+        },
+        "description" : "Mark one scheduled day of a habit as DONE or SKIPPED"
       },
       "StartFocusSessionRequest" : {
         "type" : "object",
