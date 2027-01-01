@@ -1,0 +1,85 @@
+@use '@theme/mixins' as *;
+
+.habitCard {
+  @include card;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-8);
+  overflow-wrap: anywhere;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+.streak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--spacing-12);
+  margin: var(--spacing-12) 0;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--spacing-4);
+}
+
+.day {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-4);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radii-control);
+  background: none;
+  color: var(--colors-text-secondary);
+}
+
+button.mark {
+  @include transition(background-color, border-color);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--colors-text);
+    }
+  }
+}
+
+.done {
+  background: var(--colors-text);
+  color: var(--colors-background);
+}
+
+.missed {
+  border-color: var(--colors-border);
+  background: var(--colors-surface-muted);
+}
+
+.pending {
+  border-color: var(--colors-border-strong);
+}
+
+.skipped {
+  border: 1px dashed var(--colors-border-strong);
+}
+
+.hidden {
+  @include visually-hidden;
+}

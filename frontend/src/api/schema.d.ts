@@ -1361,6 +1361,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mobile/version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get minimum supported mobile app version */
+        get: operations["getMobileVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/monthly-reviews": {
         parameters: {
             query?: never;
@@ -1528,6 +1545,60 @@ export interface paths {
         put: operations["saveWeeklyReview"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/habits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List habits with their days and streaks */
+        get: operations["listHabits"];
+        put?: never;
+        /** Create a habit that starts today */
+        post: operations["createHabit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/habits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the details of a habit; earlier days keep the schedule they had */
+        put: operations["updateHabit"];
+        post?: never;
+        /** Delete a habit with its history */
+        delete: operations["deleteHabit"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/habits/{id}/days/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mark one day of a habit as done or skipped */
+        put: operations["setHabitDay"];
+        post?: never;
+        /** Clear the mark of one day */
+        delete: operations["clearHabitDay"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3470,6 +3541,14 @@ export interface components {
          * @enum {string}
          */
         MeditationTimeOfDay: "MORNING" | "EVENING";
+        /** @description Minimum supported mobile app version. */
+        MobileVersionResponse: {
+            /**
+             * @description Minimum required semantic version of the mobile app
+             * @example 1.0.0
+             */
+            minimumVersion: string;
+        };
         /** @description Monetary amount in minor units (e.g. grosze for PLN) paired with ISO-4217 currency code. */
         Money: {
             /**
@@ -4765,6 +4844,11 @@ export interface components {
              */
             bodyweight?: boolean | null;
             /**
+             * Format: uuid
+             * @description Optional client-generated idempotency UUID (unique per workout)
+             */
+            clientId?: string | null;
+            /**
              * @description Whether the set has been completed (defaults to true)
              * @example true
              */
@@ -4801,6 +4885,11 @@ export interface components {
         WorkoutSetResponse: {
             /** @description Whether bodyweight */
             bodyweight: boolean;
+            /**
+             * Format: uuid
+             * @description Client-generated idempotency UUID, or null
+             */
+            clientId: string | null;
             /** @description Whether completed */
             completed: boolean;
             /**
@@ -4848,6 +4937,45 @@ export interface components {
          * @enum {string}
          */
         WorkoutStatus: "IN_PROGRESS" | "COMPLETED";
+        /**
+         * @description What completes the habit: the user, or a finished entry in another module
+         * @enum {string}
+         */
+        HabitSource: "MANUAL" | "FOCUS" | "MEDITATION" | "WORKOUT";
+        /** @enum {string} */
+        HabitDayStatus: "DONE" | "SKIPPED" | "MISSED" | "PENDING" | "OFF";
+        HabitDayResponse: {
+            /** Format: date */
+            date: string;
+            status: components["schemas"]["HabitDayStatus"];
+        };
+        HabitResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example Read 20 pages */
+            name: string;
+            source: components["schemas"]["HabitSource"];
+            /** @description Days of the week, 1 is Monday and 7 is Sunday */
+            scheduledDays: number[];
+            /** Format: date */
+            startDate: string;
+            /** Format: int32 */
+            currentStreak: number;
+            /** Format: int32 */
+            bestStreak: number;
+            days: components["schemas"]["HabitDayResponse"][];
+        };
+        SaveHabitRequest: {
+            /** @example Read 20 pages */
+            name: string;
+            source: components["schemas"]["HabitSource"];
+            /** @description Days of the week, 1 is Monday and 7 is Sunday */
+            scheduledDays: number[];
+        };
+        SetHabitDayRequest: {
+            /** @enum {string} */
+            status: "DONE" | "SKIPPED";
+        };
     };
     responses: never;
     parameters: never;
@@ -5111,7 +5239,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ApiProblemDetail"];
                 };
             };
-            /** @description Invalid CSRF token */
+            /** @description Invalid CSRF token or registration closed */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8242,6 +8370,26 @@ export interface operations {
             };
         };
     };
+    getMobileVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Minimum supported mobile app version returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MobileVersionResponse"];
+                };
+            };
+        };
+    };
     getMonthlyReview: {
         parameters: {
             query?: {
@@ -8854,6 +9002,286 @@ export interface operations {
             };
             /** @description Invalid CSRF token */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    listHabits: {
+        parameters: {
+            query: {
+                /** @description First day, at most 31 days before `to` */
+                from: string;
+                /** @description Last day */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Habits, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitResponse"][];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    createHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveHabitRequest"];
+            };
+        };
+        responses: {
+            /** @description Habit created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    updateHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveHabitRequest"];
+            };
+        };
+        responses: {
+            /** @description Habit updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Habit not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Habit deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Habit not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    setHabitDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetHabitDayRequest"];
+            };
+        };
+        responses: {
+            /** @description Habit with its changed streak; `days` holds only this day */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Habit not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+        };
+    };
+    clearHabitDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Habit with its changed streak; `days` holds only this day */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblemDetail"];
+                };
+            };
+            /** @description Habit not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

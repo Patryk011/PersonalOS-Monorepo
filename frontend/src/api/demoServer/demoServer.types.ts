@@ -62,6 +62,11 @@ export interface IDemoTransaction extends Omit<TSchemas['TransactionResponse'], 
   amountMinor: number
 }
 
+export interface IDemoHabit extends Pick<TSchemas['HabitResponse'], 'id' | 'name' | 'source' | 'startDate'> {
+  marks: Partial<Record<string, TSchemas['SetHabitDayRequest']['status']>>
+  schedules: Array<{ days: Array<number>; effectiveFrom: string }>
+}
+
 export interface IDemoSavingsGoal {
   id: string
   monthlyPlanMinor: number
@@ -95,6 +100,7 @@ export interface IDemoState {
   focusDeloadWeeks: Array<string>
   focusSessions: Array<TDemoFocusSession>
   focusTargets: Array<IDemoFocusTarget>
+  habits: Array<IDemoHabit>
   incomeSources: Array<IDemoIncomeSource>
   meditationSessions: Array<TDemoMeditationSession>
   payments: Array<IDemoPayment>

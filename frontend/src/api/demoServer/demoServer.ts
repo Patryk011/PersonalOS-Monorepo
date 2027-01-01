@@ -11,6 +11,7 @@ import { findRoute } from './demoServer.utils'
 import { financeRoutes } from './financeRoutes/financeRoutes'
 import { fitnessRoutes } from './fitnessRoutes/fitnessRoutes'
 import { focusRoutes } from './focusRoutes/focusRoutes'
+import { habitRoutes } from './habitRoutes/habitRoutes'
 import { meditationRoutes } from './meditationRoutes/meditationRoutes'
 import { plannerRoutes } from './plannerRoutes/plannerRoutes'
 import { reviewRoutes } from './reviewRoutes/reviewRoutes'
@@ -22,6 +23,7 @@ const routes: TDemoRoutes = {
   ...financeRoutes,
   ...fitnessRoutes,
   ...focusRoutes,
+  ...habitRoutes,
   ...meditationRoutes,
   ...plannerRoutes,
   ...reviewRoutes,

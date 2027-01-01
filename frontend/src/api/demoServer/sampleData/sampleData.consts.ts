@@ -55,6 +55,15 @@ export const sampleWorkouts = [
   { dayOfWeek: 5, exercises: ['Bench press', 'Squat', 'Pull-ups'], title: 'Full body' },
 ]
 
+export const sampleHabits = [
+  { days: [1, 2, 3, 4, 5, 6, 7], name: 'Read 20 pages', source: 'MANUAL' as const },
+  { days: [1, 2, 3, 4, 5, 6, 7], name: 'Meditate', source: 'MEDITATION' as const },
+  { days: [1, 3, 5], name: 'Train', source: 'WORKOUT' as const },
+]
+
+/** Days before today on which the sample person skipped or missed their own habits. */
+export const habitGaps = { missed: [13, 30, 41], skipped: [4, 22] }
+
 export const workoutTime = '17:30'
 
 export const sampleBudgets = {
