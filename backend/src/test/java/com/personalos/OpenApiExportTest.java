@@ -106,6 +106,12 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/habits")).isTrue();
         assertThat(paths.has("/api/v1/habits/{id}")).isTrue();
         assertThat(paths.has("/api/v1/habits/{id}/days/{date}")).isTrue();
+        assertThat(paths.has("/api/v1/push-subscriptions")).isTrue();
+        assertThat(paths.has("/api/v1/push-subscriptions/remove")).isTrue();
+        assertThat(paths.has("/internal/daily-reminder")).isFalse();
+        assertThat(paths.path("/api/v1/push-subscriptions").path("get").path("operationId").asString()).isEqualTo("getPushConfig");
+        assertThat(paths.path("/api/v1/push-subscriptions").path("put").path("operationId").asString()).isEqualTo("savePushSubscription");
+        assertThat(paths.path("/api/v1/push-subscriptions/remove").path("post").path("operationId").asString()).isEqualTo("removePushSubscription");
         assertThat(paths.path("/api/v1/habits").path("get").path("operationId").asString()).isEqualTo("listHabits");
         assertThat(paths.path("/api/v1/habits").path("post").path("operationId").asString()).isEqualTo("createHabit");
         assertThat(paths.path("/api/v1/habits/{id}").path("put").path("operationId").asString()).isEqualTo("updateHabit");
@@ -172,6 +178,13 @@ class OpenApiExportTest {
         assertThat(schemas.has("HabitResponse")).isTrue();
         assertThat(schemas.has("SaveHabitRequest")).isTrue();
         assertThat(schemas.has("SetHabitDayRequest")).isTrue();
+        assertThat(schemas.has("PushConfigResponse")).isTrue();
+        assertThat(schemas.has("SavePushSubscriptionRequest")).isTrue();
+        assertThat(schemas.has("RemovePushSubscriptionRequest")).isTrue();
+        assertThat(schemas.path("PushConfigResponse").path("required").size()).isEqualTo(1);
+        assertThat(schemas.path("PushConfigResponse").path("properties").path("publicKey").path("nullable").asBoolean(false)).isTrue();
+        assertThat(schemas.path("SavePushSubscriptionRequest").path("required").size()).isEqualTo(3);
+        assertThat(schemas.path("RemovePushSubscriptionRequest").path("required").size()).isEqualTo(1);
         assertThat(schemas.path("HabitResponse").path("required").size()).isEqualTo(8);
         assertThat(schemas.path("SaveHabitRequest").path("required").size()).isEqualTo(3);
         assertThat(schemas.path("SetHabitDayRequest").path("required").size()).isEqualTo(1);

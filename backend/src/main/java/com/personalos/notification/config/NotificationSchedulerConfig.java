@@ -11,7 +11,7 @@ import java.time.Clock;
 
 @Configuration
 @EnableScheduling
-@ConditionalOnProperty(name = "app.notifications.scheduler-enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "app.notifications.scheduler-enabled", havingValue = "true", matchIfMissing = false)
 @RequiredArgsConstructor
 public class NotificationSchedulerConfig {
 

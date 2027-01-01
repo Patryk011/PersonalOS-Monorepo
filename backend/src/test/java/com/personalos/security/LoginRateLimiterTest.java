@@ -44,6 +44,7 @@ class LoginRateLimiterTest {
                 new AppProperties.SecurityProperties(false, true, 3, 15, 60),
                 new AppProperties.MailProperties("no-reply@personalos.local", "http://localhost:3000"),
                 new AppProperties.AudioProperties("", "", "", ""),
+                new AppProperties.PushProperties("", "", ""),
                 new AppProperties.MobileProperties("1.0.0")
         );
         LoginRateLimiter limiter = new LoginRateLimiter(mutableClock, properties);
