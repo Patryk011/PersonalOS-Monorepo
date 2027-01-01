@@ -82,6 +82,8 @@ app:
     registration-enabled: ${REGISTRATION_ENABLED:true}
     login-rate-limit-max-attempts: 10
     login-rate-limit-window-minutes: 15
+    account-rate-limit-max-requests: ${ACCOUNT_RATE_LIMIT_MAX_REQUESTS:300}
+    account-rate-limit-window-seconds: ${ACCOUNT_RATE_LIMIT_WINDOW_SECONDS:60}
     password-reset-token-ttl-minutes: 60
   encryption:
     key: ${DATA_ENCRYPTION_KEY:}

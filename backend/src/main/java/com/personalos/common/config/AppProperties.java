@@ -29,6 +29,8 @@ public record AppProperties(
             boolean registrationEnabled,
             @Min(1) int loginRateLimitMaxAttempts,
             @Min(1) int loginRateLimitWindowMinutes,
+            @Min(1) int accountRateLimitMaxRequests,
+            @Min(1) int accountRateLimitWindowSeconds,
             @Min(1) int passwordResetTokenTtlMinutes
     ) {}
 

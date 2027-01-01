@@ -13,6 +13,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
@@ -22,6 +23,7 @@ import org.springframework.session.web.http.DefaultCookieSerializer;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.List;
 
@@ -36,6 +38,8 @@ public class SecurityConfig {
     private final ProblemAuthenticationEntryPoint authenticationEntryPoint;
     private final ProblemAccessDeniedHandler accessDeniedHandler;
     private final FinanceDataEncryptor dataEncryptor;
+    private final AccountRateLimiter accountRateLimiter;
+    private final JsonMapper jsonMapper;
 
     @Bean
     public SecurityContextRepository securityContextRepository() {
@@ -89,7 +93,8 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form.disable())
-                .httpBasic(basic -> basic.disable());
+                .httpBasic(basic -> basic.disable())
+                .addFilterAfter(new AccountRateLimitFilter(accountRateLimiter, jsonMapper), AuthorizationFilter.class);
 
         return http.build();
     }
@@ -100,7 +105,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(appProperties.cors().allowedOrigins());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN", "X-Request-ID"));
-        config.setExposedHeaders(List.of("X-Request-ID", "Location", "Content-Disposition"));
+        config.setExposedHeaders(List.of("X-Request-ID", "Location", "Content-Disposition", "Retry-After"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
 

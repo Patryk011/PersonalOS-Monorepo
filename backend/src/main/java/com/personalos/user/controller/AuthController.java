@@ -178,7 +178,11 @@ public class AuthController {
     }
 
     private String resolveClientIp(HttpServletRequest request) {
+        String clientIp = request.getHeader("X-Client-IP");
+        if (clientIp != null && !clientIp.isBlank()) {
+            return clientIp.trim();
+        }
         String remoteAddr = request.getRemoteAddr();
-        return remoteAddr != null && !remoteAddr.isBlank() ? remoteAddr : "unknown";
+        return remoteAddr != null && !remoteAddr.isBlank() ? remoteAddr.trim() : "unknown";
     }
 }
