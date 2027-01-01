@@ -8,6 +8,8 @@ import { PlanBar } from '@atoms/PlanBar/PlanBar'
 import { PlanMark } from '@atoms/PlanMark/PlanMark'
 import { Typography } from '@atoms/Typography/Typography'
 
+import { EndSession } from '@organisms/EndSession/EndSession'
+
 import { buttonsByStage, sessionTimerText } from './SessionTimer.consts'
 import type { ISessionTimerProps } from './SessionTimer.types'
 import { toNote, toStatusText, toTicks } from './SessionTimer.utils'
@@ -57,6 +59,15 @@ export const SessionTimer = ({ actions, timer }: ISessionTimerProps) => {
             {label}
           </Button>
         ))}
+        {(stage === 'paused' || stage === 'running') && (
+          <EndSession
+            className={styles.action}
+            elapsedSeconds={elapsedSeconds}
+            onDiscard={actions.discardSession}
+            onSave={actions.endSession}
+            plannedSeconds={plannedSeconds}
+          />
+        )}
       </div>
     </section>
   )

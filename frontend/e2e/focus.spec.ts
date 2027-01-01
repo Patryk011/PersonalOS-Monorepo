@@ -98,6 +98,11 @@ const mockFocus = async (page: Page, first: null | object) => {
     server.activeSession = { ...server.activeSession, pausedAt: await now(), status: 'PAUSED' }
     await route.fulfill({ json: server.activeSession })
   })
+  await page.route('**/api/v1/focus/sessions/session/cancel', async (route) => {
+    const cancelled = { ...running, ...server.activeSession, status: 'CANCELLED' }
+    server.activeSession = null
+    await route.fulfill({ json: cancelled })
+  })
   await page.route('**/api/v1/focus/sessions/session/finish', async (route) => {
     const { actualSeconds = 600 } = route.request().postDataJSON()
     const status = actualSeconds === 3000 ? 'COMPLETED' : 'ENDED_EARLY'
@@ -138,12 +143,42 @@ test('A focus session is started, paused and ended early', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 
   await main.getByRole('button', { name: 'End session' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Save this session?' })
+  await expect(dialog).toContainText('You focused for 10 min of the planned 50 min.')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(main.getByRole('status')).toHaveText('Session 4 of 6, paused')
+  await main.getByRole('button', { name: 'End session' }).click()
+  await dialog.getByRole('button', { name: 'Save session' }).click()
   await expect(main.getByRole('status')).toHaveText('Session 4 of 6 ended early')
   await expect(today.getByRole('listitem').first()).toContainText('Ended early11:00–11:10Actual 10 min')
   await expect(today).toContainText('Actual 2 h 40 min')
   await expect(main.getByRole('region', { name: 'Last 12 weeks' })).toContainText('4 h 20 min of focus on 2 of 2 days.')
   await main.getByRole('button', { name: 'Skip break' }).click()
   await expect(main.getByRole('button', { name: 'Start focus' })).toBeVisible()
+})
+
+test('A session ended early can be left out of the history', async ({ page }) => {
+  await mockFocus(page, running)
+  const main = await openPage(page, '/focus/pomodoro')
+  await page.clock.fastForward('05:00')
+  await main.getByRole('button', { name: 'End session' }).click()
+  await page.getByRole('button', { name: 'Don’t save' }).click()
+
+  await expect(main.getByRole('button', { name: 'Start focus' })).toBeVisible()
+  await expect(main.getByRole('status')).toHaveText('Session 4 of 6')
+  await expect(main.getByRole('region', { name: 'Today’s focus' })).toContainText('Actual 2 h 30 min')
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('A session that runs out while its dialog is open is saved as complete', async ({ page }) => {
+  await mockFocus(page, running)
+  const main = await openPage(page, '/focus/pomodoro')
+  await main.getByRole('button', { name: 'End session' }).click()
+  await expect(page.getByRole('dialog', { name: 'Save this session?' })).toBeVisible()
+  await page.clock.runFor('50:01')
+
+  await expect(main.getByRole('status')).toHaveText('Session 4 of 6 complete')
+  await expect(page.getByRole('dialog')).toBeHidden()
 })
 
 test('A session that ran out while the page was closed is saved, then a break starts', async ({ page }) => {
@@ -219,6 +254,7 @@ test('A session is linked to a chosen task, which is checked off at the end', as
   await expect(linked).toContainText('Finish client proposal')
 
   await main.getByRole('button', { name: 'End session' }).click()
+  await page.getByRole('button', { name: 'Save session' }).click()
   await linked.getByRole('checkbox', { name: 'Finish client proposal' }).check()
   await expect(linked).toContainText('Done')
   expect(changes).toEqual([{ status: 'DONE' }])

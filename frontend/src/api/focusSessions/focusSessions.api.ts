@@ -1,6 +1,8 @@
 import { axiosInstance } from '@api/axiosInstance/axiosInstance'
 
 import type {
+  TCancelFocusSessionParams,
+  TCancelFocusSessionResponse,
   TDeleteFocusSessionParams,
   TFinishFocusSessionParams,
   TFinishFocusSessionResponse,
@@ -38,6 +40,9 @@ export const pauseFocusSession = ({ id }: TPauseFocusSessionParams) =>
 
 export const resumeFocusSession = ({ id }: TResumeFocusSessionParams) =>
   axiosInstance.post<TResumeFocusSessionResponse>(`/focus/sessions/${id}/resume`).then((response) => response.data)
+
+export const cancelFocusSession = ({ id }: TCancelFocusSessionParams) =>
+  axiosInstance.post<TCancelFocusSessionResponse>(`/focus/sessions/${id}/cancel`).then((response) => response.data)
 
 export const finishFocusSession = ({ id, ...params }: TFinishFocusSessionParams) =>
   axiosInstance
