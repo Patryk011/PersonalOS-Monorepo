@@ -123,7 +123,9 @@ class DataExportIntegrationTest {
                 "finance_transactions.csv",
                 "savings_goals.csv",
                 "savings_contributions.csv",
-                "weekly_reviews.csv"
+                "weekly_reviews.csv",
+                "habits.csv",
+                "habit_days.csv"
         );
         assertThat(aliceFiles.get("tasks.csv")).contains("'=SUM(A1:A5) private Alice task");
         assertThat(aliceFiles.get("finance_transactions.csv")).contains("\"Bakery, fresh\",,3840,PLN");

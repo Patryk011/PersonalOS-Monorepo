@@ -103,6 +103,15 @@ class OpenApiExportTest {
         assertThat(paths.has("/api/v1/finance/reports/category-trends")).isTrue();
         assertThat(paths.has("/api/v1/monthly-reviews")).isTrue();
         assertThat(paths.has("/api/v1/audio-tracks")).isTrue();
+        assertThat(paths.has("/api/v1/habits")).isTrue();
+        assertThat(paths.has("/api/v1/habits/{id}")).isTrue();
+        assertThat(paths.has("/api/v1/habits/{id}/days/{date}")).isTrue();
+        assertThat(paths.path("/api/v1/habits").path("get").path("operationId").asString()).isEqualTo("listHabits");
+        assertThat(paths.path("/api/v1/habits").path("post").path("operationId").asString()).isEqualTo("createHabit");
+        assertThat(paths.path("/api/v1/habits/{id}").path("put").path("operationId").asString()).isEqualTo("updateHabit");
+        assertThat(paths.path("/api/v1/habits/{id}").path("delete").path("operationId").asString()).isEqualTo("deleteHabit");
+        assertThat(paths.path("/api/v1/habits/{id}/days/{date}").path("put").path("operationId").asString()).isEqualTo("setHabitDay");
+        assertThat(paths.path("/api/v1/habits/{id}/days/{date}").path("delete").path("operationId").asString()).isEqualTo("clearHabitDay");
 
         Set<String> operationIds = new HashSet<>();
         paths.properties().forEach(pathEntry ->
@@ -157,6 +166,16 @@ class OpenApiExportTest {
         assertThat(schemas.has("UpdateWorkoutRequest")).isTrue();
         assertThat(schemas.has("AudioLibraryResponse")).isTrue();
         assertThat(schemas.has("AudioTrackResponse")).isTrue();
+        assertThat(schemas.has("HabitSource")).isTrue();
+        assertThat(schemas.has("HabitDayStatus")).isTrue();
+        assertThat(schemas.has("HabitDayResponse")).isTrue();
+        assertThat(schemas.has("HabitResponse")).isTrue();
+        assertThat(schemas.has("SaveHabitRequest")).isTrue();
+        assertThat(schemas.has("SetHabitDayRequest")).isTrue();
+        assertThat(schemas.path("HabitResponse").path("required").size()).isEqualTo(8);
+        assertThat(schemas.path("SaveHabitRequest").path("required").size()).isEqualTo(3);
+        assertThat(schemas.path("SetHabitDayRequest").path("required").size()).isEqualTo(1);
+        assertThat(schemas.path("SetHabitDayRequest").path("properties").path("status").path("enum").size()).isEqualTo(2);
         assertThat(schemas.has("MovePlannedWorkoutRequest")).isTrue();
         assertThat(schemas.has("PlannedExerciseDto")).isTrue();
         assertThat(schemas.has("ExercisePlannedPoint")).isTrue();
