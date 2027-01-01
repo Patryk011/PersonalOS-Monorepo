@@ -244,7 +244,8 @@ class AnalyticsAndReportsIntegrationTest {
         AuthSession user = registerUser("MonthlyPlanUser");
         LocalDate today = LocalDate.now(ZoneId.of("Europe/Warsaw"));
 
-        // Plan v1 (effective 2027-03-08): Mon + Wed
+        // Historical month with Monday 1st (March 2021) so effective_from never collides with today
+        // Plan v1 (effective 2021-03-08): Mon + Wed
         mockMvc.perform(put("/api/v1/fitness/weekly-plan")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
@@ -261,12 +262,12 @@ class AnalyticsAndReportsIntegrationTest {
 
         jdbcTemplate.update(
                 "UPDATE fitness_weekly_plans SET effective_from = ? WHERE user_id = ? AND effective_from = ?",
-                Date.valueOf(LocalDate.of(2027, 3, 8)),
+                Date.valueOf(LocalDate.of(2021, 3, 8)),
                 user.userId(),
                 Date.valueOf(today)
         );
 
-        // Plan v2 (effective 2027-03-22): Mon + Wed + Fri
+        // Plan v2 (effective 2021-03-22): Mon + Wed + Fri
         mockMvc.perform(put("/api/v1/fitness/weekly-plan")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
@@ -284,40 +285,40 @@ class AnalyticsAndReportsIntegrationTest {
 
         jdbcTemplate.update(
                 "UPDATE fitness_weekly_plans SET effective_from = ? WHERE user_id = ? AND effective_from = ?",
-                Date.valueOf(LocalDate.of(2027, 3, 22)),
+                Date.valueOf(LocalDate.of(2021, 3, 22)),
                 user.userId(),
                 Date.valueOf(today)
         );
 
-        // Move Wed 2027-03-17 (week 3) -> Tue 2027-03-23 (week 4)
+        // Move Wed 2021-03-17 (week 3) -> Tue 2021-03-23 (week 4)
         mockMvc.perform(post("/api/v1/fitness/schedule/move")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"fromDate": "2027-03-17", "toDate": "2027-03-23"}
+                                {"fromDate": "2021-03-17", "toDate": "2021-03-23"}
                                 """))
                 .andExpect(status().isOk());
 
-        // Move Wed 2027-03-31 (March) -> Thu 2027-04-01 (April)
+        // Move Wed 2021-03-31 (March) -> Thu 2021-04-01 (April)
         mockMvc.perform(post("/api/v1/fitness/schedule/move")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"fromDate": "2027-03-31", "toDate": "2027-04-01"}
+                                {"fromDate": "2021-03-31", "toDate": "2021-04-01"}
                                 """))
                 .andExpect(status().isOk());
 
-        // March 2027:
-        // Week 2027-03-01..07 (before plan): 0
-        // Week 2027-03-08..14 (v1 Mon, Wed): 2
-        // Week 2027-03-15..21 (v1 Mon, Wed moved out): 1
-        // Week 2027-03-22..28 (v2 Mon, Wed, Fri + moved Tue): 4
-        // Week 2027-03-29..31 (v2 Mon, Wed moved to Apr 1): 1
+        // March 2021:
+        // Week 2021-03-01..07 (before plan): 0
+        // Week 2021-03-08..14 (v1 Mon, Wed): 2
+        // Week 2021-03-15..21 (v1 Mon, Wed moved out): 1
+        // Week 2021-03-22..28 (v2 Mon, Wed, Fri + moved Tue): 4
+        // Week 2021-03-29..31 (v2 Mon, Wed moved to Apr 1): 1
         // Total = 8
         mockMvc.perform(get("/api/v1/monthly-reviews")
-                        .param("month", "2027-03")
+                        .param("month", "2021-03")
                         .cookie(user.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.workoutsPlanned").value(8))
@@ -328,9 +329,9 @@ class AnalyticsAndReportsIntegrationTest {
                 .andExpect(jsonPath("$.weeks[3].workoutsPlanned").value(4))
                 .andExpect(jsonPath("$.weeks[4].workoutsPlanned").value(1));
 
-        // April 2027 picks up the workout moved to 2027-04-01 (13 base v2 days + 1 moved = 14)
+        // April 2021 picks up the workout moved to 2021-04-01 (13 base v2 days + 1 moved = 14)
         mockMvc.perform(get("/api/v1/monthly-reviews")
-                        .param("month", "2027-04")
+                        .param("month", "2021-04")
                         .cookie(user.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.workoutsPlanned").value(14))

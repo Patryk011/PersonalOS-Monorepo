@@ -76,14 +76,22 @@ class FinanceIntegrationTest {
     void shouldComputeExactMonthlyAccountingAndFeedDashboard() throws Exception {
         AuthSession user = registerUser("FinUser");
 
-        // Category Groceries with 1200.00 PLN budget in 2027-01
+        // Use next month so all recurring sources created today materialize every due date in the month
+        YearMonth targetMonth = YearMonth.now(ZoneId.of("Europe/Warsaw")).plusMonths(1);
+        String month = targetMonth.toString();
+        String rentPaidDate = targetMonth.atDay(5).toString();
+        String salaryPaidDate = targetMonth.atDay(8).toString();
+        String asOfDate = targetMonth.atDay(13).toString();
+        String electricityDueDate = targetMonth.atDay(15).toString();
+
+        // Category Groceries with 1200.00 PLN budget
         MvcResult catRes = mockMvc.perform(post("/api/v1/finance/categories")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Groceries", "monthlyLimitMinor": 120000, "effectiveFromMonth": "2027-01"}
-                                """))
+                                {"name": "Groceries", "monthlyLimitMinor": 120000, "effectiveFromMonth": "%s"}
+                                """.formatted(month)))
                 .andExpect(status().isCreated())
                 .andReturn();
         String groceriesId = jsonMapper.readTree(catRes.getResponse().getContentAsString()).path("id").asString();
@@ -124,9 +132,9 @@ class FinanceIntegrationTest {
                                 """))
                 .andExpect(status().isCreated());
 
-        // Materialize 2027-01 planned payments
+        // Materialize target month planned payments
         MvcResult paymentsRes = mockMvc.perform(get("/api/v1/finance/planned-payments")
-                        .param("month", "2027-01")
+                        .param("month", month)
                         .cookie(user.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(4))
@@ -142,14 +150,14 @@ class FinanceIntegrationTest {
         assertThat(salaryPaymentId).isNotNull();
         assertThat(rentPaymentId).isNotNull();
 
-        // Confirm Salary (8500.00 on Jan 8) and Rent (2400.00 on Jan 5)
+        // Confirm Salary (8500.00 on day 8) and Rent (2400.00 on day 5)
         mockMvc.perform(post("/api/v1/finance/planned-payments/" + salaryPaymentId + "/confirm")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"actualAmountMinor": 850000, "paidDate": "2027-01-08"}
-                                """))
+                                {"actualAmountMinor": 850000, "paidDate": "%s"}
+                                """.formatted(salaryPaidDate)))
                 .andExpect(status().isOk());
 
         mockMvc.perform(post("/api/v1/finance/planned-payments/" + rentPaymentId + "/confirm")
@@ -157,8 +165,8 @@ class FinanceIntegrationTest {
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"actualAmountMinor": 240000, "paidDate": "2027-01-05"}
-                                """))
+                                {"actualAmountMinor": 240000, "paidDate": "%s"}
+                                """.formatted(rentPaidDate)))
                 .andExpect(status().isOk());
 
         // Quick expense: Bakery & fruit 38.40 PLN with clientId (submit twice -> only one recorded!)
@@ -170,9 +178,9 @@ class FinanceIntegrationTest {
                   "title": "Bakery and fruit",
                   "categoryId": "%s",
                   "amountMinor": 3840,
-                  "date": "2027-01-13"
+                  "date": "%s"
                 }
-                """.formatted(txClientId, groceriesId);
+                """.formatted(txClientId, groceriesId, asOfDate);
         MvcResult firstTx = mockMvc.perform(post("/api/v1/finance/transactions")
                         .cookie(user.session(), user.xsrf())
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
@@ -207,8 +215,8 @@ class FinanceIntegrationTest {
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"clientId": "%s", "amountMinor": 100000, "date": "2027-01-08", "confirmed": true}
-                                """.formatted(UUID.randomUUID())))
+                                {"clientId": "%s", "amountMinor": 100000, "date": "%s", "confirmed": true}
+                                """.formatted(UUID.randomUUID(), salaryPaidDate)))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/v1/finance/savings-goals/" + goalId + "/contributions")
@@ -216,8 +224,8 @@ class FinanceIntegrationTest {
                         .header("X-XSRF-TOKEN", user.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"clientId": "%s", "amountMinor": 50000, "date": "2027-01-15", "confirmed": false}
-                                """.formatted(UUID.randomUUID())))
+                                {"clientId": "%s", "amountMinor": 50000, "date": "%s", "confirmed": false}
+                                """.formatted(UUID.randomUUID(), electricityDueDate)))
                 .andExpect(status().isCreated());
 
         // Verify exact monthly accounting:
@@ -225,8 +233,8 @@ class FinanceIntegrationTest {
         // balance = 850000 - 243840 - 100000 = 506160
         // savingsRatePercent = 100000 / 850000 * 100 = 11.8
         mockMvc.perform(get("/api/v1/finance/summary")
-                        .param("month", "2027-01")
-                        .param("asOfDate", "2027-01-13")
+                        .param("month", month)
+                        .param("asOfDate", asOfDate)
                         .cookie(user.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.confirmedIncome.amountMinor").value(850000))
@@ -237,14 +245,14 @@ class FinanceIntegrationTest {
                 .andExpect(jsonPath("$.balance.amountMinor").value(506160))
                 .andExpect(jsonPath("$.savingsRatePercent").value(11.8));
 
-        // Dashboard shows Electricity (2027-01-15, daysUntilDue = 2) as nextPayment
+        // Dashboard shows Electricity (day 15, daysUntilDue = 2) as nextPayment
         mockMvc.perform(get("/api/v1/dashboard")
-                        .param("date", "2027-01-13")
+                        .param("date", asOfDate)
                         .cookie(user.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nextPayment.title").value("Electricity"))
                 .andExpect(jsonPath("$.nextPayment.amount.amountMinor").value(21000))
-                .andExpect(jsonPath("$.nextPayment.dueDate").value("2027-01-15"))
+                .andExpect(jsonPath("$.nextPayment.dueDate").value(electricityDueDate))
                 .andExpect(jsonPath("$.nextPayment.daysUntilDue").value(2));
     }
 
@@ -254,7 +262,13 @@ class FinanceIntegrationTest {
         AuthSession alice = registerUser("AliceFin");
         AuthSession bob = registerUser("BobFin");
 
-        // Recurring bill on day 31 -> February 2027 must clamp to 2027-02-28
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Warsaw"));
+        int febYear = today.getMonthValue() >= 2 ? today.getYear() + 1 : today.getYear();
+        YearMonth jan = YearMonth.of(febYear, 1);
+        YearMonth feb = YearMonth.of(febYear, 2);
+        YearMonth mar = YearMonth.of(febYear, 3);
+
+        // Recurring bill on day 31 -> upcoming February must clamp to its last day (28 or 29)
         mockMvc.perform(post("/api/v1/finance/recurring-expenses")
                         .cookie(alice.session(), alice.xsrf())
                         .header("X-XSRF-TOKEN", alice.xsrf().getValue())
@@ -265,15 +279,15 @@ class FinanceIntegrationTest {
                 .andExpect(status().isCreated());
 
         MvcResult febPayments = mockMvc.perform(get("/api/v1/finance/planned-payments")
-                        .param("month", "2027-02")
+                        .param("month", feb.toString())
                         .cookie(alice.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].dueDate").value("2027-02-28"))
+                .andExpect(jsonPath("$[0].dueDate").value(feb.atEndOfMonth().toString()))
                 .andReturn();
         String febPaymentId = jsonMapper.readTree(febPayments.getResponse().getContentAsString()).get(0).path("id").asString();
 
-        // Skip February payment; March stays PLANNED on 2027-03-31
+        // Skip February payment; March stays PLANNED on day 31
         mockMvc.perform(post("/api/v1/finance/planned-payments/" + febPaymentId + "/skip")
                         .cookie(alice.session(), alice.xsrf())
                         .header("X-XSRF-TOKEN", alice.xsrf().getValue()))
@@ -281,10 +295,10 @@ class FinanceIntegrationTest {
                 .andExpect(jsonPath("$.status").value("SKIPPED"));
 
         mockMvc.perform(get("/api/v1/finance/planned-payments")
-                        .param("month", "2027-03")
+                        .param("month", mar.toString())
                         .cookie(alice.session()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].dueDate").value("2027-03-31"))
+                .andExpect(jsonPath("$[0].dueDate").value(mar.atDay(31).toString()))
                 .andExpect(jsonPath("$[0].status").value("PLANNED"));
 
         // Effective-dated budgets: 400.00 in Jan, raised to 600.00 in Feb -> Jan still sees 400.00
@@ -293,8 +307,8 @@ class FinanceIntegrationTest {
                         .header("X-XSRF-TOKEN", alice.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Shopping", "monthlyLimitMinor": 40000, "effectiveFromMonth": "2027-01"}
-                                """))
+                                {"name": "Shopping", "monthlyLimitMinor": 40000, "effectiveFromMonth": "%s"}
+                                """.formatted(jan)))
                 .andExpect(status().isCreated())
                 .andReturn();
         String catId = jsonMapper.readTree(catRes.getResponse().getContentAsString()).path("id").asString();
@@ -304,18 +318,18 @@ class FinanceIntegrationTest {
                         .header("X-XSRF-TOKEN", alice.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"categoryId": "%s", "limitMinor": 60000, "effectiveFromMonth": "2027-02"}
-                                """.formatted(catId)))
+                                {"categoryId": "%s", "limitMinor": 60000, "effectiveFromMonth": "%s"}
+                                """.formatted(catId, feb)))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/v1/finance/summary")
-                        .param("month", "2027-01")
+                        .param("month", jan.toString())
                         .cookie(alice.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.categories[0].limit.amountMinor").value(40000));
 
         mockMvc.perform(get("/api/v1/finance/summary")
-                        .param("month", "2027-02")
+                        .param("month", feb.toString())
                         .cookie(alice.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.categories[0].limit.amountMinor").value(60000));
@@ -341,7 +355,7 @@ class FinanceIntegrationTest {
         AuthSession alice = registerUser("AliceFinEdit");
         AuthSession bob = registerUser("BobFinEdit");
 
-        YearMonth currentMonth = YearMonth.now();
+        YearMonth currentMonth = YearMonth.now(ZoneId.of("Europe/Warsaw"));
         YearMonth pastMonth = currentMonth.minusMonths(1);
         YearMonth nextMonth = currentMonth.plusMonths(1);
 

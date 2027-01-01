@@ -12,6 +12,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -383,13 +387,26 @@ class DayTemplateAndCalendarIntegrationTest {
         AuthSession alice = registerUser("AliceCalPay");
         AuthSession bob = registerUser("BobCalPay");
 
-        // Recurring bill on day 30 (appears Dec 30, Jan 30) and recurring income on day 1 (appears Jan 1, Feb 1)
+        // Dates are relative to today: planned payments are only materialized from the source's creation date,
+        // so the whole range sits in the coming months. The bill on day 28 fits every month without clamping.
+        YearMonth firstMonth = YearMonth.now(ZoneId.of("Europe/Warsaw")).plusMonths(1);
+        YearMonth secondMonth = firstMonth.plusMonths(1);
+        YearMonth thirdMonth = firstMonth.plusMonths(2);
+        LocalDate from = firstMonth.atDay(26);
+        LocalDate to = thirdMonth.atDay(1);
+        LocalDate firstBill = firstMonth.atDay(28);
+        LocalDate firstSalary = secondMonth.atDay(1);
+        LocalDate secondBill = secondMonth.atDay(28);
+        LocalDate secondSalary = thirdMonth.atDay(1);
+        int rangeDays = dayIndex(from, to) + 1;
+
+        // Recurring bill on day 28 (first and second month) and recurring income on day 1 (second and third month)
         mockMvc.perform(post("/api/v1/finance/recurring-expenses")
                         .cookie(alice.session(), alice.xsrf())
                         .header("X-XSRF-TOKEN", alice.xsrf().getValue())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Internet", "expectedAmountMinor": 9900, "dayOfMonth": 30}
+                                {"name": "Internet", "expectedAmountMinor": 9900, "dayOfMonth": 28}
                                 """))
                 .andExpect(status().isCreated());
 
@@ -402,52 +419,48 @@ class DayTemplateAndCalendarIntegrationTest {
                                 """))
                 .andExpect(status().isCreated());
 
-        // Range spanning 3 months: 2026-12-28 .. 2027-02-01 (36 days)
+        // Range spanning 3 months: day 26 of the first month .. day 1 of the third month
         MvcResult firstCal = mockMvc.perform(get("/api/v1/calendar")
-                        .param("from", "2026-12-28")
-                        .param("to", "2027-02-01")
+                        .param("from", from.toString())
+                        .param("to", to.toString())
                         .param("types", "FOCUS")
                         .cookie(alice.session()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.days.length()").value(36))
-                // 2026-12-30 (index 2) -> Internet
-                .andExpect(jsonPath("$.days[2].date").value("2026-12-30"))
+                .andExpect(jsonPath("$.days.length()").value(rangeDays))
+                .andExpect(jsonPath("$.days[2].date").value(firstBill.toString()))
                 .andExpect(jsonPath("$.days[2].payments.length()").value(1))
                 .andExpect(jsonPath("$.days[2].payments[0].title").value("Internet"))
                 .andExpect(jsonPath("$.days[2].payments[0].status").value("PLANNED"))
-                // 2027-01-01 (index 4) -> Salary
-                .andExpect(jsonPath("$.days[4].date").value("2027-01-01"))
-                .andExpect(jsonPath("$.days[4].payments.length()").value(1))
-                .andExpect(jsonPath("$.days[4].payments[0].title").value("Salary"))
-                // 2027-01-30 (index 33) -> Internet
-                .andExpect(jsonPath("$.days[33].date").value("2027-01-30"))
-                .andExpect(jsonPath("$.days[33].payments[0].title").value("Internet"))
-                // 2027-02-01 (index 35) -> Salary
-                .andExpect(jsonPath("$.days[35].date").value("2027-02-01"))
-                .andExpect(jsonPath("$.days[35].payments[0].title").value("Salary"))
+                .andExpect(jsonPath("$.days[%d].date", dayIndex(from, firstSalary)).value(firstSalary.toString()))
+                .andExpect(jsonPath("$.days[%d].payments.length()", dayIndex(from, firstSalary)).value(1))
+                .andExpect(jsonPath("$.days[%d].payments[0].title", dayIndex(from, firstSalary)).value("Salary"))
+                .andExpect(jsonPath("$.days[%d].date", dayIndex(from, secondBill)).value(secondBill.toString()))
+                .andExpect(jsonPath("$.days[%d].payments[0].title", dayIndex(from, secondBill)).value("Internet"))
+                .andExpect(jsonPath("$.days[%d].date", dayIndex(from, secondSalary)).value(secondSalary.toString()))
+                .andExpect(jsonPath("$.days[%d].payments[0].title", dayIndex(from, secondSalary)).value("Salary"))
                 .andReturn();
 
-        String decInternetId = jsonMapper.readTree(firstCal.getResponse().getContentAsString())
+        String firstBillId = jsonMapper.readTree(firstCal.getResponse().getContentAsString())
                 .path("days").get(2).path("payments").get(0).path("id").asString();
 
-        // Skip Dec 30 payment -> calendar still returns it with status SKIPPED
-        mockMvc.perform(post("/api/v1/finance/planned-payments/" + decInternetId + "/skip")
+        // Skip the first bill -> calendar still returns it with status SKIPPED
+        mockMvc.perform(post("/api/v1/finance/planned-payments/" + firstBillId + "/skip")
                         .cookie(alice.session(), alice.xsrf())
                         .header("X-XSRF-TOKEN", alice.xsrf().getValue()))
                 .andExpect(status().isOk());
 
         mockMvc.perform(get("/api/v1/calendar")
-                        .param("from", "2026-12-30")
-                        .param("to", "2026-12-30")
+                        .param("from", firstBill.toString())
+                        .param("to", firstBill.toString())
                         .cookie(alice.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.days[0].payments.length()").value(1))
                 .andExpect(jsonPath("$.days[0].payments[0].status").value("SKIPPED"));
 
-        // Bob sees zero payments on 2026-12-30 (cross-user isolation)
+        // Bob sees zero payments on that day (cross-user isolation)
         mockMvc.perform(get("/api/v1/calendar")
-                        .param("from", "2026-12-30")
-                        .param("to", "2026-12-30")
+                        .param("from", firstBill.toString())
+                        .param("to", firstBill.toString())
                         .cookie(bob.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.days[0].payments").isEmpty());
@@ -463,8 +476,8 @@ class DayTemplateAndCalendarIntegrationTest {
                 .andExpect(status().isOk());
 
         mockMvc.perform(get("/api/v1/calendar")
-                        .param("from", "2026-12-30")
-                        .param("to", "2026-12-30")
+                        .param("from", firstBill.toString())
+                        .param("to", firstBill.toString())
                         .cookie(alice.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.days[0].payments").isArray())
@@ -512,5 +525,9 @@ class DayTemplateAndCalendarIntegrationTest {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items.length()").value(2));
+    }
+
+    private static int dayIndex(LocalDate from, LocalDate date) {
+        return (int) ChronoUnit.DAYS.between(from, date);
     }
 }
